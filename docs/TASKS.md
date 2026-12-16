@@ -1,7 +1,7 @@
 # EngChunks – 30 đầu việc độc lập (2 người)
 
 Căn cứ: `docs/22521590_22521253_SE114_EngChunks.pdf` (mục 5, 6, 9).
-Mỗi việc làm riêng được (mock dữ liệu/interface khi chưa có phần của người kia). Tick `[x]` khi xong.
+Mỗi việc có thể làm riêng (mock dữ liệu/interface khi chưa có phần của người kia). Tick `[x]` khi xong.
 
 - **Tú** (22521590 – `NguyenAnhTuJQK`): nội dung học, trò chơi, admin, xếp hạng, offline, Gemini.
 - **Sơn** (22521253 – `robinson1712`): đăng nhập, trang chủ, luyện nói, sổ tay, lịch ôn, XP/streak, nhắc ôn.
