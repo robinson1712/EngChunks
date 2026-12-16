@@ -25,3 +25,20 @@ git push
 - Không sửa `git config` toàn cục; chỉ truyền `-c` cho từng commit.
 - Kiểm tra trước khi push: `gh auth status` (tài khoản Active) và `git log -1 --format='%an <%ae>'` phải khớp.
 - Commit message không có dòng Co-Authored-By.
+
+## Tự chọn tài khoản, không hiện cửa sổ chọn account
+
+Máy có 3 tài khoản trong Git Credential Manager (`NguyenAnhTuJQK`, `robinson1712`, `Truong-Son1712`) nên helper mặc định `manager` sẽ bật cửa sổ "Select an account". Repo này đã đặt helper riêng là `gh` (cấu hình local, không đụng cấu hình toàn cục):
+
+```
+git config --local --add credential.helper ""
+git config --local --add credential.helper "!gh auth git-credential"
+```
+
+Quy tắc cho agent:
+
+- Khi commit/push thay người nào (theo người phụ trách task trong `docs/TASKS.md` hoặc theo yêu cầu), **tự** chạy `gh auth switch -u <tài khoản đó>` rồi commit với đúng `user.name`/`user.email` ở bảng trên, rồi push. Không hỏi lại người dùng, không mở cửa sổ chọn account.
+- Chỉ dùng `NguyenAnhTuJQK` hoặc `robinson1712`. Không dùng `Truong-Son1712` cho repo này.
+- Nếu không rõ task của ai, hỏi người dùng một lần; sau khi đã rõ thì làm tiếp mà không nhắc lại.
+- Sau khi push, kiểm tra `git log -1 --format='%an <%ae>'` khớp tài khoản vừa dùng.
+- Clone mới trên máy khác: chạy lại 2 lệnh `git config --local` ở trên.
