@@ -34,7 +34,7 @@ Mỗi việc có thể làm riêng (mock dữ liệu/interface khi chưa có ph�
 | 17 | [ ] Màn **Đăng nhập/Đăng ký** email + quên mật khẩu, báo lỗi (sai mật khẩu, email sai, mất mạng) | Đăng nhập đúng |
 | 18 | [ ] Đăng nhập Google + tạo `users/{uid}` + đăng xuất | Có hồ sơ user trên Firestore |
 | 19 | [ ] Phân quyền learner/admin + Firestore Security Rules (XP tuần tăng tối đa 100/lần ghi) | Test bằng Firebase Emulator |
-| 20 | [ ] Màn **Trang chủ**: streak, XP tuần, số cụm cần ôn, 3 chủ đề, nút tiếp tục bài | Dữ liệu đúng theo user |
+| 20 | [x] Màn **Trang chủ**: streak, XP tuần, số cụm cần ôn, 3 chủ đề, nút tiếp tục bài | Dữ liệu đúng theo user |
 | 21 | [ ] Màn **Luyện nói**: xin quyền micro, ghi âm, nghe lại | Ghi và phát lại được |
 | 22 | [ ] SpeechRecognizer chuyển lời nói thành chữ + chế độ gõ khi không có micro | Ra văn bản 2–4 câu |
 | 23 | [x] Khớp cụm đã dùng theo danh sách biến thể (stay/stayed/staying) + kiểm tra độ dài 2–4 câu | Unit test khớp cụm |

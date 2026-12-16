@@ -45,6 +45,7 @@ fun QuestionPickerScreen(
     onContinue: (Question) -> Unit,
     modifier: Modifier = Modifier,
     initialTopicId: String? = null,
+    onBack: (() -> Unit)? = null,
 ) {
     val topics = remember { ContentRepository.topics() }
     var topicId by rememberSaveable { mutableStateOf(initialTopicId ?: topics.first().id) }
@@ -53,7 +54,7 @@ fun QuestionPickerScreen(
     val selected = questions.find { it.id == selectedId }
 
     Column(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
-        GradientHeader("Chọn câu hỏi", "Chọn một câu bạn muốn trả lời hôm nay")
+        GradientHeader("Chọn câu hỏi", "Chọn một câu bạn muốn trả lời hôm nay", onBack = onBack)
         LazyRow(
             contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 20.dp, vertical = 16.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
