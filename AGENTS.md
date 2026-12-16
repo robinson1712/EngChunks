@@ -54,3 +54,13 @@ Khi xong 1 task trong `docs/TASKS.md`, agent tự làm toàn bộ bằng tài kh
 5. Tick `[x]` task đó trong `docs/TASKS.md` (đưa vào cùng PR).
 
 Điều kiện: build/test của phần vừa làm phải chạy qua trước khi merge. Nếu lỗi hoặc có xung đột thì dừng, không merge, báo người dùng.
+
+## Build/test trên máy này
+
+Gradle mặc định chọn JDK của VS Code (thiếu `jlink`) nên build lỗi. Dùng JDK 25 trong thư mục Gradle:
+
+```
+JAVA_HOME="$HOME/.gradle/jdks/eclipse_adoptium-25-amd64-windows.2" ./gradlew :app:testDebugUnitTest :app:assembleDebug --no-configuration-cache -Dorg.gradle.java.home="$JAVA_HOME"
+```
+
+Chỉ push/merge khi lệnh trên thành công; không nối lệnh build với push bằng `| tail` (mất mã lỗi).
