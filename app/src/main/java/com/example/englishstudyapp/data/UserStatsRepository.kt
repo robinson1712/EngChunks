@@ -8,6 +8,7 @@ data class UserStats(
     val streak: Int,
     val lastStudy: LocalDate?,
     val weeklyXp: Int,
+    val totalXp: Int,
     val dueCards: Int,
     val currentQuestionId: String?,
 )
@@ -19,6 +20,7 @@ object UserStatsRepository {
         streak = 5,
         lastStudy = today.minusDays(1),
         weeklyXp = 135,
+        totalXp = 1280,
         dueCards = 8,
         currentQuestionId = "w-2",
     )

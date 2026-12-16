@@ -11,10 +11,12 @@ import com.example.englishstudyapp.ui.chunks.ChunkPickerScreen
 import com.example.englishstudyapp.ui.home.HomeScreen
 import com.example.englishstudyapp.ui.games.FillBlankGameScreen
 import com.example.englishstudyapp.ui.games.MatchGameScreen
+import com.example.englishstudyapp.ui.profile.ProfileScreen
 import com.example.englishstudyapp.ui.questions.QuestionPickerScreen
 
 sealed interface Screen {
     data object Home : Screen
+    data object Profile : Screen
     data class Questions(val topicId: String? = null) : Screen
     data class Chunks(val questionId: String) : Screen
     data class Match(val questionId: String, val chunkIds: List<String>) : Screen
@@ -30,7 +32,9 @@ fun AppRoot() {
         Screen.Home -> HomeScreen(
             onOpenTopic = { screen = Screen.Questions(it) },
             onContinue = { screen = Screen.Chunks(it) },
+            onOpenProfile = { screen = Screen.Profile },
         )
+        Screen.Profile -> ProfileScreen(onBack = { screen = Screen.Home })
         is Screen.Questions -> QuestionPickerScreen(
             initialTopicId = s.topicId,
             onBack = { screen = Screen.Home },

@@ -44,7 +44,7 @@ Mỗi việc có thể làm riêng (mock dữ liệu/interface khi chưa có ph�
 | 27 | [ ] Màn **Ôn hôm nay**: ôn thẻ đến hạn, cập nhật lịch, báo khi không có thẻ | Thẻ đến hạn đúng ngày |
 | 28 | [x] Tính XP (+10 / +5 / +5 mỗi cụm / +2 mỗi thẻ ôn) và streak theo giờ Việt Nam; ghi điểm tuần lên Firestore | Streak đúng qua nửa đêm |
 | 29 | [ ] Nhắc ôn hằng ngày bằng WorkManager + quyền thông báo Android 13+, bấm mở thẳng Ôn hôm nay | Thông báo đúng giờ |
-| 30 | [ ] Màn **Hồ sơ & cài đặt**: tên, streak, tổng XP, bật/tắt + chọn giờ nhắc (DataStore), đăng xuất | Cài đặt lưu được |
+| 30 | [x] Màn **Hồ sơ & cài đặt**: tên, streak, tổng XP, bật/tắt + chọn giờ nhắc (DataStore), đăng xuất | Cài đặt lưu được |
 
 ## Quy ước
 
