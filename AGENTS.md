@@ -42,3 +42,15 @@ Quy tắc cho agent:
 - Nếu không rõ task của ai, hỏi người dùng một lần; sau khi đã rõ thì làm tiếp mà không nhắc lại.
 - Sau khi push, kiểm tra `git log -1 --format='%an <%ae>'` khớp tài khoản vừa dùng.
 - Clone mới trên máy khác: chạy lại 2 lệnh `git config --local` ở trên.
+
+## Hoàn thành task: tự push, tạo PR và merge
+
+Khi xong 1 task trong `docs/TASKS.md`, agent tự làm toàn bộ bằng tài khoản của **người phụ trách task đó** (xem mục chọn tài khoản ở trên), không hỏi xác nhận:
+
+1. Làm trên nhánh `feature/<số>-<tên-ngắn>` tách từ `main` mới nhất, không commit thẳng vào `main`.
+2. Commit, rồi `git push -u origin <nhánh>`.
+3. `gh pr create --base main --title "<số>: <tên task>" --body "<mô tả ngắn>"`. Mô tả PR không có dòng "Generated with Claude Code" hay nhắc tới Claude.
+4. `gh pr merge --squash --delete-branch` rồi `git switch main && git pull`.
+5. Tick `[x]` task đó trong `docs/TASKS.md` (đưa vào cùng PR).
+
+Điều kiện: build/test của phần vừa làm phải chạy qua trước khi merge. Nếu lỗi hoặc có xung đột thì dừng, không merge, báo người dùng.

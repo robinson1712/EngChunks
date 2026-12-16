@@ -48,5 +48,5 @@ Mỗi việc có thể làm riêng (mock dữ liệu/interface khi chưa có ph�
 
 ## Quy ước
 
-- Mỗi việc 1 branch `feature/<số>-<tên-ngắn>`, merge vào `main` bằng PR, người kia review.
+- Mỗi việc 1 branch `feature/<số>-<tên-ngắn>`, xong thì tự tạo PR và tự merge vào `main` (xem [AGENTS.md](../AGENTS.md)). Không bắt buộc review chéo.
 - Commit/push theo quy tắc trong [AGENTS.md](../AGENTS.md).
