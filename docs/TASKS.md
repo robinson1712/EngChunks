@@ -14,7 +14,7 @@ Mỗi việc có thể làm riêng (mock dữ liệu/interface khi chưa có ph�
 | 2 | [ ] `ContentRepository` đọc topics/questions/chunks từ Firestore (chỉ bài Đã xuất bản) | Unit test với fake data |
 | 3 | [ ] Bật Firestore offline persistence + cache bài đã tải | Tắt mạng vẫn mở được bài đã tải |
 | 4 | [x] Màn **Chọn câu hỏi** (Compose + ViewModel) | Chọn 1 câu trong 3 chủ đề |
-| 5 | [ ] Màn **Chọn cụm**: xem nghĩa, nghe ví dụ bằng TextToSpeech, tích 1–3 cụm trong 5–7 cụm | Danh sách cụm tích được |
+| 5 | [x] Màn **Chọn cụm**: xem nghĩa, nghe ví dụ bằng TextToSpeech, tích 1–3 cụm trong 5–7 cụm | Danh sách cụm tích được |
 | 6 | [ ] Trò chơi 1: nối cụm với nghĩa | Chấm đúng/sai, đếm lần sai |
 | 7 | [ ] Trò chơi 2: điền từ còn thiếu | Chấm đúng/sai |
 | 8 | [ ] Trò chơi 3: ghép mảnh thành câu | Chấm đúng/sai |

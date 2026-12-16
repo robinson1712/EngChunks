@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -22,7 +24,7 @@ import com.example.englishstudyapp.ui.theme.Violet500
 
 /** Đầu màn hình dạng gradient dùng chung cho mọi màn. */
 @Composable
-fun GradientHeader(title: String, subtitle: String, modifier: Modifier = Modifier) {
+fun GradientHeader(title: String, subtitle: String, modifier: Modifier = Modifier, onBack: (() -> Unit)? = null) {
     Column(
         modifier
             .fillMaxWidth()
@@ -31,6 +33,7 @@ fun GradientHeader(title: String, subtitle: String, modifier: Modifier = Modifie
             .statusBarsPadding()
             .padding(horizontal = 24.dp, vertical = 20.dp),
     ) {
+        onBack?.let { TextButton(it, contentPadding = PaddingValues(0.dp)) { Text("← Quay lại", color = Color.White) } }
         Text(title, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, color = Color.White)
         Spacer(Modifier.height(4.dp))
         Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = Color.White.copy(alpha = 0.85f))
