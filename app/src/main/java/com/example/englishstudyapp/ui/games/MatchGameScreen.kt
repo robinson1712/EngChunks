@@ -1,0 +1,114 @@
+package com.example.englishstudyapp.ui.games
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import com.example.englishstudyapp.data.Chunk
+import com.example.englishstudyapp.domain.MatchState
+import com.example.englishstudyapp.ui.components.GradientHeader
+import com.example.englishstudyapp.ui.theme.Rose500
+import com.example.englishstudyapp.ui.theme.Teal500
+import kotlinx.coroutines.delay
+
+/** Trò 1: chạm một cụm bên trái rồi chạm nghĩa tương ứng bên phải. [onFinish] nhận true nếu không nhầm lần nào. */
+@Composable
+fun MatchGameScreen(chunks: List<Chunk>, onBack: () -> Unit, onFinish: (Boolean) -> Unit, modifier: Modifier = Modifier) {
+    val meanings = remember(chunks) { chunks.shuffled(java.util.Random(chunks.joinToString { it.id }.hashCode().toLong())) }
+    var state by remember { mutableStateOf(MatchState(chunks.size)) }
+    var picked by remember { mutableStateOf<String?>(null) }
+    var wrong by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(wrong) { if (wrong != null) { delay(500); wrong = null } }
+
+    Column(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+        GradientHeader("Nối cụm với nghĩa", "Chạm cụm bên trái, rồi chạm nghĩa đúng bên phải", onBack = onBack)
+        LinearProgressIndicator(
+            progress = { state.matched.size / state.total.toFloat() },
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 16.dp),
+        )
+        Row(Modifier.weight(1f).padding(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                chunks.forEach { c ->
+                    Tile(c.text, matched = c.id in state.matched, selected = picked == c.id, wrong = false) {
+                        if (c.id !in state.matched) picked = c.id
+                    }
+                }
+            }
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                meanings.forEach { m ->
+                    Tile(m.meaning, matched = m.id in state.matched, selected = false, wrong = wrong == m.id) {
+                        val p = picked ?: return@Tile
+                        if (m.id in state.matched) return@Tile
+                        state = state.answer(p, m.id)
+                        if (p != m.id) wrong = m.id
+                        picked = null
+                    }
+                }
+            }
+        }
+        Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            if (state.done) {
+                Text(
+                    if (state.correctWithoutHint) "🎉 Tuyệt vời, không nhầm lần nào!" else "✅ Xong rồi, nhầm ${state.mistakes} lần",
+                    style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold,
+                    modifier = Modifier.padding(bottom = 12.dp),
+                )
+                Button(
+                    onClick = { onFinish(state.correctWithoutHint) },
+                    shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth(),
+                ) { Text("Tiếp tục", Modifier.padding(vertical = 6.dp), fontWeight = FontWeight.SemiBold) }
+            } else {
+                Text("Nhầm: ${state.mistakes}", color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+    }
+}
+
+@Composable
+private fun Tile(text: String, matched: Boolean, selected: Boolean, wrong: Boolean, onClick: () -> Unit) {
+    val primary = MaterialTheme.colorScheme.primary
+    val border = when { wrong -> Rose500; matched -> Teal500; selected -> primary; else -> MaterialTheme.colorScheme.outlineVariant }
+    Card(
+        shape = RoundedCornerShape(16.dp),
+        border = BorderStroke(if (selected || wrong || matched) 2.dp else 1.dp, border),
+        colors = CardDefaults.cardColors(
+            containerColor = when {
+                matched -> Teal500.copy(alpha = 0.15f)
+                selected -> MaterialTheme.colorScheme.primaryContainer
+                else -> MaterialTheme.colorScheme.surface
+            },
+        ),
+        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).clickable(enabled = !matched, onClick = onClick),
+    ) {
+        Text(
+            text, Modifier.fillMaxWidth().padding(vertical = 14.dp, horizontal = 8.dp),
+            textAlign = TextAlign.Center, fontWeight = FontWeight.SemiBold,
+            style = MaterialTheme.typography.bodyMedium,
+        )
+    }
+}
