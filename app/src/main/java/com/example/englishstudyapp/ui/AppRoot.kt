@@ -8,11 +8,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import com.example.englishstudyapp.data.ContentRepository
 import com.example.englishstudyapp.ui.chunks.ChunkPickerScreen
+import com.example.englishstudyapp.ui.games.MatchGameScreen
 import com.example.englishstudyapp.ui.questions.QuestionPickerScreen
 
 sealed interface Screen {
     data object Questions : Screen
     data class Chunks(val questionId: String) : Screen
+    data class Match(val questionId: String, val chunkIds: List<String>) : Screen
 }
 
 // shortcut: state-based navigation (no back stack, not saved on process death); move to navigation-compose when screens > ~8.
@@ -25,7 +27,12 @@ fun AppRoot() {
         is Screen.Chunks -> ChunkPickerScreen(
             question = ContentRepository.question(s.questionId)!!,
             onBack = { screen = Screen.Questions },
-            onContinue = { /* nối sang trò chơi ở việc #6 */ },
+            onContinue = { screen = Screen.Match(s.questionId, it.map { c -> c.id }) },
+        )
+        is Screen.Match -> MatchGameScreen(
+            chunks = ContentRepository.chunks(ContentRepository.question(s.questionId)!!).filter { it.id in s.chunkIds },
+            onBack = { screen = Screen.Chunks(s.questionId) },
+            onFinish = { /* nối sang trò điền từ ở việc #7 */ screen = Screen.Questions },
         )
     }
 }
