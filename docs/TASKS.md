@@ -10,7 +10,7 @@ Mỗi việc có thể làm riêng (mock dữ liệu/interface khi chưa có ph�
 
 | # | Việc | Kết quả nghiệm thu |
 |---|------|--------------------|
-| 1 | [ ] Thiết kế model `Topic`, `Question`, `Chunk` + dữ liệu mẫu 3 chủ đề × 4 câu × ~20 cụm | Có data class và file JSON seed |
+| 1 | [x] Thiết kế model `Topic`, `Question`, `Chunk` + dữ liệu mẫu 3 chủ đề × 4 câu × ~20 cụm | Có data class và file JSON seed |
 | 2 | [ ] `ContentRepository` đọc topics/questions/chunks từ Firestore (chỉ bài Đã xuất bản) | Unit test với fake data |
 | 3 | [ ] Bật Firestore offline persistence + cache bài đã tải | Tắt mạng vẫn mở được bài đã tải |
 | 4 | [ ] Màn **Chọn câu hỏi** (Compose + ViewModel) | Chọn 1 câu trong 3 chủ đề |
