@@ -1,0 +1,52 @@
+# EngChunks – 30 đầu việc độc lập (2 người)
+
+Căn cứ: `docs/22521590_22521253_SE114_EngChunks.pdf` (mục 5, 6, 9).
+Mỗi việc làm riêng được (mock dữ liệu/interface khi chưa có phần của người kia). Tick `[x]` khi xong.
+
+- **Tú** (22521590 – `NguyenAnhTuJQK`): nội dung học, trò chơi, admin, xếp hạng, offline, Gemini.
+- **Sơn** (22521253 – `robinson1712`): đăng nhập, trang chủ, luyện nói, sổ tay, lịch ôn, XP/streak, nhắc ôn.
+
+## A. Tú – 15 việc
+
+| # | Việc | Kết quả nghiệm thu |
+|---|------|--------------------|
+| 1 | [ ] Thiết kế model `Topic`, `Question`, `Chunk` + dữ liệu mẫu 3 chủ đề × 4 câu × ~20 cụm | Có data class và file JSON seed |
+| 2 | [ ] `ContentRepository` đọc topics/questions/chunks từ Firestore (chỉ bài Đã xuất bản) | Unit test với fake data |
+| 3 | [ ] Bật Firestore offline persistence + cache bài đã tải | Tắt mạng vẫn mở được bài đã tải |
+| 4 | [ ] Màn **Chọn câu hỏi** (Compose + ViewModel) | Chọn 1 câu trong 3 chủ đề |
+| 5 | [ ] Màn **Chọn cụm**: xem nghĩa, nghe ví dụ bằng TextToSpeech, tích 1–3 cụm trong 5–7 cụm | Danh sách cụm tích được |
+| 6 | [ ] Trò chơi 1: nối cụm với nghĩa | Chấm đúng/sai, đếm lần sai |
+| 7 | [ ] Trò chơi 2: điền từ còn thiếu | Chấm đúng/sai |
+| 8 | [ ] Trò chơi 3: ghép mảnh thành câu | Chấm đúng/sai |
+| 9 | [ ] Gợi ý 3 mức (nghĩa, chữ cái đầu, câu mẫu) dùng chung cho 3 trò chơi | Ghi nhận mức gợi ý đã dùng |
+| 10 | [ ] Lưu/khôi phục phiên đang dở bằng Room (xoay màn hình, tắt app) | Mở lại đúng câu đang làm |
+| 11 | [ ] Màn **Xếp hạng tuần**: top 20 XP + hạng của mình, truy vấn Firestore có index | Hiện dữ liệu gần nhất khi offline |
+| 12 | [ ] Màn **Quản lý bài học** (admin): danh sách chủ đề/câu hỏi, tìm theo tên, lọc Nháp/Đã xuất bản/Ẩn | Chỉ admin vào được |
+| 13 | [ ] Màn **Thêm/sửa bài học**: form câu hỏi, cụm, nghĩa, ví dụ, đáp án, gợi ý; validate tại trường; Nháp ↔ Xuất bản | Bài xuất bản hiện ở người học |
+| 14 | [ ] Nhận xét chunk bằng Gemini qua Firebase AI Logic (prompt, JSON schema, App Check, timeout 8s, dự phòng chấm cụm trên máy) | Mất mạng vẫn có kết quả chấm máy |
+| 15 | [ ] Thanh báo ngoại tuyến + sync khi có mạng; unit test chấm điểm trò chơi và validate dữ liệu bài học | Test pass |
+
+## B. Sơn – 15 việc
+
+| # | Việc | Kết quả nghiệm thu |
+|---|------|--------------------|
+| 16 | [ ] Cấu hình Firebase project, `google-services.json`, Authentication, thêm dependency Firebase/Room/WorkManager | App build được |
+| 17 | [ ] Màn **Đăng nhập/Đăng ký** email + quên mật khẩu, báo lỗi (sai mật khẩu, email sai, mất mạng) | Đăng nhập đúng |
+| 18 | [ ] Đăng nhập Google + tạo `users/{uid}` + đăng xuất | Có hồ sơ user trên Firestore |
+| 19 | [ ] Phân quyền learner/admin + Firestore Security Rules (XP tuần tăng tối đa 100/lần ghi) | Test bằng Firebase Emulator |
+| 20 | [ ] Màn **Trang chủ**: streak, XP tuần, số cụm cần ôn, 3 chủ đề, nút tiếp tục bài | Dữ liệu đúng theo user |
+| 21 | [ ] Màn **Luyện nói**: xin quyền micro, ghi âm, nghe lại | Ghi và phát lại được |
+| 22 | [ ] SpeechRecognizer chuyển lời nói thành chữ + chế độ gõ khi không có micro | Ra văn bản 2–4 câu |
+| 23 | [ ] Khớp cụm đã dùng theo danh sách biến thể (stay/stayed/staying) + kiểm tra độ dài 2–4 câu | Unit test khớp cụm |
+| 24 | [ ] Quy tắc hoàn thành lượt học (≥ ~20 từ và ≥ 1 cụm, hoặc người học tự xác nhận) + lưu `SessionResult` | Chưa đủ thì gợi ý nói lại |
+| 25 | [ ] Thuật toán lịch ôn 1→3→7→14 ngày (sai/dùng gợi ý → về 1; 14 ngày → Đã thuộc) | Unit test lịch ôn |
+| 26 | [ ] Màn **Sổ tay**: danh sách thẻ, tự thêm/sửa/xóa, tìm kiếm + lọc chủ đề/trạng thái, trạng thái rỗng | CRUD đầy đủ |
+| 27 | [ ] Màn **Ôn hôm nay**: ôn thẻ đến hạn, cập nhật lịch, báo khi không có thẻ | Thẻ đến hạn đúng ngày |
+| 28 | [ ] Tính XP (+10 / +5 / +5 mỗi cụm / +2 mỗi thẻ ôn) và streak theo giờ Việt Nam; ghi điểm tuần lên Firestore | Streak đúng qua nửa đêm |
+| 29 | [ ] Nhắc ôn hằng ngày bằng WorkManager + quyền thông báo Android 13+, bấm mở thẳng Ôn hôm nay | Thông báo đúng giờ |
+| 30 | [ ] Màn **Hồ sơ & cài đặt**: tên, streak, tổng XP, bật/tắt + chọn giờ nhắc (DataStore), đăng xuất | Cài đặt lưu được |
+
+## Quy ước
+
+- Mỗi việc 1 branch `feature/<số>-<tên-ngắn>`, merge vào `main` bằng PR, người kia review.
+- Commit/push theo quy tắc trong [AGENTS.md](../AGENTS.md).
