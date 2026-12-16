@@ -16,7 +16,7 @@ Mỗi việc có thể làm riêng (mock dữ liệu/interface khi chưa có ph�
 | 4 | [x] Màn **Chọn câu hỏi** (Compose + ViewModel) | Chọn 1 câu trong 3 chủ đề |
 | 5 | [x] Màn **Chọn cụm**: xem nghĩa, nghe ví dụ bằng TextToSpeech, tích 1–3 cụm trong 5–7 cụm | Danh sách cụm tích được |
 | 6 | [x] Trò chơi 1: nối cụm với nghĩa | Chấm đúng/sai, đếm lần sai |
-| 7 | [ ] Trò chơi 2: điền từ còn thiếu | Chấm đúng/sai |
+| 7 | [x] Trò chơi 2: điền từ còn thiếu | Chấm đúng/sai |
 | 8 | [ ] Trò chơi 3: ghép mảnh thành câu | Chấm đúng/sai |
 | 9 | [ ] Gợi ý 3 mức (nghĩa, chữ cái đầu, câu mẫu) dùng chung cho 3 trò chơi | Ghi nhận mức gợi ý đã dùng |
 | 10 | [ ] Lưu/khôi phục phiên đang dở bằng Room (xoay màn hình, tắt app) | Mở lại đúng câu đang làm |
