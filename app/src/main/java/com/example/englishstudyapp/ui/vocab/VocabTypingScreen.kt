@@ -48,7 +48,7 @@ private class TypingSession(val words: List<VocabEntry>, val sameMeaning: Map<In
 
 /** Gõ chữ: thấy nghĩa tiếng Việt, gõ từ tiếng Anh. Đúng ngay lần đầu và không dùng gợi ý mới tính là nhớ. */
 @Composable
-fun VocabTypingScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
+fun VocabTypingScreen(lesson: Int?, onBack: () -> Unit, modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val today = remember { LocalDate.now(XpStreak.VN) }
     var session by remember { mutableStateOf<TypingSession?>(null) }
@@ -62,7 +62,7 @@ fun VocabTypingScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
     LaunchedEffect(Unit) {
         session = withContext(Dispatchers.IO) {
             val all = VocabRepository.all(context)
-            val words = Vocab.pick(all, VocabProgressStore(context).all(), today, VOCAB_SESSION_SIZE)
+            val words = if (lesson != null) VocabRepository.lessons(context)[lesson] else Vocab.pick(all, VocabProgressStore(context).all(), today, VOCAB_SESSION_SIZE)
             val byMeaning = all.groupBy { it.meaning }
             TypingSession(words, words.associate { w -> w.id to byMeaning[w.meaning].orEmpty().filter { it.id != w.id } })
         }

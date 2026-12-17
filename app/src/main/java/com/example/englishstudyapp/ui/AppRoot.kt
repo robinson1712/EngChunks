@@ -24,6 +24,8 @@ import com.example.englishstudyapp.ui.notebook.NotebookScreen
 import com.example.englishstudyapp.ui.profile.ProfileScreen
 import com.example.englishstudyapp.ui.review.ReviewScreen
 import com.example.englishstudyapp.ui.vocab.VocabFlashcardScreen
+import com.example.englishstudyapp.ui.vocab.VocabLessonScreen
+import com.example.englishstudyapp.ui.vocab.VocabLessonsScreen
 import com.example.englishstudyapp.ui.vocab.VocabHubScreen
 import com.example.englishstudyapp.ui.vocab.VocabMatchScreen
 import com.example.englishstudyapp.ui.vocab.VocabTypingScreen
@@ -36,9 +38,12 @@ sealed interface Screen {
     data object Notebook : Screen
     data object Review : Screen
     data object Vocab : Screen
-    data object VocabFlash : Screen
-    data object VocabMatch : Screen
-    data object VocabTyping : Screen
+    data object VocabLessons : Screen
+    data class VocabLesson(val lesson: Int) : Screen
+    /** [lesson] = null: học nhanh 10 từ ngẫu nhiên; ngược lại học trọn bài. */
+    data class VocabFlash(val lesson: Int? = null) : Screen
+    data class VocabMatch(val lesson: Int? = null) : Screen
+    data class VocabTyping(val lesson: Int? = null) : Screen
     data class Questions(val topicId: String? = null) : Screen
     data class Chunks(val questionId: String) : Screen
     data class Match(val questionId: String, val chunkIds: List<String>) : Screen
@@ -71,6 +76,15 @@ fun decodeScreen(s: String?): Screen? {
     }.takeIf { it !is Screen.Match && it !is Screen.FillBlank && it !is Screen.Build && it !is Screen.Speak || ids.isNotEmpty() }
 }
 
+private fun backTarget(s: Screen): Screen = when (s) {
+    is Screen.VocabFlash -> s.lesson?.let { Screen.VocabLesson(it) } ?: Screen.Vocab
+    is Screen.VocabMatch -> s.lesson?.let { Screen.VocabLesson(it) } ?: Screen.Vocab
+    is Screen.VocabTyping -> s.lesson?.let { Screen.VocabLesson(it) } ?: Screen.Vocab
+    is Screen.VocabLesson -> Screen.VocabLessons
+    Screen.VocabLessons -> Screen.Vocab
+    else -> Screen.Home
+}
+
 // shortcut: state-based navigation (no back stack, not saved on process death); move to navigation-compose when screens > ~8.
 @Composable
 fun AppRoot(startOnReview: Boolean = false) {
@@ -80,7 +94,7 @@ fun AppRoot(startOnReview: Boolean = false) {
     // kết quả 3 trò của lượt hiện tại: nối cụm, điền cụm, ghép câu
     val games = remember { mutableListOf<Boolean>() }
     LaunchedEffect(screen) { store.saved = screen.encode() }
-    BackHandler(enabled = screen !is Screen.Home) { screen = if (screen is Screen.VocabFlash || screen is Screen.VocabMatch || screen is Screen.VocabTyping) Screen.Vocab else Screen.Home }
+    BackHandler(enabled = screen !is Screen.Home) { screen = backTarget(screen) }
     when (val s = screen) {
         Screen.Home -> HomeScreen(
             onOpenTopic = { screen = Screen.Questions(it) },
@@ -95,15 +109,22 @@ fun AppRoot(startOnReview: Boolean = false) {
         Screen.Review -> ReviewScreen(onBack = { screen = Screen.Home })
         Screen.Vocab -> VocabHubScreen(
             modes = listOf(
-                Triple("🃏 Flashcard", "Xem từ, lật xem nghĩa, tự chấm nhớ/chưa nhớ") { screen = Screen.VocabFlash },
-                Triple("🔗 Nối từ", "Nối từ tiếng Anh với nghĩa, 5 cặp mỗi vòng") { screen = Screen.VocabMatch },
-                Triple("⌨️ Gõ chữ", "Thấy nghĩa tiếng Việt, gõ từ tiếng Anh") { screen = Screen.VocabTyping },
+                Triple("📖 Học theo bài", "492 bài, mỗi bài ~20 từ rải đều chữ cái đầu") { screen = Screen.VocabLessons },
+                Triple("🃏 Flashcard", "Xem từ, lật xem nghĩa, tự chấm nhớ/chưa nhớ") { screen = Screen.VocabFlash() },
+                Triple("🔗 Nối từ", "Nối từ tiếng Anh với nghĩa, 5 cặp mỗi vòng") { screen = Screen.VocabMatch() },
+                Triple("⌨️ Gõ chữ", "Thấy nghĩa tiếng Việt, gõ từ tiếng Anh") { screen = Screen.VocabTyping() },
             ),
             onBack = { screen = Screen.Home },
         )
-        Screen.VocabFlash -> VocabFlashcardScreen(onBack = { screen = Screen.Vocab })
-        Screen.VocabMatch -> VocabMatchScreen(onBack = { screen = Screen.Vocab })
-        Screen.VocabTyping -> VocabTypingScreen(onBack = { screen = Screen.Vocab })
+        Screen.VocabLessons -> VocabLessonsScreen(onOpen = { screen = Screen.VocabLesson(it) }, onBack = { screen = backTarget(s) })
+        is Screen.VocabLesson -> VocabLessonScreen(
+            lesson = s.lesson,
+            onMode = { screen = when (it) { 0 -> Screen.VocabFlash(s.lesson); 1 -> Screen.VocabMatch(s.lesson); else -> Screen.VocabTyping(s.lesson) } },
+            onBack = { screen = backTarget(s) },
+        )
+        is Screen.VocabFlash -> VocabFlashcardScreen(s.lesson, onBack = { screen = backTarget(s) })
+        is Screen.VocabMatch -> VocabMatchScreen(s.lesson, onBack = { screen = backTarget(s) })
+        is Screen.VocabTyping -> VocabTypingScreen(s.lesson, onBack = { screen = backTarget(s) })
         is Screen.Questions -> QuestionPickerScreen(
             initialTopicId = s.topicId,
             onBack = { screen = Screen.Home },

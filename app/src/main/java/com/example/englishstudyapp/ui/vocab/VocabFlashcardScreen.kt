@@ -47,7 +47,7 @@ const val VOCAB_SESSION_SIZE = 10
 
 /** Flashcard: thấy từ → lật xem nghĩa → tự chấm nhớ/chưa nhớ. Từ "chưa nhớ" được xếp lại cuối phiên một lần. */
 @Composable
-fun VocabFlashcardScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
+fun VocabFlashcardScreen(lesson: Int?, onBack: () -> Unit, modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val today = remember { LocalDate.now(XpStreak.VN) }
     var queue by remember { mutableStateOf<List<VocabEntry>?>(null) }
@@ -56,7 +56,10 @@ fun VocabFlashcardScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
     var remembered by remember { mutableIntStateOf(0) }
     val speak = rememberSpeaker()
     LaunchedEffect(Unit) {
-        queue = withContext(Dispatchers.IO) { Vocab.pick(VocabRepository.all(context), VocabProgressStore(context).all(), today, VOCAB_SESSION_SIZE) }
+        queue = withContext(Dispatchers.IO) {
+            if (lesson != null) VocabRepository.lessons(context)[lesson]
+            else Vocab.pick(VocabRepository.all(context), VocabProgressStore(context).all(), today, VOCAB_SESSION_SIZE)
+        }
     }
     val q = queue
 
