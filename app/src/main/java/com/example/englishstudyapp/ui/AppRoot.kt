@@ -4,6 +4,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.platform.LocalContext
+import com.example.englishstudyapp.data.CardStore
 import com.example.englishstudyapp.data.SessionResultStore
 import com.example.englishstudyapp.data.SessionStore
 import com.example.englishstudyapp.domain.SessionRules
@@ -19,6 +20,7 @@ import com.example.englishstudyapp.ui.home.HomeScreen
 import com.example.englishstudyapp.ui.games.FillBlankGameScreen
 import com.example.englishstudyapp.ui.games.MatchGameScreen
 import com.example.englishstudyapp.ui.games.SentenceBuildGameScreen
+import com.example.englishstudyapp.ui.notebook.NotebookScreen
 import com.example.englishstudyapp.ui.profile.ProfileScreen
 import com.example.englishstudyapp.ui.speaking.SpeakingScreen
 import com.example.englishstudyapp.ui.questions.QuestionPickerScreen
@@ -26,6 +28,7 @@ import com.example.englishstudyapp.ui.questions.QuestionPickerScreen
 sealed interface Screen {
     data object Home : Screen
     data object Profile : Screen
+    data object Notebook : Screen
     data class Questions(val topicId: String? = null) : Screen
     data class Chunks(val questionId: String) : Screen
     data class Match(val questionId: String, val chunkIds: List<String>) : Screen
@@ -73,8 +76,10 @@ fun AppRoot() {
             onOpenTopic = { screen = Screen.Questions(it) },
             onContinue = { screen = Screen.Chunks(it) },
             onOpenProfile = { screen = Screen.Profile },
+            onOpenNotebook = { screen = Screen.Notebook },
         )
         Screen.Profile -> ProfileScreen(onBack = { screen = Screen.Home })
+        Screen.Notebook -> NotebookScreen(onBack = { screen = Screen.Home })
         is Screen.Questions -> QuestionPickerScreen(
             initialTopicId = s.topicId,
             onBack = { screen = Screen.Home },
@@ -108,6 +113,7 @@ fun AppRoot() {
                 chunks = picked,
                 onBack = { screen = Screen.Build(s.questionId, s.chunkIds) },
                 onDone = { text, _ ->
+                    CardStore(context).addChunks(picked, LocalDate.now(XpStreak.VN))
                     SessionResultStore(context).add(SessionRules.result(q.id, text, picked, games.toList(), LocalDate.now(XpStreak.VN).toString()))
                     screen = Screen.Home
                 },
