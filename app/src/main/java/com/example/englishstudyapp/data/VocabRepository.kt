@@ -11,6 +11,13 @@ import java.time.LocalDate
 object VocabRepository {
     @Volatile private var cache: List<VocabEntry>? = null
 
+    @Volatile private var lessonCache: List<List<VocabEntry>>? = null
+
+    /** ~492 bài học cố định, mỗi bài ~20 từ rải đều chữ cái đầu. */
+    fun lessons(context: Context): List<List<VocabEntry>> = lessonCache ?: synchronized(this) {
+        lessonCache ?: Vocab.lessons(all(context)).also { lessonCache = it }
+    }
+
     fun all(context: Context): List<VocabEntry> = cache ?: synchronized(this) {
         cache ?: context.assets.open("vocab.tsv").bufferedReader().useLines { Vocab.parse(it) }.also { cache = it }
     }

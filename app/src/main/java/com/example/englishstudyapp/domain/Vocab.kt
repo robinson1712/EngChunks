@@ -26,6 +26,34 @@ object Vocab {
         return n.isNotEmpty() && (listOf(entry) + alternatives).any { normalize(it.word) == n }
     }
 
+    const val LESSON_SIZE = 20
+
+    /** Chữ cái đầu (A–Z, có bỏ dấu) của từ; ký tự khác chữ cái gom vào '#'. */
+    fun firstLetter(word: String): Char = normalize(word).firstOrNull()?.uppercaseChar()?.takeIf { it.isLetter() } ?: '#'
+
+    /**
+     * Chia từ vựng thành các bài ~[size] từ (21 từ ở vài bài đầu nếu không chia hết), ổn định giữa các lần chạy nhờ [seed].
+     * Xáo trộn rồi sắp theo chữ cái đầu và chia vòng tròn nên mỗi chữ cái rải đều: số từ cùng chữ cái đầu giữa hai bài chênh nhau tối đa 1.
+     * Thứ tự từ trong bài được xáo lại.
+     */
+    fun lessons(all: List<VocabEntry>, size: Int = LESSON_SIZE, seed: Long = 42): List<List<VocabEntry>> {
+        val count = maxOf(1, all.size / size)
+        val rnd = Random(seed)
+        val buckets = List(count) { ArrayList<VocabEntry>() }
+        all.shuffled(rnd).sortedBy { firstLetter(it.word) }.forEachIndexed { i, e -> buckets[i % count] += e }
+        return buckets.map { it.shuffled(rnd) }
+    }
+
+    /** Chia [words] thành các vòng nối ≤ [size] cặp, không có hai từ trùng nghĩa trong cùng vòng. */
+    fun rounds(words: List<VocabEntry>, size: Int = 5): List<List<VocabEntry>> {
+        val rounds = ArrayList<ArrayList<VocabEntry>>()
+        for (w in words) {
+            val r = rounds.firstOrNull { it.size < size && it.none { o -> o.meaning == w.meaning } }
+            if (r != null) r += w else rounds += arrayListOf(w)
+        }
+        return rounds
+    }
+
     /**
      * Chọn [n] từ cho một phiên: ưu tiên từ đến hạn ôn, rồi từ chưa học (xáo trộn); bỏ từ "Đã thuộc".
      * Nếu [distinctMeanings] thì không chọn hai từ trùng nghĩa (cần cho trò nối).

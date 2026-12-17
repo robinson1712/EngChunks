@@ -53,6 +53,8 @@ Mỗi việc có thể làm riêng (mock dữ liệu/interface khi chưa có ph�
 | 31 | [x] Chuyển HTML thành `assets/vocab.tsv`, Flashcard từ vựng (lật thẻ, nghe TTS, nhớ/chưa nhớ, lịch ôn) | Học được 10 thẻ/phiên |
 | 32 | [x] Trò chơi nối từ với nghĩa cho từ vựng | Nối 5 cặp/vòng |
 | 33 | [x] Trò chơi gõ chữ: thấy nghĩa, gõ từ tiếng Anh | Chấm đúng/sai, có gợi ý |
+| 34 | [x] Chia 9.843 từ thành 492 bài × ~20 từ, chữ cái đầu rải đều | Unit test độ đều theo chữ cái |
+| 35 | [ ] Màn danh sách bài học từ vựng + học từng bài bằng 3 chế độ | Mở bài, học flashcard/nối/gõ theo bài |
 
 ## Quy ước
 
