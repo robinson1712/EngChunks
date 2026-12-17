@@ -19,6 +19,8 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.englishstudyapp.data.Chunk
+import com.example.englishstudyapp.domain.HintState
 import com.example.englishstudyapp.ui.theme.Indigo600
 import com.example.englishstudyapp.ui.theme.Violet500
 
@@ -37,5 +39,17 @@ fun GradientHeader(title: String, subtitle: String, modifier: Modifier = Modifie
         Text(title, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, color = Color.White)
         Spacer(Modifier.height(4.dp))
         Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = Color.White.copy(alpha = 0.85f))
+    }
+}
+
+/** Nút + nội dung gợi ý 3 mức cho [chunk]; [onChange] nhận trạng thái mới khi người học xin thêm gợi ý. */
+@Composable
+fun HintBar(chunk: Chunk, hints: HintState, onChange: (HintState) -> Unit, modifier: Modifier = Modifier) {
+    val level = hints.level(chunk.id)
+    Column(modifier) {
+        if (level > 0) Text("💡 " + HintState.text(chunk, level), color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
+        TextButton(onClick = { onChange(hints.next(chunk.id)) }, enabled = level < HintState.MAX) {
+            Text("Gợi ý ($level/${HintState.MAX})")
+        }
     }
 }
