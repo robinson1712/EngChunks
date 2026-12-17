@@ -1,0 +1,25 @@
+package com.example.englishstudyapp.ui
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Test
+
+class SessionCodecTest {
+    @Test fun roundTrip() {
+        for (s in listOf(Screen.Chunks("w-1"), Screen.Match("w-1", listOf("w1", "w2")), Screen.Speak("h-1", listOf("h1")))) {
+            assertEquals(s, decodeScreen(s.encode()))
+        }
+    }
+
+    @Test fun nonLearningScreensAreNotSaved() {
+        assertNull(Screen.Home.encode())
+        assertNull(Screen.Profile.encode())
+    }
+
+    @Test fun badInputFallsBackToNull() {
+        assertNull(decodeScreen(null))
+        assertNull(decodeScreen("Match|nope|w1"))
+        assertNull(decodeScreen("Match|w-1|"))
+        assertNull(decodeScreen("junk"))
+    }
+}

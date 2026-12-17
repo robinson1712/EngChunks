@@ -19,7 +19,7 @@ Mỗi việc có thể làm riêng (mock dữ liệu/interface khi chưa có ph�
 | 7 | [x] Trò chơi 2: điền từ còn thiếu | Chấm đúng/sai |
 | 8 | [x] Trò chơi 3: ghép mảnh thành câu | Chấm đúng/sai |
 | 9 | [x] Gợi ý 3 mức (nghĩa, chữ cái đầu, câu mẫu) dùng chung cho 3 trò chơi | Ghi nhận mức gợi ý đã dùng |
-| 10 | [ ] Lưu/khôi phục phiên đang dở bằng Room (xoay màn hình, tắt app) | Mở lại đúng câu đang làm |
+| 10 | [x] Lưu/khôi phục phiên đang dở bằng Room (xoay màn hình, tắt app) | Mở lại đúng câu đang làm |
 | 11 | [ ] Màn **Xếp hạng tuần**: top 20 XP + hạng của mình, truy vấn Firestore có index | Hiện dữ liệu gần nhất khi offline |
 | 12 | [ ] Màn **Quản lý bài học** (admin): danh sách chủ đề/câu hỏi, tìm theo tên, lọc Nháp/Đã xuất bản/Ẩn | Chỉ admin vào được |
 | 13 | [ ] Màn **Thêm/sửa bài học**: form câu hỏi, cụm, nghĩa, ví dụ, đáp án, gợi ý; validate tại trường; Nháp ↔ Xuất bản | Bài xuất bản hiện ở người học |

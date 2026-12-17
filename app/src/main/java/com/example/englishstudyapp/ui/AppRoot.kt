@@ -2,6 +2,9 @@ package com.example.englishstudyapp.ui
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.platform.LocalContext
+import com.example.englishstudyapp.data.SessionStore
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -27,10 +30,36 @@ sealed interface Screen {
     data class Speak(val questionId: String, val chunkIds: List<String>) : Screen
 }
 
+/** Dạng chuỗi của màn đang học dở ("Kind|questionId|id,id"); màn khác không lưu. */
+fun Screen.encode(): String? = when (this) {
+    is Screen.Chunks -> "Chunks|$questionId|"
+    is Screen.Match -> "Match|$questionId|${chunkIds.joinToString(",")}"
+    is Screen.FillBlank -> "FillBlank|$questionId|${chunkIds.joinToString(",")}"
+    is Screen.Build -> "Build|$questionId|${chunkIds.joinToString(",")}"
+    is Screen.Speak -> "Speak|$questionId|${chunkIds.joinToString(",")}"
+    else -> null
+}
+
+fun decodeScreen(s: String?): Screen? {
+    val p = s?.split('|') ?: return null
+    if (p.size != 3 || ContentRepository.question(p[1]) == null) return null
+    val ids = p[2].split(',').filter { it.isNotEmpty() }
+    return when (p[0]) {
+        "Chunks" -> Screen.Chunks(p[1])
+        "Match" -> Screen.Match(p[1], ids)
+        "FillBlank" -> Screen.FillBlank(p[1], ids)
+        "Build" -> Screen.Build(p[1], ids)
+        "Speak" -> Screen.Speak(p[1], ids)
+        else -> null
+    }.takeIf { it !is Screen.Match && it !is Screen.FillBlank && it !is Screen.Build && it !is Screen.Speak || ids.isNotEmpty() }
+}
+
 // shortcut: state-based navigation (no back stack, not saved on process death); move to navigation-compose when screens > ~8.
 @Composable
 fun AppRoot() {
-    var screen by remember { mutableStateOf<Screen>(Screen.Home) }
+    val store = SessionStore(LocalContext.current)
+    var screen by remember { mutableStateOf(decodeScreen(store.saved) ?: Screen.Home) }
+    LaunchedEffect(screen) { store.saved = screen.encode() }
     BackHandler(enabled = screen !is Screen.Home) { screen = Screen.Home }
     when (val s = screen) {
         Screen.Home -> HomeScreen(
