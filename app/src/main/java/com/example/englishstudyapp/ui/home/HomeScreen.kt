@@ -47,6 +47,7 @@ fun HomeScreen(
     onOpenProfile: () -> Unit,
     onOpenNotebook: () -> Unit,
     onOpenReview: () -> Unit,
+    onOpenVocab: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val today = remember { LocalDate.now(XpStreak.VN) }
@@ -97,6 +98,12 @@ fun HomeScreen(
                         }
                     }
                 }
+            }
+            Card(
+                shape = RoundedCornerShape(20.dp),
+                modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).clickable(onClick = onOpenVocab),
+            ) {
+                Text("📚  Từ vựng (flashcard, nối từ, gõ chữ)", Modifier.padding(18.dp), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
             }
             Card(
                 shape = RoundedCornerShape(20.dp),

@@ -23,6 +23,8 @@ import com.example.englishstudyapp.ui.games.SentenceBuildGameScreen
 import com.example.englishstudyapp.ui.notebook.NotebookScreen
 import com.example.englishstudyapp.ui.profile.ProfileScreen
 import com.example.englishstudyapp.ui.review.ReviewScreen
+import com.example.englishstudyapp.ui.vocab.VocabFlashcardScreen
+import com.example.englishstudyapp.ui.vocab.VocabHubScreen
 import com.example.englishstudyapp.ui.speaking.SpeakingScreen
 import com.example.englishstudyapp.ui.questions.QuestionPickerScreen
 
@@ -31,6 +33,8 @@ sealed interface Screen {
     data object Profile : Screen
     data object Notebook : Screen
     data object Review : Screen
+    data object Vocab : Screen
+    data object VocabFlash : Screen
     data class Questions(val topicId: String? = null) : Screen
     data class Chunks(val questionId: String) : Screen
     data class Match(val questionId: String, val chunkIds: List<String>) : Screen
@@ -72,7 +76,7 @@ fun AppRoot(startOnReview: Boolean = false) {
     // kết quả 3 trò của lượt hiện tại: nối cụm, điền cụm, ghép câu
     val games = remember { mutableListOf<Boolean>() }
     LaunchedEffect(screen) { store.saved = screen.encode() }
-    BackHandler(enabled = screen !is Screen.Home) { screen = Screen.Home }
+    BackHandler(enabled = screen !is Screen.Home) { screen = if (screen is Screen.VocabFlash) Screen.Vocab else Screen.Home }
     when (val s = screen) {
         Screen.Home -> HomeScreen(
             onOpenTopic = { screen = Screen.Questions(it) },
@@ -80,10 +84,16 @@ fun AppRoot(startOnReview: Boolean = false) {
             onOpenProfile = { screen = Screen.Profile },
             onOpenNotebook = { screen = Screen.Notebook },
             onOpenReview = { screen = Screen.Review },
+            onOpenVocab = { screen = Screen.Vocab },
         )
         Screen.Profile -> ProfileScreen(onBack = { screen = Screen.Home })
         Screen.Notebook -> NotebookScreen(onBack = { screen = Screen.Home })
         Screen.Review -> ReviewScreen(onBack = { screen = Screen.Home })
+        Screen.Vocab -> VocabHubScreen(
+            modes = listOf(Triple("🃏 Flashcard", "Xem từ, lật xem nghĩa, tự chấm nhớ/chưa nhớ") { screen = Screen.VocabFlash }),
+            onBack = { screen = Screen.Home },
+        )
+        Screen.VocabFlash -> VocabFlashcardScreen(onBack = { screen = Screen.Vocab })
         is Screen.Questions -> QuestionPickerScreen(
             initialTopicId = s.topicId,
             onBack = { screen = Screen.Home },

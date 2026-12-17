@@ -46,6 +46,14 @@ Mỗi việc có thể làm riêng (mock dữ liệu/interface khi chưa có ph�
 | 29 | [x] Nhắc ôn hằng ngày bằng WorkManager + quyền thông báo Android 13+, bấm mở thẳng Ôn hôm nay | Thông báo đúng giờ |
 | 30 | [x] Màn **Hồ sơ & cài đặt**: tên, streak, tổng XP, bật/tắt + chọn giờ nhắc (DataStore), đăng xuất | Cài đặt lưu được |
 
+## C. Từ vựng (từ `data/So_tay_tu_vung.html`, 9.843 từ)
+
+| # | Việc | Kết quả nghiệm thu |
+|---|------|--------------------|
+| 31 | [x] Chuyển HTML thành `assets/vocab.tsv`, Flashcard từ vựng (lật thẻ, nghe TTS, nhớ/chưa nhớ, lịch ôn) | Học được 10 thẻ/phiên |
+| 32 | [ ] Trò chơi nối từ với nghĩa cho từ vựng | Nối 5 cặp/vòng |
+| 33 | [ ] Trò chơi gõ chữ: thấy nghĩa, gõ từ tiếng Anh | Chấm đúng/sai, có gợi ý |
+
 ## Quy ước
 
 - Mỗi việc 1 branch `feature/<số>-<tên-ngắn>`, xong thì tự tạo PR và tự merge vào `main` (xem [AGENTS.md](../AGENTS.md)). Không bắt buộc review chéo.
