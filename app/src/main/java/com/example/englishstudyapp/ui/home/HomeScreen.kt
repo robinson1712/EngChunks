@@ -30,7 +30,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.englishstudyapp.data.ContentRepository
+import com.example.englishstudyapp.data.CardStore
 import com.example.englishstudyapp.data.UserStatsRepository
+import com.example.englishstudyapp.domain.Notebook
 import com.example.englishstudyapp.domain.XpStreak
 import com.example.englishstudyapp.ui.components.GradientHeader
 import com.example.englishstudyapp.ui.theme.Amber500
@@ -44,10 +46,13 @@ fun HomeScreen(
     onContinue: (questionId: String) -> Unit,
     onOpenProfile: () -> Unit,
     onOpenNotebook: () -> Unit,
+    onOpenReview: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val today = remember { LocalDate.now(XpStreak.VN) }
+    val context = androidx.compose.ui.platform.LocalContext.current
     val stats = remember { UserStatsRepository.stats(today) }
+    val due = remember { Notebook.due(CardStore(context).all(), today).size }
     val topics = remember { ContentRepository.topics() }
     val streak = XpStreak.displayStreak(stats.streak, stats.lastStudy, today)
     val current = stats.currentQuestionId?.let(ContentRepository::question)
@@ -61,7 +66,7 @@ fun HomeScreen(
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 StatCard("🔥", "$streak ngày", if (XpStreak.atRisk(stats.lastStudy, today)) "Sắp mất chuỗi!" else "Chuỗi học", Rose500, Modifier.weight(1f))
                 StatCard("⭐", "${stats.weeklyXp} XP", "Tuần này", Amber500, Modifier.weight(1f))
-                StatCard("🔁", "${stats.dueCards} cụm", "Cần ôn", Teal500, Modifier.weight(1f))
+                StatCard("🔁", "$due cụm", "Cần ôn", Teal500, Modifier.weight(1f))
             }
             if (current != null) {
                 Card(
@@ -92,6 +97,12 @@ fun HomeScreen(
                         }
                     }
                 }
+            }
+            Card(
+                shape = RoundedCornerShape(20.dp),
+                modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).clickable(onClick = onOpenReview),
+            ) {
+                Text("🔁  Ôn hôm nay ($due thẻ)", Modifier.padding(18.dp), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
             }
             Card(
                 shape = RoundedCornerShape(20.dp),
