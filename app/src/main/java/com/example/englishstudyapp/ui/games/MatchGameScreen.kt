@@ -31,7 +31,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.englishstudyapp.data.Chunk
 import com.example.englishstudyapp.domain.MatchState
+import com.example.englishstudyapp.domain.HintState
 import com.example.englishstudyapp.ui.components.GradientHeader
+import com.example.englishstudyapp.ui.components.HintBar
 import com.example.englishstudyapp.ui.theme.Rose500
 import com.example.englishstudyapp.ui.theme.Teal500
 import kotlinx.coroutines.delay
@@ -43,6 +45,7 @@ fun MatchGameScreen(chunks: List<Chunk>, onBack: () -> Unit, onFinish: (Boolean)
     var state by remember { mutableStateOf(MatchState(chunks.size)) }
     var picked by remember { mutableStateOf<String?>(null) }
     var wrong by remember { mutableStateOf<String?>(null) }
+    var hints by remember { mutableStateOf(HintState()) }
     LaunchedEffect(wrong) { if (wrong != null) { delay(500); wrong = null } }
 
     Column(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
@@ -79,10 +82,12 @@ fun MatchGameScreen(chunks: List<Chunk>, onBack: () -> Unit, onFinish: (Boolean)
                     modifier = Modifier.padding(bottom = 12.dp),
                 )
                 Button(
-                    onClick = { onFinish(state.correctWithoutHint) },
+                    onClick = { onFinish(state.correctWithoutHint && !hints.anyUsed) },
                     shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth(),
                 ) { Text("Tiếp tục", Modifier.padding(vertical = 6.dp), fontWeight = FontWeight.SemiBold) }
             } else {
+                // gợi ý cho cụm đang chọn, nếu chưa chọn thì cho cụm đầu tiên chưa nối
+                chunks.firstOrNull { it.id == picked || (picked == null && it.id !in state.matched) }?.let { HintBar(it, hints, { h -> hints = h }) }
                 Text("Nhầm: ${state.mistakes}", color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }

@@ -28,13 +28,16 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.englishstudyapp.data.Chunk
 import com.example.englishstudyapp.domain.SentenceBuildState
+import com.example.englishstudyapp.domain.HintState
 import com.example.englishstudyapp.ui.components.GradientHeader
+import com.example.englishstudyapp.ui.components.HintBar
 import com.example.englishstudyapp.ui.theme.Teal500
 
 /** Trò 3: ghép mảnh thành câu. [onFinish] nhận true nếu cả lượt không nhầm lần nào. */
 @Composable
 fun SentenceBuildGameScreen(chunks: List<Chunk>, onBack: () -> Unit, onFinish: (Boolean) -> Unit, modifier: Modifier = Modifier) {
     var state by remember { mutableStateOf(SentenceBuildState(chunks)) }
+    var hints by remember { mutableStateOf(HintState()) }
     val words = state.words
 
     Column(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
@@ -65,9 +68,10 @@ fun SentenceBuildGameScreen(chunks: List<Chunk>, onBack: () -> Unit, onFinish: (
             }
         }
         Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(20.dp)) {
+            if (!state.solved) HintBar(state.current, hints, { hints = it })
             if (state.solved) {
                 Button(
-                    onClick = { if (state.last) onFinish(state.correctWithoutHint) else state = state.next() },
+                    onClick = { if (state.last) onFinish(state.correctWithoutHint && !hints.anyUsed) else state = state.next() },
                     shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth(),
                 ) { Text(if (state.last) "Hoàn thành" else "Câu tiếp theo", Modifier.padding(vertical = 6.dp), fontWeight = FontWeight.SemiBold) }
             } else {

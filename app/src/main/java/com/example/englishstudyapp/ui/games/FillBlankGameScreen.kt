@@ -29,7 +29,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.englishstudyapp.data.Chunk
 import com.example.englishstudyapp.domain.FillBlankState
+import com.example.englishstudyapp.domain.HintState
 import com.example.englishstudyapp.ui.components.GradientHeader
+import com.example.englishstudyapp.ui.components.HintBar
 import com.example.englishstudyapp.ui.theme.Rose500
 import com.example.englishstudyapp.ui.theme.Teal500
 import kotlinx.coroutines.delay
@@ -39,6 +41,7 @@ import kotlinx.coroutines.delay
 fun FillBlankGameScreen(chunks: List<Chunk>, onBack: () -> Unit, onFinish: (Boolean) -> Unit, modifier: Modifier = Modifier) {
     var state by remember { mutableStateOf(FillBlankState(chunks)) }
     var wrong by remember { mutableStateOf<String?>(null) }
+    var hints by remember { mutableStateOf(HintState()) }
     LaunchedEffect(wrong) { if (wrong != null) { delay(500); wrong = null } }
     val options = remember(state.index) { chunks.shuffled(java.util.Random(state.index.toLong() + 7)) }
 
@@ -77,10 +80,11 @@ fun FillBlankGameScreen(chunks: List<Chunk>, onBack: () -> Unit, onFinish: (Bool
             if (state.solved) {
                 val last = state.index == chunks.lastIndex
                 Button(
-                    onClick = { if (last) onFinish(state.correctWithoutHint) else state = state.next() },
+                    onClick = { if (last) onFinish(state.correctWithoutHint && !hints.anyUsed) else state = state.next() },
                     shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth(),
                 ) { Text(if (last) "Hoàn thành" else "Câu tiếp theo", Modifier.padding(vertical = 6.dp), fontWeight = FontWeight.SemiBold) }
             } else {
+                HintBar(state.current, hints, { hints = it })
                 Text("Nhầm: ${state.mistakes}", color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
