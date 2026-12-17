@@ -38,7 +38,7 @@ private const val PAIRS = 5
 
 /** Nối từ với nghĩa: 2 vòng × 5 cặp, dùng lại MatchGameScreen của phần cụm. Vòng không nhầm lần nào mới tính là nhớ. */
 @Composable
-fun VocabMatchScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
+fun VocabMatchScreen(lesson: Int?, onBack: () -> Unit, modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val today = remember { LocalDate.now(XpStreak.VN) }
     var rounds by remember { mutableStateOf<List<List<Chunk>>?>(null) }
@@ -46,9 +46,10 @@ fun VocabMatchScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
     var perfect by remember { mutableIntStateOf(0) }
     LaunchedEffect(Unit) {
         rounds = withContext(Dispatchers.IO) {
-            val picked = Vocab.pick(VocabRepository.all(context), VocabProgressStore(context).all(), today, VOCAB_SESSION_SIZE, distinctMeanings = true)
+            val picked = if (lesson != null) Vocab.rounds(VocabRepository.lessons(context)[lesson], PAIRS)
+            else Vocab.pick(VocabRepository.all(context), VocabProgressStore(context).all(), today, VOCAB_SESSION_SIZE, distinctMeanings = true).chunked(PAIRS)
             // hint mức 3 của MatchGameScreen hiện "example", nên đưa phiên âm vào đó
-            picked.map { Chunk(it.id.toString(), "vocab", it.word, it.meaning, it.ipa.ifEmpty { it.word }) }.chunked(PAIRS)
+            picked.map { r -> r.map { Chunk(it.id.toString(), "vocab", it.word, it.meaning, it.ipa.ifEmpty { it.word }) } }
         }
     }
     val r = rounds
