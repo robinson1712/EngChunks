@@ -25,6 +25,7 @@ import com.example.englishstudyapp.ui.profile.ProfileScreen
 import com.example.englishstudyapp.ui.review.ReviewScreen
 import com.example.englishstudyapp.ui.vocab.VocabFlashcardScreen
 import com.example.englishstudyapp.ui.vocab.VocabHubScreen
+import com.example.englishstudyapp.ui.vocab.VocabMatchScreen
 import com.example.englishstudyapp.ui.speaking.SpeakingScreen
 import com.example.englishstudyapp.ui.questions.QuestionPickerScreen
 
@@ -35,6 +36,7 @@ sealed interface Screen {
     data object Review : Screen
     data object Vocab : Screen
     data object VocabFlash : Screen
+    data object VocabMatch : Screen
     data class Questions(val topicId: String? = null) : Screen
     data class Chunks(val questionId: String) : Screen
     data class Match(val questionId: String, val chunkIds: List<String>) : Screen
@@ -76,7 +78,7 @@ fun AppRoot(startOnReview: Boolean = false) {
     // kết quả 3 trò của lượt hiện tại: nối cụm, điền cụm, ghép câu
     val games = remember { mutableListOf<Boolean>() }
     LaunchedEffect(screen) { store.saved = screen.encode() }
-    BackHandler(enabled = screen !is Screen.Home) { screen = if (screen is Screen.VocabFlash) Screen.Vocab else Screen.Home }
+    BackHandler(enabled = screen !is Screen.Home) { screen = if (screen is Screen.VocabFlash || screen is Screen.VocabMatch) Screen.Vocab else Screen.Home }
     when (val s = screen) {
         Screen.Home -> HomeScreen(
             onOpenTopic = { screen = Screen.Questions(it) },
@@ -90,10 +92,14 @@ fun AppRoot(startOnReview: Boolean = false) {
         Screen.Notebook -> NotebookScreen(onBack = { screen = Screen.Home })
         Screen.Review -> ReviewScreen(onBack = { screen = Screen.Home })
         Screen.Vocab -> VocabHubScreen(
-            modes = listOf(Triple("🃏 Flashcard", "Xem từ, lật xem nghĩa, tự chấm nhớ/chưa nhớ") { screen = Screen.VocabFlash }),
+            modes = listOf(
+                Triple("🃏 Flashcard", "Xem từ, lật xem nghĩa, tự chấm nhớ/chưa nhớ") { screen = Screen.VocabFlash },
+                Triple("🔗 Nối từ", "Nối từ tiếng Anh với nghĩa, 5 cặp mỗi vòng") { screen = Screen.VocabMatch },
+            ),
             onBack = { screen = Screen.Home },
         )
         Screen.VocabFlash -> VocabFlashcardScreen(onBack = { screen = Screen.Vocab })
+        Screen.VocabMatch -> VocabMatchScreen(onBack = { screen = Screen.Vocab })
         is Screen.Questions -> QuestionPickerScreen(
             initialTopicId = s.topicId,
             onBack = { screen = Screen.Home },
