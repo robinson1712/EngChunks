@@ -30,6 +30,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import android.Manifest
+import android.content.pm.PackageManager
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import com.example.englishstudyapp.data.ReminderWorker
 import com.example.englishstudyapp.data.SettingsStore
 import com.example.englishstudyapp.data.UserStatsRepository
 import com.example.englishstudyapp.domain.ReminderTime
@@ -45,6 +50,7 @@ fun ProfileScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
     val stats = remember { UserStatsRepository.stats(today) }
     var enabled by remember { mutableStateOf(store.reminderEnabled) }
     var minutes by remember { mutableIntStateOf(store.reminderMinutes) }
+    val notifPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
 
     Column(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         GradientHeader("Hồ sơ & cài đặt", "Quản lý tài khoản và nhắc ôn", onBack = onBack)
@@ -70,14 +76,17 @@ fun ProfileScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                             Text("Nhắc ôn hằng ngày", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                             Text("Thông báo khi có thẻ đến hạn", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
-                        Switch(checked = enabled, onCheckedChange = { enabled = it; store.reminderEnabled = it })
+                        Switch(checked = enabled, onCheckedChange = {
+                            enabled = it; store.reminderEnabled = it; ReminderWorker.schedule(context)
+                            if (it && context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) notifPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+                        })
                     }
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
                         Text("Giờ nhắc", color = if (enabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant)
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                            FilledTonalIconButton(enabled = enabled, onClick = { minutes = ReminderTime.step(minutes, -1); store.reminderMinutes = minutes }) { Text("−") }
+                            FilledTonalIconButton(enabled = enabled, onClick = { minutes = ReminderTime.step(minutes, -1); store.reminderMinutes = minutes; ReminderWorker.schedule(context) }) { Text("−") }
                             Text(ReminderTime.format(minutes), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                            FilledTonalIconButton(enabled = enabled, onClick = { minutes = ReminderTime.step(minutes, +1); store.reminderMinutes = minutes }) { Text("+") }
+                            FilledTonalIconButton(enabled = enabled, onClick = { minutes = ReminderTime.step(minutes, +1); store.reminderMinutes = minutes; ReminderWorker.schedule(context) }) { Text("+") }
                         }
                     }
                 }

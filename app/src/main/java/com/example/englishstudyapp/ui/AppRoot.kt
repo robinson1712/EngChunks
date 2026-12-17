@@ -65,9 +65,9 @@ fun decodeScreen(s: String?): Screen? {
 
 // shortcut: state-based navigation (no back stack, not saved on process death); move to navigation-compose when screens > ~8.
 @Composable
-fun AppRoot() {
+fun AppRoot(startOnReview: Boolean = false) {
     val store = SessionStore(LocalContext.current)
-    var screen by remember { mutableStateOf(decodeScreen(store.saved) ?: Screen.Home) }
+    var screen by remember { mutableStateOf(if (startOnReview) Screen.Review else decodeScreen(store.saved) ?: Screen.Home) }
     val context = LocalContext.current
     // kết quả 3 trò của lượt hiện tại: nối cụm, điền cụm, ghép câu
     val games = remember { mutableListOf<Boolean>() }
