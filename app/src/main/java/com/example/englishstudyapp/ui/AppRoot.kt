@@ -13,6 +13,7 @@ import com.example.englishstudyapp.ui.games.FillBlankGameScreen
 import com.example.englishstudyapp.ui.games.MatchGameScreen
 import com.example.englishstudyapp.ui.games.SentenceBuildGameScreen
 import com.example.englishstudyapp.ui.profile.ProfileScreen
+import com.example.englishstudyapp.ui.speaking.SpeakingScreen
 import com.example.englishstudyapp.ui.questions.QuestionPickerScreen
 
 sealed interface Screen {
@@ -23,6 +24,7 @@ sealed interface Screen {
     data class Match(val questionId: String, val chunkIds: List<String>) : Screen
     data class FillBlank(val questionId: String, val chunkIds: List<String>) : Screen
     data class Build(val questionId: String, val chunkIds: List<String>) : Screen
+    data class Speak(val questionId: String, val chunkIds: List<String>) : Screen
 }
 
 // shortcut: state-based navigation (no back stack, not saved on process death); move to navigation-compose when screens > ~8.
@@ -60,7 +62,16 @@ fun AppRoot() {
         is Screen.Build -> SentenceBuildGameScreen(
             chunks = ContentRepository.chunks(ContentRepository.question(s.questionId)!!).filter { it.id in s.chunkIds },
             onBack = { screen = Screen.FillBlank(s.questionId, s.chunkIds) },
-            onFinish = { /* nối luyện nói (#21) */ screen = Screen.Home },
+            onFinish = { screen = Screen.Speak(s.questionId, s.chunkIds) },
         )
+        is Screen.Speak -> {
+            val q = ContentRepository.question(s.questionId)!!
+            SpeakingScreen(
+                question = q,
+                chunks = ContentRepository.chunks(q).filter { it.id in s.chunkIds },
+                onBack = { screen = Screen.Build(s.questionId, s.chunkIds) },
+                onDone = { screen = Screen.Home },
+            )
+        }
     }
 }
