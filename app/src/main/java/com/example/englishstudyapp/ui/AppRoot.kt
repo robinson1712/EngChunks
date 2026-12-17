@@ -22,6 +22,7 @@ import com.example.englishstudyapp.ui.games.MatchGameScreen
 import com.example.englishstudyapp.ui.games.SentenceBuildGameScreen
 import com.example.englishstudyapp.ui.notebook.NotebookScreen
 import com.example.englishstudyapp.ui.profile.ProfileScreen
+import com.example.englishstudyapp.ui.review.ReviewScreen
 import com.example.englishstudyapp.ui.speaking.SpeakingScreen
 import com.example.englishstudyapp.ui.questions.QuestionPickerScreen
 
@@ -29,6 +30,7 @@ sealed interface Screen {
     data object Home : Screen
     data object Profile : Screen
     data object Notebook : Screen
+    data object Review : Screen
     data class Questions(val topicId: String? = null) : Screen
     data class Chunks(val questionId: String) : Screen
     data class Match(val questionId: String, val chunkIds: List<String>) : Screen
@@ -77,9 +79,11 @@ fun AppRoot() {
             onContinue = { screen = Screen.Chunks(it) },
             onOpenProfile = { screen = Screen.Profile },
             onOpenNotebook = { screen = Screen.Notebook },
+            onOpenReview = { screen = Screen.Review },
         )
         Screen.Profile -> ProfileScreen(onBack = { screen = Screen.Home })
         Screen.Notebook -> NotebookScreen(onBack = { screen = Screen.Home })
+        Screen.Review -> ReviewScreen(onBack = { screen = Screen.Home })
         is Screen.Questions -> QuestionPickerScreen(
             initialTopicId = s.topicId,
             onBack = { screen = Screen.Home },
