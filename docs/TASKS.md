@@ -24,7 +24,7 @@ Mỗi việc có thể làm riêng (mock dữ liệu/interface khi chưa có ph�
 | 12 | [ ] Màn **Quản lý bài học** (admin): danh sách chủ đề/câu hỏi, tìm theo tên, lọc Nháp/Đã xuất bản/Ẩn | Chỉ admin vào được |
 | 13 | [ ] Màn **Thêm/sửa bài học**: form câu hỏi, cụm, nghĩa, ví dụ, đáp án, gợi ý; validate tại trường; Nháp ↔ Xuất bản | Bài xuất bản hiện ở người học |
 | 14 | [ ] Nhận xét chunk bằng Gemini qua Firebase AI Logic (prompt, JSON schema, App Check, timeout 8s, dự phòng chấm cụm trên máy) | Mất mạng vẫn có kết quả chấm máy |
-| 15 | [ ] Thanh báo ngoại tuyến + sync khi có mạng; unit test chấm điểm trò chơi và validate dữ liệu bài học | Test pass |
+| 15 | [x] Thanh báo ngoại tuyến + sync khi có mạng; unit test chấm điểm trò chơi và validate dữ liệu bài học | Test pass |
 
 ## B. Sơn – 15 việc
 
