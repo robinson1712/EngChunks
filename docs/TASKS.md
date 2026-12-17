@@ -36,7 +36,7 @@ Mỗi việc có thể làm riêng (mock dữ liệu/interface khi chưa có ph�
 | 19 | [ ] Phân quyền learner/admin + Firestore Security Rules (XP tuần tăng tối đa 100/lần ghi) | Test bằng Firebase Emulator |
 | 20 | [x] Màn **Trang chủ**: streak, XP tuần, số cụm cần ôn, 3 chủ đề, nút tiếp tục bài | Dữ liệu đúng theo user |
 | 21 | [x] Màn **Luyện nói**: xin quyền micro, ghi âm, nghe lại | Ghi và phát lại được |
-| 22 | [ ] SpeechRecognizer chuyển lời nói thành chữ + chế độ gõ khi không có micro | Ra văn bản 2–4 câu |
+| 22 | [x] SpeechRecognizer chuyển lời nói thành chữ + chế độ gõ khi không có micro | Ra văn bản 2–4 câu |
 | 23 | [x] Khớp cụm đã dùng theo danh sách biến thể (stay/stayed/staying) + kiểm tra độ dài 2–4 câu | Unit test khớp cụm |
 | 24 | [ ] Quy tắc hoàn thành lượt học (≥ ~20 từ và ≥ 1 cụm, hoặc người học tự xác nhận) + lưu `SessionResult` | Chưa đủ thì gợi ý nói lại |
 | 25 | [x] Thuật toán lịch ôn 1→3→7→14 ngày (sai/dùng gợi ý → về 1; 14 ngày → Đã thuộc) | Unit test lịch ôn |

@@ -3,6 +3,11 @@ package com.example.englishstudyapp.ui.speaking
 import android.Manifest
 import android.media.MediaPlayer
 import android.media.MediaRecorder
+import android.content.Intent
+import android.os.Bundle
+import android.speech.RecognitionListener
+import android.speech.RecognizerIntent
+import android.speech.SpeechRecognizer
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -17,6 +22,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -30,18 +36,24 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.englishstudyapp.data.Chunk
 import com.example.englishstudyapp.data.Question
+import com.example.englishstudyapp.domain.ChunkMatcher
 import com.example.englishstudyapp.ui.components.GradientHeader
 import java.io.File
 
 /** Luyện nói: xin quyền micro, ghi âm câu trả lời, nghe lại. */
 @Composable
-fun SpeakingScreen(question: Question, chunks: List<Chunk>, onBack: () -> Unit, onDone: () -> Unit, modifier: Modifier = Modifier) {
+fun SpeakingScreen(question: Question, chunks: List<Chunk>, onBack: () -> Unit, onDone: (transcript: String) -> Unit, modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val file = remember { File(context.cacheDir, "answer.m4a") }
     var recorder by remember { mutableStateOf<MediaRecorder?>(null) }
     var player by remember { mutableStateOf<MediaPlayer?>(null) }
     var hasRecording by remember { mutableStateOf(file.exists()) }
     var message by remember { mutableStateOf<String?>(null) }
+    var transcript by remember { mutableStateOf("") }
+    var listening by remember { mutableStateOf(false) }
+    var wantListen by remember { mutableStateOf(false) }
+    val sttAvailable = remember { SpeechRecognizer.isRecognitionAvailable(context) }
+    val recognizer = remember { if (sttAvailable) SpeechRecognizer.createSpeechRecognizer(context) else null }
 
     fun stopRecording() {
         recorder?.let { runCatching { it.stop() }.onFailure { file.delete(); hasRecording = false }.onSuccess { hasRecording = true }; it.release() }
@@ -69,10 +81,32 @@ fun SpeakingScreen(question: Question, chunks: List<Chunk>, onBack: () -> Unit, 
         }.getOrElse { message = "Không phát lại được bản ghi."; null }
     }
 
-    val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
-        if (ok) startRecording() else message = "Cần cấp quyền micro để ghi âm. Bạn có thể bật trong Cài đặt của máy."
+    fun listen() {
+        val rec = recognizer ?: return
+        rec.setRecognitionListener(object : RecognitionListener {
+            override fun onResults(results: Bundle?) {
+                listening = false
+                results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull()?.let {
+                    transcript = (transcript.trim() + " " + it.replaceFirstChar(Char::uppercase) + ".").trim()
+                }
+            }
+            override fun onError(error: Int) { listening = false; message = "Không nhận dạng được giọng nói, hãy thử lại hoặc gõ câu trả lời." }
+            override fun onReadyForSpeech(params: Bundle?) {}
+            override fun onBeginningOfSpeech() {}
+            override fun onRmsChanged(rmsdB: Float) {}
+            override fun onBufferReceived(buffer: ByteArray?) {}
+            override fun onEndOfSpeech() {}
+            override fun onPartialResults(partialResults: Bundle?) {}
+            override fun onEvent(eventType: Int, params: Bundle?) {}
+        })
+        message = null; listening = true
+        rec.startListening(Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM).putExtra(RecognizerIntent.EXTRA_LANGUAGE, "en-US"))
     }
-    DisposableEffect(Unit) { onDispose { runCatching { recorder?.stop() }; recorder?.release(); player?.release() } }
+
+    val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
+        if (ok) { if (wantListen) listen() else startRecording() } else message = "Cần cấp quyền micro để ghi âm. Bạn có thể bật trong Cài đặt của máy."
+    }
+    DisposableEffect(Unit) { onDispose { runCatching { recorder?.stop() }; recorder?.release(); player?.release(); recognizer?.destroy() } }
 
     Column(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         GradientHeader("Luyện nói", "Trả lời 2–4 câu, cố dùng các cụm đã chọn", onBack = onBack)
@@ -88,17 +122,28 @@ fun SpeakingScreen(question: Question, chunks: List<Chunk>, onBack: () -> Unit, 
                 onClick = {
                     if (recording) stopRecording()
                     else if (context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == android.content.pm.PackageManager.PERMISSION_GRANTED) startRecording()
-                    else permission.launch(Manifest.permission.RECORD_AUDIO)
+                    else { wantListen = false; permission.launch(Manifest.permission.RECORD_AUDIO) }
                 },
                 shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth(),
             ) { Text(if (recording) "⏹ Dừng ghi" else "🎙 Bắt đầu ghi âm", Modifier.padding(vertical = 6.dp)) }
             OutlinedButton(onClick = ::play, enabled = hasRecording && !recording, shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth()) {
                 Text("▶ Nghe lại", Modifier.padding(vertical = 6.dp))
             }
+            if (sttAvailable) OutlinedButton(
+                onClick = {
+                    wantListen = true
+                    if (context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == android.content.pm.PackageManager.PERMISSION_GRANTED) listen()
+                    else permission.launch(Manifest.permission.RECORD_AUDIO)
+                },
+                enabled = !recording && !listening, shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth(),
+            ) { Text(if (listening) "Đang nghe…" else "🗣 Nói để chuyển thành chữ", Modifier.padding(vertical = 6.dp)) }
+            else Text("Máy không hỗ trợ nhận dạng giọng nói, hãy gõ câu trả lời bên dưới.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+            OutlinedTextField(transcript, { transcript = it }, label = { Text("Câu trả lời (2–4 câu)") }, modifier = Modifier.fillMaxWidth(), minLines = 3)
+            Text("${ChunkMatcher.sentenceCount(transcript)} câu", color = if (ChunkMatcher.lengthOk(transcript)) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
             message?.let { Text(it, color = MaterialTheme.colorScheme.error) }
         }
         Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(20.dp)) {
-            Button(onClick = onDone, enabled = hasRecording && recorder == null, shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth()) {
+            Button(onClick = { onDone(transcript) }, enabled = ChunkMatcher.lengthOk(transcript) && recorder == null, shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth()) {
                 Text("Xong", Modifier.padding(vertical = 6.dp), fontWeight = FontWeight.SemiBold)
             }
         }

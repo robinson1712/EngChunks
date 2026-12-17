@@ -70,7 +70,7 @@ fun AppRoot() {
                 question = q,
                 chunks = ContentRepository.chunks(q).filter { it.id in s.chunkIds },
                 onBack = { screen = Screen.Build(s.questionId, s.chunkIds) },
-                onDone = { screen = Screen.Home },
+                onDone = { _ -> screen = Screen.Home },
             )
         }
     }
