@@ -43,6 +43,7 @@ fun HomeScreen(
     onOpenTopic: (topicId: String) -> Unit,
     onContinue: (questionId: String) -> Unit,
     onOpenProfile: () -> Unit,
+    onOpenNotebook: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val today = remember { LocalDate.now(XpStreak.VN) }
@@ -91,6 +92,12 @@ fun HomeScreen(
                         }
                     }
                 }
+            }
+            Card(
+                shape = RoundedCornerShape(20.dp),
+                modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).clickable(onClick = onOpenNotebook),
+            ) {
+                Text("📒  Sổ tay", Modifier.padding(18.dp), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
             }
             Card(
                 shape = RoundedCornerShape(20.dp),
