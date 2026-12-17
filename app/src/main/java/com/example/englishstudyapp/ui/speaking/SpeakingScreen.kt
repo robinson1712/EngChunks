@@ -37,12 +37,13 @@ import androidx.compose.ui.unit.dp
 import com.example.englishstudyapp.data.Chunk
 import com.example.englishstudyapp.data.Question
 import com.example.englishstudyapp.domain.ChunkMatcher
+import com.example.englishstudyapp.domain.SessionRules
 import com.example.englishstudyapp.ui.components.GradientHeader
 import java.io.File
 
 /** Luyện nói: xin quyền micro, ghi âm câu trả lời, nghe lại. */
 @Composable
-fun SpeakingScreen(question: Question, chunks: List<Chunk>, onBack: () -> Unit, onDone: (transcript: String) -> Unit, modifier: Modifier = Modifier) {
+fun SpeakingScreen(question: Question, chunks: List<Chunk>, onBack: () -> Unit, onDone: (transcript: String, selfConfirmed: Boolean) -> Unit, modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val file = remember { File(context.cacheDir, "answer.m4a") }
     var recorder by remember { mutableStateOf<MediaRecorder?>(null) }
@@ -51,6 +52,7 @@ fun SpeakingScreen(question: Question, chunks: List<Chunk>, onBack: () -> Unit, 
     var message by remember { mutableStateOf<String?>(null) }
     var transcript by remember { mutableStateOf("") }
     var listening by remember { mutableStateOf(false) }
+    var needRetry by remember { mutableStateOf(false) }
     var wantListen by remember { mutableStateOf(false) }
     val sttAvailable = remember { SpeechRecognizer.isRecognitionAvailable(context) }
     val recognizer = remember { if (sttAvailable) SpeechRecognizer.createSpeechRecognizer(context) else null }
@@ -140,10 +142,14 @@ fun SpeakingScreen(question: Question, chunks: List<Chunk>, onBack: () -> Unit, 
             else Text("Máy không hỗ trợ nhận dạng giọng nói, hãy gõ câu trả lời bên dưới.", color = MaterialTheme.colorScheme.onSurfaceVariant)
             OutlinedTextField(transcript, { transcript = it }, label = { Text("Câu trả lời (2–4 câu)") }, modifier = Modifier.fillMaxWidth(), minLines = 3)
             Text("${ChunkMatcher.sentenceCount(transcript)} câu", color = if (ChunkMatcher.lengthOk(transcript)) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
+            if (needRetry) {
+                SessionRules.retryHint(transcript, chunks)?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+                OutlinedButton(onClick = { onDone(transcript, true) }, shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth()) { Text("Tôi đã nói đủ, tiếp tục") }
+            }
             message?.let { Text(it, color = MaterialTheme.colorScheme.error) }
         }
         Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(20.dp)) {
-            Button(onClick = { onDone(transcript) }, enabled = ChunkMatcher.lengthOk(transcript) && recorder == null, shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth()) {
+            Button(onClick = { if (SessionRules.isComplete(transcript, chunks, false)) onDone(transcript, false) else needRetry = true }, enabled = ChunkMatcher.lengthOk(transcript) && recorder == null, shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth()) {
                 Text("Xong", Modifier.padding(vertical = 6.dp), fontWeight = FontWeight.SemiBold)
             }
         }

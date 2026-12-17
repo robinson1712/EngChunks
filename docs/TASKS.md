@@ -38,7 +38,7 @@ Mỗi việc có thể làm riêng (mock dữ liệu/interface khi chưa có ph�
 | 21 | [x] Màn **Luyện nói**: xin quyền micro, ghi âm, nghe lại | Ghi và phát lại được |
 | 22 | [x] SpeechRecognizer chuyển lời nói thành chữ + chế độ gõ khi không có micro | Ra văn bản 2–4 câu |
 | 23 | [x] Khớp cụm đã dùng theo danh sách biến thể (stay/stayed/staying) + kiểm tra độ dài 2–4 câu | Unit test khớp cụm |
-| 24 | [ ] Quy tắc hoàn thành lượt học (≥ ~20 từ và ≥ 1 cụm, hoặc người học tự xác nhận) + lưu `SessionResult` | Chưa đủ thì gợi ý nói lại |
+| 24 | [x] Quy tắc hoàn thành lượt học (≥ ~20 từ và ≥ 1 cụm, hoặc người học tự xác nhận) + lưu `SessionResult` | Chưa đủ thì gợi ý nói lại |
 | 25 | [x] Thuật toán lịch ôn 1→3→7→14 ngày (sai/dùng gợi ý → về 1; 14 ngày → Đã thuộc) | Unit test lịch ôn |
 | 26 | [ ] Màn **Sổ tay**: danh sách thẻ, tự thêm/sửa/xóa, tìm kiếm + lọc chủ đề/trạng thái, trạng thái rỗng | CRUD đầy đủ |
 | 27 | [ ] Màn **Ôn hôm nay**: ôn thẻ đến hạn, cập nhật lịch, báo khi không có thẻ | Thẻ đến hạn đúng ngày |

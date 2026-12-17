@@ -4,7 +4,11 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.platform.LocalContext
+import com.example.englishstudyapp.data.SessionResultStore
 import com.example.englishstudyapp.data.SessionStore
+import com.example.englishstudyapp.domain.SessionRules
+import com.example.englishstudyapp.domain.XpStreak
+import java.time.LocalDate
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -59,6 +63,9 @@ fun decodeScreen(s: String?): Screen? {
 fun AppRoot() {
     val store = SessionStore(LocalContext.current)
     var screen by remember { mutableStateOf(decodeScreen(store.saved) ?: Screen.Home) }
+    val context = LocalContext.current
+    // kết quả 3 trò của lượt hiện tại: nối cụm, điền cụm, ghép câu
+    val games = remember { mutableListOf<Boolean>() }
     LaunchedEffect(screen) { store.saved = screen.encode() }
     BackHandler(enabled = screen !is Screen.Home) { screen = Screen.Home }
     when (val s = screen) {
@@ -81,25 +88,29 @@ fun AppRoot() {
         is Screen.Match -> MatchGameScreen(
             chunks = ContentRepository.chunks(ContentRepository.question(s.questionId)!!).filter { it.id in s.chunkIds },
             onBack = { screen = Screen.Chunks(s.questionId) },
-            onFinish = { screen = Screen.FillBlank(s.questionId, s.chunkIds) },
+            onFinish = { games.clear(); games += it; screen = Screen.FillBlank(s.questionId, s.chunkIds) },
         )
         is Screen.FillBlank -> FillBlankGameScreen(
             chunks = ContentRepository.chunks(ContentRepository.question(s.questionId)!!).filter { it.id in s.chunkIds },
             onBack = { screen = Screen.Match(s.questionId, s.chunkIds) },
-            onFinish = { screen = Screen.Build(s.questionId, s.chunkIds) },
+            onFinish = { games += it; screen = Screen.Build(s.questionId, s.chunkIds) },
         )
         is Screen.Build -> SentenceBuildGameScreen(
             chunks = ContentRepository.chunks(ContentRepository.question(s.questionId)!!).filter { it.id in s.chunkIds },
             onBack = { screen = Screen.FillBlank(s.questionId, s.chunkIds) },
-            onFinish = { screen = Screen.Speak(s.questionId, s.chunkIds) },
+            onFinish = { games += it; screen = Screen.Speak(s.questionId, s.chunkIds) },
         )
         is Screen.Speak -> {
             val q = ContentRepository.question(s.questionId)!!
+            val picked = ContentRepository.chunks(q).filter { it.id in s.chunkIds }
             SpeakingScreen(
                 question = q,
-                chunks = ContentRepository.chunks(q).filter { it.id in s.chunkIds },
+                chunks = picked,
                 onBack = { screen = Screen.Build(s.questionId, s.chunkIds) },
-                onDone = { _ -> screen = Screen.Home },
+                onDone = { text, _ ->
+                    SessionResultStore(context).add(SessionRules.result(q.id, text, picked, games.toList(), LocalDate.now(XpStreak.VN).toString()))
+                    screen = Screen.Home
+                },
             )
         }
     }
