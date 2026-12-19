@@ -12,27 +12,43 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 
+// background trong suốt để nền chuyển sắc ở MainActivity hiện qua mọi màn.
 private val DarkColorScheme = darkColorScheme(
-    primary = Indigo400,
+    primary = Blue400,
+    onPrimary = Night,
     secondary = Teal500,
     tertiary = Amber500,
-    background = Night,
-    surface = NightCard,
+    background = Color.Transparent,
     onBackground = Color.White,
+    surface = NightCard,
     onSurface = Color.White,
+    surfaceContainerLow = NightCard,
+    surfaceContainer = NightCard,
+    surfaceContainerHigh = NightCard,
+    surfaceContainerHighest = NightCard,
+    primaryContainer = Color(0xFF263A66),
+    onPrimaryContainer = Color.White,
 )
 
 private val LightColorScheme = lightColorScheme(
-    primary = Indigo600,
+    primary = Blue600,
     secondary = Teal500,
     tertiary = Amber500,
-    background = Mist,
-    surface = Color.White,
+    background = Color.Transparent,
     onBackground = Ink,
+    surface = Color.White,
     onSurface = Ink,
     onSurfaceVariant = InkSoft,
-    primaryContainer = Color(0xFFE0E7FF),
+    surfaceVariant = BlueSoft,
+    surfaceContainerLow = Color.White,
+    surfaceContainer = Color.White,
+    surfaceContainerHigh = Color.White,
+    surfaceContainerHighest = Color.White,
+    primaryContainer = BlueSoft,
     onPrimaryContainer = Ink,
+    secondaryContainer = Color(0xFFC9DAFB),
+    onSecondaryContainer = Ink,
+    outlineVariant = Line,
 )
 
 @Composable
