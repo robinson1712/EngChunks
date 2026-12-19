@@ -55,6 +55,7 @@ Mỗi việc có thể làm riêng (mock dữ liệu/interface khi chưa có ph�
 | 33 | [x] Trò chơi gõ chữ: thấy nghĩa, gõ từ tiếng Anh | Chấm đúng/sai, có gợi ý |
 | 34 | [x] Chia 9.843 từ thành 492 bài × ~20 từ, chữ cái đầu rải đều | Unit test độ đều theo chữ cái |
 | 35 | [x] Màn danh sách bài học từ vựng + học từng bài bằng 3 chế độ | Mở bài, học flashcard/nối/gõ theo bài |
+| 36 | [x] Thiết kế lại giao diện theo thư mục `mãu giao diện` (theme, header, thanh điều hướng, Trang chủ, Từ vựng) | Build được, đúng phong cách mẫu |
 
 ## Quy ước
 

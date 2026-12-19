@@ -1,6 +1,17 @@
 package com.example.englishstudyapp.ui.vocab
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.Color
+import com.example.englishstudyapp.ui.theme.Amber500
+import com.example.englishstudyapp.ui.theme.Blue600
+import com.example.englishstudyapp.ui.theme.Rose500
+import com.example.englishstudyapp.ui.theme.Teal500
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -44,14 +55,37 @@ fun VocabHubScreen(modes: List<Triple<String, String, () -> Unit>>, onBack: () -
     val today = remember { LocalDate.now(XpStreak.VN) }
     val due = progress.values.count { SpacedRepetition.isDue(it, today) }
 
-    Column(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
-        GradientHeader("Từ vựng", if (total == 0) "Đang tải…" else "$total từ · ${progress.size} đã học · ${progress.values.count { it.mastered }} đã thuộc · $due cần ôn", onBack = onBack)
-        Column(Modifier.padding(20.dp).navigationBarsPadding(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(modifier.fillMaxSize()) {
+        GradientHeader("Từ vựng", if (total == 0) "Đang tải…" else "$total từ · ${progress.size} đã học · $due cần ôn", onBack = onBack)
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(20.dp).navigationBarsPadding(), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            LevelChart(progress.values)
             modes.forEach { (title, desc, go) ->
-                Card(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).clickable(enabled = total > 0, onClick = go), shape = RoundedCornerShape(20.dp)) {
+                Card(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).clickable(enabled = total > 0, onClick = go), shape = RoundedCornerShape(24.dp)) {
                     Column(Modifier.padding(18.dp)) {
-                        Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                        Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                         Text(desc, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** Số từ ở mỗi mức ôn (LV1–LV4) và "Nhớ sâu" (đã thuộc). */
+@Composable
+private fun LevelChart(schedules: Collection<SpacedRepetition.Schedule>) {
+    val colors = listOf(Rose500, Color(0xFFF2711C), Amber500, Teal500, Blue600)
+    val counts = SpacedRepetition.INTERVALS.indices.map { lv -> schedules.count { !it.mastered && it.level == lv } } + schedules.count { it.mastered }
+    val max = maxOf(1, counts.max())
+    Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp)) {
+        Column(Modifier.padding(20.dp)) {
+            Text("Thống kê", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
+            Row(Modifier.padding(top = 16.dp).height(140.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.Bottom) {
+                counts.forEachIndexed { i, n ->
+                    Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text("$n", color = colors[i], fontWeight = FontWeight.Bold)
+                        Box(Modifier.fillMaxWidth().height((6 + 84 * n / max).dp).clip(RoundedCornerShape(6.dp)).background(colors[i]))
+                        Text(if (i == counts.lastIndex) "Nhớ sâu" else "LV${i + 1}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
                     }
                 }
             }

@@ -1,6 +1,24 @@
 package com.example.englishstudyapp.ui
 
 import androidx.activity.compose.BackHandler
+import com.example.englishstudyapp.R
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.Text
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.platform.LocalContext
@@ -95,6 +113,17 @@ fun AppRoot(startOnReview: Boolean = false) {
     val games = remember { mutableListOf<Boolean>() }
     LaunchedEffect(screen) { store.saved = screen.encode() }
     BackHandler(enabled = screen !is Screen.Home) { screen = backTarget(screen) }
+    val tabs = listOf(
+        Tab(Screen.Home, "Trang chủ", R.drawable.ic_home),
+        Tab(Screen.Vocab, "Từ vựng", R.drawable.ic_book),
+        Tab(Screen.Review, "Ôn tập", R.drawable.ic_review),
+        Tab(Screen.Notebook, "Sổ tay", R.drawable.ic_bookmark),
+        Tab(Screen.Profile, "Hồ sơ", R.drawable.ic_person),
+    )
+    val showBar = tabs.any { it.screen == screen }
+    Column(Modifier.fillMaxSize()) {
+    // Thanh điều hướng đã chừa vùng hệ thống nên màn bên trong không chừa lần nữa.
+    Box(Modifier.weight(1f).then(if (showBar) Modifier.consumeWindowInsets(WindowInsets.navigationBars) else Modifier)) {
     when (val s = screen) {
         Screen.Home -> HomeScreen(
             onOpenTopic = { screen = Screen.Questions(it) },
@@ -165,4 +194,23 @@ fun AppRoot(startOnReview: Boolean = false) {
             )
         }
     }
+    }
+    if (showBar) NavigationBar(Modifier.clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))) {
+        tabs.forEach { t ->
+            NavigationBarItem(
+                selected = t.screen == screen,
+                onClick = { screen = t.screen },
+                icon = { Icon(painterResource(t.icon), contentDescription = null) },
+                label = { Text(t.label, maxLines = 1) },
+                colors = NavigationBarItemDefaults.colors(
+                    selectedIconColor = MaterialTheme.colorScheme.primary,
+                    selectedTextColor = MaterialTheme.colorScheme.primary,
+                    indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+                ),
+            )
+        }
+    }
+    }
 }
+
+private class Tab(val screen: Screen, val label: String, val icon: Int)
