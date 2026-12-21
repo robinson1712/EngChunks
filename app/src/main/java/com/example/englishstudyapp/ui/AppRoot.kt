@@ -25,6 +25,8 @@ import androidx.compose.ui.platform.LocalContext
 import com.example.englishstudyapp.data.CardStore
 import com.example.englishstudyapp.data.SessionResultStore
 import com.example.englishstudyapp.data.SessionStore
+import com.example.englishstudyapp.data.SettingsStore
+import com.example.englishstudyapp.ui.onboarding.OnboardingScreen
 import com.example.englishstudyapp.data.TalkRepository
 import com.example.englishstudyapp.ui.talk.TalkLessonScreen
 import com.example.englishstudyapp.ui.talk.TalkScreen
@@ -53,6 +55,7 @@ import com.example.englishstudyapp.ui.speaking.SpeakingScreen
 import com.example.englishstudyapp.ui.journey.JourneyScreen
 
 sealed interface Screen {
+    data object Onboarding : Screen
     data object Ielts : Screen
     data object Profile : Screen
     data object Talk : Screen
@@ -108,8 +111,16 @@ private fun backTarget(s: Screen): Screen = when (s) {
 @Composable
 fun AppRoot(startOnReview: Boolean = false) {
     val store = SessionStore(LocalContext.current)
-    var screen by remember { mutableStateOf(if (startOnReview) Screen.Review else decodeScreen(store.saved) ?: Screen.Ielts) }
     val context = LocalContext.current
+    var screen by remember {
+        mutableStateOf(
+            when {
+                startOnReview -> Screen.Review
+                SettingsStore(context).level == null -> Screen.Onboarding
+                else -> decodeScreen(store.saved) ?: Screen.Ielts
+            },
+        )
+    }
     // kết quả luyện cụm của lượt hiện tại: mỗi cụm đúng ngay hay phải làm lại
     val drill = remember { mutableListOf<Boolean>() }
     LaunchedEffect(screen) {
@@ -117,7 +128,7 @@ fun AppRoot(startOnReview: Boolean = false) {
         store.saved = encoded
         encoded?.let { store.unfinished = it.split('|')[1] }
     }
-    BackHandler(enabled = screen !is Screen.Ielts) { screen = backTarget(screen) }
+    BackHandler(enabled = screen !is Screen.Ielts && screen !is Screen.Onboarding) { screen = backTarget(screen) }
     val tabs = listOf(
         Tab(Screen.Ielts, "IELTS", R.drawable.ic_ielts),
         Tab(Screen.Talk, "Giao tiếp", R.drawable.ic_talk),
@@ -130,6 +141,7 @@ fun AppRoot(startOnReview: Boolean = false) {
     // Thanh điều hướng đã chừa vùng hệ thống nên màn bên trong không chừa lần nữa.
     Box(Modifier.weight(1f).then(if (showBar) Modifier.consumeWindowInsets(WindowInsets.navigationBars) else Modifier)) {
     when (val s = screen) {
+        Screen.Onboarding -> OnboardingScreen(onDone = { screen = Screen.Ielts })
         Screen.Ielts -> JourneyScreen(
             onContinue = { screen = Screen.Chunks(it) },
             onSpeakNow = { screen = Screen.Speak(it, emptyList()) },

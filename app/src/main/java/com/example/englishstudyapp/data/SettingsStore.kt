@@ -2,6 +2,7 @@ package com.example.englishstudyapp.data
 
 import android.content.Context
 import com.example.englishstudyapp.domain.ReminderTime
+import com.example.englishstudyapp.domain.SpeakingLevel
 
 // shortcut: SharedPreferences thay cho DataStore (đủ cho vài giá trị); đổi khi cần Flow hoặc nhiều cài đặt.
 class SettingsStore(context: Context) {
@@ -14,6 +15,11 @@ class SettingsStore(context: Context) {
     var reminderMinutes: Int
         get() = prefs.getInt("reminder_minutes", ReminderTime.DEFAULT)
         set(v) = prefs.edit().putInt("reminder_minutes", v).apply()
+
+    /** null khi chưa qua màn chào. */
+    var level: SpeakingLevel?
+        get() = SpeakingLevel.entries.find { it.name == prefs.getString("level", null) }
+        set(v) = prefs.edit().putString("level", v?.name).apply()
 
     /** Số ngày muốn học mỗi tuần. */
     var weeklyGoal: Int
