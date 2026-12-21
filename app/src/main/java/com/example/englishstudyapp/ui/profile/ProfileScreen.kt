@@ -1,5 +1,6 @@
 package com.example.englishstudyapp.ui.profile
 
+import com.example.englishstudyapp.data.AiCoach
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -67,6 +68,7 @@ fun ProfileScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
     var goal by remember { mutableIntStateOf(store.weeklyGoal) }
     var level by remember { mutableStateOf(store.level) }
     var confirmReset by remember { mutableStateOf(false) }
+    var ai by remember { mutableStateOf(store.aiConsent) }
     val name = UserStatsRepository.DISPLAY_NAME
     var enabled by remember { mutableStateOf(store.reminderEnabled) }
     var minutes by remember { mutableIntStateOf(store.reminderMinutes) }
@@ -126,6 +128,15 @@ fun ProfileScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                             FilledTonalIconButton(enabled = enabled, onClick = { minutes = ReminderTime.step(minutes, +1); store.reminderMinutes = minutes; ReminderWorker.schedule(context) }) { Text("+") }
                         }
                     }
+                }
+            }
+            if (AiCoach.available(context)) Card(shape = RoundedCornerShape(24.dp), modifier = Modifier.fillMaxWidth()) {
+                Row(Modifier.padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("Nhận xét bằng AI", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                        Text("Cho phép gửi chữ của câu trả lời tới Google Gemini", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    Switch(checked = ai, onCheckedChange = { ai = it; store.aiConsent = it })
                 }
             }
             Text("Trình độ nói", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
