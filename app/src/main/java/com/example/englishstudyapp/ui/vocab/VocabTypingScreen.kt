@@ -38,8 +38,8 @@ import com.example.englishstudyapp.domain.VocabEntry
 import com.example.englishstudyapp.domain.XpStreak
 import com.example.englishstudyapp.ui.components.GradientHeader
 import com.example.englishstudyapp.ui.components.HintBar
-import com.example.englishstudyapp.ui.theme.Rose500
-import com.example.englishstudyapp.ui.theme.Teal500
+import com.example.englishstudyapp.ui.theme.Warning
+import com.example.englishstudyapp.ui.theme.Success
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.time.LocalDate
@@ -102,9 +102,9 @@ fun VocabTypingScreen(lesson: Int?, onBack: () -> Unit, modifier: Modifier = Mod
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done), keyboardActions = KeyboardActions(onDone = { check() }),
                 )
                 when {
-                    solved -> Text("✅ Chính xác: ${e.word}", color = Teal500, fontWeight = FontWeight.Bold)
-                    gaveUp -> Text("Đáp án: ${e.word}", color = Rose500, fontWeight = FontWeight.Bold)
-                    mistakes > 0 -> Text("Chưa đúng, thử lại (nhầm $mistakes lần)", color = Rose500)
+                    solved -> Text("✅ Chính xác: ${e.word}", color = Success, fontWeight = FontWeight.Bold)
+                    gaveUp -> Text("Đáp án: ${e.word}", color = Warning, fontWeight = FontWeight.Bold)
+                    mistakes > 0 -> Text("Chưa đúng, thử lại (nhầm $mistakes lần)", color = Warning)
                 }
                 if (!solved && !gaveUp) HintBar(Chunk(e.id.toString(), "vocab", e.word, e.meaning, e.ipa.ifEmpty { e.word }), hints, { hints = it })
             } else if (done) {

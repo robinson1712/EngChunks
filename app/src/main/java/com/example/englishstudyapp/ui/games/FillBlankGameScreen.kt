@@ -32,8 +32,8 @@ import com.example.englishstudyapp.domain.FillBlankState
 import com.example.englishstudyapp.domain.HintState
 import com.example.englishstudyapp.ui.components.GradientHeader
 import com.example.englishstudyapp.ui.components.HintBar
-import com.example.englishstudyapp.ui.theme.Rose500
-import com.example.englishstudyapp.ui.theme.Teal500
+import com.example.englishstudyapp.ui.theme.Warning
+import com.example.englishstudyapp.ui.theme.Success
 import kotlinx.coroutines.delay
 
 /** Trò 2: điền cụm còn thiếu vào câu ví dụ. [onFinish] nhận true nếu cả lượt không nhầm lần nào. */
@@ -57,7 +57,7 @@ fun FillBlankGameScreen(chunks: List<Chunk>, onBack: () -> Unit, onFinish: (Bool
                     Text(
                         if (state.solved) state.current.example else state.sentence,
                         style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold,
-                        color = if (state.solved) Teal500 else MaterialTheme.colorScheme.onSurface,
+                        color = if (state.solved) Success else MaterialTheme.colorScheme.onSurface,
                     )
                     Text(state.current.meaning, Modifier.padding(top = 8.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
@@ -66,7 +66,7 @@ fun FillBlankGameScreen(chunks: List<Chunk>, onBack: () -> Unit, onFinish: (Bool
                 val isRight = state.solved && o.id == state.current.id
                 Card(
                     shape = RoundedCornerShape(16.dp),
-                    border = BorderStroke(2.dp, when { isRight -> Teal500; wrong == o.id -> Rose500; else -> MaterialTheme.colorScheme.outlineVariant }),
+                    border = BorderStroke(2.dp, when { isRight -> Success; wrong == o.id -> Warning; else -> MaterialTheme.colorScheme.outlineVariant }),
                     modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).clickable(enabled = !state.solved) {
                         if (o.id != state.current.id) wrong = o.id
                         state = state.pick(o.id)

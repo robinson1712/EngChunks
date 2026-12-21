@@ -31,7 +31,7 @@ import com.example.englishstudyapp.domain.SentenceBuildState
 import com.example.englishstudyapp.domain.HintState
 import com.example.englishstudyapp.ui.components.GradientHeader
 import com.example.englishstudyapp.ui.components.HintBar
-import com.example.englishstudyapp.ui.theme.Teal500
+import com.example.englishstudyapp.ui.theme.Success
 
 /** Trò 3: ghép mảnh thành câu. [onFinish] nhận true nếu cả lượt không nhầm lần nào. */
 @Composable
@@ -52,7 +52,7 @@ fun SentenceBuildGameScreen(chunks: List<Chunk>, onBack: () -> Unit, onFinish: (
                     Text(
                         state.placed.joinToString(" ") { words[it] }.ifEmpty { "…" },
                         style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold,
-                        color = if (state.solved) Teal500 else MaterialTheme.colorScheme.onSurface,
+                        color = if (state.solved) Success else MaterialTheme.colorScheme.onSurface,
                     )
                     Text(state.current.meaning, Modifier.padding(top = 8.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }

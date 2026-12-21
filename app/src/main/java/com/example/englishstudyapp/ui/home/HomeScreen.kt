@@ -41,9 +41,9 @@ import com.example.englishstudyapp.data.CardStore
 import com.example.englishstudyapp.data.UserStatsRepository
 import com.example.englishstudyapp.domain.Notebook
 import com.example.englishstudyapp.domain.XpStreak
-import com.example.englishstudyapp.ui.theme.Amber500
-import com.example.englishstudyapp.ui.theme.Rose500
-import com.example.englishstudyapp.ui.theme.Teal500
+import com.example.englishstudyapp.ui.theme.Aqua
+import com.example.englishstudyapp.ui.theme.Warning
+import com.example.englishstudyapp.ui.theme.Success
 import java.time.LocalDate
 
 @Composable
@@ -80,9 +80,9 @@ fun HomeScreen(
             ) { Text(stats.displayName.first().uppercase(), color = MaterialTheme.colorScheme.onPrimary, fontWeight = FontWeight.Bold) }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            StatCard("🔥", "$streak ngày", if (XpStreak.atRisk(stats.lastStudy, today)) "Sắp mất chuỗi!" else "Chuỗi học", Rose500, Modifier.weight(1f))
-            StatCard("⭐", "${stats.weeklyXp} XP", "Tuần này", Amber500, Modifier.weight(1f))
-            StatCard("🔁", "$due cụm", "Cần ôn", Teal500, Modifier.weight(1f))
+            StatCard("🔥", "$streak ngày", if (XpStreak.atRisk(stats.lastStudy, today)) "Sắp mất chuỗi!" else "Chuỗi học", Warning, Modifier.weight(1f))
+            StatCard("⭐", "${stats.weeklyXp} XP", "Tuần này", Aqua, Modifier.weight(1f))
+            StatCard("🔁", "$due cụm", "Cần ôn", Success, Modifier.weight(1f))
         }
         Text("Hôm nay bạn muốn học gì?", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
         Row(Modifier.height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(14.dp)) {

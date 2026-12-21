@@ -57,6 +57,12 @@ Mỗi việc có thể làm riêng (mock dữ liệu/interface khi chưa có ph�
 | 35 | [x] Màn danh sách bài học từ vựng + học từng bài bằng 3 chế độ | Mở bài, học flashcard/nối/gõ theo bài |
 | 36 | [x] Thiết kế lại giao diện theo thư mục `mãu giao diện` (theme, header, thanh điều hướng, Trang chủ, Từ vựng) | Build được, đúng phong cách mẫu |
 
+## D. Giao diện mới và luyện nói
+
+| # | Việc | Phụ trách | Kết quả nghiệm thu |
+|---|------|-----------|--------------------|
+| 37 | [x] Bảng màu xanh mới, font Baloo 2 + Nunito, chỉ giao diện sáng | Sơn | Build được, máy bật chế độ tối vẫn sáng |
+
 ## Quy ước
 
 - Mỗi việc 1 branch `feature/<số>-<tên-ngắn>`, xong thì tự tạo PR và tự merge vào `main` (xem [AGENTS.md](../AGENTS.md)). Không bắt buộc review chéo.
