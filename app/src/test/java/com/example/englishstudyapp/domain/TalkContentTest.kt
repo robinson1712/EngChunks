@@ -28,4 +28,10 @@ class TalkContentTest {
     @Test fun everyLessonMakesADrill() {
         TalkRepository.lessons.forEach { assertTrue(it.id, Drill.build(it.chunks, TalkRepository.pool(it)).last() is Exercise.Write) }
     }
+
+    @Test fun notebookGroupsAllTalkTopics() {
+        val today = java.time.LocalDate.of(2026, 12, 21)
+        val cards = listOf(TalkRepository.topics.first().chunks.first(), ContentRepository.allChunks().first()).map { Notebook.fromChunk(it, today) }
+        assertEquals(listOf(cards.first()), Notebook.filter(cards, "", Notebook.TALK, null))
+    }
 }

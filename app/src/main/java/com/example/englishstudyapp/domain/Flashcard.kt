@@ -21,12 +21,15 @@ object Notebook {
 
     fun due(cards: List<Flashcard>, today: LocalDate) = cards.filter { SpacedRepetition.isDue(it.schedule, today) }
 
+    /** Mã lọc gộp mọi chủ đề giao tiếp. */
+    const val TALK = "talk"
+
     /** Tìm theo cụm/nghĩa (không phân biệt hoa thường) và lọc chủ đề/trạng thái; null = không lọc. */
     fun filter(cards: List<Flashcard>, query: String, topicId: String?, status: CardStatus?): List<Flashcard> {
         val q = query.trim().lowercase()
         return cards.filter {
             (q.isEmpty() || q in it.text.lowercase() || q in it.meaning.lowercase()) &&
-                (topicId == null || it.topicId == topicId) && (status == null || status(it) == status)
+                (topicId == null || it.topicId == topicId || topicId == TALK && it.topicId.startsWith("$TALK-")) && (status == null || status(it) == status)
         }
     }
 }
