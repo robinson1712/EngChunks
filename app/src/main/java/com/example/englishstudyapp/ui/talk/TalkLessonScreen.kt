@@ -1,5 +1,10 @@
 package com.example.englishstudyapp.ui.talk
 
+import androidx.compose.ui.Alignment
+import androidx.compose.foundation.layout.Box
+import com.example.englishstudyapp.ui.common.GiotMood
+import com.example.englishstudyapp.ui.common.GiotMascot
+import com.example.englishstudyapp.ui.common.Confetti
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -61,9 +66,11 @@ fun TalkLessonScreen(lesson: TalkLesson, onBack: () -> Unit, onReview: () -> Uni
         return
     }
 
-    Column(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+    Box(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+    Column(Modifier.fillMaxSize()) {
         GradientHeader("Xong bài “${lesson.title}”!", "+$xp XP · ${lesson.chunks.size} cụm đã vào sổ tay")
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            GiotMascot(Modifier.align(Alignment.CenterHorizontally), GiotMood.HAPPY, 88.dp)
             lesson.chunks.forEach {
                 Card(Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(16.dp)) {
@@ -79,5 +86,7 @@ fun TalkLessonScreen(lesson: TalkLesson, onBack: () -> Unit, onReview: () -> Uni
             Button(onBack, Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text("Về dòng sông") }
             TextButton(onReview, Modifier.fillMaxWidth()) { Text("Ôn tập các cụm") }
         }
+    }
+    Confetti(Modifier.matchParentSize())
     }
 }

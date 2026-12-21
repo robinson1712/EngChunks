@@ -1,5 +1,10 @@
 package com.example.englishstudyapp.ui.result
 
+import androidx.compose.ui.Alignment
+import androidx.compose.foundation.layout.Box
+import com.example.englishstudyapp.ui.common.GiotMood
+import com.example.englishstudyapp.ui.common.GiotMascot
+import com.example.englishstudyapp.ui.common.Confetti
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -45,12 +50,14 @@ fun ResultScreen(
     var strong by rememberSaveable { mutableStateOf(SettingsStore(context).level?.strongSample == true) }
     val sample = if (strong) question.sampleStrong else question.sampleSimple
 
-    Column(modifier.fillMaxSize()) {
+    Box(modifier.fillMaxSize()) {
+    Column(Modifier.fillMaxSize()) {
         GradientHeader("Đã lưu lượt nói", "+${result.xp} XP · ${result.usedChunkIds.size} cụm đã dùng")
         Column(
             Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            GiotMascot(Modifier.align(Alignment.CenterHorizontally), GiotMood.HAPPY, 88.dp)
             Section("Cụm của lượt này") {
                 chunks.forEach {
                     val used = it.id in result.usedChunkIds
@@ -73,6 +80,8 @@ fun ResultScreen(
             OutlinedButton(onRetry, Modifier.weight(1f)) { Text("Nói lại") }
             Button(onDone, Modifier.weight(1f)) { Text("Xong") }
         }
+    }
+    Confetti(Modifier.matchParentSize())
     }
 }
 
