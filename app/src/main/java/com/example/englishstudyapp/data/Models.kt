@@ -14,4 +14,7 @@ data class Chunk(
     val meaning: String,
     val example: String,
     val variants: List<String> = emptyList(),
+    /** Một từ trong câu ví dụ để khoét ra, cùng các từ hay bị dùng nhầm. */
+    val blankWord: String = "",
+    val blankWrong: List<String> = emptyList(),
 )

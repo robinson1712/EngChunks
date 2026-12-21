@@ -9,7 +9,7 @@ object LessonValidator {
         if (c.text.isBlank()) add("Thiếu cụm từ")
         if (c.meaning.isBlank()) add("Thiếu nghĩa")
         if (c.example.isBlank()) add("Thiếu câu ví dụ")
-        else if (c.text.isNotBlank() && FillBlankState.blank(c) == c.example) add("Câu ví dụ không chứa cụm '${c.text}'")
+        else if (c.text.isNotBlank() && ChunkMatcher.blank(c) == c.example) add("Câu ví dụ không chứa cụm '${c.text}'")
     }
 
     fun question(q: Question, known: Map<String, Chunk>): List<String> = buildList {

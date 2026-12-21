@@ -69,6 +69,7 @@ Mỗi việc có thể làm riêng (mock dữ liệu/interface khi chưa có ph�
 | 42 | [x] Màn kết quả sau khi nói: XP, cụm đã dùng, bài vừa nói, bài mẫu nghe được | Tú | Xong về bản đồ, Nói lại mở lại màn luyện nói |
 | 43 | [x] Gợi ý 3 nấc trong lúc nói: ý tưởng, cụm từ, khung câu | Sơn | Mở dần từng nấc, cụm đã nói thì ẩn |
 | 44 | [x] Lối Nói ngay: trả lời luôn theo ý mình, không qua trò chơi | Tú | Đủ 20 từ là xong, cụm tự dùng được tính và lưu vào sổ tay |
+| 45 | [x] Logic luyện cụm: nhận ra, phân biệt, điền, ghép câu, tự đặt câu; câu sai quay lại một lần | Sơn | Test mọi cụm tạo được lượt luyện hợp lệ |
 
 ## Quy ước
 

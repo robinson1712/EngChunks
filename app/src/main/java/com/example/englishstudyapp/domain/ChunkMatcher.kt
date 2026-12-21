@@ -31,4 +31,16 @@ object ChunkMatcher {
         val padded = " ${normalize(transcript)} "
         return chunks.filter { c -> variantsOf(c).any { padded.contains(" $it ") } }
     }
+
+    /** Câu ví dụ với cụm được thay bằng ____ (khớp theo biến thể, không phân biệt hoa thường). */
+    fun blank(c: Chunk): String {
+        val forms = ChunkMatcher.variantsOf(c).sortedByDescending { it.length }
+        for (f in forms) {
+            // Dạng đã chuẩn hoá mất dấu gạch nối, nên khoảng trắng khớp cả "close-knit".
+            val words = f.split(' ').joinToString("[ -]") { Regex.escape(it) }
+            val r = Regex("\\b$words\\b", RegexOption.IGNORE_CASE)
+            if (r.containsMatchIn(c.example)) return r.replaceFirst(c.example, "____")
+        }
+        return c.example
+    }
 }

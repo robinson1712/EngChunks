@@ -12,11 +12,11 @@ class FillBlankGameTest {
     private val role = Chunk("b", "t", "play an important role", "m", "Teachers play an important role.")
 
     @Test fun blanksTheChunkInTheExample() {
-        assertEquals("I use a timer to ____.", FillBlankState.blank(stay))
+        assertEquals("I use a timer to ____.", ChunkMatcher.blank(stay))
     }
 
     @Test fun everySeedExampleContainsItsChunk() {
-        ContentRepository.allChunks().forEach { assertTrue(it.id, FillBlankState.blank(it).contains("____")) }
+        ContentRepository.allChunks().forEach { assertTrue(it.id, ChunkMatcher.blank(it).contains("____")) }
     }
 
     @Test fun wrongPickCountsMistakeCorrectPickSolvesAndNextAdvances() {

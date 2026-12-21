@@ -21,6 +21,7 @@ object ContentRepository {
                     chunkId(u.getString("id"), p.getString("phrase")), u.getString("id"),
                     p.getString("phrase"), p.getString("meaning"), p.getString("example"),
                     listOfNotNull(p.optString("ing").ifEmpty { null }) + p.optJSONArray("forms").strings(),
+                    p.optJSONObject("blank")?.optString("word").orEmpty(), p.optJSONObject("blank")?.optJSONArray("wrong").strings(),
                 )
             }
         }
