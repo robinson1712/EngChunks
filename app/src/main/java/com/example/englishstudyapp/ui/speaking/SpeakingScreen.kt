@@ -1,5 +1,12 @@
 package com.example.englishstudyapp.ui.speaking
 
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import com.example.englishstudyapp.domain.SpeakingHints
 import android.Manifest
 import android.media.MediaPlayer
 import android.media.MediaRecorder
@@ -54,6 +61,7 @@ fun SpeakingScreen(question: Question, chunks: List<Chunk>, onBack: () -> Unit, 
     var listening by remember { mutableStateOf(false) }
     var needRetry by remember { mutableStateOf(false) }
     var wantListen by remember { mutableStateOf(false) }
+    var hint by rememberSaveable { mutableIntStateOf(0) }
     val sttAvailable = remember { SpeechRecognizer.isRecognitionAvailable(context) }
     val recognizer = remember { if (sttAvailable) SpeechRecognizer.createSpeechRecognizer(context) else null }
 
@@ -112,11 +120,21 @@ fun SpeakingScreen(question: Question, chunks: List<Chunk>, onBack: () -> Unit, 
 
     Column(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         GradientHeader("Luyện nói", "Trả lời 2–4 câu, cố dùng các cụm đã chọn", onBack = onBack)
-        Column(Modifier.weight(1f).padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp)) {
                 Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(question.text, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
                     Text("Cụm gợi ý: " + chunks.joinToString(", ") { it.text }, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                TextButton(onClick = { hint = minOf(hint + 1, SpeakingHints.FRAMES) }, enabled = hint < SpeakingHints.FRAMES) { Text("Gợi ý ($hint/${SpeakingHints.FRAMES})") }
+                TextButton(onClick = { hint = SpeakingHints.PHRASES }) { Text("Cụm từ") }
+                if (hint > 0) TextButton(onClick = { hint = 0 }) { Text("Ẩn") }
+            }
+            if (hint > 0) Card(Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    SpeakingHints.lines(question, chunks, transcript, hint).forEach { Text(it, style = MaterialTheme.typography.bodyLarge) }
                 }
             }
             val recording = recorder != null

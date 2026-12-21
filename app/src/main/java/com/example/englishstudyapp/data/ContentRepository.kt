@@ -38,6 +38,8 @@ object ContentRepository {
                     (focus + bank).distinct().map { chunkId(topic, it) },
                     l.getString("questionVi"), l.getInt("part"),
                     l.getJSONObject("sample").getString("simple"), l.getJSONObject("sample").getString("strong"),
+                    l.getJSONObject("guide").getJSONArray("ideas").strings(),
+                    l.getJSONObject("guide").getString("reason"), l.getJSONObject("guide").getString("example"),
                 )
             }
         }
