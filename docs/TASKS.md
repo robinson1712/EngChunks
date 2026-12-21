@@ -66,6 +66,7 @@ Mỗi việc có thể làm riêng (mock dữ liệu/interface khi chưa có ph�
 | 39 | [x] Nội dung bài học IELTS đầy đủ: 6 chủ đề × 4 câu hỏi (Part 1–3), kho cụm theo chủ đề | Sơn | Học được khi không có mạng, test dữ liệu pass |
 | 40 | [x] Bản đồ hành trình leo núi ở tab IELTS: 6 chặng, 24 trạm, gợi ý trạm tiếp theo | Tú | Chạm trạm mở câu hỏi, trạm đã học có dấu ✓ |
 | 41 | [x] Chuỗi ngày, XP và bài đang học dở tính từ tiến độ thật trên máy | Sơn | Ôn thẻ, ôn từ và luyện nói đều được tính |
+| 42 | [x] Màn kết quả sau khi nói: XP, cụm đã dùng, bài vừa nói, bài mẫu nghe được | Tú | Xong về bản đồ, Nói lại mở lại màn luyện nói |
 
 ## Quy ước
 

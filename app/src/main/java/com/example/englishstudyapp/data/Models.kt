@@ -2,7 +2,7 @@ package com.example.englishstudyapp.data
 
 data class Topic(val id: String, val name: String, val emoji: String, val order: Int)
 
-data class Question(val id: String, val topicId: String, val text: String, val chunkIds: List<String>, val textVi: String = "", val part: Int = 1)
+data class Question(val id: String, val topicId: String, val text: String, val chunkIds: List<String>, val textVi: String = "", val part: Int = 1, val sampleSimple: String = "", val sampleStrong: String = "")
 
 /** [variants]: extra surface forms (irregular verbs) used when matching speech, e.g. "took a break". */
 data class Chunk(
