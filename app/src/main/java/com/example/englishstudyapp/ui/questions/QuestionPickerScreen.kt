@@ -144,7 +144,7 @@ private fun QuestionCard(number: Int, q: Question, selected: Boolean, onClick: (
             }
             Column(Modifier.padding(start = 14.dp)) {
                 Text(q.text, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                Text("${q.chunkIds.size} cụm gợi ý", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("Part ${q.part} · ${q.textVi}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }

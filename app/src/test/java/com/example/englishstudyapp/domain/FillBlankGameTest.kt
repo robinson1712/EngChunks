@@ -1,7 +1,7 @@
 package com.example.englishstudyapp.domain
 
 import com.example.englishstudyapp.data.Chunk
-import com.example.englishstudyapp.data.SeedData
+import com.example.englishstudyapp.data.ContentRepository
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -16,7 +16,7 @@ class FillBlankGameTest {
     }
 
     @Test fun everySeedExampleContainsItsChunk() {
-        SeedData.chunks.forEach { assertTrue(it.id, FillBlankState.blank(it).contains("____")) }
+        ContentRepository.allChunks().forEach { assertTrue(it.id, FillBlankState.blank(it).contains("____")) }
     }
 
     @Test fun wrongPickCountsMistakeCorrectPickSolvesAndNextAdvances() {

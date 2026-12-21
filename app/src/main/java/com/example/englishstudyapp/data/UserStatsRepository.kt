@@ -22,6 +22,6 @@ object UserStatsRepository {
         weeklyXp = 135,
         totalXp = 1280,
         dueCards = 8,
-        currentQuestionId = "w-2",
+        currentQuestionId = "work-1",
     )
 }

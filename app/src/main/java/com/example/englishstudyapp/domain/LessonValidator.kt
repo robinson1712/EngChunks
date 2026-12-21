@@ -14,7 +14,7 @@ object LessonValidator {
 
     fun question(q: Question, known: Map<String, Chunk>): List<String> = buildList {
         if (q.text.isBlank()) add("Thiếu nội dung câu hỏi")
-        if (q.chunkIds.size !in 5..7) add("Cần 5–7 cụm, hiện có ${q.chunkIds.size}")
+        if (q.chunkIds.size !in 5..8) add("Cần 5–8 cụm, hiện có ${q.chunkIds.size}")
         if (q.chunkIds.toSet().size != q.chunkIds.size) add("Có cụm bị trùng")
         q.chunkIds.filter { it !in known }.forEach { add("Không tìm thấy cụm $it") }
     }
