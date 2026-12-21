@@ -1,5 +1,11 @@
 package com.example.englishstudyapp.ui.giot
 
+import java.time.LocalDate
+import com.example.englishstudyapp.domain.XpStreak
+import com.example.englishstudyapp.domain.RepeatResult
+import com.example.englishstudyapp.data.ReviewLog
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -40,7 +46,7 @@ import com.example.englishstudyapp.ui.common.GiotMascot
 import com.example.englishstudyapp.ui.common.GiotMood
 import com.example.englishstudyapp.ui.components.GradientHeader
 
-private enum class Step { START, IDEAS, REPEAT }
+private enum class Step { START, IDEAS, REPEAT, SAMPLES, SAMPLE, SAMPLE_DONE }
 
 /** Từ khoá của các ý đã chọn, để nhắc ở màn trả lời cả câu hỏi. */
 fun giotKeywords(questionId: String, picks: List<String>): List<String> {
@@ -63,12 +69,26 @@ fun GiotScreen(question: Question, initialPicks: List<String>, onBack: () -> Uni
     var picks by rememberSaveable { mutableStateOf(initialPicks.joinToString(",")) }
     val picked = picks.split(',').filter { it.isNotEmpty() }
     val idea = lesson.ideas.firstOrNull { it.id == ideaId }
+    val context = LocalContext.current
+    var sampleId by rememberSaveable { mutableStateOf<String?>(null) }
+    var line by rememberSaveable { mutableIntStateOf(0) }
+    val sample = lesson.samples.firstOrNull { it.id == sampleId }
+    // Lần nhắc tốt nhất của từng câu trong bài mẫu đang luyện.
+    val tries = remember { mutableStateMapOf<Int, RepeatResult>() }
+
+    fun nextLine(count: Int) {
+        if (line + 1 < count) { line++; return }
+        // Lượt chỉ nhắc mẫu vẫn giữ chuỗi ngày học nhưng không đánh dấu xong trạm.
+        if (tries.isNotEmpty()) ReviewLog(context).add(LocalDate.now(XpStreak.VN), tries.size)
+        step = Step.SAMPLE_DONE
+    }
 
     fun back() {
         when {
             step == Step.REPEAT -> step = Step.IDEAS
             step == Step.IDEAS && ideaId != null -> ideaId = null
-            step == Step.IDEAS -> step = Step.START
+            step == Step.IDEAS || step == Step.SAMPLES || step == Step.SAMPLE_DONE -> step = Step.START
+            step == Step.SAMPLE -> step = Step.SAMPLES
             else -> onBack()
         }
     }
@@ -87,6 +107,7 @@ fun GiotScreen(question: Question, initialPicks: List<String>, onBack: () -> Uni
                 Step.START -> {
                     Bubble(lesson.ask)
                     BigChoice("💡 Gợi ý cho mình", "Chạm chọn ý, có ngay một câu để nói") { step = Step.IDEAS }
+                    BigChoice("🎧 Nghe một bài mẫu", "Nghe một câu rồi nhắc lại ngay") { step = Step.SAMPLES }
                 }
                 Step.IDEAS -> if (idea == null) {
                     Bubble(lesson.ask)
@@ -110,6 +131,40 @@ fun GiotScreen(question: Question, initialPicks: List<String>, onBack: () -> Uni
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     RepeatCard(sentence, chunks)
+                }
+                Step.SAMPLES -> {
+                    Text("Chọn một bài mẫu để nghe và nhắc lại", style = MaterialTheme.typography.titleMedium)
+                    lesson.samples.forEach { s ->
+                        BigChoice(s.title, "${s.sentences.size} câu") {
+                            sampleId = s.id
+                            line = 0
+                            tries.clear()
+                            step = Step.SAMPLE
+                        }
+                    }
+                }
+                Step.SAMPLE -> sample?.let { s ->
+                    Text("Câu ${line + 1}/${s.sentences.size} · ${s.title}", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    RepeatCard(s.sentences[line], chunks) { r ->
+                        if (tries[line]?.complete != true) tries[line] = r
+                    }
+                }
+                Step.SAMPLE_DONE -> sample?.let { s ->
+                    Bubble("Bạn nhắc trọn ${tries.values.count { it.complete }}/${s.sentences.size} câu", GiotMood.HAPPY)
+                    s.sentences.indices.filter { tries[it]?.complete != true }.forEach {
+                        val missing = tries[it]?.missing
+                        Text(if (missing == null) "Câu ${it + 1}: chưa nhắc" else "Câu ${it + 1}: còn thiếu $missing", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+            }
+        }
+        if (step == Step.SAMPLE || step == Step.SAMPLE_DONE) sample?.let { s ->
+            Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(start = 20.dp, end = 20.dp, bottom = 16.dp)) {
+                val main = Modifier.fillMaxWidth().heightIn(min = 52.dp)
+                if (step == Step.SAMPLE) Button(onClick = { nextLine(s.sentences.size) }, main) { Text(if (line + 1 < s.sentences.size) "Câu tiếp" else "Xem kết quả") }
+                else {
+                    Button(onClick = onBack, main) { Text("Xong") }
+                    TextButton(onClick = { step = Step.START }, Modifier.fillMaxWidth()) { Text("Thử trả lời bằng ý của mình") }
                 }
             }
         }
