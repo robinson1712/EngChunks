@@ -1,6 +1,12 @@
 package com.example.englishstudyapp.ui.components
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -44,6 +50,23 @@ fun HintBar(chunk: Chunk, hints: HintState, onChange: (HintState) -> Unit, modif
         if (level > 0) Text("💡 " + HintState.text(chunk, level), color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
         TextButton(onClick = { onChange(hints.next(chunk.id)) }, enabled = level < HintState.MAX) {
             Text("Gợi ý ($level/${HintState.MAX})")
+        }
+    }
+}
+
+/** Một lựa chọn trong nhóm chọn một, có dấu ✓ khi đang chọn. */
+@Composable
+fun ChoiceCard(title: String, hint: String, selected: Boolean, onClick: () -> Unit) {
+    val scheme = MaterialTheme.colorScheme
+    Card(
+        onClick = onClick,
+        border = BorderStroke(if (selected) 2.dp else 1.dp, if (selected) scheme.primary else scheme.outlineVariant),
+        colors = CardDefaults.cardColors(containerColor = if (selected) scheme.primaryContainer else scheme.surface),
+        modifier = Modifier.fillMaxWidth().semantics { role = Role.RadioButton; this.selected = selected },
+    ) {
+        Column(Modifier.padding(16.dp)) {
+            Text(title + if (selected) "  ✓" else "", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            Text(hint, color = scheme.onSurfaceVariant)
         }
     }
 }

@@ -21,6 +21,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import com.example.englishstudyapp.data.SettingsStore
 import androidx.compose.ui.unit.dp
 import com.example.englishstudyapp.data.Chunk
 import com.example.englishstudyapp.data.Question
@@ -39,7 +41,8 @@ fun ResultScreen(
     modifier: Modifier = Modifier,
 ) {
     val speak = rememberSpeaker()
-    var strong by rememberSaveable { mutableStateOf(false) }
+    val context = LocalContext.current
+    var strong by rememberSaveable { mutableStateOf(SettingsStore(context).level?.strongSample == true) }
     val sample = if (strong) question.sampleStrong else question.sampleSimple
 
     Column(modifier.fillMaxSize()) {
