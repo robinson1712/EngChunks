@@ -5,13 +5,15 @@ import com.example.englishstudyapp.domain.StudyStats
 import com.example.englishstudyapp.domain.XpStreak
 import java.time.LocalDate
 
-/** XP của các lượt ôn thẻ và ôn từ, cộng dồn theo ngày (lượt nói đã có trong SessionResultStore). */
+/** XP của các lượt ôn thẻ, ôn từ và bài giao tiếp, cộng dồn theo ngày (lượt nói đã có trong SessionResultStore). */
 class ReviewLog(context: Context) {
     private val prefs = context.getSharedPreferences("review_log", Context.MODE_PRIVATE)
 
-    fun add(date: LocalDate, cards: Int) {
+    fun add(date: LocalDate, cards: Int) = addXp(date, XpStreak.reviewXp(cards))
+
+    fun addXp(date: LocalDate, xp: Int) {
         val key = date.toString()
-        prefs.edit().putInt(key, prefs.getInt(key, 0) + XpStreak.reviewXp(cards)).apply()
+        prefs.edit().putInt(key, prefs.getInt(key, 0) + xp).apply()
     }
 
     fun all(): List<Pair<LocalDate, Int>> = prefs.all.map { (date, xp) -> LocalDate.parse(date) to (xp as Int) }

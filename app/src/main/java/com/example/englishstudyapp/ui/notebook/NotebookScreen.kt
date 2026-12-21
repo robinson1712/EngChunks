@@ -61,6 +61,7 @@ fun NotebookScreen(modifier: Modifier = Modifier) {
             OutlinedTextField(query, { query = it }, label = { Text("Tìm cụm hoặc nghĩa") }, singleLine = true, modifier = Modifier.fillMaxWidth())
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 FilterChip(topic == null, { topic = null }, { Text("Mọi chủ đề") })
+                FilterChip(topic == Notebook.TALK, { topic = if (topic == Notebook.TALK) null else Notebook.TALK }, { Text("💬 Giao tiếp") })
                 topics.forEach { t -> FilterChip(topic == t.id, { topic = if (topic == t.id) null else t.id }, { Text(t.emoji + " " + t.name) }) }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

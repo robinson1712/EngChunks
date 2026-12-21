@@ -43,6 +43,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.englishstudyapp.data.Chunk
+import com.example.englishstudyapp.data.TalkLesson
 import com.example.englishstudyapp.domain.Drill
 import com.example.englishstudyapp.domain.Exercise
 import com.example.englishstudyapp.domain.Pick
@@ -58,9 +59,10 @@ private data class Verdict(val good: Boolean, val title: String, val lines: List
 /**
  * Luyện cụm: mỗi màn một bài, một nút chính ở đáy. Làm sai không bị phạt, câu đó quay lại ở cuối.
  * [onDone] nhận id các cụm đã làm sai ít nhất một lần.
+ * [reply]: bài giao tiếp kết thúc bằng việc đáp lại một người bạn thay vì đặt câu tự do.
  */
 @Composable
-fun DrillScreen(chunks: List<Chunk>, pool: List<Chunk>, onBack: () -> Unit, onDone: (missed: Set<String>) -> Unit, modifier: Modifier = Modifier) {
+fun DrillScreen(chunks: List<Chunk>, pool: List<Chunk>, onBack: () -> Unit, onDone: (missed: Set<String>) -> Unit, modifier: Modifier = Modifier, reply: TalkLesson? = null) {
     var run by remember { mutableStateOf(Drill.build(chunks, pool)) }
     var index by remember { mutableStateOf(0) }
     var missed by remember { mutableStateOf(emptySet<String>()) }
@@ -116,6 +118,7 @@ fun DrillScreen(chunks: List<Chunk>, pool: List<Chunk>, onBack: () -> Unit, onDo
     LaunchedEffect(index) {
         val e = run[index]
         if (e is Exercise.Choose && e.pick == Pick.LISTEN) speak(e.item.text)
+        if (e is Exercise.Write) reply?.let { speak(it.line) }
     }
 
     Column(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).imePadding()) {
@@ -156,14 +159,23 @@ fun DrillScreen(chunks: List<Chunk>, pool: List<Chunk>, onBack: () -> Unit, onDo
                         Tiles(e.tiles, placed, enabled = verdict == null) { placed = it }
                     }
                     is Exercise.Write -> {
-                        Question("Đặt một câu về chính bạn")
+                        if (reply != null) {
+                            Card(Modifier.fillMaxWidth()) {
+                                Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    Text(reply.situation, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Text("“${reply.line}”", style = MaterialTheme.typography.titleLarge)
+                                    TextButton({ speak(reply.line) }) { Text("🔊 Nghe") }
+                                }
+                            }
+                        }
+                        Question(if (reply != null) "Trả lời bằng một cụm vừa học" else "Đặt một câu về chính bạn")
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             e.items.forEachIndexed { i, c -> FilterChip(selected = i == writeWith, onClick = { writeWith = i }, label = { Text(c.text) }) }
                         }
                         Text("${e.items[writeWith].meaning}. Câu ngắn cũng được.", color = MaterialTheme.colorScheme.onSurfaceVariant)
                         OutlinedTextField(
                             text, { text = it }, Modifier.fillMaxWidth(), enabled = verdict == null, minLines = 3,
-                            placeholder = { Text("I… ${e.items[writeWith].text}…") },
+                            placeholder = { Text((if (reply != null) "…" else "I…") + " ${e.items[writeWith].text}…") },
                         )
                     }
                 }
