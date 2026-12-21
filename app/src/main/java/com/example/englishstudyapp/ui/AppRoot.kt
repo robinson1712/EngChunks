@@ -109,7 +109,11 @@ fun AppRoot(startOnReview: Boolean = false) {
     val context = LocalContext.current
     // kết quả 3 trò của lượt hiện tại: nối cụm, điền cụm, ghép câu
     val games = remember { mutableListOf<Boolean>() }
-    LaunchedEffect(screen) { store.saved = screen.encode() }
+    LaunchedEffect(screen) {
+        val encoded = screen.encode()
+        store.saved = encoded
+        encoded?.let { store.unfinished = it.split('|')[1] }
+    }
     BackHandler(enabled = screen !is Screen.Ielts) { screen = backTarget(screen) }
     val tabs = listOf(
         Tab(Screen.Ielts, "IELTS", R.drawable.ic_ielts),
@@ -176,6 +180,7 @@ fun AppRoot(startOnReview: Boolean = false) {
                 onDone = { text, _ ->
                     CardStore(context).addChunks(picked, LocalDate.now(XpStreak.VN))
                     SessionResultStore(context).add(SessionRules.result(q.id, text, picked, games.toList(), LocalDate.now(XpStreak.VN).toString()))
+                    store.unfinished = null
                     screen = Screen.Ielts
                 },
             )

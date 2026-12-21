@@ -24,7 +24,7 @@ object VocabRepository {
 }
 
 // shortcut: JSON trong SharedPreferences, chỉ lưu từ đã học (không lưu cả 10 nghìn từ); đổi sang Room khi cần đồng bộ.
-class VocabProgressStore(context: Context) {
+class VocabProgressStore(private val context: Context) {
     private val prefs = context.getSharedPreferences("vocab_progress", Context.MODE_PRIVATE)
 
     fun all(): Map<Int, SpacedRepetition.Schedule> {
@@ -42,5 +42,6 @@ class VocabProgressStore(context: Context) {
         val o = JSONObject()
         cur.forEach { (k, s) -> o.put(k.toString(), org.json.JSONArray().put(s.level).put(s.nextReview.toString()).put(s.mastered)) }
         prefs.edit().putString("p", o.toString()).apply()
+        ReviewLog(context).add(today, ids.size)
     }
 }
