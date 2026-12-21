@@ -1,5 +1,7 @@
 package com.example.englishstudyapp.ui.drill
 
+import com.example.englishstudyapp.ui.common.GiotMood
+import com.example.englishstudyapp.ui.common.GiotMascot
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -332,9 +334,12 @@ private fun Banner(v: Verdict) {
         Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = if (v.good) SuccessSoft else WarningSoft, contentColor = if (v.good) Success else Warning),
     ) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(v.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-            v.lines.forEach { Text(it) }
+        Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            GiotMascot(mood = if (v.good) GiotMood.HAPPY else GiotMood.THINK, size = 44.dp)
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(v.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                v.lines.forEach { Text(it) }
+            }
         }
     }
 }
