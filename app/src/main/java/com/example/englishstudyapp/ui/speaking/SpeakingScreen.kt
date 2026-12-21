@@ -46,7 +46,7 @@ import java.io.File
 
 /** Luyện nói: xin quyền micro, ghi âm câu trả lời, nghe lại. */
 @Composable
-fun SpeakingScreen(question: Question, chunks: List<Chunk>, onBack: () -> Unit, onDone: (transcript: String, selfConfirmed: Boolean) -> Unit, modifier: Modifier = Modifier) {
+fun SpeakingScreen(question: Question, chunks: List<Chunk>, onBack: () -> Unit, onDone: (transcript: String, selfConfirmed: Boolean) -> Unit, modifier: Modifier = Modifier, keywords: List<String> = emptyList()) {
     val context = LocalContext.current
     val file = remember { File(context.cacheDir, "answer.m4a") }
     var recorder by remember { mutableStateOf<MediaRecorder?>(null) }
@@ -98,6 +98,8 @@ fun SpeakingScreen(question: Question, chunks: List<Chunk>, onBack: () -> Unit, 
             Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp)) {
                 Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(question.text, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+                    // Chỉ nhắc từ khoá, không hiện cả câu, để người học tự nói.
+                    if (keywords.isNotEmpty()) Text("Từ khoá của bạn: " + keywords.joinToString(" · "), color = MaterialTheme.colorScheme.primary)
                     if (chunks.isNotEmpty()) Text("Cụm gợi ý: " + chunks.joinToString(", ") { it.text }, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }

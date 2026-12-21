@@ -42,6 +42,8 @@ import androidx.compose.runtime.setValue
 import com.example.englishstudyapp.data.ContentRepository
 import com.example.englishstudyapp.ui.chunks.ChunkPickerScreen
 import com.example.englishstudyapp.ui.drill.DrillScreen
+import com.example.englishstudyapp.ui.giot.GiotScreen
+import com.example.englishstudyapp.ui.giot.giotKeywords
 import com.example.englishstudyapp.ui.notebook.NotebookScreen
 import com.example.englishstudyapp.ui.profile.ProfileScreen
 import com.example.englishstudyapp.ui.review.ReviewScreen
@@ -71,8 +73,10 @@ sealed interface Screen {
     data class VocabTyping(val lesson: Int? = null) : Screen
     data class Chunks(val questionId: String) : Screen
     data class Drill(val questionId: String, val chunkIds: List<String>) : Screen
-    data class Speak(val questionId: String, val chunkIds: List<String>) : Screen
-    data class Result(val chunkIds: List<String>, val result: SessionResult) : Screen
+    data class Giot(val questionId: String, val picks: List<String> = emptyList()) : Screen
+    /** [picks] khác null khi đến từ "Học cùng Giọt": các ý đã chọn. */
+    data class Speak(val questionId: String, val chunkIds: List<String>, val picks: List<String>? = null) : Screen
+    data class Result(val chunkIds: List<String>, val result: SessionResult, val picks: List<String>? = null) : Screen
 }
 
 /** Dạng chuỗi của màn đang học dở ("Kind|questionId|id,id"); màn khác không lưu. */
@@ -143,6 +147,7 @@ fun AppRoot(startOnReview: Boolean = false) {
     when (val s = screen) {
         Screen.Onboarding -> OnboardingScreen(onDone = { screen = Screen.Ielts })
         Screen.Ielts -> JourneyScreen(
+            onGiot = { screen = Screen.Giot(it) },
             onContinue = { screen = Screen.Chunks(it) },
             onSpeakNow = { screen = Screen.Speak(it, emptyList()) },
             onOpenProfile = { screen = Screen.Profile },
@@ -191,13 +196,26 @@ fun AppRoot(startOnReview: Boolean = false) {
                 },
             )
         }
+        is Screen.Giot -> GiotScreen(
+            question = ContentRepository.question(s.questionId)!!,
+            initialPicks = s.picks,
+            onBack = { screen = Screen.Ielts },
+            onAnswer = { screen = Screen.Speak(s.questionId, emptyList(), it) },
+        )
         is Screen.Speak -> {
             val q = ContentRepository.question(s.questionId)!!
             val picked = ContentRepository.chunks(q).filter { it.id in s.chunkIds }
             SpeakingScreen(
                 question = q,
                 chunks = picked,
-                onBack = { screen = if (s.chunkIds.isEmpty()) Screen.Ielts else Screen.Drill(s.questionId, s.chunkIds) },
+                keywords = giotKeywords(q.id, s.picks.orEmpty()),
+                onBack = {
+                    screen = when {
+                        s.picks != null -> Screen.Giot(q.id, s.picks)
+                        s.chunkIds.isEmpty() -> Screen.Ielts
+                        else -> Screen.Drill(q.id, s.chunkIds)
+                    }
+                },
                 onDone = { text, _ ->
                     // Nói ngay: nhận ra mọi cụm của chủ đề mà người học tự dùng.
                     val pool = picked.ifEmpty { ContentRepository.chunks(q) }
@@ -206,7 +224,7 @@ fun AppRoot(startOnReview: Boolean = false) {
                     CardStore(context).addChunks(picked.ifEmpty { pool.filter { it.id in result.usedChunkIds } }, LocalDate.now(XpStreak.VN))
                     SessionResultStore(context).add(result)
                     store.unfinished = null
-                    screen = Screen.Result(s.chunkIds, result)
+                    screen = Screen.Result(s.chunkIds, result, s.picks)
                 },
             )
         }
@@ -220,7 +238,7 @@ fun AppRoot(startOnReview: Boolean = false) {
                     else all.partition { it.id in s.result.usedChunkIds }.let { (used, rest) -> used + rest.take(2) }
                 },
                 result = s.result,
-                onRetry = { screen = Screen.Speak(q.id, s.chunkIds) },
+                onRetry = { screen = Screen.Speak(q.id, s.chunkIds, s.picks) },
                 onDone = { screen = Screen.Ielts },
             )
         }
