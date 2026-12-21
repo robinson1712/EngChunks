@@ -63,6 +63,7 @@ Mỗi việc có thể làm riêng (mock dữ liệu/interface khi chưa có ph�
 |---|------|-----------|--------------------|
 | 37 | [x] Bảng màu xanh mới, font Baloo 2 + Nunito, chỉ giao diện sáng | Sơn | Build được, máy bật chế độ tối vẫn sáng |
 | 38 | [x] Thanh điều hướng IELTS · Từ vựng · Ôn tập · Sổ tay; Trang chủ gộp vào tab IELTS | Tú | Hồ sơ mở từ góc trên, không còn Trang chủ |
+| 39 | [x] Nội dung bài học IELTS đầy đủ: 6 chủ đề × 4 câu hỏi (Part 1–3), kho cụm theo chủ đề | Sơn | Học được khi không có mạng, test dữ liệu pass |
 
 ## Quy ước
 

@@ -22,7 +22,9 @@ data class FillBlankState(val chunks: List<Chunk>, val index: Int = 0, val mista
         fun blank(c: Chunk): String {
             val forms = ChunkMatcher.variantsOf(c).sortedByDescending { it.length }
             for (f in forms) {
-                val r = Regex("\\b" + Regex.escape(f) + "\\b", RegexOption.IGNORE_CASE)
+                // Dạng đã chuẩn hoá mất dấu gạch nối, nên khoảng trắng khớp cả "close-knit".
+                val words = f.split(' ').joinToString("[ -]") { Regex.escape(it) }
+                val r = Regex("\\b$words\\b", RegexOption.IGNORE_CASE)
                 if (r.containsMatchIn(c.example)) return r.replaceFirst(c.example, "____")
             }
             return c.example
