@@ -37,7 +37,7 @@ import com.example.englishstudyapp.ui.components.GradientHeader
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-/** Danh sách ~492 bài học từ vựng kèm tiến độ từng bài. */
+/** Danh sách ~355 bài học từ vựng kèm tiến độ từng bài. */
 @Composable
 fun VocabLessonsScreen(onOpen: (lesson: Int) -> Unit, onBack: () -> Unit, modifier: Modifier = Modifier) {
     val context = LocalContext.current
