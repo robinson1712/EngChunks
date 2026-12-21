@@ -25,6 +25,9 @@ import androidx.compose.ui.platform.LocalContext
 import com.example.englishstudyapp.data.CardStore
 import com.example.englishstudyapp.data.SessionResultStore
 import com.example.englishstudyapp.data.SessionStore
+import com.example.englishstudyapp.data.TalkRepository
+import com.example.englishstudyapp.ui.talk.TalkLessonScreen
+import com.example.englishstudyapp.ui.talk.TalkScreen
 import com.example.englishstudyapp.domain.SessionResult
 import com.example.englishstudyapp.domain.SessionRules
 import com.example.englishstudyapp.ui.result.ResultScreen
@@ -52,6 +55,8 @@ import com.example.englishstudyapp.ui.journey.JourneyScreen
 sealed interface Screen {
     data object Ielts : Screen
     data object Profile : Screen
+    data object Talk : Screen
+    data class Talking(val lessonId: String) : Screen
     data object Notebook : Screen
     data object Review : Screen
     data object Vocab : Screen
@@ -95,6 +100,7 @@ private fun backTarget(s: Screen): Screen = when (s) {
     is Screen.VocabTyping -> s.lesson?.let { Screen.VocabLesson(it) } ?: Screen.Vocab
     is Screen.VocabLesson -> Screen.VocabLessons
     Screen.VocabLessons -> Screen.Vocab
+    is Screen.Talking -> Screen.Talk
     else -> Screen.Ielts
 }
 
@@ -114,6 +120,7 @@ fun AppRoot(startOnReview: Boolean = false) {
     BackHandler(enabled = screen !is Screen.Ielts) { screen = backTarget(screen) }
     val tabs = listOf(
         Tab(Screen.Ielts, "IELTS", R.drawable.ic_ielts),
+        Tab(Screen.Talk, "Giao tiếp", R.drawable.ic_talk),
         Tab(Screen.Vocab, "Từ vựng", R.drawable.ic_book),
         Tab(Screen.Review, "Ôn tập", R.drawable.ic_review),
         Tab(Screen.Notebook, "Sổ tay", R.drawable.ic_bookmark),
@@ -127,6 +134,12 @@ fun AppRoot(startOnReview: Boolean = false) {
             onContinue = { screen = Screen.Chunks(it) },
             onSpeakNow = { screen = Screen.Speak(it, emptyList()) },
             onOpenProfile = { screen = Screen.Profile },
+        )
+        Screen.Talk -> TalkScreen(onStart = { screen = Screen.Talking(it) })
+        is Screen.Talking -> TalkLessonScreen(
+            lesson = TalkRepository.lesson(s.lessonId)!!,
+            onBack = { screen = Screen.Talk },
+            onReview = { screen = Screen.Review },
         )
         Screen.Profile -> ProfileScreen(onBack = { screen = Screen.Ielts })
         Screen.Notebook -> NotebookScreen()
