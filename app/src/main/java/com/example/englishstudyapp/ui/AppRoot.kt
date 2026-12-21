@@ -34,7 +34,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import com.example.englishstudyapp.data.ContentRepository
 import com.example.englishstudyapp.ui.chunks.ChunkPickerScreen
-import com.example.englishstudyapp.ui.home.HomeScreen
 import com.example.englishstudyapp.ui.games.FillBlankGameScreen
 import com.example.englishstudyapp.ui.games.MatchGameScreen
 import com.example.englishstudyapp.ui.games.SentenceBuildGameScreen
@@ -51,7 +50,7 @@ import com.example.englishstudyapp.ui.speaking.SpeakingScreen
 import com.example.englishstudyapp.ui.questions.QuestionPickerScreen
 
 sealed interface Screen {
-    data object Home : Screen
+    data object Ielts : Screen
     data object Profile : Screen
     data object Notebook : Screen
     data object Review : Screen
@@ -62,7 +61,6 @@ sealed interface Screen {
     data class VocabFlash(val lesson: Int? = null) : Screen
     data class VocabMatch(val lesson: Int? = null) : Screen
     data class VocabTyping(val lesson: Int? = null) : Screen
-    data class Questions(val topicId: String? = null) : Screen
     data class Chunks(val questionId: String) : Screen
     data class Match(val questionId: String, val chunkIds: List<String>) : Screen
     data class FillBlank(val questionId: String, val chunkIds: List<String>) : Screen
@@ -100,42 +98,37 @@ private fun backTarget(s: Screen): Screen = when (s) {
     is Screen.VocabTyping -> s.lesson?.let { Screen.VocabLesson(it) } ?: Screen.Vocab
     is Screen.VocabLesson -> Screen.VocabLessons
     Screen.VocabLessons -> Screen.Vocab
-    else -> Screen.Home
+    else -> Screen.Ielts
 }
 
 // shortcut: state-based navigation (no back stack, not saved on process death); move to navigation-compose when screens > ~8.
 @Composable
 fun AppRoot(startOnReview: Boolean = false) {
     val store = SessionStore(LocalContext.current)
-    var screen by remember { mutableStateOf(if (startOnReview) Screen.Review else decodeScreen(store.saved) ?: Screen.Home) }
+    var screen by remember { mutableStateOf(if (startOnReview) Screen.Review else decodeScreen(store.saved) ?: Screen.Ielts) }
     val context = LocalContext.current
     // kết quả 3 trò của lượt hiện tại: nối cụm, điền cụm, ghép câu
     val games = remember { mutableListOf<Boolean>() }
     LaunchedEffect(screen) { store.saved = screen.encode() }
-    BackHandler(enabled = screen !is Screen.Home) { screen = backTarget(screen) }
+    BackHandler(enabled = screen !is Screen.Ielts) { screen = backTarget(screen) }
     val tabs = listOf(
-        Tab(Screen.Home, "Trang chủ", R.drawable.ic_home),
+        Tab(Screen.Ielts, "IELTS", R.drawable.ic_ielts),
         Tab(Screen.Vocab, "Từ vựng", R.drawable.ic_book),
         Tab(Screen.Review, "Ôn tập", R.drawable.ic_review),
         Tab(Screen.Notebook, "Sổ tay", R.drawable.ic_bookmark),
-        Tab(Screen.Profile, "Hồ sơ", R.drawable.ic_person),
     )
     val showBar = tabs.any { it.screen == screen }
     Column(Modifier.fillMaxSize()) {
     // Thanh điều hướng đã chừa vùng hệ thống nên màn bên trong không chừa lần nữa.
     Box(Modifier.weight(1f).then(if (showBar) Modifier.consumeWindowInsets(WindowInsets.navigationBars) else Modifier)) {
     when (val s = screen) {
-        Screen.Home -> HomeScreen(
-            onOpenTopic = { screen = Screen.Questions(it) },
+        Screen.Ielts -> QuestionPickerScreen(
             onContinue = { screen = Screen.Chunks(it) },
             onOpenProfile = { screen = Screen.Profile },
-            onOpenNotebook = { screen = Screen.Notebook },
-            onOpenReview = { screen = Screen.Review },
-            onOpenVocab = { screen = Screen.Vocab },
         )
-        Screen.Profile -> ProfileScreen(onBack = { screen = Screen.Home })
-        Screen.Notebook -> NotebookScreen(onBack = { screen = Screen.Home })
-        Screen.Review -> ReviewScreen(onBack = { screen = Screen.Home })
+        Screen.Profile -> ProfileScreen(onBack = { screen = Screen.Ielts })
+        Screen.Notebook -> NotebookScreen()
+        Screen.Review -> ReviewScreen(onDone = { screen = Screen.Ielts })
         Screen.Vocab -> VocabHubScreen(
             modes = listOf(
                 Triple("📖 Học theo bài", "492 bài, mỗi bài ~20 từ rải đều chữ cái đầu") { screen = Screen.VocabLessons },
@@ -143,7 +136,6 @@ fun AppRoot(startOnReview: Boolean = false) {
                 Triple("🔗 Nối từ", "Nối từ tiếng Anh với nghĩa, 5 cặp mỗi vòng") { screen = Screen.VocabMatch() },
                 Triple("⌨️ Gõ chữ", "Thấy nghĩa tiếng Việt, gõ từ tiếng Anh") { screen = Screen.VocabTyping() },
             ),
-            onBack = { screen = Screen.Home },
         )
         Screen.VocabLessons -> VocabLessonsScreen(onOpen = { screen = Screen.VocabLesson(it) }, onBack = { screen = backTarget(s) })
         is Screen.VocabLesson -> VocabLessonScreen(
@@ -154,14 +146,9 @@ fun AppRoot(startOnReview: Boolean = false) {
         is Screen.VocabFlash -> VocabFlashcardScreen(s.lesson, onBack = { screen = backTarget(s) })
         is Screen.VocabMatch -> VocabMatchScreen(s.lesson, onBack = { screen = backTarget(s) })
         is Screen.VocabTyping -> VocabTypingScreen(s.lesson, onBack = { screen = backTarget(s) })
-        is Screen.Questions -> QuestionPickerScreen(
-            initialTopicId = s.topicId,
-            onBack = { screen = Screen.Home },
-            onContinue = { screen = Screen.Chunks(it.id) },
-        )
         is Screen.Chunks -> ChunkPickerScreen(
             question = ContentRepository.question(s.questionId)!!,
-            onBack = { screen = Screen.Questions() },
+            onBack = { screen = Screen.Ielts },
             onContinue = { screen = Screen.Match(s.questionId, it.map { c -> c.id }) },
         )
         is Screen.Match -> MatchGameScreen(
@@ -189,7 +176,7 @@ fun AppRoot(startOnReview: Boolean = false) {
                 onDone = { text, _ ->
                     CardStore(context).addChunks(picked, LocalDate.now(XpStreak.VN))
                     SessionResultStore(context).add(SessionRules.result(q.id, text, picked, games.toList(), LocalDate.now(XpStreak.VN).toString()))
-                    screen = Screen.Home
+                    screen = Screen.Ielts
                 },
             )
         }

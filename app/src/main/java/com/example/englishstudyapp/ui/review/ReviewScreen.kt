@@ -34,7 +34,7 @@ import java.time.LocalDate
 
 /** Ôn hôm nay: lần lượt các thẻ đến hạn, tự chấm nhớ/chưa nhớ rồi cập nhật lịch ôn. */
 @Composable
-fun ReviewScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
+fun ReviewScreen(onDone: () -> Unit, modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val store = remember { CardStore(context) }
     val today = remember { LocalDate.now(XpStreak.VN) }
@@ -43,7 +43,7 @@ fun ReviewScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
     var revealed by remember { mutableStateOf(false) }
 
     Column(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
-        GradientHeader("Ôn hôm nay", if (queue.isEmpty()) "Không có thẻ cần ôn" else "Thẻ ${minOf(index + 1, queue.size)}/${queue.size}", onBack = onBack)
+        GradientHeader("Ôn hôm nay", if (queue.isEmpty()) "Không có thẻ cần ôn" else "Thẻ ${minOf(index + 1, queue.size)}/${queue.size}")
         Column(Modifier.weight(1f).padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             when {
                 queue.isEmpty() -> Text("Hôm nay bạn không có thẻ nào đến hạn. Quay lại vào ngày mai nhé! 🎉", color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -76,7 +76,7 @@ fun ReviewScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                         else OutlinedButton(onClick, Modifier.weight(1f), shape = RoundedCornerShape(16.dp)) { Text(label) }
                     }
                 }
-            } else Button(onBack, Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp)) { Text("Về trang chủ") }
+            } else Button(onDone, Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp)) { Text("Về trang IELTS") }
         }
     }
 }
