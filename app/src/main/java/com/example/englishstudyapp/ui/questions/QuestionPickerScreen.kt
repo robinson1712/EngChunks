@@ -1,5 +1,17 @@
 package com.example.englishstudyapp.ui.questions
 
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.material3.FilledIconButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.TextButton
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import java.time.LocalDate
+import com.example.englishstudyapp.R
+import com.example.englishstudyapp.data.CardStore
+import com.example.englishstudyapp.data.UserStatsRepository
+import com.example.englishstudyapp.domain.Notebook
+import com.example.englishstudyapp.domain.XpStreak
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -42,19 +54,41 @@ import com.example.englishstudyapp.ui.theme.EnglishStudyAppTheme
 
 @Composable
 fun QuestionPickerScreen(
-    onContinue: (Question) -> Unit,
+    onContinue: (questionId: String) -> Unit,
+    onOpenProfile: () -> Unit,
     modifier: Modifier = Modifier,
-    initialTopicId: String? = null,
-    onBack: (() -> Unit)? = null,
 ) {
+    val today = remember { LocalDate.now(XpStreak.VN) }
+    val context = LocalContext.current
+    val stats = remember { UserStatsRepository.stats(today) }
+    val due = remember { Notebook.due(CardStore(context).all(), today).size }
+    val streak = XpStreak.displayStreak(stats.streak, stats.lastStudy, today)
+    val atRisk = if (XpStreak.atRisk(stats.lastStudy, today)) " (sắp mất!)" else ""
+    val current = stats.currentQuestionId?.let(ContentRepository::question)
     val topics = remember { ContentRepository.topics() }
-    var topicId by rememberSaveable { mutableStateOf(initialTopicId ?: topics.first().id) }
+    var topicId by rememberSaveable { mutableStateOf(topics.first().id) }
     var selectedId by rememberSaveable { mutableStateOf<String?>(null) }
     val questions = remember(topicId) { ContentRepository.questions(topicId) }
     val selected = questions.find { it.id == selectedId }
 
     Column(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
-        GradientHeader("Chọn câu hỏi", "Chọn một câu bạn muốn trả lời hôm nay", onBack = onBack)
+        Box {
+            GradientHeader("IELTS Speaking", "Chuỗi $streak ngày$atRisk · ${stats.weeklyXp} XP tuần này · $due cụm cần ôn", Modifier.padding(end = 56.dp))
+            FilledIconButton(onOpenProfile, Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(12.dp)) {
+                Icon(painterResource(R.drawable.ic_person), contentDescription = "Hồ sơ & cài đặt")
+            }
+        }
+        if (current != null) {
+            Card(Modifier.fillMaxWidth().padding(horizontal = 20.dp)) {
+                Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("Đang học dở", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                        Text(current.text, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    }
+                    TextButton(onClick = { onContinue(current.id) }) { Text("Tiếp tục") }
+                }
+            }
+        }
         LazyRow(
             contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 20.dp, vertical = 16.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -78,7 +112,7 @@ fun QuestionPickerScreen(
             }
         }
         Button(
-            onClick = { selected?.let(onContinue) },
+            onClick = { selected?.let { onContinue(it.id) } },
             enabled = selected != null,
             shape = RoundedCornerShape(16.dp),
             modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(20.dp),
@@ -118,4 +152,4 @@ private fun QuestionCard(number: Int, q: Question, selected: Boolean, onClick: (
 
 @Preview(showBackground = true)
 @Composable
-private fun QuestionPickerPreview() = EnglishStudyAppTheme { QuestionPickerScreen(onContinue = {}) }
+private fun QuestionPickerPreview() = EnglishStudyAppTheme { QuestionPickerScreen(onContinue = {}, onOpenProfile = {}) }

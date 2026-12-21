@@ -45,7 +45,7 @@ import java.time.LocalDate
 
 /** Chọn chế độ học từ vựng, kèm số liệu tiến độ. [modes] là danh sách (tên, mô tả, hành động). */
 @Composable
-fun VocabHubScreen(modes: List<Triple<String, String, () -> Unit>>, onBack: () -> Unit, modifier: Modifier = Modifier) {
+fun VocabHubScreen(modes: List<Triple<String, String, () -> Unit>>, modifier: Modifier = Modifier) {
     val context = LocalContext.current
     var total by remember { mutableStateOf(0) }
     var progress by remember { mutableStateOf<Map<Int, SpacedRepetition.Schedule>>(emptyMap()) }
@@ -56,7 +56,7 @@ fun VocabHubScreen(modes: List<Triple<String, String, () -> Unit>>, onBack: () -
     val due = progress.values.count { SpacedRepetition.isDue(it, today) }
 
     Column(modifier.fillMaxSize()) {
-        GradientHeader("Từ vựng", if (total == 0) "Đang tải…" else "$total từ · ${progress.size} đã học · $due cần ôn", onBack = onBack)
+        GradientHeader("Từ vựng", if (total == 0) "Đang tải…" else "$total từ · ${progress.size} đã học · $due cần ôn")
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(20.dp).navigationBarsPadding(), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             LevelChart(progress.values)
             modes.forEach { (title, desc, go) ->

@@ -62,6 +62,7 @@ Mỗi việc có thể làm riêng (mock dữ liệu/interface khi chưa có ph�
 | # | Việc | Phụ trách | Kết quả nghiệm thu |
 |---|------|-----------|--------------------|
 | 37 | [x] Bảng màu xanh mới, font Baloo 2 + Nunito, chỉ giao diện sáng | Sơn | Build được, máy bật chế độ tối vẫn sáng |
+| 38 | [x] Thanh điều hướng IELTS · Từ vựng · Ôn tập · Sổ tay; Trang chủ gộp vào tab IELTS | Tú | Hồ sơ mở từ góc trên, không còn Trang chủ |
 
 ## Quy ước
 

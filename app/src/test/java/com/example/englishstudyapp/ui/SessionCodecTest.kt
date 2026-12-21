@@ -12,7 +12,7 @@ class SessionCodecTest {
     }
 
     @Test fun nonLearningScreensAreNotSaved() {
-        assertNull(Screen.Home.encode())
+        assertNull(Screen.Ielts.encode())
         assertNull(Screen.Profile.encode())
     }
 
