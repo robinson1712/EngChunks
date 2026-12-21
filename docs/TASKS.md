@@ -70,6 +70,7 @@ Mỗi việc có thể làm riêng (mock dữ liệu/interface khi chưa có ph�
 | 43 | [x] Gợi ý 3 nấc trong lúc nói: ý tưởng, cụm từ, khung câu | Sơn | Mở dần từng nấc, cụm đã nói thì ẩn |
 | 44 | [x] Lối Nói ngay: trả lời luôn theo ý mình, không qua trò chơi | Tú | Đủ 20 từ là xong, cụm tự dùng được tính và lưu vào sổ tay |
 | 45 | [x] Logic luyện cụm: nhận ra, phân biệt, điền, ghép câu, tự đặt câu; câu sai quay lại một lần | Sơn | Test mọi cụm tạo được lượt luyện hợp lệ |
+| 46 | [x] Màn luyện cụm một bài một màn, thay nối cụm / điền cụm / ghép câu trong đường IELTS | Tú | Luyện xong vào luyện nói, XP tính theo cụm đúng ngay |
 
 ## Quy ước
 

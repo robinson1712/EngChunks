@@ -36,9 +36,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import com.example.englishstudyapp.data.ContentRepository
 import com.example.englishstudyapp.ui.chunks.ChunkPickerScreen
-import com.example.englishstudyapp.ui.games.FillBlankGameScreen
-import com.example.englishstudyapp.ui.games.MatchGameScreen
-import com.example.englishstudyapp.ui.games.SentenceBuildGameScreen
+import com.example.englishstudyapp.ui.drill.DrillScreen
 import com.example.englishstudyapp.ui.notebook.NotebookScreen
 import com.example.englishstudyapp.ui.profile.ProfileScreen
 import com.example.englishstudyapp.ui.review.ReviewScreen
@@ -64,9 +62,7 @@ sealed interface Screen {
     data class VocabMatch(val lesson: Int? = null) : Screen
     data class VocabTyping(val lesson: Int? = null) : Screen
     data class Chunks(val questionId: String) : Screen
-    data class Match(val questionId: String, val chunkIds: List<String>) : Screen
-    data class FillBlank(val questionId: String, val chunkIds: List<String>) : Screen
-    data class Build(val questionId: String, val chunkIds: List<String>) : Screen
+    data class Drill(val questionId: String, val chunkIds: List<String>) : Screen
     data class Speak(val questionId: String, val chunkIds: List<String>) : Screen
     data class Result(val chunkIds: List<String>, val result: SessionResult) : Screen
 }
@@ -74,25 +70,23 @@ sealed interface Screen {
 /** Dạng chuỗi của màn đang học dở ("Kind|questionId|id,id"); màn khác không lưu. */
 fun Screen.encode(): String? = when (this) {
     is Screen.Chunks -> "Chunks|$questionId|"
-    is Screen.Match -> "Match|$questionId|${chunkIds.joinToString(",")}"
-    is Screen.FillBlank -> "FillBlank|$questionId|${chunkIds.joinToString(",")}"
-    is Screen.Build -> "Build|$questionId|${chunkIds.joinToString(",")}"
+    is Screen.Drill -> "Drill|$questionId|${chunkIds.joinToString(",")}"
     is Screen.Speak -> "Speak|$questionId|${chunkIds.joinToString(",")}"
     else -> null
 }
 
 fun decodeScreen(s: String?): Screen? {
     val p = s?.split('|') ?: return null
-    if (p.size != 3 || ContentRepository.question(p[1]) == null) return null
-    val ids = p[2].split(',').filter { it.isNotEmpty() }
+    if (p.size != 3) return null
+    val known = ContentRepository.question(p[1])?.chunkIds ?: return null
+    // Mã cụm không còn trong nội dung thì bỏ, kẻo mở lại lượt luyện rỗng.
+    val ids = p[2].split(',').filter { it in known }
     return when (p[0]) {
         "Chunks" -> Screen.Chunks(p[1])
-        "Match" -> Screen.Match(p[1], ids)
-        "FillBlank" -> Screen.FillBlank(p[1], ids)
-        "Build" -> Screen.Build(p[1], ids)
+        "Drill" -> Screen.Drill(p[1], ids)
         "Speak" -> Screen.Speak(p[1], ids)
         else -> null
-    }.takeIf { it !is Screen.Match && it !is Screen.FillBlank && it !is Screen.Build || ids.isNotEmpty() }
+    }.takeIf { it !is Screen.Drill || ids.isNotEmpty() }
 }
 
 private fun backTarget(s: Screen): Screen = when (s) {
@@ -110,8 +104,8 @@ fun AppRoot(startOnReview: Boolean = false) {
     val store = SessionStore(LocalContext.current)
     var screen by remember { mutableStateOf(if (startOnReview) Screen.Review else decodeScreen(store.saved) ?: Screen.Ielts) }
     val context = LocalContext.current
-    // kết quả 3 trò của lượt hiện tại: nối cụm, điền cụm, ghép câu
-    val games = remember { mutableListOf<Boolean>() }
+    // kết quả luyện cụm của lượt hiện tại: mỗi cụm đúng ngay hay phải làm lại
+    val drill = remember { mutableListOf<Boolean>() }
     LaunchedEffect(screen) {
         val encoded = screen.encode()
         store.saved = encoded
@@ -157,34 +151,32 @@ fun AppRoot(startOnReview: Boolean = false) {
         is Screen.Chunks -> ChunkPickerScreen(
             question = ContentRepository.question(s.questionId)!!,
             onBack = { screen = Screen.Ielts },
-            onContinue = { screen = Screen.Match(s.questionId, it.map { c -> c.id }) },
+            onContinue = { screen = Screen.Drill(s.questionId, it.map { c -> c.id }) },
         )
-        is Screen.Match -> MatchGameScreen(
-            chunks = ContentRepository.chunks(ContentRepository.question(s.questionId)!!).filter { it.id in s.chunkIds },
-            onBack = { screen = Screen.Chunks(s.questionId) },
-            onFinish = { games.clear(); games += it; screen = Screen.FillBlank(s.questionId, s.chunkIds) },
-        )
-        is Screen.FillBlank -> FillBlankGameScreen(
-            chunks = ContentRepository.chunks(ContentRepository.question(s.questionId)!!).filter { it.id in s.chunkIds },
-            onBack = { screen = Screen.Match(s.questionId, s.chunkIds) },
-            onFinish = { games += it; screen = Screen.Build(s.questionId, s.chunkIds) },
-        )
-        is Screen.Build -> SentenceBuildGameScreen(
-            chunks = ContentRepository.chunks(ContentRepository.question(s.questionId)!!).filter { it.id in s.chunkIds },
-            onBack = { screen = Screen.FillBlank(s.questionId, s.chunkIds) },
-            onFinish = { games += it; screen = Screen.Speak(s.questionId, s.chunkIds) },
-        )
+        is Screen.Drill -> {
+            val all = ContentRepository.chunks(ContentRepository.question(s.questionId)!!)
+            DrillScreen(
+                chunks = all.filter { it.id in s.chunkIds },
+                pool = all,
+                onBack = { screen = Screen.Chunks(s.questionId) },
+                onDone = { missed ->
+                    drill.clear()
+                    drill += s.chunkIds.map { it !in missed }
+                    screen = Screen.Speak(s.questionId, s.chunkIds)
+                },
+            )
+        }
         is Screen.Speak -> {
             val q = ContentRepository.question(s.questionId)!!
             val picked = ContentRepository.chunks(q).filter { it.id in s.chunkIds }
             SpeakingScreen(
                 question = q,
                 chunks = picked,
-                onBack = { screen = if (s.chunkIds.isEmpty()) Screen.Ielts else Screen.Build(s.questionId, s.chunkIds) },
+                onBack = { screen = if (s.chunkIds.isEmpty()) Screen.Ielts else Screen.Drill(s.questionId, s.chunkIds) },
                 onDone = { text, _ ->
                     // Nói ngay: nhận ra mọi cụm của chủ đề mà người học tự dùng.
                     val pool = picked.ifEmpty { ContentRepository.chunks(q) }
-                    val played = if (s.chunkIds.isEmpty()) emptyList() else games.toList()
+                    val played = if (s.chunkIds.isEmpty()) emptyList() else drill.toList()
                     val result = SessionRules.result(q.id, text, pool, played, LocalDate.now(XpStreak.VN).toString())
                     CardStore(context).addChunks(picked.ifEmpty { pool.filter { it.id in result.usedChunkIds } }, LocalDate.now(XpStreak.VN))
                     SessionResultStore(context).add(result)
