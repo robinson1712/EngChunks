@@ -1,27 +1,28 @@
 package com.example.englishstudyapp.data
 
+import android.content.Context
+import com.example.englishstudyapp.domain.StudyStats
 import com.example.englishstudyapp.domain.XpStreak
 import java.time.LocalDate
 
-data class UserStats(
-    val displayName: String,
-    val streak: Int,
-    val lastStudy: LocalDate?,
-    val weeklyXp: Int,
-    val totalXp: Int,
-    val dueCards: Int,
-    val currentQuestionId: String?,
-)
+/** XP của các lượt ôn thẻ và ôn từ, cộng dồn theo ngày (lượt nói đã có trong SessionResultStore). */
+class ReviewLog(context: Context) {
+    private val prefs = context.getSharedPreferences("review_log", Context.MODE_PRIVATE)
 
-// shortcut: dữ liệu mẫu cứng, chưa có đăng nhập/Firestore; thay phần thân khi nối backend.
+    fun add(date: LocalDate, cards: Int) {
+        val key = date.toString()
+        prefs.edit().putInt(key, prefs.getInt(key, 0) + XpStreak.reviewXp(cards)).apply()
+    }
+
+    fun all(): List<Pair<LocalDate, Int>> = prefs.all.map { (date, xp) -> LocalDate.parse(date) to (xp as Int) }
+}
+
+// shortcut: chưa có đăng nhập nên tên hiển thị cố định và số liệu chỉ nằm trên máy.
 object UserStatsRepository {
-    fun stats(today: LocalDate = LocalDate.now(XpStreak.VN)) = UserStats(
-        displayName = "Bạn",
-        streak = 5,
-        lastStudy = today.minusDays(1),
-        weeklyXp = 135,
-        totalXp = 1280,
-        dueCards = 8,
-        currentQuestionId = "work-1",
-    )
+    const val DISPLAY_NAME = "Bạn"
+
+    fun stats(context: Context, today: LocalDate = LocalDate.now(XpStreak.VN)): StudyStats {
+        val spoken = SessionResultStore(context).all().map { LocalDate.parse(it.date) to it.xp }
+        return StudyStats.of(spoken + ReviewLog(context).all(), today)
+    }
 }

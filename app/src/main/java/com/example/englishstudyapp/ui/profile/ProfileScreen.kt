@@ -47,7 +47,8 @@ fun ProfileScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val store = remember { SettingsStore(context) }
     val today = remember { LocalDate.now(XpStreak.VN) }
-    val stats = remember { UserStatsRepository.stats(today) }
+    val stats = remember { UserStatsRepository.stats(context, today) }
+    val name = UserStatsRepository.DISPLAY_NAME
     var enabled by remember { mutableStateOf(store.reminderEnabled) }
     var minutes by remember { mutableIntStateOf(store.reminderMinutes) }
     val notifPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
@@ -58,10 +59,10 @@ fun ProfileScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
             Card(shape = RoundedCornerShape(24.dp), elevation = CardDefaults.cardElevation(2.dp), modifier = Modifier.fillMaxWidth()) {
                 Row(Modifier.padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.size(64.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary), contentAlignment = Alignment.Center) {
-                        Text(stats.displayName.first().uppercase(), color = MaterialTheme.colorScheme.onPrimary, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                        Text(name.first().uppercase(), color = MaterialTheme.colorScheme.onPrimary, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
                     }
                     Column(Modifier.padding(start = 16.dp)) {
-                        Text(stats.displayName, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                        Text(name, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                         Text(
                             "🔥 ${XpStreak.displayStreak(stats.streak, stats.lastStudy, today)} ngày  ·  ⭐ ${stats.totalXp} XP",
                             color = MaterialTheme.colorScheme.onSurfaceVariant,

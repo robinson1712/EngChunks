@@ -26,6 +26,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.englishstudyapp.data.CardStore
+import com.example.englishstudyapp.data.ReviewLog
 import com.example.englishstudyapp.domain.Notebook
 import com.example.englishstudyapp.domain.SpacedRepetition
 import com.example.englishstudyapp.domain.XpStreak
@@ -70,6 +71,7 @@ fun ReviewScreen(onDone: () -> Unit, modifier: Modifier = Modifier) {
                         val onClick = {
                             val c = queue[index]
                             store.upsert(c.copy(schedule = SpacedRepetition.review(c.schedule, ok, today)))
+                            ReviewLog(context).add(today, 1)
                             index++; revealed = false
                         }
                         if (ok) Button(onClick, Modifier.weight(1f), shape = RoundedCornerShape(16.dp)) { Text(label) }

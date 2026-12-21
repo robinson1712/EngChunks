@@ -53,6 +53,7 @@ import com.example.englishstudyapp.data.CardStore
 import com.example.englishstudyapp.data.ContentRepository
 import com.example.englishstudyapp.data.Question
 import com.example.englishstudyapp.data.SessionResultStore
+import com.example.englishstudyapp.data.SessionStore
 import com.example.englishstudyapp.data.Topic
 import com.example.englishstudyapp.data.UserStatsRepository
 import com.example.englishstudyapp.domain.Journey
@@ -95,7 +96,7 @@ private fun mapRows(): List<MapRow> {
 fun JourneyScreen(onContinue: (questionId: String) -> Unit, onOpenProfile: () -> Unit, modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val today = remember { LocalDate.now(XpStreak.VN) }
-    val stats = remember { UserStatsRepository.stats(today) }
+    val stats = remember { UserStatsRepository.stats(context, today) }
     val due = remember { Notebook.due(CardStore(context).all(), today).size }
     val done = remember { SessionResultStore(context).all().map { it.questionId }.toSet() }
     val rows = remember { mapRows() }
@@ -106,7 +107,7 @@ fun JourneyScreen(onContinue: (questionId: String) -> Unit, onOpenProfile: () ->
 
     val streak = XpStreak.displayStreak(stats.streak, stats.lastStudy, today)
     val atRisk = if (XpStreak.atRisk(stats.lastStudy, today)) " (sắp mất!)" else ""
-    val current = stats.currentQuestionId?.let(ContentRepository::question)
+    val current = remember { SessionStore(context).unfinished?.let(ContentRepository::question) }
 
     Column(modifier.fillMaxSize()) {
         Box {
