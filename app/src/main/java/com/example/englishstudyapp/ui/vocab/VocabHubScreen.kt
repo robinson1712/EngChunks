@@ -8,10 +8,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.Color
-import com.example.englishstudyapp.ui.theme.Amber500
-import com.example.englishstudyapp.ui.theme.Blue600
-import com.example.englishstudyapp.ui.theme.Rose500
-import com.example.englishstudyapp.ui.theme.Teal500
+import com.example.englishstudyapp.ui.theme.Aqua
+import com.example.englishstudyapp.ui.theme.Primary
+import com.example.englishstudyapp.ui.theme.Warning
+import com.example.englishstudyapp.ui.theme.Success
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -74,7 +74,7 @@ fun VocabHubScreen(modes: List<Triple<String, String, () -> Unit>>, onBack: () -
 /** Số từ ở mỗi mức ôn (LV1–LV4) và "Nhớ sâu" (đã thuộc). */
 @Composable
 private fun LevelChart(schedules: Collection<SpacedRepetition.Schedule>) {
-    val colors = listOf(Rose500, Color(0xFFF2711C), Amber500, Teal500, Blue600)
+    val colors = listOf(Warning, Color(0xFFF2711C), Aqua, Success, Primary)
     val counts = SpacedRepetition.INTERVALS.indices.map { lv -> schedules.count { !it.mastered && it.level == lv } } + schedules.count { it.mastered }
     val max = maxOf(1, counts.max())
     Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp)) {
