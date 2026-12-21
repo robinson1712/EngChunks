@@ -1,5 +1,6 @@
 package com.example.englishstudyapp.ui.result
 
+import com.example.englishstudyapp.domain.AiFeedback
 import androidx.compose.ui.Alignment
 import androidx.compose.foundation.layout.Box
 import com.example.englishstudyapp.ui.common.GiotMood
@@ -68,6 +69,7 @@ fun ResultScreen(
                 }
             }
             Section("Bạn đã nói") { Text(result.transcript) }
+            AiReview(AiFeedback.prompt(question.text, result.transcript, SettingsStore(context).level?.label ?: "B1", chunks.map { it.text }))
             Section(if (strong) "Bài mẫu nâng cao" else "Bài mẫu") {
                 Text(sample)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
