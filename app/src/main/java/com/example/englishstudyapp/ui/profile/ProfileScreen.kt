@@ -49,6 +49,8 @@ import com.example.englishstudyapp.data.SessionResultStore
 import com.example.englishstudyapp.data.SettingsStore
 import com.example.englishstudyapp.data.UserStatsRepository
 import com.example.englishstudyapp.domain.ReminderTime
+import com.example.englishstudyapp.domain.SpeakingLevel
+import com.example.englishstudyapp.ui.components.ChoiceCard
 import com.example.englishstudyapp.domain.XpStreak
 import com.example.englishstudyapp.ui.components.GradientHeader
 import java.time.LocalDate
@@ -63,6 +65,7 @@ fun ProfileScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
     val lessons = remember(version) { SessionResultStore(context).all().map { it.questionId }.distinct().size }
     val cards = remember(version) { CardStore(context).all().size }
     var goal by remember { mutableIntStateOf(store.weeklyGoal) }
+    var level by remember { mutableStateOf(store.level) }
     var confirmReset by remember { mutableStateOf(false) }
     val name = UserStatsRepository.DISPLAY_NAME
     var enabled by remember { mutableStateOf(store.reminderEnabled) }
@@ -125,6 +128,8 @@ fun ProfileScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                     }
                 }
             }
+            Text("Trình độ nói", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+            SpeakingLevel.entries.forEach { ChoiceCard(it.label, it.hint, it == level) { level = it; store.level = it } }
             TextButton(onClick = { confirmReset = true }, modifier = Modifier.fillMaxWidth()) {
                 Text("Xoá dữ liệu, học lại từ đầu", color = MaterialTheme.colorScheme.error)
             }
