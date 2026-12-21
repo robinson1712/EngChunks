@@ -25,7 +25,9 @@ import androidx.compose.ui.platform.LocalContext
 import com.example.englishstudyapp.data.CardStore
 import com.example.englishstudyapp.data.SessionResultStore
 import com.example.englishstudyapp.data.SessionStore
+import com.example.englishstudyapp.domain.SessionResult
 import com.example.englishstudyapp.domain.SessionRules
+import com.example.englishstudyapp.ui.result.ResultScreen
 import com.example.englishstudyapp.domain.XpStreak
 import java.time.LocalDate
 import androidx.compose.runtime.getValue
@@ -66,6 +68,7 @@ sealed interface Screen {
     data class FillBlank(val questionId: String, val chunkIds: List<String>) : Screen
     data class Build(val questionId: String, val chunkIds: List<String>) : Screen
     data class Speak(val questionId: String, val chunkIds: List<String>) : Screen
+    data class Result(val chunkIds: List<String>, val result: SessionResult) : Screen
 }
 
 /** Dạng chuỗi của màn đang học dở ("Kind|questionId|id,id"); màn khác không lưu. */
@@ -179,10 +182,21 @@ fun AppRoot(startOnReview: Boolean = false) {
                 onBack = { screen = Screen.Build(s.questionId, s.chunkIds) },
                 onDone = { text, _ ->
                     CardStore(context).addChunks(picked, LocalDate.now(XpStreak.VN))
-                    SessionResultStore(context).add(SessionRules.result(q.id, text, picked, games.toList(), LocalDate.now(XpStreak.VN).toString()))
+                    val result = SessionRules.result(q.id, text, picked, games.toList(), LocalDate.now(XpStreak.VN).toString())
+                    SessionResultStore(context).add(result)
                     store.unfinished = null
-                    screen = Screen.Ielts
+                    screen = Screen.Result(s.chunkIds, result)
                 },
+            )
+        }
+        is Screen.Result -> {
+            val q = ContentRepository.question(s.result.questionId)!!
+            ResultScreen(
+                question = q,
+                chunks = ContentRepository.chunks(q).filter { it.id in s.chunkIds },
+                result = s.result,
+                onRetry = { screen = Screen.Speak(q.id, s.chunkIds) },
+                onDone = { screen = Screen.Ielts },
             )
         }
     }

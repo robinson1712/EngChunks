@@ -37,6 +37,7 @@ object ContentRepository {
                     // Cụm hợp câu hỏi nhất xếp trước, sau đó là các cụm còn lại của chủ đề.
                     (focus + bank).distinct().map { chunkId(topic, it) },
                     l.getString("questionVi"), l.getInt("part"),
+                    l.getJSONObject("sample").getString("simple"), l.getJSONObject("sample").getString("strong"),
                 )
             }
         }
