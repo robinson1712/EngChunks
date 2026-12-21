@@ -73,6 +73,7 @@ Mỗi việc có thể làm riêng (mock dữ liệu/interface khi chưa có ph�
 | 46 | [x] Màn luyện cụm một bài một màn, thay nối cụm / điền cụm / ghép câu trong đường IELTS | Tú | Luyện xong vào luyện nói, XP tính theo cụm đúng ngay |
 | 47 | [x] Nội dung giao tiếp hằng ngày: 6 chủ đề, 12 bài, mỗi bài 3 cụm và một tình huống | Sơn | Test dữ liệu pass |
 | 48 | [x] Tab Giao tiếp: bản đồ dòng sông, bài luyện cụm kết thúc bằng câu đáp lời | Tú | Học xong có ✓, cụm vào sổ tay, được cộng XP |
+| 49 | [x] Ôn tập kiểu lật thẻ: thấy nghĩa, nói cụm, xem ví dụ, số hộp | Sơn | Lật thẻ rồi mới chấm, lịch ôn cập nhật |
 
 ## Quy ước
 
