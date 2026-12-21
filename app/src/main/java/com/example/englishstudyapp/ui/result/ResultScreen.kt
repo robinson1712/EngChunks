@@ -43,7 +43,7 @@ fun ResultScreen(
     val sample = if (strong) question.sampleStrong else question.sampleSimple
 
     Column(modifier.fillMaxSize()) {
-        GradientHeader("Đã lưu lượt nói", "+${result.xp} XP · ${result.usedChunkIds.size}/${chunks.size} cụm đã dùng")
+        GradientHeader("Đã lưu lượt nói", "+${result.xp} XP · ${result.usedChunkIds.size} cụm đã dùng")
         Column(
             Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),

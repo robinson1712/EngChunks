@@ -6,7 +6,7 @@ import org.junit.Test
 
 class SessionCodecTest {
     @Test fun roundTrip() {
-        for (s in listOf(Screen.Chunks("work-1"), Screen.Match("work-1", listOf("w1", "w2")), Screen.Speak("home-1", listOf("h1")))) {
+        for (s in listOf(Screen.Chunks("work-1"), Screen.Match("work-1", listOf("w1", "w2")), Screen.Speak("home-1", listOf("h1")), Screen.Speak("home-1", emptyList()))) {
             assertEquals(s, decodeScreen(s.encode()))
         }
     }
