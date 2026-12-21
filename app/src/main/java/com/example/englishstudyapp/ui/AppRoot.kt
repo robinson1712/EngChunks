@@ -47,7 +47,7 @@ import com.example.englishstudyapp.ui.vocab.VocabHubScreen
 import com.example.englishstudyapp.ui.vocab.VocabMatchScreen
 import com.example.englishstudyapp.ui.vocab.VocabTypingScreen
 import com.example.englishstudyapp.ui.speaking.SpeakingScreen
-import com.example.englishstudyapp.ui.questions.QuestionPickerScreen
+import com.example.englishstudyapp.ui.journey.JourneyScreen
 
 sealed interface Screen {
     data object Ielts : Screen
@@ -122,7 +122,7 @@ fun AppRoot(startOnReview: Boolean = false) {
     // Thanh điều hướng đã chừa vùng hệ thống nên màn bên trong không chừa lần nữa.
     Box(Modifier.weight(1f).then(if (showBar) Modifier.consumeWindowInsets(WindowInsets.navigationBars) else Modifier)) {
     when (val s = screen) {
-        Screen.Ielts -> QuestionPickerScreen(
+        Screen.Ielts -> JourneyScreen(
             onContinue = { screen = Screen.Chunks(it) },
             onOpenProfile = { screen = Screen.Profile },
         )
