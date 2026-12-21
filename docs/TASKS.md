@@ -74,6 +74,7 @@ Mỗi việc có thể làm riêng (mock dữ liệu/interface khi chưa có ph�
 | 47 | [x] Nội dung giao tiếp hằng ngày: 6 chủ đề, 12 bài, mỗi bài 3 cụm và một tình huống | Sơn | Test dữ liệu pass |
 | 48 | [x] Tab Giao tiếp: bản đồ dòng sông, bài luyện cụm kết thúc bằng câu đáp lời | Tú | Học xong có ✓, cụm vào sổ tay, được cộng XP |
 | 49 | [x] Ôn tập kiểu lật thẻ: thấy nghĩa, nói cụm, xem ví dụ, số hộp | Sơn | Lật thẻ rồi mới chấm, lịch ôn cập nhật |
+| 50 | [x] Sổ tay thêm mục Bài đã nói: câu hỏi, bài của mình, cụm đã dùng, bài mẫu | Sơn | Nói xong là thấy trong danh sách |
 
 ## Quy ước
 
