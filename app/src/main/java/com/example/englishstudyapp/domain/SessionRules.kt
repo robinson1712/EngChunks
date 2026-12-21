@@ -12,21 +12,21 @@ data class SessionResult(
     val date: String,
 )
 
-/** Lượt học hoàn thành khi lời nói đủ ≥ 20 từ và dùng ≥ 1 cụm đã chọn (nói ngay thì không cần cụm), hoặc người học tự xác nhận. */
+/** Lượt học hoàn thành khi lời nói đủ ≥ 20 từ và dùng ≥ 1 cụm, hoặc người học tự xác nhận. */
 object SessionRules {
     const val MIN_WORDS = 20
 
     fun used(transcript: String, chunks: List<Chunk>) = ChunkMatcher.usedChunks(transcript, chunks)
 
     fun isComplete(transcript: String, chunks: List<Chunk>, selfConfirmed: Boolean) =
-        selfConfirmed || (ChunkMatcher.wordCount(transcript) >= MIN_WORDS && (chunks.isEmpty() || used(transcript, chunks).isNotEmpty()))
+        selfConfirmed || (ChunkMatcher.wordCount(transcript) >= MIN_WORDS && used(transcript, chunks).isNotEmpty())
 
     /** Gợi ý nói lại khi chưa đủ điều kiện; null nếu đã đủ. */
     fun retryHint(transcript: String, chunks: List<Chunk>): String? {
         val words = ChunkMatcher.wordCount(transcript)
         return when {
             words < MIN_WORDS -> "Mới $words/$MIN_WORDS từ, hãy nói thêm nhé."
-            chunks.isNotEmpty() && used(transcript, chunks).isEmpty() -> "Hãy dùng ít nhất 1 cụm đã chọn trong câu trả lời."
+            used(transcript, chunks).isEmpty() -> "Hãy dùng ít nhất 1 cụm đã chọn trong câu trả lời."
             else -> null
         }
     }

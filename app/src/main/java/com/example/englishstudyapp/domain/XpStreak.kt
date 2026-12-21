@@ -9,13 +9,11 @@ import java.time.temporal.IsoFields
 object XpStreak {
     val VN: ZoneId = ZoneId.of("Asia/Ho_Chi_Minh")
     const val MAX_WEEKLY_WRITE = 100
-    /** Nói ngay không qua trò chơi nên được điểm nền cho lượt nói. */
-    const val SPEAK_NOW_XP = 10
 
     fun questionXp(correctWithoutHint: Boolean) = if (correctWithoutHint) 10 else 5
 
     fun sessionXp(gameResults: List<Boolean>, chunksUsedInSpeech: Int) =
-        (if (gameResults.isEmpty()) SPEAK_NOW_XP else gameResults.sumOf { questionXp(it) }) + 5 * chunksUsedInSpeech
+        gameResults.sumOf { questionXp(it) } + 5 * chunksUsedInSpeech
 
     fun reviewXp(cardsReviewed: Int) = 2 * cardsReviewed
 

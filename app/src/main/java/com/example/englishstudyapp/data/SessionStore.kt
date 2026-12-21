@@ -8,12 +8,5 @@ class SessionStore(context: Context) {
 
     var saved: String?
         get() = prefs.getString("screen", null)
-        set(v) = put("screen", v)
-
-    /** Câu hỏi đã bắt đầu nhưng chưa nói xong, kể cả khi người học đã thoát ra. */
-    var unfinished: String?
-        get() = prefs.getString("unfinished", null)
-        set(v) = put("unfinished", v)
-
-    private fun put(key: String, v: String?) = prefs.edit().apply { if (v == null) remove(key) else putString(key, v) }.apply()
+        set(v) = prefs.edit().apply { if (v == null) remove("screen") else putString("screen", v) }.apply()
 }

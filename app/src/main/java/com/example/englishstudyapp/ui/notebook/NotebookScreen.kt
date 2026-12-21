@@ -25,7 +25,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -45,7 +44,7 @@ import java.util.UUID
 
 /** Sổ tay: danh sách thẻ, tìm kiếm, lọc chủ đề/trạng thái, tự thêm/sửa/xóa thẻ. */
 @Composable
-fun NotebookScreen(modifier: Modifier = Modifier) {
+fun NotebookScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val store = remember { CardStore(context) }
     var cards by remember { mutableStateOf(store.all()) }
@@ -55,23 +54,13 @@ fun NotebookScreen(modifier: Modifier = Modifier) {
     var editing by remember { mutableStateOf<Flashcard?>(null) }
     val topics = remember { ContentRepository.topics() }
     val shown = Notebook.filter(cards, query, topic, status)
-    var spoken by rememberSaveable { mutableStateOf(false) }
 
     Column(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
-        GradientHeader("Sổ tay", "${cards.size} thẻ")
-        Row(Modifier.padding(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilterChip(!spoken, { spoken = false }, { Text("Cụm từ") })
-            FilterChip(spoken, { spoken = true }, { Text("Bài đã nói") })
-        }
-        if (spoken) {
-            SpokenList(Modifier.weight(1f))
-            return@Column
-        }
+        GradientHeader("Sổ tay", "${cards.size} thẻ", onBack = onBack)
         Column(Modifier.padding(horizontal = 20.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedTextField(query, { query = it }, label = { Text("Tìm cụm hoặc nghĩa") }, singleLine = true, modifier = Modifier.fillMaxWidth())
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 FilterChip(topic == null, { topic = null }, { Text("Mọi chủ đề") })
-                FilterChip(topic == Notebook.TALK, { topic = if (topic == Notebook.TALK) null else Notebook.TALK }, { Text("💬 Giao tiếp") })
                 topics.forEach { t -> FilterChip(topic == t.id, { topic = if (topic == t.id) null else t.id }, { Text(t.emoji + " " + t.name) }) }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
