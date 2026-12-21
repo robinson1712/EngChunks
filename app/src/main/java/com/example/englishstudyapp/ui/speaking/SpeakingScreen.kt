@@ -119,12 +119,12 @@ fun SpeakingScreen(question: Question, chunks: List<Chunk>, onBack: () -> Unit, 
     DisposableEffect(Unit) { onDispose { runCatching { recorder?.stop() }; recorder?.release(); player?.release(); recognizer?.destroy() } }
 
     Column(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
-        GradientHeader("Luyện nói", "Trả lời 2–4 câu, cố dùng các cụm đã chọn", onBack = onBack)
+        GradientHeader("Luyện nói", if (chunks.isEmpty()) "Trả lời 2–4 câu theo ý của bạn" else "Trả lời 2–4 câu, cố dùng các cụm đã chọn", onBack = onBack)
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp)) {
                 Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(question.text, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
-                    Text("Cụm gợi ý: " + chunks.joinToString(", ") { it.text }, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    if (chunks.isNotEmpty()) Text("Cụm gợi ý: " + chunks.joinToString(", ") { it.text }, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -134,7 +134,7 @@ fun SpeakingScreen(question: Question, chunks: List<Chunk>, onBack: () -> Unit, 
             }
             if (hint > 0) Card(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    SpeakingHints.lines(question, chunks, transcript, hint).forEach { Text(it, style = MaterialTheme.typography.bodyLarge) }
+                    SpeakingHints.lines(question, chunks.ifEmpty { com.example.englishstudyapp.data.ContentRepository.chunks(question).take(3) }, transcript, hint).forEach { Text(it, style = MaterialTheme.typography.bodyLarge) }
                 }
             }
             val recording = recorder != null

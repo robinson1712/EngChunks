@@ -25,6 +25,7 @@ import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -93,7 +94,7 @@ private fun mapRows(): List<MapRow> {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun JourneyScreen(onContinue: (questionId: String) -> Unit, onOpenProfile: () -> Unit, modifier: Modifier = Modifier) {
+fun JourneyScreen(onContinue: (questionId: String) -> Unit, onSpeakNow: (questionId: String) -> Unit, onOpenProfile: () -> Unit, modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val today = remember { LocalDate.now(XpStreak.VN) }
     val stats = remember { UserStatsRepository.stats(context, today) }
@@ -145,8 +146,11 @@ fun JourneyScreen(onContinue: (questionId: String) -> Unit, onOpenProfile: () ->
                 Text("${topic.name} · Part ${q.part}", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
                 Text(q.text, style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(vertical = 8.dp))
                 Text(q.textVi, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Button(onClick = { openId = null; onContinue(q.id) }, Modifier.fillMaxWidth().padding(top = 16.dp).height(52.dp)) {
-                    Text("Bắt đầu")
+                Button(onClick = { openId = null; onSpeakNow(q.id) }, Modifier.fillMaxWidth().padding(top = 16.dp).height(52.dp)) {
+                    Text("Nói ngay")
+                }
+                OutlinedButton(onClick = { openId = null; onContinue(q.id) }, Modifier.fillMaxWidth().padding(top = 8.dp).height(52.dp)) {
+                    Text("Học cụm trước")
                 }
             }
         }

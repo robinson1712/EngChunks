@@ -92,7 +92,7 @@ fun decodeScreen(s: String?): Screen? {
         "Build" -> Screen.Build(p[1], ids)
         "Speak" -> Screen.Speak(p[1], ids)
         else -> null
-    }.takeIf { it !is Screen.Match && it !is Screen.FillBlank && it !is Screen.Build && it !is Screen.Speak || ids.isNotEmpty() }
+    }.takeIf { it !is Screen.Match && it !is Screen.FillBlank && it !is Screen.Build || ids.isNotEmpty() }
 }
 
 private fun backTarget(s: Screen): Screen = when (s) {
@@ -131,6 +131,7 @@ fun AppRoot(startOnReview: Boolean = false) {
     when (val s = screen) {
         Screen.Ielts -> JourneyScreen(
             onContinue = { screen = Screen.Chunks(it) },
+            onSpeakNow = { screen = Screen.Speak(it, emptyList()) },
             onOpenProfile = { screen = Screen.Profile },
         )
         Screen.Profile -> ProfileScreen(onBack = { screen = Screen.Ielts })
@@ -179,10 +180,13 @@ fun AppRoot(startOnReview: Boolean = false) {
             SpeakingScreen(
                 question = q,
                 chunks = picked,
-                onBack = { screen = Screen.Build(s.questionId, s.chunkIds) },
+                onBack = { screen = if (s.chunkIds.isEmpty()) Screen.Ielts else Screen.Build(s.questionId, s.chunkIds) },
                 onDone = { text, _ ->
-                    CardStore(context).addChunks(picked, LocalDate.now(XpStreak.VN))
-                    val result = SessionRules.result(q.id, text, picked, games.toList(), LocalDate.now(XpStreak.VN).toString())
+                    // Nói ngay: nhận ra mọi cụm của chủ đề mà người học tự dùng.
+                    val pool = picked.ifEmpty { ContentRepository.chunks(q) }
+                    val played = if (s.chunkIds.isEmpty()) emptyList() else games.toList()
+                    val result = SessionRules.result(q.id, text, pool, played, LocalDate.now(XpStreak.VN).toString())
+                    CardStore(context).addChunks(picked.ifEmpty { pool.filter { it.id in result.usedChunkIds } }, LocalDate.now(XpStreak.VN))
                     SessionResultStore(context).add(result)
                     store.unfinished = null
                     screen = Screen.Result(s.chunkIds, result)
@@ -193,7 +197,11 @@ fun AppRoot(startOnReview: Boolean = false) {
             val q = ContentRepository.question(s.result.questionId)!!
             ResultScreen(
                 question = q,
-                chunks = ContentRepository.chunks(q).filter { it.id in s.chunkIds },
+                // Nói ngay: hiện cụm đã tự dùng và thêm vài cụm đáng thử.
+                chunks = ContentRepository.chunks(q).let { all ->
+                    if (s.chunkIds.isNotEmpty()) all.filter { it.id in s.chunkIds }
+                    else all.partition { it.id in s.result.usedChunkIds }.let { (used, rest) -> used + rest.take(2) }
+                },
                 result = s.result,
                 onRetry = { screen = Screen.Speak(q.id, s.chunkIds) },
                 onDone = { screen = Screen.Ielts },
