@@ -14,7 +14,7 @@
 | `robinson1712` | robinson1712 | 188560340+robinson1712@users.noreply.github.com |
 | `NguyenAnhTuJQK` | NguyenAnhTuJQK | 369922960+NguyenAnhTuJQK@users.noreply.github.com |
 
-Việc của Sơn commit bằng `robinson1712`, việc của Tú bằng `NguyenAnhTuJQK` (theo cột trong `docs/TASKS.md`). Trước mỗi task:
+Việc của Sơn commit bằng `robinson1712`, việc của Tú bằng `NguyenAnhTuJQK` (theo cột trong `docs/TASKS.md`). Trước mỗi task: Mỗi người có thể làm liền 6–8 commit, không cần đan xen.
 
 ```
 gh auth switch -u <tài khoản>          # đổi tài khoản push (git lấy token qua gh)
@@ -48,9 +48,9 @@ Quy tắc cho agent:
 Khi xong 1 task trong `docs/TASKS.md`, agent tự làm toàn bộ bằng tài khoản của **người phụ trách task đó** (xem mục chọn tài khoản ở trên), không hỏi xác nhận:
 
 1. Làm trên nhánh `feature/<số>-<tên-ngắn>` tách từ `main` mới nhất, không commit thẳng vào `main`.
-2. Commit, rồi `git push -u origin <nhánh>`.
-3. `gh pr create --base main --title "<số>: <tên task>" --body "<mô tả ngắn>"`. Mô tả PR không có dòng "Generated with Claude Code" hay nhắc tới Claude.
-4. `gh pr merge --squash --delete-branch` rồi `git switch main && git pull`.
+2. Chia việc thành vài commit nhỏ, mỗi commit build được, tiêu đề có loại (`feat`, `fix`, `refactor`, `test`, `docs`, `chore`) và lời khác nhau. Rồi `git push -u origin <nhánh>`.
+3. `gh pr create --base main --title "<loại>: <tên việc>" --body "<mô tả ngắn>"`. Mô tả PR không có dòng "Generated with Claude Code" hay nhắc tới Claude.
+4. `gh pr merge --merge --delete-branch` (giữ các commit và có commit "Merge pull request", không squash) rồi `git switch main && git pull`.
 5. Tick `[x]` task đó trong `docs/TASKS.md` (đưa vào cùng PR).
 
 Điều kiện: build/test của phần vừa làm phải chạy qua trước khi merge. Nếu lỗi hoặc có xung đột thì dừng, không merge, báo người dùng.
