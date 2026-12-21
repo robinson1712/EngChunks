@@ -75,6 +75,7 @@ Mỗi việc có thể làm riêng (mock dữ liệu/interface khi chưa có ph�
 | 48 | [x] Tab Giao tiếp: bản đồ dòng sông, bài luyện cụm kết thúc bằng câu đáp lời | Tú | Học xong có ✓, cụm vào sổ tay, được cộng XP |
 | 49 | [x] Ôn tập kiểu lật thẻ: thấy nghĩa, nói cụm, xem ví dụ, số hộp | Sơn | Lật thẻ rồi mới chấm, lịch ôn cập nhật |
 | 50 | [x] Sổ tay thêm mục Bài đã nói: câu hỏi, bài của mình, cụm đã dùng, bài mẫu | Sơn | Nói xong là thấy trong danh sách |
+| 51 | [x] Hồ sơ: số liệu học, mục tiêu tuần 3/5/7 ngày, xoá dữ liệu có hỏi lại | Sơn | Xoá xong số liệu về 0 |
 
 ## Quy ước
 
