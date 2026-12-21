@@ -57,31 +57,6 @@ Mỗi việc có thể làm riêng (mock dữ liệu/interface khi chưa có ph�
 | 35 | [x] Màn danh sách bài học từ vựng + học từng bài bằng 3 chế độ | Mở bài, học flashcard/nối/gõ theo bài |
 | 36 | [x] Thiết kế lại giao diện theo thư mục `mãu giao diện` (theme, header, thanh điều hướng, Trang chủ, Từ vựng) | Build được, đúng phong cách mẫu |
 
-## D. Giao diện mới và luyện nói
-
-| # | Việc | Phụ trách | Kết quả nghiệm thu |
-|---|------|-----------|--------------------|
-| 37 | [x] Bảng màu xanh mới, font Baloo 2 + Nunito, chỉ giao diện sáng | Sơn | Build được, máy bật chế độ tối vẫn sáng |
-| 38 | [x] Thanh điều hướng IELTS · Từ vựng · Ôn tập · Sổ tay; Trang chủ gộp vào tab IELTS | Tú | Hồ sơ mở từ góc trên, không còn Trang chủ |
-| 39 | [x] Nội dung bài học IELTS đầy đủ: 6 chủ đề × 4 câu hỏi (Part 1–3), kho cụm theo chủ đề | Sơn | Học được khi không có mạng, test dữ liệu pass |
-| 40 | [x] Bản đồ hành trình leo núi ở tab IELTS: 6 chặng, 24 trạm, gợi ý trạm tiếp theo | Tú | Chạm trạm mở câu hỏi, trạm đã học có dấu ✓ |
-| 41 | [x] Chuỗi ngày, XP và bài đang học dở tính từ tiến độ thật trên máy | Sơn | Ôn thẻ, ôn từ và luyện nói đều được tính |
-| 42 | [x] Màn kết quả sau khi nói: XP, cụm đã dùng, bài vừa nói, bài mẫu nghe được | Tú | Xong về bản đồ, Nói lại mở lại màn luyện nói |
-| 43 | [x] Gợi ý 3 nấc trong lúc nói: ý tưởng, cụm từ, khung câu | Sơn | Mở dần từng nấc, cụm đã nói thì ẩn |
-| 44 | [x] Lối Nói ngay: trả lời luôn theo ý mình, không qua trò chơi | Tú | Đủ 20 từ là xong, cụm tự dùng được tính và lưu vào sổ tay |
-| 45 | [x] Logic luyện cụm: nhận ra, phân biệt, điền, ghép câu, tự đặt câu; câu sai quay lại một lần | Sơn | Test mọi cụm tạo được lượt luyện hợp lệ |
-| 46 | [x] Màn luyện cụm một bài một màn, thay nối cụm / điền cụm / ghép câu trong đường IELTS | Tú | Luyện xong vào luyện nói, XP tính theo cụm đúng ngay |
-| 47 | [x] Nội dung giao tiếp hằng ngày: 6 chủ đề, 12 bài, mỗi bài 3 cụm và một tình huống | Sơn | Test dữ liệu pass |
-| 48 | [x] Tab Giao tiếp: bản đồ dòng sông, bài luyện cụm kết thúc bằng câu đáp lời | Tú | Học xong có ✓, cụm vào sổ tay, được cộng XP |
-| 49 | [x] Ôn tập kiểu lật thẻ: thấy nghĩa, nói cụm, xem ví dụ, số hộp | Sơn | Lật thẻ rồi mới chấm, lịch ôn cập nhật |
-| 50 | [x] Sổ tay thêm mục Bài đã nói: câu hỏi, bài của mình, cụm đã dùng, bài mẫu | Sơn | Nói xong là thấy trong danh sách |
-| 51 | [x] Hồ sơ: số liệu học, mục tiêu tuần 3/5/7 ngày, xoá dữ liệu có hỏi lại | Sơn | Xoá xong số liệu về 0 |
-| 52 | [x] Màn chào lần đầu: trình độ và mục tiêu tuần, đổi lại được trong Hồ sơ | Sơn | Mở app lần đầu thấy màn chào, lần sau vào thẳng |
-| 53 | [x] Nội dung Học cùng Giọt: ý gợi sẵn và bài mẫu cho 24 câu, chấm nhắc câu theo từ | Tú | Test dữ liệu pass |
-| 54 | [x] Linh vật Giọt: phản ứng khi luyện cụm, chúc mừng kèm pháo giấy khi xong | Tú | Làm đúng một câu thấy Giọt cười |
-| 55 | [x] Học cùng Giọt: chạm chọn ý, nghe rồi nhắc câu, trả lời cả câu hỏi với từ khoá | Tú | Chạm hai lần có câu để nói |
-| 56 | [x] Học cùng Giọt: bài mẫu nghe rồi nhắc từng câu, tổng kết, cộng XP nhưng không đánh dấu xong trạm | Tú | Nhắc thiếu từ thấy chỗ còn thiếu |
-
 ## Quy ước
 
 - Mỗi việc 1 branch `feature/<số>-<tên-ngắn>`, xong thì tự tạo PR và tự merge vào `main` (xem [AGENTS.md](../AGENTS.md)). Không bắt buộc review chéo.

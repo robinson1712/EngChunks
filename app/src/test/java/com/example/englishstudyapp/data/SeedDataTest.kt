@@ -4,24 +4,22 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-class ContentTest {
-    @Test fun sixTopicsWithFourQuestionsEach() {
-        assertEquals(6, ContentRepository.topics().size)
+class SeedDataTest {
+    @Test fun threeTopicsWithFourQuestionsEach() {
+        assertEquals(3, ContentRepository.topics().size)
         ContentRepository.topics().forEach { assertEquals(4, ContentRepository.questions(it.id).size) }
     }
 
     @Test fun everyQuestionResolvesAllItsChunksInSameTopic() {
-        ContentRepository.allQuestions().forEach { q ->
+        SeedData.questions.forEach { q ->
             val chunks = ContentRepository.chunks(q)
             assertEquals("missing chunk in ${q.id}", q.chunkIds.size, chunks.size)
+            assertTrue(q.chunkIds.size in 5..7)
             assertTrue(chunks.all { it.topicId == q.topicId })
         }
     }
 
-    @Test fun idsAreUnique() {
-        val chunks = ContentRepository.allChunks().map { it.id }
-        assertEquals(chunks.size, chunks.toSet().size)
-        val questions = ContentRepository.allQuestions().map { it.id }
-        assertEquals(questions.size, questions.toSet().size)
+    @Test fun chunkIdsAreUnique() {
+        assertEquals(SeedData.chunks.size, SeedData.chunks.map { it.id }.toSet().size)
     }
 }

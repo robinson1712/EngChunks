@@ -3,9 +3,6 @@ plugins {
     alias(libs.plugins.kotlin.compose)
 }
 
-// Chưa có tệp cấu hình Firebase thì vẫn build được, app chỉ tắt phần nhận xét AI.
-if (file("google-services.json").exists()) apply(plugin = libs.plugins.google.services.get().pluginId)
-
 android {
     namespace = "com.example.englishstudyapp"
     compileSdk {
@@ -48,12 +45,7 @@ dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.work.runtime)
-    implementation(platform(libs.firebase.bom))
-    implementation(libs.firebase.ai)
-    debugImplementation(libs.firebase.appcheck.debug)
-    releaseImplementation(libs.firebase.appcheck.playintegrity)
     testImplementation(libs.junit)
-    testImplementation(libs.json) // org.json thật cho unit test trên JVM
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     androidTestImplementation(libs.androidx.espresso.core)

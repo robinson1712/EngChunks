@@ -34,8 +34,8 @@ import com.example.englishstudyapp.domain.MatchState
 import com.example.englishstudyapp.domain.HintState
 import com.example.englishstudyapp.ui.components.GradientHeader
 import com.example.englishstudyapp.ui.components.HintBar
-import com.example.englishstudyapp.ui.theme.Warning
-import com.example.englishstudyapp.ui.theme.Success
+import com.example.englishstudyapp.ui.theme.Rose500
+import com.example.englishstudyapp.ui.theme.Teal500
 import kotlinx.coroutines.delay
 
 /** Trò 1: chạm một cụm bên trái rồi chạm nghĩa tương ứng bên phải. [onFinish] nhận true nếu không nhầm lần nào. */
@@ -97,13 +97,13 @@ fun MatchGameScreen(chunks: List<Chunk>, onBack: () -> Unit, onFinish: (Boolean)
 @Composable
 private fun Tile(text: String, matched: Boolean, selected: Boolean, wrong: Boolean, onClick: () -> Unit) {
     val primary = MaterialTheme.colorScheme.primary
-    val border = when { wrong -> Warning; matched -> Success; selected -> primary; else -> MaterialTheme.colorScheme.outlineVariant }
+    val border = when { wrong -> Rose500; matched -> Teal500; selected -> primary; else -> MaterialTheme.colorScheme.outlineVariant }
     Card(
         shape = RoundedCornerShape(16.dp),
         border = BorderStroke(if (selected || wrong || matched) 2.dp else 1.dp, border),
         colors = CardDefaults.cardColors(
             containerColor = when {
-                matched -> Success.copy(alpha = 0.15f)
+                matched -> Teal500.copy(alpha = 0.15f)
                 selected -> MaterialTheme.colorScheme.primaryContainer
                 else -> MaterialTheme.colorScheme.surface
             },

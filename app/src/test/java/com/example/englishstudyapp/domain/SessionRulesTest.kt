@@ -28,13 +28,6 @@ class SessionRulesTest {
         assertFalse(SessionRules.isComplete(t, chunks, false))
     }
 
-    @Test fun speakNowNeedsOnlyEnoughWords() {
-        val t = "I like to walk in the park every single morning before work because the air is fresh and quiet there today."
-        assertTrue(SessionRules.isComplete(t, emptyList(), false))
-        assertNull(SessionRules.retryHint(t, emptyList()))
-        assertEquals(10 + 5, SessionRules.result("q", long, chunks, emptyList(), "2026-12-17").xp)
-    }
-
     @Test fun resultComputesXp() {
         val r = SessionRules.result("q", long, chunks, listOf(true, false, true), "2026-12-17")
         assertEquals(listOf("a"), r.usedChunkIds)
