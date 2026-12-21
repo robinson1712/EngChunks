@@ -46,7 +46,7 @@ Mỗi việc có thể làm riêng (mock dữ liệu/interface khi chưa có ph�
 | 29 | [x] Nhắc ôn hằng ngày bằng WorkManager + quyền thông báo Android 13+, bấm mở thẳng Ôn hôm nay | Thông báo đúng giờ |
 | 30 | [x] Màn **Hồ sơ & cài đặt**: tên, streak, tổng XP, bật/tắt + chọn giờ nhắc (DataStore), đăng xuất | Cài đặt lưu được |
 
-## C. Từ vựng (từ `data/So_tay_tu_vung.html`, 9.843 từ)
+## C. Từ vựng (từ TDict, 7.101 từ; trước đây là `data/So_tay_tu_vung.html`)
 
 | # | Việc | Kết quả nghiệm thu |
 |---|------|--------------------|
