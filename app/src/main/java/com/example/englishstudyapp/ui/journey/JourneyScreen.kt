@@ -37,6 +37,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
@@ -49,6 +50,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import com.example.englishstudyapp.R
 import com.example.englishstudyapp.data.CardStore
 import com.example.englishstudyapp.data.ContentRepository
@@ -132,8 +134,18 @@ fun JourneyScreen(onContinue: (questionId: String) -> Unit, onSpeakNow: (questio
             items(rows, key = { it.key }) { row ->
                 val ground = STAGES[row.stage % STAGES.size].second
                 when (row) {
-                    is MapRow.Stop -> StopRow(row, ground, row.question.id in done, row.question.id == next) { openId = row.question.id }
-                    is MapRow.Sign -> SignRow(row, ground, ContentRepository.questions(row.topic.id).let { q -> q.count { it.id in done } to q.size })
+                    is MapRow.Stop -> MapStop(
+                        t = row.t, ground = ground, done = row.question.id in done, suggested = row.question.id == next,
+                        number = row.t % 4 + 1, label = "Part ${row.question.part}",
+                        description = "Part ${row.question.part}: ${row.question.text}" + if (row.question.id in done) ", đã học" else "",
+                    ) { openId = row.question.id }
+                    is MapRow.Sign -> ContentRepository.questions(row.topic.id).let { q ->
+                        MapSign(
+                            t = row.t, ground = ground, emoji = row.topic.emoji,
+                            caption = "Chặng ${row.stage + 1} · ${STAGES[row.stage % STAGES.size].first}",
+                            title = row.topic.name, progress = "${q.count { it.id in done }}/${q.size}",
+                        )
+                    }
                 }
             }
         }
@@ -158,7 +170,7 @@ fun JourneyScreen(onContinue: (questionId: String) -> Unit, onSpeakNow: (questio
 }
 
 /** Đoạn đường mòn từ vị trí [from] (đáy hàng) tới [to] (đỉnh hàng). */
-private fun DrawScope.trail(from: Float, to: Float) {
+private fun DrawScope.trail(from: Float, to: Float, bank: Color, water: Color) {
     val amp = minOf(size.width * 0.26f, 110.dp.toPx())
     val path = Path()
     // Vẽ lấn sang hàng bên một chút để các đoạn nối liền, không hở ở mép.
@@ -167,8 +179,8 @@ private fun DrawScope.trail(from: Float, to: Float) {
         val y = size.height * (1 - i / 12f)
         if (i == -1) path.moveTo(x, y) else path.lineTo(x, y)
     }
-    drawPath(path, Color(0xFFD2E1EE), style = Stroke(22.dp.toPx(), cap = StrokeCap.Butt))
-    drawPath(path, Color.White, style = Stroke(16.dp.toPx(), cap = StrokeCap.Butt))
+    drawPath(path, bank, style = Stroke(22.dp.toPx(), cap = StrokeCap.Butt))
+    drawPath(path, water, style = Stroke(16.dp.toPx(), cap = StrokeCap.Butt))
 }
 
 private fun DrawScope.pine(x: Float, y: Float) {
@@ -179,16 +191,20 @@ private fun DrawScope.pine(x: Float, y: Float) {
     }
 }
 
+/** Một trạm trên bản đồ; dùng chung cho đường núi (IELTS) và dòng sông (Giao tiếp). */
 @Composable
-private fun StopRow(row: MapRow.Stop, ground: Color, done: Boolean, suggested: Boolean, onClick: () -> Unit) {
+internal fun MapStop(
+    t: Int, ground: Color, done: Boolean, suggested: Boolean, number: Int, label: String, description: String,
+    bank: Color = Color(0xFFD2E1EE), water: Color = Color.White, onClick: () -> Unit,
+) {
     val scheme = MaterialTheme.colorScheme
     Box(Modifier.fillMaxWidth().height(124.dp).background(ground), contentAlignment = Alignment.Center) {
         Canvas(Modifier.matchParentSize()) {
-            trail(row.t - 0.5f, row.t + 0.5f)
+            trail(t - 0.5f, t + 0.5f, bank, water)
             // Cây mọc ở phía đối diện đường mòn.
-            pine(if (Journey.sway(row.t.toFloat()) > 0) size.width * 0.12f else size.width * 0.88f, size.height * 0.6f)
+            pine(if (Journey.sway(t.toFloat()) > 0) size.width * 0.12f else size.width * 0.88f, size.height * 0.6f)
         }
-        val x = 110.dp * Journey.sway(row.t.toFloat())
+        val x = 110.dp * Journey.sway(t.toFloat())
         BoxWithConstraints(Modifier.matchParentSize(), contentAlignment = Alignment.Center) {
             val shift = x.coerceIn(-maxWidth * 0.26f, maxWidth * 0.26f)
             Column(Modifier.offset(x = shift), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -199,15 +215,15 @@ private fun StopRow(row: MapRow.Stop, ground: Color, done: Boolean, suggested: B
                     contentColor = when { done || suggested -> scheme.onPrimary; else -> scheme.primary },
                     shadowElevation = if (suggested) 8.dp else 2.dp,
                     modifier = Modifier.size(72.dp).semantics {
-                        contentDescription = "Part ${row.question.part}: ${row.question.text}" + if (done) ", đã học" else ""
+                        contentDescription = description
                     },
                 ) {
                     Box(contentAlignment = Alignment.Center) {
-                        Text(if (done) "✓" else "${row.t % 4 + 1}", style = MaterialTheme.typography.headlineSmall)
+                        Text(if (done) "✓" else "$number", style = MaterialTheme.typography.headlineSmall)
                     }
                 }
                 Surface(shape = CircleShape, color = scheme.surface, modifier = Modifier.padding(top = 4.dp)) {
-                    Text("Part ${row.question.part}", Modifier.padding(horizontal = 10.dp, vertical = 2.dp), style = MaterialTheme.typography.labelMedium)
+                    Text(label, Modifier.padding(horizontal = 10.dp, vertical = 2.dp), style = MaterialTheme.typography.labelMedium)
                 }
             }
         }
@@ -215,17 +231,21 @@ private fun StopRow(row: MapRow.Stop, ground: Color, done: Boolean, suggested: B
 }
 
 @Composable
-private fun SignRow(row: MapRow.Sign, ground: Color, progress: Pair<Int, Int>) {
-    Box(Modifier.fillMaxWidth().height(112.dp).background(ground), contentAlignment = Alignment.Center) {
-        Canvas(Modifier.matchParentSize()) { trail(row.t, row.t) }
-        Card(Modifier.fillMaxWidth().padding(horizontal = 24.dp)) {
-            Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(row.topic.emoji, style = MaterialTheme.typography.headlineMedium)
+internal fun MapSign(
+    t: Float, ground: Color, emoji: String, caption: String, title: String, progress: String,
+    bank: Color = Color(0xFFD2E1EE), water: Color = Color.White,
+) {
+    // Vẽ đè lên hàng bên và gần kín hàng để hai đầu đường mòn khuất gọn phía sau.
+    Box(Modifier.zIndex(1f).fillMaxWidth().height(112.dp).background(ground), contentAlignment = Alignment.Center) {
+        Canvas(Modifier.matchParentSize().clipToBounds()) { trail(t, t, bank, water) }
+        Card(Modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 6.dp)) {
+            Row(Modifier.fillMaxSize().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(emoji, style = MaterialTheme.typography.headlineMedium)
                 Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
-                    Text("Chặng ${row.stage + 1} · ${STAGES[row.stage % STAGES.size].first}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Text(row.topic.name, style = MaterialTheme.typography.titleLarge)
+                    Text(caption, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(title, style = MaterialTheme.typography.titleLarge)
                 }
-                Text("${progress.first}/${progress.second}", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+                Text(progress, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
             }
         }
     }
