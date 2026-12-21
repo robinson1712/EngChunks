@@ -1,0 +1,5881 @@
+{
+  "home-1": {
+    "ask": "Bạn muốn kể gì về quê mình?",
+    "ideas": [
+      {
+        "id": "quiet",
+        "vi": "Khá yên tĩnh",
+        "ask": "Bạn thích nhất lúc nào?",
+        "en": "My hometown is quite quiet.",
+        "options": [
+          {
+            "id": "morning-walk",
+            "vi": "Sáng đi dạo",
+            "en": "My hometown has a peaceful atmosphere. I like going for a walk in the morning.",
+            "phrase": "a peaceful atmosphere",
+            "keywords": [
+              "peaceful atmosphere",
+              "walk",
+              "morning"
+            ]
+          },
+          {
+            "id": "evening-porch",
+            "vi": "Tối ngồi trước nhà",
+            "en": "My hometown has a peaceful atmosphere in the evening. People often sit outside and chat.",
+            "phrase": "a peaceful atmosphere",
+            "keywords": [
+              "peaceful atmosphere",
+              "evening",
+              "sit outside"
+            ]
+          },
+          {
+            "id": "quiet-streets",
+            "vi": "Đường ít xe cộ",
+            "en": "My town is famous for its quiet streets. There is not much traffic at all.",
+            "phrase": "be famous for",
+            "keywords": [
+              "famous for",
+              "quiet streets",
+              "traffic"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "near-sea",
+        "vi": "Gần biển",
+        "ask": "Biển ở quê có gì đặc biệt?",
+        "en": "My hometown is near the sea.",
+        "options": [
+          {
+            "id": "fresh-seafood",
+            "vi": "Hải sản rất tươi",
+            "en": "My hometown is near the sea, and it is famous for its fresh seafood.",
+            "phrase": "be famous for",
+            "keywords": [
+              "near the sea",
+              "famous for",
+              "fresh seafood"
+            ]
+          },
+          {
+            "id": "coastal-dishes",
+            "vi": "Nhiều món đặc sản biển",
+            "en": "My hometown is by the sea, so we have lots of tasty local specialities.",
+            "phrase": "local specialities",
+            "keywords": [
+              "by the sea",
+              "tasty",
+              "local specialities"
+            ]
+          },
+          {
+            "id": "beach-breeze",
+            "vi": "Bãi biển thoáng và êm",
+            "en": "My hometown is on the coast. The beach gives the town a peaceful atmosphere.",
+            "phrase": "a peaceful atmosphere",
+            "keywords": [
+              "on the coast",
+              "beach",
+              "peaceful atmosphere"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lots-of-food",
+        "vi": "Nhiều quán ăn ngon",
+        "ask": "Món nào bạn hay giới thiệu?",
+        "en": "My hometown has lots of good food.",
+        "options": [
+          {
+            "id": "noodle-soups",
+            "vi": "Quán bún phở bình dân",
+            "en": "My hometown is full of small eateries. I always recommend our local specialities to visitors.",
+            "phrase": "local specialities",
+            "keywords": [
+              "small eateries",
+              "recommend",
+              "local specialities"
+            ]
+          },
+          {
+            "id": "street-food",
+            "vi": "Đồ ăn vặt khắp phố",
+            "en": "My hometown is famous for its street food. You can find something tasty on every corner.",
+            "phrase": "be famous for",
+            "keywords": [
+              "famous for",
+              "street food",
+              "every corner"
+            ]
+          },
+          {
+            "id": "night-market-food",
+            "vi": "Chợ đêm nhiều món lạ",
+            "en": "My hometown has a lively night market where people try local specialities at low prices.",
+            "phrase": "local specialities",
+            "keywords": [
+              "night market",
+              "local specialities",
+              "low prices"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "green-countryside",
+        "vi": "Nhiều cây xanh, đồng ruộng",
+        "ask": "Quê bạn đẹp nhất ở điểm nào?",
+        "en": "My hometown is surrounded by green fields.",
+        "options": [
+          {
+            "id": "rice-fields",
+            "vi": "Đồng lúa rộng mênh mông",
+            "en": "My hometown is surrounded by green rice fields, which creates a peaceful atmosphere.",
+            "phrase": "a peaceful atmosphere",
+            "keywords": [
+              "rice fields",
+              "peaceful atmosphere"
+            ]
+          },
+          {
+            "id": "fresh-fruit",
+            "vi": "Vườn cây trái quanh năm",
+            "en": "My hometown is famous for its fruit gardens. Visitors often buy fresh fruit to take home.",
+            "phrase": "be famous for",
+            "keywords": [
+              "famous for",
+              "fruit gardens",
+              "fresh fruit"
+            ]
+          },
+          {
+            "id": "countryside-dishes",
+            "vi": "Đặc sản đồng quê dân dã",
+            "en": "My hometown is in the countryside, and visitors love trying our fresh local specialities.",
+            "phrase": "local specialities",
+            "keywords": [
+              "countryside",
+              "fresh",
+              "local specialities"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "busy-town",
+        "vi": "Đông và nhộn nhịp",
+        "ask": "Quê bạn có gì đặc biệt?",
+        "en": "My hometown is busy and lively.",
+        "options": [
+          {
+            "id": "old-history",
+            "vi": "Có nhiều di tích cổ",
+            "en": "My hometown is quite busy, and it is famous for its old buildings and history.",
+            "phrase": "be famous for",
+            "keywords": [
+              "busy",
+              "famous for",
+              "old buildings",
+              "history"
+            ]
+          },
+          {
+            "id": "busy-eateries",
+            "vi": "Quán xá mở tới khuya",
+            "en": "My hometown is lively even at night, and many people come for the local specialities.",
+            "phrase": "local specialities",
+            "keywords": [
+              "lively",
+              "at night",
+              "local specialities"
+            ]
+          },
+          {
+            "id": "quiet-parks",
+            "vi": "Vẫn có góc nhỏ yên bình",
+            "en": "My hometown is quite busy, but the parks still have a peaceful atmosphere.",
+            "phrase": "a peaceful atmosphere",
+            "keywords": [
+              "busy",
+              "parks",
+              "peaceful atmosphere"
+            ]
+          }
+        ]
+      }
+    ],
+    "samples": [
+      {
+        "id": "sea-walk",
+        "title": "Quê gần biển, thích đi dạo",
+        "sentences": [
+          "I'm from Da Nang, a city on the coast.",
+          "I often go for a walk on the beach in the morning.",
+          "It has a really peaceful atmosphere then."
+        ],
+        "phrases": [
+          "a peaceful atmosphere"
+        ]
+      },
+      {
+        "id": "city-food",
+        "title": "Quê ở thành phố, mê đồ ăn",
+        "sentences": [
+          "My hometown is Hue, an old city in central Vietnam.",
+          "It is famous for its historic buildings and calm streets.",
+          "When friends visit, I always take them to try our local specialities."
+        ],
+        "phrases": [
+          "be famous for",
+          "local specialities"
+        ]
+      },
+      {
+        "id": "river-town",
+        "title": "Miền Tây sông nước, chợ nổi",
+        "sentences": [
+          "I'm from Can Tho, a lively city in the Mekong Delta.",
+          "It is famous for its floating markets and tropical fruit gardens.",
+          "You can also enjoy lots of cheap and tasty local specialities along the river."
+        ],
+        "phrases": [
+          "be famous for",
+          "local specialities"
+        ]
+      }
+    ]
+  },
+  "home-2": {
+    "ask": "Bạn thích nhất điều gì ở quê?",
+    "ideas": [
+      {
+        "id": "friendly-people",
+        "vi": "Hàng xóm thân thiện",
+        "ask": "Mọi người thường đối xử với nhau sao?",
+        "en": "I like the friendly people in my hometown.",
+        "options": [
+          {
+            "id": "help-each-other",
+            "vi": "Hay giúp đỡ lẫn nhau",
+            "en": "What I like most is our close-knit community. Neighbours always help each other out.",
+            "phrase": "a close-knit community",
+            "keywords": [
+              "close-knit community",
+              "neighbours",
+              "help each other"
+            ]
+          },
+          {
+            "id": "share-food",
+            "vi": "Hay biếu đồ ăn cho nhau",
+            "en": "We have a close-knit community there. Neighbours often share home-cooked dishes over the fence.",
+            "phrase": "a close-knit community",
+            "keywords": [
+              "close-knit community",
+              "share",
+              "home-cooked"
+            ]
+          },
+          {
+            "id": "know-everyone",
+            "vi": "Ra ngõ là gặp người quen",
+            "en": "I love living in a close-knit community where everyone knows each other by name.",
+            "phrase": "a close-knit community",
+            "keywords": [
+              "close-knit community",
+              "everyone knows",
+              "by name"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "tasty-food",
+        "vi": "Đồ ăn ngon và rẻ",
+        "ask": "Bạn mê nhất kiểu ăn uống nào?",
+        "en": "What I like most is the cheap, tasty food.",
+        "options": [
+          {
+            "id": "morning-market-food",
+            "vi": "Ăn sáng ở chợ quê",
+            "en": "What I like most is eating local specialities at the morning market with my family.",
+            "phrase": "local specialities",
+            "keywords": [
+              "local specialities",
+              "morning market",
+              "family"
+            ]
+          },
+          {
+            "id": "affordable-dishes",
+            "vi": "Đặc sản vừa ngon vừa rẻ",
+            "en": "I love how easy it is to find cheap, delicious local specialities near my house.",
+            "phrase": "local specialities",
+            "keywords": [
+              "cheap",
+              "local specialities",
+              "near my house"
+            ]
+          },
+          {
+            "id": "miss-hometown-food",
+            "vi": "Đi xa là nhớ món quê",
+            "en": "The local specialities are what I like most. Whenever I leave home, I miss them.",
+            "phrase": "local specialities",
+            "keywords": [
+              "local specialities",
+              "leave home",
+              "miss them"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "slow-life",
+        "vi": "Nhịp sống chậm, dễ thở",
+        "ask": "Cảm giác sống ở đó thế nào?",
+        "en": "I enjoy the slow and simple life there.",
+        "options": [
+          {
+            "id": "no-rush",
+            "vi": "Không phải vội vàng mỗi sáng",
+            "en": "I love the peaceful atmosphere there. Nobody seems to be in a rush.",
+            "phrase": "a peaceful atmosphere",
+            "keywords": [
+              "peaceful atmosphere",
+              "in a rush"
+            ]
+          },
+          {
+            "id": "less-stress",
+            "vi": "Ít áp lực hơn thành phố",
+            "en": "What I like most is the peaceful atmosphere. It makes me feel much less stressed.",
+            "phrase": "a peaceful atmosphere",
+            "keywords": [
+              "peaceful atmosphere",
+              "less stressed"
+            ]
+          },
+          {
+            "id": "fresh-air",
+            "vi": "Không khí trong lành, mát mẻ",
+            "en": "My hometown has a peaceful atmosphere and fresh air, which makes daily life really comfortable.",
+            "phrase": "a peaceful atmosphere",
+            "keywords": [
+              "peaceful atmosphere",
+              "fresh air",
+              "comfortable"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "close-to-family",
+        "vi": "Gần gia đình, bạn cũ",
+        "ask": "Bạn hay làm gì cùng mọi người?",
+        "en": "I love being close to my family and friends.",
+        "options": [
+          {
+            "id": "family-meals",
+            "vi": "Cuối tuần ăn ngon cùng nhà",
+            "en": "I love cooking and eating local specialities with my family at the weekend.",
+            "phrase": "local specialities",
+            "keywords": [
+              "local specialities",
+              "family",
+              "weekend"
+            ]
+          },
+          {
+            "id": "safe-place",
+            "vi": "Cảm giác an toàn, ấm cúng",
+            "en": "What I like most is the close-knit community. I always feel safe and welcome there.",
+            "phrase": "a close-knit community",
+            "keywords": [
+              "close-knit community",
+              "safe",
+              "welcome"
+            ]
+          },
+          {
+            "id": "evening-walks",
+            "vi": "Chiều tối đi dạo cùng bạn",
+            "en": "I really enjoy the peaceful atmosphere when I go for evening walks with my friends.",
+            "phrase": "a peaceful atmosphere",
+            "keywords": [
+              "peaceful atmosphere",
+              "evening walks",
+              "friends"
+            ]
+          }
+        ]
+      }
+    ],
+    "samples": [
+      {
+        "id": "small-town-people",
+        "title": "Thị trấn nhỏ, quý con người",
+        "sentences": [
+          "What I like most about living in Hoi An is the people.",
+          "We have a really close-knit community where neighbours always look out for each other.",
+          "It makes me feel warm and safe whenever I come back home."
+        ],
+        "phrases": [
+          "a close-knit community"
+        ]
+      },
+      {
+        "id": "food-lover",
+        "title": "Mê đồ ăn rẻ mà ngon",
+        "sentences": [
+          "To be honest, the food is what I love most about Nha Trang.",
+          "There are so many delicious local specialities, especially the grilled seafood and noodle soups.",
+          "Everything is super fresh and much cheaper than in big cities."
+        ],
+        "phrases": [
+          "local specialities"
+        ]
+      },
+      {
+        "id": "cool-hills",
+        "title": "Khí hậu mát, sống chậm rãi",
+        "sentences": [
+          "What I love most about Da Lat is the cool weather and slow rhythm.",
+          "The town has a peaceful atmosphere that helps me relax after a busy week.",
+          "I also enjoy sitting at a small cafe and trying local specialities with friends."
+        ],
+        "phrases": [
+          "a peaceful atmosphere",
+          "local specialities"
+        ]
+      }
+    ]
+  },
+  "home-p2": {
+    "ask": "Ở quê bạn thích đến nơi nào nhất?",
+    "ideas": [
+      {
+        "id": "riverbank",
+        "vi": "Bờ sông",
+        "ask": "Bạn hay làm gì ở bờ sông?",
+        "en": "I like visiting the riverbank in my hometown.",
+        "options": [
+          {
+            "id": "river-sunset",
+            "vi": "Chiều ra ngắm hoàng hôn",
+            "en": "I love visiting the riverbank at sunset. The water and cool breeze create a peaceful atmosphere.",
+            "phrase": "a peaceful atmosphere",
+            "keywords": [
+              "riverbank",
+              "sunset",
+              "peaceful atmosphere"
+            ]
+          },
+          {
+            "id": "river-snacks",
+            "vi": "Ăn vặt ven bờ sông",
+            "en": "I often go to the riverbank with friends to try local specialities from small street stalls.",
+            "phrase": "local specialities",
+            "keywords": [
+              "riverbank",
+              "local specialities",
+              "street stalls"
+            ]
+          },
+          {
+            "id": "river-bridges",
+            "vi": "Tối ngắm đèn trên cầu",
+            "en": "The riverbank in my town is famous for its bright bridges and cool evening breeze.",
+            "phrase": "be famous for",
+            "keywords": [
+              "riverbank",
+              "famous for",
+              "bright bridges"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "local-market",
+        "vi": "Một khu chợ",
+        "ask": "Khu chợ đó có gì hay?",
+        "en": "I really enjoy going to a local market there.",
+        "options": [
+          {
+            "id": "market-food-stalls",
+            "vi": "Nhiều hàng ăn ngon",
+            "en": "My favourite place is the central market. It has dozens of stalls selling local specialities.",
+            "phrase": "local specialities",
+            "keywords": [
+              "central market",
+              "stalls",
+              "local specialities"
+            ]
+          },
+          {
+            "id": "market-fresh-goods",
+            "vi": "Nổi tiếng vì đồ tươi rẻ",
+            "en": "The main market in my town is famous for its fresh seafood and cheap fruit.",
+            "phrase": "be famous for",
+            "keywords": [
+              "main market",
+              "famous for",
+              "fresh seafood"
+            ]
+          },
+          {
+            "id": "market-morning-tea",
+            "vi": "Sáng sớm ngồi uống trà nóng",
+            "en": "I go to the old market early in the morning to enjoy local specialities and hot tea.",
+            "phrase": "local specialities",
+            "keywords": [
+              "old market",
+              "morning",
+              "local specialities"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "small-cafe",
+        "vi": "Quán cà phê nhỏ",
+        "ask": "Bạn thường làm gì khi tới quán?",
+        "en": "I like spending time at a small cafe.",
+        "options": [
+          {
+            "id": "cafe-read",
+            "vi": "Đọc sách một mình",
+            "en": "There is a small cafe near my house with a peaceful atmosphere. I often read there.",
+            "phrase": "a peaceful atmosphere",
+            "keywords": [
+              "small cafe",
+              "peaceful atmosphere",
+              "read"
+            ]
+          },
+          {
+            "id": "cafe-drinks",
+            "vi": "Nổi tiếng với cà phê ngon",
+            "en": "This little cafe is famous for its iced coffee and home-made cakes. I go every weekend.",
+            "phrase": "be famous for",
+            "keywords": [
+              "little cafe",
+              "famous for",
+              "iced coffee"
+            ]
+          },
+          {
+            "id": "cafe-garden",
+            "vi": "Sân vườn nhiều cây mát",
+            "en": "I love this garden cafe because the trees and soft music give it a peaceful atmosphere.",
+            "phrase": "a peaceful atmosphere",
+            "keywords": [
+              "garden cafe",
+              "trees",
+              "peaceful atmosphere"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "town-park",
+        "vi": "Công viên",
+        "ask": "Bạn thích nhất gì ở công viên?",
+        "en": "I like going to the park near my home.",
+        "options": [
+          {
+            "id": "park-jog",
+            "vi": "Sáng chạy bộ, tập thể dục",
+            "en": "I often jog in the town park early in the morning. It has a peaceful atmosphere.",
+            "phrase": "a peaceful atmosphere",
+            "keywords": [
+              "town park",
+              "jog",
+              "peaceful atmosphere"
+            ]
+          },
+          {
+            "id": "park-lake",
+            "vi": "Có hồ lớn và cây xanh",
+            "en": "The park in my hometown is famous for its big lake and tall green trees.",
+            "phrase": "be famous for",
+            "keywords": [
+              "park",
+              "famous for",
+              "big lake"
+            ]
+          },
+          {
+            "id": "park-snacks",
+            "vi": "Quanh đó nhiều hàng ăn vặt",
+            "en": "After walking in the park, I like buying local specialities from the carts outside the gate.",
+            "phrase": "local specialities",
+            "keywords": [
+              "walking",
+              "park",
+              "local specialities"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "beach",
+        "vi": "Bãi biển",
+        "ask": "Bạn hay tới biển làm gì?",
+        "en": "My favourite place to visit is the beach.",
+        "options": [
+          {
+            "id": "beach-sunrise",
+            "vi": "Sáng sớm ra nghe sóng",
+            "en": "I like going to the beach at sunrise. Listening to the waves gives it a peaceful atmosphere.",
+            "phrase": "a peaceful atmosphere",
+            "keywords": [
+              "beach",
+              "sunrise",
+              "peaceful atmosphere"
+            ]
+          },
+          {
+            "id": "beach-sand",
+            "vi": "Cát trắng và nước trong",
+            "en": "This beach is famous for its white sand and clear blue water. Many visitors love it.",
+            "phrase": "be famous for",
+            "keywords": [
+              "beach",
+              "famous for",
+              "white sand"
+            ]
+          },
+          {
+            "id": "beach-seafood",
+            "vi": "Tối ăn hải sản ven biển",
+            "en": "In the evening, I sit by the beach with friends and enjoy fresh local specialities.",
+            "phrase": "local specialities",
+            "keywords": [
+              "by the beach",
+              "friends",
+              "local specialities"
+            ]
+          }
+        ]
+      }
+    ],
+    "samples": [
+      {
+        "id": "perfume-river",
+        "title": "Bờ sông Hương buổi chiều tối",
+        "sentences": [
+          "I'd like to talk about the Perfume River in my hometown, Hue.",
+          "It runs right through the city centre, so it's easy to get to.",
+          "In the evening, the bridges light up and the water looks really calm.",
+          "I usually walk along the riverbank with old friends and try local specialities from small stalls.",
+          "I love this place because its peaceful atmosphere helps me slow down after a busy week."
+        ],
+        "phrases": [
+          "local specialities",
+          "a peaceful atmosphere"
+        ]
+      },
+      {
+        "id": "han-market",
+        "title": "Chợ Hàn đông vui, nhiều món ngon",
+        "sentences": [
+          "A place I really enjoy visiting in Da Nang is Han Market.",
+          "It is right near the river in the centre of the city.",
+          "The market is famous for its colourful stalls and friendly local sellers.",
+          "Whenever I go there, I eat local specialities like pork noodles and buy snacks for my family.",
+          "I like it because it feels lively and reminds me of growing up in my hometown."
+        ],
+        "phrases": [
+          "be famous for",
+          "local specialities"
+        ]
+      },
+      {
+        "id": "west-lake-cafe",
+        "title": "Quán cà phê nhỏ bên Hồ Tây",
+        "sentences": [
+          "I'd like to describe a small cafe by West Lake in Hanoi.",
+          "It sits on a quiet corner, with big windows facing the water.",
+          "The cafe is famous for its rich egg coffee and simple wooden tables.",
+          "I usually go there on Sunday mornings to read a book or catch up with a friend.",
+          "I love this spot because it has a peaceful atmosphere away from the noisy traffic."
+        ],
+        "phrases": [
+          "be famous for",
+          "a peaceful atmosphere"
+        ]
+      }
+    ]
+  },
+  "home-3": {
+    "ask": "Theo bạn vì sao người trẻ lên thành phố?",
+    "ideas": [
+      {
+        "id": "more-jobs",
+        "vi": "Nhiều việc làm hơn",
+        "ask": "Điều gì ở công việc hút người trẻ?",
+        "en": "Big cities have more jobs for young people.",
+        "options": [
+          {
+            "id": "better-career",
+            "vi": "Dễ tìm việc đúng ngành",
+            "en": "Many young people move to big cities because there are far more job opportunities there.",
+            "phrase": "job opportunities",
+            "keywords": [
+              "big cities",
+              "job opportunities"
+            ]
+          },
+          {
+            "id": "higher-salary",
+            "vi": "Lương cao và dễ thăng tiến",
+            "en": "Big cities offer better job opportunities, so young workers can earn more and grow faster.",
+            "phrase": "job opportunities",
+            "keywords": [
+              "job opportunities",
+              "earn more",
+              "grow faster"
+            ]
+          },
+          {
+            "id": "big-companies",
+            "vi": "Tập trung nhiều công ty lớn",
+            "en": "Most large companies are in big cities, which creates plenty of job opportunities for graduates.",
+            "phrase": "job opportunities",
+            "keywords": [
+              "large companies",
+              "job opportunities",
+              "graduates"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "city-life",
+        "vi": "Nhịp sống nhanh, sôi động",
+        "ask": "Người trẻ thích điểm nào ở đó?",
+        "en": "Young people enjoy the lively city lifestyle.",
+        "options": [
+          {
+            "id": "exciting-energy",
+            "vi": "Thích không khí năng động",
+            "en": "Many young people enjoy the fast pace of life in big cities because it feels exciting.",
+            "phrase": "a fast pace of life",
+            "keywords": [
+              "fast pace of life",
+              "big cities",
+              "exciting"
+            ]
+          },
+          {
+            "id": "things-to-do",
+            "vi": "Nhiều chỗ đi chơi, giải trí",
+            "en": "Big cities have a fast pace of life, with new events and places to explore every week.",
+            "phrase": "a fast pace of life",
+            "keywords": [
+              "fast pace of life",
+              "new events",
+              "explore"
+            ]
+          },
+          {
+            "id": "motivating-pace",
+            "vi": "Giúp bản thân cố gắng hơn",
+            "en": "Some young people like a fast pace of life because it pushes them to work harder.",
+            "phrase": "a fast pace of life",
+            "keywords": [
+              "fast pace of life",
+              "pushes them",
+              "work harder"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "high-cost",
+        "vi": "Chi phí sống đắt đỏ",
+        "ask": "Nhưng họ vẫn lên thành phố sao?",
+        "en": "Living in a big city is quite expensive.",
+        "options": [
+          {
+            "id": "worth-the-cost",
+            "vi": "Đắt nhưng vẫn muốn thử sức",
+            "en": "Even though the cost of living is high, many young people still move there for a better future.",
+            "phrase": "the cost of living",
+            "keywords": [
+              "cost of living",
+              "high",
+              "better future"
+            ]
+          },
+          {
+            "id": "share-rent",
+            "vi": "Phải ở ghép để tiết kiệm",
+            "en": "The cost of living in big cities is high, so young people often share small flats.",
+            "phrase": "the cost of living",
+            "keywords": [
+              "cost of living",
+              "share",
+              "small flats"
+            ]
+          },
+          {
+            "id": "hard-to-save",
+            "vi": "Kiếm nhiều nhưng khó để dành",
+            "en": "Young people move for work, but the high cost of living makes it hard to save.",
+            "phrase": "the cost of living",
+            "keywords": [
+              "move for work",
+              "cost of living",
+              "hard to save"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "study-and-grow",
+        "vi": "Học tập và mở mang",
+        "ask": "Học xong họ thường chọn sao?",
+        "en": "Many move to study at good universities.",
+        "options": [
+          {
+            "id": "stay-after-uni",
+            "vi": "Học xong ở lại tìm việc",
+            "en": "Many students stay after university because big cities have far more job opportunities.",
+            "phrase": "job opportunities",
+            "keywords": [
+              "after university",
+              "job opportunities"
+            ]
+          },
+          {
+            "id": "tough-adjustment",
+            "vi": "Phải tự lo chi tiêu",
+            "en": "Moving to study teaches independence, even though the cost of living can be stressful at first.",
+            "phrase": "the cost of living",
+            "keywords": [
+              "independence",
+              "cost of living",
+              "stressful"
+            ]
+          },
+          {
+            "id": "new-experiences",
+            "vi": "Muốn trải nghiệm cuộc sống mới",
+            "en": "Young people want new experiences, and a fast pace of life makes every day feel different.",
+            "phrase": "a fast pace of life",
+            "keywords": [
+              "new experiences",
+              "fast pace of life",
+              "different"
+            ]
+          }
+        ]
+      }
+    ],
+    "samples": [
+      {
+        "id": "career-first",
+        "title": "Lên thành phố vì cơ hội nghề nghiệp",
+        "sentences": [
+          "Most young people move to big cities like Hanoi or Ho Chi Minh City for work.",
+          "Big companies are based there, so there are far more job opportunities than in small towns.",
+          "Even if the work is tough, they feel they can build a stronger career."
+        ],
+        "phrases": [
+          "job opportunities"
+        ]
+      },
+      {
+        "id": "city-energy",
+        "title": "Thích nhịp sống nhanh và nhiều trải nghiệm",
+        "sentences": [
+          "Many young adults enjoy the fast pace of life in big cities.",
+          "There are always new cafes, concerts, and workshops to try at the weekend.",
+          "Compared with a quiet hometown, city life feels exciting and full of energy."
+        ],
+        "phrases": [
+          "a fast pace of life"
+        ]
+      },
+      {
+        "id": "trade-off",
+        "title": "Nhiều cơ hội nhưng chi phí cao",
+        "sentences": [
+          "Young people often move to big cities for better universities and job opportunities.",
+          "However, the cost of living is much higher, especially for rent and daily food.",
+          "Still, many accept this challenge because they want to learn and grow."
+        ],
+        "phrases": [
+          "job opportunities",
+          "the cost of living"
+        ]
+      }
+    ]
+  },
+  "edu-2": {
+    "ask": "Bạn muốn kể về môn học nào ở trường?",
+    "ideas": [
+      {
+        "id": "physics",
+        "vi": "Thích môn Lý",
+        "ask": "Điều gì ở môn Lý cuốn bạn?",
+        "en": "I enjoyed physics most at school.",
+        "options": [
+          {
+            "id": "physics-si",
+            "vi": "Thí nghiệm vui",
+            "en": "Our teacher did fun experiments, and they sparked my interest in physics.",
+            "phrase": "spark my interest in",
+            "keywords": [
+              "sparked my interest in",
+              "experiments",
+              "physics"
+            ]
+          },
+          {
+            "id": "physics-du",
+            "vi": "Giải thích đời sống",
+            "en": "Physics helped me develop a deeper understanding of how everyday things work.",
+            "phrase": "develop a deeper understanding",
+            "keywords": [
+              "develop a deeper understanding",
+              "everyday things"
+            ]
+          },
+          {
+            "id": "physics-sf",
+            "vi": "Nền cho đại học",
+            "en": "Physics gave me a solid foundation for studying engineering later.",
+            "phrase": "a solid foundation",
+            "keywords": [
+              "solid foundation",
+              "engineering"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "literature",
+        "vi": "Thích môn Văn",
+        "ask": "Bạn thích gì ở giờ Văn?",
+        "en": "I enjoyed literature most at school.",
+        "options": [
+          {
+            "id": "literature-si",
+            "vi": "Truyện hay",
+            "en": "Reading short stories sparked my interest in literature when I was twelve.",
+            "phrase": "spark my interest in",
+            "keywords": [
+              "sparked my interest in",
+              "short stories",
+              "literature"
+            ]
+          },
+          {
+            "id": "literature-du",
+            "vi": "Hiểu con người hơn",
+            "en": "Novels helped me develop a deeper understanding of people and their feelings.",
+            "phrase": "develop a deeper understanding",
+            "keywords": [
+              "develop a deeper understanding",
+              "novels",
+              "feelings"
+            ]
+          },
+          {
+            "id": "literature-sf",
+            "vi": "Viết văn tốt hơn",
+            "en": "Literature classes gave me a solid foundation for writing clearly.",
+            "phrase": "a solid foundation",
+            "keywords": [
+              "solid foundation",
+              "writing clearly"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "maths",
+        "vi": "Thích môn Toán",
+        "ask": "Toán hấp dẫn bạn ở điểm nào?",
+        "en": "I enjoyed maths most at school.",
+        "options": [
+          {
+            "id": "maths-si",
+            "vi": "Giải đố vui",
+            "en": "Solving puzzles sparked my interest in maths, because it felt like a game.",
+            "phrase": "spark my interest in",
+            "keywords": [
+              "sparked my interest in",
+              "puzzles",
+              "maths"
+            ]
+          },
+          {
+            "id": "maths-sf",
+            "vi": "Nền cho môn khác",
+            "en": "Maths gave me a solid foundation for science and economics.",
+            "phrase": "a solid foundation",
+            "keywords": [
+              "solid foundation",
+              "science"
+            ]
+          },
+          {
+            "id": "maths-du",
+            "vi": "Hiểu cách tư duy",
+            "en": "Maths helped me develop a deeper understanding of how logic works.",
+            "phrase": "develop a deeper understanding",
+            "keywords": [
+              "develop a deeper understanding",
+              "logic"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "languages",
+        "vi": "Thích ngoại ngữ",
+        "ask": "Bạn học ngoại ngữ bằng cách nào?",
+        "en": "I enjoyed learning foreign languages most.",
+        "options": [
+          {
+            "id": "languages-si",
+            "vi": "Phim và nhạc",
+            "en": "Watching films and listening to songs sparked my interest in foreign languages.",
+            "phrase": "spark my interest in",
+            "keywords": [
+              "sparked my interest in",
+              "films",
+              "songs"
+            ]
+          },
+          {
+            "id": "languages-sf",
+            "vi": "Nền để giao tiếp",
+            "en": "Language classes gave me a solid foundation for talking with visitors.",
+            "phrase": "a solid foundation",
+            "keywords": [
+              "solid foundation",
+              "visitors"
+            ]
+          },
+          {
+            "id": "languages-du",
+            "vi": "Hiểu văn hoá khác",
+            "en": "Learning a language helped me develop a deeper understanding of other cultures.",
+            "phrase": "develop a deeper understanding",
+            "keywords": [
+              "develop a deeper understanding",
+              "other cultures"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "history",
+        "vi": "Thích môn Lịch sử",
+        "ask": "Bạn nhớ gì nhất ở giờ Sử?",
+        "en": "I enjoyed history most at school.",
+        "options": [
+          {
+            "id": "history-si",
+            "vi": "Chuyện thời xưa",
+            "en": "My teacher told lively stories that sparked my interest in history.",
+            "phrase": "spark my interest in",
+            "keywords": [
+              "sparked my interest in",
+              "lively stories",
+              "history"
+            ]
+          },
+          {
+            "id": "history-du",
+            "vi": "Hiểu đất nước mình",
+            "en": "History helped me develop a deeper understanding of my country.",
+            "phrase": "develop a deeper understanding",
+            "keywords": [
+              "develop a deeper understanding",
+              "my country"
+            ]
+          },
+          {
+            "id": "history-sf",
+            "vi": "Nền để nghĩ về hiện tại",
+            "en": "History gave me a solid foundation for thinking about the present.",
+            "phrase": "a solid foundation",
+            "keywords": [
+              "solid foundation",
+              "the present"
+            ]
+          }
+        ]
+      }
+    ],
+    "samples": [
+      {
+        "id": "physics-experiments",
+        "title": "Thích môn Lý nhờ thí nghiệm",
+        "sentences": [
+          "My favourite subject at school was physics.",
+          "Our teacher did fun experiments, and they sparked my interest in science.",
+          "They also helped me develop a deeper understanding of everyday things."
+        ],
+        "phrases": [
+          "spark my interest in",
+          "develop a deeper understanding"
+        ]
+      },
+      {
+        "id": "literature-stories",
+        "title": "Thích môn Văn vì truyện hay",
+        "sentences": [
+          "I enjoyed literature most, to be honest.",
+          "Reading short stories sparked my interest in books and writing.",
+          "It also gave me a solid foundation for expressing my ideas."
+        ],
+        "phrases": [
+          "spark my interest in",
+          "a solid foundation"
+        ]
+      },
+      {
+        "id": "maths-puzzles",
+        "title": "Thích môn Toán vì giải đố",
+        "sentences": [
+          "I loved maths when I was in high school.",
+          "It gave me a solid foundation for other subjects, like science.",
+          "Solving hard problems helped me develop a deeper understanding of logic."
+        ],
+        "phrases": [
+          "a solid foundation",
+          "develop a deeper understanding"
+        ]
+      }
+    ]
+  },
+  "edu-p2": {
+    "ask": "Bạn muốn kể về thầy cô nào?",
+    "ideas": [
+      {
+        "id": "maths-teacher",
+        "vi": "Cô dạy Toán",
+        "ask": "Cô ấy khác các thầy cô khác ở điểm nào?",
+        "en": "I want to talk about my maths teacher.",
+        "options": [
+          {
+            "id": "maths-teacher-si",
+            "vi": "Ví dụ vui",
+            "en": "She sparked my interest in maths with simple, fun examples.",
+            "phrase": "spark my interest in",
+            "keywords": [
+              "sparked my interest in",
+              "fun examples",
+              "maths"
+            ]
+          },
+          {
+            "id": "maths-teacher-sf",
+            "vi": "Nền vững chỉ trong một năm",
+            "en": "She gave me a solid foundation in maths in just one year.",
+            "phrase": "a solid foundation",
+            "keywords": [
+              "solid foundation",
+              "one year"
+            ]
+          },
+          {
+            "id": "maths-teacher-lm",
+            "vi": "Không sợ sai",
+            "en": "She taught me to learn from mistakes instead of feeling ashamed.",
+            "phrase": "learn from mistakes",
+            "keywords": [
+              "learn from mistakes",
+              "ashamed"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "literature-teacher",
+        "vi": "Thầy dạy Văn",
+        "ask": "Thầy làm gì khiến bạn nhớ?",
+        "en": "I want to talk about my literature teacher.",
+        "options": [
+          {
+            "id": "literature-teacher-si",
+            "vi": "Đọc truyện cho cả lớp",
+            "en": "He sparked my interest in books by reading us his favourite stories.",
+            "phrase": "spark my interest in",
+            "keywords": [
+              "sparked my interest in",
+              "books",
+              "favourite stories"
+            ]
+          },
+          {
+            "id": "literature-teacher-sf",
+            "vi": "Từng đoạn một",
+            "en": "He gave me a solid foundation for writing, one paragraph at a time.",
+            "phrase": "a solid foundation",
+            "keywords": [
+              "solid foundation",
+              "writing",
+              "paragraph"
+            ]
+          },
+          {
+            "id": "literature-teacher-lm",
+            "vi": "Viết sai cũng không sao",
+            "en": "He always said we should learn from mistakes, so I was not afraid to write.",
+            "phrase": "learn from mistakes",
+            "keywords": [
+              "learn from mistakes",
+              "not afraid",
+              "write"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "primary-teacher",
+        "vi": "Cô giáo tiểu học",
+        "ask": "Cô giáo dạy bạn thế nào?",
+        "en": "I want to talk about my primary school teacher.",
+        "options": [
+          {
+            "id": "primary-teacher-si",
+            "vi": "Biến bài học thành trò chơi",
+            "en": "She sparked my interest in learning by turning lessons into little games.",
+            "phrase": "spark my interest in",
+            "keywords": [
+              "sparked my interest in",
+              "learning",
+              "little games"
+            ]
+          },
+          {
+            "id": "primary-teacher-sf",
+            "vi": "Từ đọc đến tính toán",
+            "en": "She built a solid foundation for me, from reading to basic maths.",
+            "phrase": "a solid foundation",
+            "keywords": [
+              "solid foundation",
+              "reading",
+              "basic maths"
+            ]
+          },
+          {
+            "id": "primary-teacher-lm",
+            "vi": "Nhẹ nhàng khi sai",
+            "en": "She was kind when I made errors, so I learned from mistakes quickly.",
+            "phrase": "learn from mistakes",
+            "keywords": [
+              "learned from mistakes",
+              "kind",
+              "errors"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "language-teacher",
+        "vi": "Cô dạy ngoại ngữ",
+        "ask": "Giờ học của cô có gì đặc biệt?",
+        "en": "I want to talk about my foreign language teacher.",
+        "options": [
+          {
+            "id": "language-teacher-si",
+            "vi": "Bật nhạc trong lớp",
+            "en": "She sparked my interest in languages by playing songs in class.",
+            "phrase": "spark my interest in",
+            "keywords": [
+              "sparked my interest in",
+              "languages",
+              "songs"
+            ]
+          },
+          {
+            "id": "language-teacher-sf",
+            "vi": "Ngữ pháp và nói",
+            "en": "She gave us a solid foundation in grammar and speaking.",
+            "phrase": "a solid foundation",
+            "keywords": [
+              "solid foundation",
+              "grammar",
+              "speaking"
+            ]
+          },
+          {
+            "id": "language-teacher-lm",
+            "vi": "Nói nhiều không sợ",
+            "en": "She asked us to speak a lot and learn from mistakes without fear.",
+            "phrase": "learn from mistakes",
+            "keywords": [
+              "learn from mistakes",
+              "speak a lot",
+              "fear"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "science-teacher",
+        "vi": "Thầy dạy Khoa học",
+        "ask": "Thầy dạy bạn điều gì?",
+        "en": "I want to talk about my science teacher.",
+        "options": [
+          {
+            "id": "science-teacher-si",
+            "vi": "Thí nghiệm sau giờ học",
+            "en": "He sparked my interest in science with experiments after school.",
+            "phrase": "spark my interest in",
+            "keywords": [
+              "sparked my interest in",
+              "science",
+              "experiments"
+            ]
+          },
+          {
+            "id": "science-teacher-sf",
+            "vi": "Đại học đỡ khó",
+            "en": "He gave me a solid foundation, so university science felt easier.",
+            "phrase": "a solid foundation",
+            "keywords": [
+              "solid foundation",
+              "university",
+              "easier"
+            ]
+          },
+          {
+            "id": "science-teacher-lm",
+            "vi": "Thất bại thì thử lại",
+            "en": "When an experiment failed, he told us to learn from mistakes and try again.",
+            "phrase": "learn from mistakes",
+            "keywords": [
+              "learn from mistakes",
+              "experiment",
+              "try again"
+            ]
+          }
+        ]
+      }
+    ],
+    "samples": [
+      {
+        "id": "maths-teacher-hoa",
+        "title": "Cô Toán ở cấp hai",
+        "sentences": [
+          "I want to talk about my maths teacher, Ms Hoa.",
+          "She taught me in grade eight at my school in Da Nang.",
+          "She sparked my interest in maths with fun real-life examples.",
+          "She also gave me a solid foundation, so later lessons were easier.",
+          "I'm grateful to her because she made me feel confident."
+        ],
+        "phrases": [
+          "spark my interest in",
+          "a solid foundation"
+        ]
+      },
+      {
+        "id": "form-teacher",
+        "title": "Thầy chủ nhiệm dạy tôi không sợ sai",
+        "sentences": [
+          "The teacher I remember most is my form teacher in high school.",
+          "He was strict, but he was also very patient with us.",
+          "When we got bad marks, he told us to learn from mistakes.",
+          "His advice gave me a solid foundation for studying on my own.",
+          "Because of him, I'm not afraid of making errors any more."
+        ],
+        "phrases": [
+          "learn from mistakes",
+          "a solid foundation"
+        ]
+      },
+      {
+        "id": "literature-teacher-nam",
+        "title": "Thầy Văn khơi dậy tình yêu đọc sách",
+        "sentences": [
+          "I'd like to describe my literature teacher, Mr Nam.",
+          "He read short stories aloud, and the whole class listened quietly.",
+          "That sparked my interest in reading, and I started visiting the library.",
+          "Over time I learned from mistakes in my essays, because he gave kind feedback.",
+          "Now I read every week, and I owe it to him."
+        ],
+        "phrases": [
+          "spark my interest in",
+          "learn from mistakes"
+        ]
+      }
+    ]
+  },
+  "edu-1": {
+    "ask": "Bạn nghĩ học sinh học tốt hơn bằng cách nào?",
+    "ideas": [
+      {
+        "id": "practice",
+        "vi": "Thực hành giúp nhớ lâu",
+        "ask": "Thực hành giúp ích thế nào?",
+        "en": "Practice helps students remember things for longer.",
+        "options": [
+          {
+            "id": "practice-lm",
+            "vi": "Làm sai rồi sửa",
+            "en": "When students practise, they make errors and learn from mistakes.",
+            "phrase": "learn from mistakes",
+            "keywords": [
+              "learn from mistakes",
+              "practise",
+              "errors"
+            ]
+          },
+          {
+            "id": "practice-du",
+            "vi": "Hiểu sâu hơn khi làm",
+            "en": "Doing exercises helps students develop a deeper understanding of the lesson.",
+            "phrase": "develop a deeper understanding",
+            "keywords": [
+              "develop a deeper understanding",
+              "exercises"
+            ]
+          },
+          {
+            "id": "practice-hh",
+            "vi": "Làm và học song song",
+            "en": "Practice and theory go hand in hand in any good class.",
+            "phrase": "go hand in hand",
+            "keywords": [
+              "go hand in hand",
+              "practice",
+              "theory"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "theory",
+        "vi": "Lý thuyết là nền tảng",
+        "ask": "Vì sao cần học lý thuyết trước?",
+        "en": "Theory is the base of every subject.",
+        "options": [
+          {
+            "id": "theory-sf",
+            "vi": "Nền cho bài khó",
+            "en": "Theory gives students a solid foundation before they try harder tasks.",
+            "phrase": "a solid foundation",
+            "keywords": [
+              "solid foundation",
+              "harder tasks"
+            ]
+          },
+          {
+            "id": "theory-du",
+            "vi": "Hiểu lý do phía sau",
+            "en": "Theory helps students develop a deeper understanding of why things work.",
+            "phrase": "develop a deeper understanding",
+            "keywords": [
+              "develop a deeper understanding",
+              "why things work"
+            ]
+          },
+          {
+            "id": "theory-hh",
+            "vi": "Cần cả hai",
+            "en": "Without theory, practice is blind, so the two go hand in hand.",
+            "phrase": "go hand in hand",
+            "keywords": [
+              "go hand in hand",
+              "theory",
+              "practice"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "both",
+        "vi": "Kết hợp cả hai",
+        "ask": "Kết hợp thế nào là hợp lý?",
+        "en": "Students learn best when they use both.",
+        "options": [
+          {
+            "id": "both-hh",
+            "vi": "Học rồi làm ngay",
+            "en": "Teachers should let theory and practice go hand in hand in every lesson.",
+            "phrase": "go hand in hand",
+            "keywords": [
+              "go hand in hand",
+              "teachers",
+              "lesson"
+            ]
+          },
+          {
+            "id": "both-sf",
+            "vi": "Giải thích ngắn rồi làm",
+            "en": "A short explanation gives a solid foundation, and then students can practise.",
+            "phrase": "a solid foundation",
+            "keywords": [
+              "solid foundation",
+              "short explanation",
+              "practise"
+            ]
+          },
+          {
+            "id": "both-lm",
+            "vi": "Làm bài rồi cùng chữa",
+            "en": "Students do tasks first, then they learn from mistakes together.",
+            "phrase": "learn from mistakes",
+            "keywords": [
+              "learn from mistakes",
+              "tasks",
+              "together"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "skills",
+        "vi": "Môn cần thực hành nhiều",
+        "ask": "Môn nào cần thực hành nhiều?",
+        "en": "Some subjects need more practice than others.",
+        "options": [
+          {
+            "id": "skills-lm",
+            "vi": "Ngoại ngữ cần nói",
+            "en": "Language learners must speak a lot and learn from mistakes.",
+            "phrase": "learn from mistakes",
+            "keywords": [
+              "learn from mistakes",
+              "language learners",
+              "speak a lot"
+            ]
+          },
+          {
+            "id": "skills-hh",
+            "vi": "Khoa học cần thí nghiệm",
+            "en": "In science, experiments and textbooks go hand in hand.",
+            "phrase": "go hand in hand",
+            "keywords": [
+              "go hand in hand",
+              "experiments",
+              "textbooks"
+            ]
+          },
+          {
+            "id": "skills-du",
+            "vi": "Âm nhạc cần chơi nhạc",
+            "en": "Playing an instrument helps students develop a deeper understanding of music.",
+            "phrase": "develop a deeper understanding",
+            "keywords": [
+              "develop a deeper understanding",
+              "instrument",
+              "music"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "children",
+        "vi": "Trẻ nhỏ học qua chơi",
+        "ask": "Trẻ nhỏ học qua việc gì?",
+        "en": "Young children learn better by doing things.",
+        "options": [
+          {
+            "id": "children-sf",
+            "vi": "Chơi mà học",
+            "en": "Learning through play gives children a solid foundation for school.",
+            "phrase": "a solid foundation",
+            "keywords": [
+              "solid foundation",
+              "play",
+              "school"
+            ]
+          },
+          {
+            "id": "children-du",
+            "vi": "Tự tay làm",
+            "en": "When children build things themselves, they develop a deeper understanding of shapes.",
+            "phrase": "develop a deeper understanding",
+            "keywords": [
+              "develop a deeper understanding",
+              "build things",
+              "shapes"
+            ]
+          },
+          {
+            "id": "children-hh",
+            "vi": "Trò chơi và lời giải thích",
+            "en": "Games and short explanations go hand in hand for young children.",
+            "phrase": "go hand in hand",
+            "keywords": [
+              "go hand in hand",
+              "games",
+              "young children"
+            ]
+          }
+        ]
+      }
+    ],
+    "samples": [
+      {
+        "id": "practice-first",
+        "title": "Thực hành giúp nhớ và sửa lỗi",
+        "sentences": [
+          "I think practice is very important for students.",
+          "When they do exercises, they learn from mistakes and remember the lesson longer.",
+          "Still, practice and theory go hand in hand, so teachers need both."
+        ],
+        "phrases": [
+          "learn from mistakes",
+          "go hand in hand"
+        ]
+      },
+      {
+        "id": "theory-base",
+        "title": "Lý thuyết là nền tảng cho mọi thứ",
+        "sentences": [
+          "Theory is often boring, but it is necessary.",
+          "It gives students a solid foundation before they try difficult tasks.",
+          "Then practice helps them develop a deeper understanding of the subject."
+        ],
+        "phrases": [
+          "a solid foundation",
+          "develop a deeper understanding"
+        ]
+      },
+      {
+        "id": "depends-subject",
+        "title": "Mỗi môn cần tỉ lệ khác nhau",
+        "sentences": [
+          "It depends on the subject, I think.",
+          "In languages, students should practise a lot and learn from mistakes.",
+          "In maths, theory and practice go hand in hand, and both build a solid foundation."
+        ],
+        "phrases": [
+          "learn from mistakes",
+          "go hand in hand",
+          "a solid foundation"
+        ]
+      }
+    ]
+  },
+  "edu-3": {
+    "ask": "Bạn nghĩ đại học nên ưu tiên điều gì?",
+    "ideas": [
+      {
+        "id": "job-skills",
+        "vi": "Nên dạy kỹ năng nghề",
+        "ask": "Kỹ năng nghề giúp ích gì?",
+        "en": "Universities should teach more job skills.",
+        "options": [
+          {
+            "id": "job-skills-jp",
+            "vi": "Dễ xin việc hơn",
+            "en": "Students with practical skills usually have better job prospects.",
+            "phrase": "job prospects",
+            "keywords": [
+              "job prospects",
+              "practical skills"
+            ]
+          },
+          {
+            "id": "job-skills-he",
+            "vi": "Học qua thực tập",
+            "en": "Internships give students hands-on experience before they graduate.",
+            "phrase": "hands-on experience",
+            "keywords": [
+              "hands-on experience",
+              "internships",
+              "graduate"
+            ]
+          },
+          {
+            "id": "job-skills-pi",
+            "vi": "Dùng ngay điều đã học",
+            "en": "Students can put what they learn into practice and remember it better.",
+            "phrase": "put something into practice",
+            "keywords": [
+              "into practice",
+              "remember"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "academic",
+        "vi": "Kiến thức nền quan trọng",
+        "ask": "Vì sao cần kiến thức nền?",
+        "en": "Academic knowledge is still very important.",
+        "options": [
+          {
+            "id": "academic-sf",
+            "vi": "Nền cho cả sự nghiệp",
+            "en": "Academic knowledge gives students a solid foundation for their whole career.",
+            "phrase": "a solid foundation",
+            "keywords": [
+              "solid foundation",
+              "whole career"
+            ]
+          },
+          {
+            "id": "academic-jp",
+            "vi": "Nghề thay đổi nhanh",
+            "en": "Jobs change quickly, so strong basics improve long-term job prospects.",
+            "phrase": "job prospects",
+            "keywords": [
+              "job prospects",
+              "strong basics",
+              "long-term"
+            ]
+          },
+          {
+            "id": "academic-pi",
+            "vi": "Biết cách áp dụng",
+            "en": "Students need theory first, then they can put it into practice.",
+            "phrase": "put something into practice",
+            "keywords": [
+              "put it into practice",
+              "theory first"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "balance",
+        "vi": "Cần cân bằng cả hai",
+        "ask": "Cân bằng bằng cách nào?",
+        "en": "I think universities need a good balance.",
+        "options": [
+          {
+            "id": "balance-sf",
+            "vi": "Năm đầu học nền",
+            "en": "The first years should build a solid foundation in the main subject.",
+            "phrase": "a solid foundation",
+            "keywords": [
+              "solid foundation",
+              "first years",
+              "main subject"
+            ]
+          },
+          {
+            "id": "balance-he",
+            "vi": "Năm cuối đi thực tế",
+            "en": "The last year should give students hands-on experience in a company.",
+            "phrase": "hands-on experience",
+            "keywords": [
+              "hands-on experience",
+              "last year",
+              "company"
+            ]
+          },
+          {
+            "id": "balance-jp",
+            "vi": "Hợp tác doanh nghiệp",
+            "en": "Working with companies can improve graduates' job prospects.",
+            "phrase": "job prospects",
+            "keywords": [
+              "job prospects",
+              "working with companies",
+              "graduates"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "employers",
+        "vi": "Nhà tuyển dụng cần gì",
+        "ask": "Nhà tuyển dụng quan tâm điều gì?",
+        "en": "Employers want graduates who can work well.",
+        "options": [
+          {
+            "id": "employers-he",
+            "vi": "Muốn người có kinh nghiệm",
+            "en": "Employers prefer graduates with hands-on experience, not just good grades.",
+            "phrase": "hands-on experience",
+            "keywords": [
+              "hands-on experience",
+              "employers",
+              "good grades"
+            ]
+          },
+          {
+            "id": "employers-jp",
+            "vi": "Kỹ năng và kiến thức",
+            "en": "Good job prospects depend on both skills and knowledge.",
+            "phrase": "job prospects",
+            "keywords": [
+              "job prospects",
+              "skills",
+              "knowledge"
+            ]
+          },
+          {
+            "id": "employers-pi",
+            "vi": "Làm được việc ngay",
+            "en": "They want people who learn a skill and put it into practice quickly.",
+            "phrase": "put something into practice",
+            "keywords": [
+              "put it into practice",
+              "learn a skill",
+              "quickly"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "projects",
+        "vi": "Dự án nhóm",
+        "ask": "Dự án giúp gì cho sinh viên?",
+        "en": "Group projects can teach both skills and knowledge.",
+        "options": [
+          {
+            "id": "projects-he",
+            "vi": "Làm dự án thật",
+            "en": "Real projects give students hands-on experience with teamwork.",
+            "phrase": "hands-on experience",
+            "keywords": [
+              "hands-on experience",
+              "real projects",
+              "teamwork"
+            ]
+          },
+          {
+            "id": "projects-sf",
+            "vi": "Kiến thức đi cùng",
+            "en": "A project works best when students already have a solid foundation.",
+            "phrase": "a solid foundation",
+            "keywords": [
+              "solid foundation",
+              "project"
+            ]
+          },
+          {
+            "id": "projects-pi",
+            "vi": "Thử rồi sửa",
+            "en": "In a project, students learn a method and put it into practice.",
+            "phrase": "put something into practice",
+            "keywords": [
+              "put it into practice",
+              "project",
+              "method"
+            ]
+          }
+        ]
+      }
+    ],
+    "samples": [
+      {
+        "id": "skills-first",
+        "title": "Ưu tiên kỹ năng nghề",
+        "sentences": [
+          "I believe universities should focus more on job skills.",
+          "Internships give students hands-on experience, and that improves their job prospects.",
+          "Employers also want graduates who can put their knowledge into practice quickly."
+        ],
+        "phrases": [
+          "hands-on experience",
+          "job prospects",
+          "put something into practice"
+        ]
+      },
+      {
+        "id": "knowledge-root",
+        "title": "Kiến thức nền vẫn là gốc",
+        "sentences": [
+          "Academic knowledge should not be ignored.",
+          "It gives students a solid foundation, so they can learn new jobs easily.",
+          "Without it, even good skills may not help their job prospects for long."
+        ],
+        "phrases": [
+          "a solid foundation",
+          "job prospects"
+        ]
+      },
+      {
+        "id": "balance-both",
+        "title": "Cần cân bằng cả hai",
+        "sentences": [
+          "In my view, universities need a balance of both.",
+          "Students should learn the theory first, then put it into practice in real projects.",
+          "That way they get a solid foundation and hands-on experience."
+        ],
+        "phrases": [
+          "put something into practice",
+          "a solid foundation",
+          "hands-on experience"
+        ]
+      }
+    ]
+  },
+  "work-1": {
+    "ask": "Bạn đang đi học hay đi làm?",
+    "ideas": [
+      {
+        "id": "student",
+        "vi": "Tôi đang đi học",
+        "ask": "Bạn học ngành gì, vì sao?",
+        "en": "I'm a student at the moment.",
+        "options": [
+          {
+            "id": "student-ge",
+            "vi": "Đi làm thêm",
+            "en": "I work part-time at weekends to gain experience before I graduate.",
+            "phrase": "gain experience",
+            "keywords": [
+              "gain experience",
+              "part-time",
+              "weekends"
+            ]
+          },
+          {
+            "id": "student-pp",
+            "vi": "Học ngành mình mê",
+            "en": "I chose my major so I can pursue my passion for design.",
+            "phrase": "pursue my passion",
+            "keywords": [
+              "pursue my passion",
+              "major",
+              "design"
+            ]
+          },
+          {
+            "id": "student-js",
+            "vi": "Muốn công việc vui",
+            "en": "I hope my future job will give me real job satisfaction.",
+            "phrase": "job satisfaction",
+            "keywords": [
+              "job satisfaction",
+              "future job"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "worker",
+        "vi": "Tôi đang đi làm",
+        "ask": "Bạn thích điều gì ở công việc?",
+        "en": "I work in an office.",
+        "options": [
+          {
+            "id": "worker-ge",
+            "vi": "Học nhiều thứ mới",
+            "en": "I learn something new every day, so I gain experience quickly.",
+            "phrase": "gain experience",
+            "keywords": [
+              "gain experience",
+              "something new"
+            ]
+          },
+          {
+            "id": "worker-js",
+            "vi": "Đồng nghiệp tốt",
+            "en": "My team is friendly, and that gives me a lot of job satisfaction.",
+            "phrase": "job satisfaction",
+            "keywords": [
+              "job satisfaction",
+              "team",
+              "friendly"
+            ]
+          },
+          {
+            "id": "worker-pp",
+            "vi": "Làm điều mình thích",
+            "en": "I'm lucky because I can pursue my passion for writing at work.",
+            "phrase": "pursue my passion",
+            "keywords": [
+              "pursue my passion",
+              "lucky",
+              "writing"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "parttime",
+        "vi": "Vừa học vừa làm",
+        "ask": "Công việc này cho bạn điều gì?",
+        "en": "I study and work part-time.",
+        "options": [
+          {
+            "id": "parttime-ge",
+            "vi": "Kinh nghiệm thực tế",
+            "en": "My part-time job helps me gain experience in customer service.",
+            "phrase": "gain experience",
+            "keywords": [
+              "gain experience",
+              "customer service"
+            ]
+          },
+          {
+            "id": "parttime-js",
+            "vi": "Tự kiếm tiền",
+            "en": "Earning my own money gives me job satisfaction, even in a small job.",
+            "phrase": "job satisfaction",
+            "keywords": [
+              "job satisfaction",
+              "own money",
+              "small job"
+            ]
+          },
+          {
+            "id": "parttime-pp",
+            "vi": "Gần ngành mơ ước",
+            "en": "It is a small step to pursue my passion for cooking.",
+            "phrase": "pursue my passion",
+            "keywords": [
+              "pursue my passion",
+              "small step",
+              "cooking"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "freelance",
+        "vi": "Tôi làm tự do",
+        "ask": "Làm tự do tốt ở điểm nào?",
+        "en": "I work as a freelancer.",
+        "options": [
+          {
+            "id": "freelance-pp",
+            "vi": "Tự chọn dự án",
+            "en": "I choose my own projects, so I can pursue my passion for photography.",
+            "phrase": "pursue my passion",
+            "keywords": [
+              "pursue my passion",
+              "own projects",
+              "photography"
+            ]
+          },
+          {
+            "id": "freelance-ge",
+            "vi": "Gặp nhiều khách",
+            "en": "I meet different clients, which helps me gain experience fast.",
+            "phrase": "gain experience",
+            "keywords": [
+              "gain experience",
+              "clients"
+            ]
+          },
+          {
+            "id": "freelance-js",
+            "vi": "Tự chủ thời gian",
+            "en": "Managing my own time gives me great job satisfaction.",
+            "phrase": "job satisfaction",
+            "keywords": [
+              "job satisfaction",
+              "my own time"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "intern",
+        "vi": "Tôi đang thực tập",
+        "ask": "Thực tập dạy bạn điều gì?",
+        "en": "I'm doing an internship this year.",
+        "options": [
+          {
+            "id": "intern-ge",
+            "vi": "Học từ người đi trước",
+            "en": "Working with senior staff helps me gain experience step by step.",
+            "phrase": "gain experience",
+            "keywords": [
+              "gain experience",
+              "senior staff",
+              "step by step"
+            ]
+          },
+          {
+            "id": "intern-js",
+            "vi": "Được góp sức",
+            "en": "When my work helps the team, I feel real job satisfaction.",
+            "phrase": "job satisfaction",
+            "keywords": [
+              "job satisfaction",
+              "helps the team"
+            ]
+          },
+          {
+            "id": "intern-pp",
+            "vi": "Thử nghề mơ ước",
+            "en": "An internship lets me pursue my passion for marketing.",
+            "phrase": "pursue my passion",
+            "keywords": [
+              "pursue my passion",
+              "internship",
+              "marketing"
+            ]
+          }
+        ]
+      }
+    ],
+    "samples": [
+      {
+        "id": "student-cafe",
+        "title": "Sinh viên làm thêm",
+        "sentences": [
+          "I'm a student, and I work part-time at a small cafe.",
+          "The job helps me gain experience in talking to customers.",
+          "It also gives me some job satisfaction, because people thank me."
+        ],
+        "phrases": [
+          "gain experience",
+          "job satisfaction"
+        ]
+      },
+      {
+        "id": "designer-job",
+        "title": "Làm công việc mình mê",
+        "sentences": [
+          "I work as a graphic designer in Ho Chi Minh City.",
+          "I'm lucky because I can pursue my passion for drawing every day.",
+          "That gives me a lot of job satisfaction, even on busy days."
+        ],
+        "phrases": [
+          "pursue my passion",
+          "job satisfaction"
+        ]
+      },
+      {
+        "id": "intern-travel",
+        "title": "Thực tập để học hỏi",
+        "sentences": [
+          "Right now I'm doing an internship at a travel company.",
+          "I want to gain experience before I look for a full-time job.",
+          "One day I hope to pursue my passion for travel writing."
+        ],
+        "phrases": [
+          "gain experience",
+          "pursue my passion"
+        ]
+      }
+    ]
+  },
+  "work-p2": {
+    "ask": "Bạn muốn kể về nghề nào trong tương lai?",
+    "ideas": [
+      {
+        "id": "teacher",
+        "vi": "Làm giáo viên",
+        "ask": "Vì sao bạn muốn làm nghề này?",
+        "en": "I'd like to be a teacher.",
+        "options": [
+          {
+            "id": "teacher-pp",
+            "vi": "Mê dạy học",
+            "en": "I want to pursue my passion for teaching young children.",
+            "phrase": "pursue my passion",
+            "keywords": [
+              "pursue my passion",
+              "teaching",
+              "young children"
+            ]
+          },
+          {
+            "id": "teacher-js",
+            "vi": "Thấy học sinh tiến bộ",
+            "en": "Seeing students improve would give me great job satisfaction.",
+            "phrase": "job satisfaction",
+            "keywords": [
+              "job satisfaction",
+              "students improve"
+            ]
+          },
+          {
+            "id": "teacher-ds",
+            "vi": "Lương tạm ổn",
+            "en": "The pay is not huge, but a decent salary is enough for me.",
+            "phrase": "a decent salary",
+            "keywords": [
+              "decent salary",
+              "not huge"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "chef",
+        "vi": "Làm đầu bếp",
+        "ask": "Điều gì ở nghề này hấp dẫn bạn?",
+        "en": "I'd like to be a chef.",
+        "options": [
+          {
+            "id": "chef-pp",
+            "vi": "Mê nấu ăn",
+            "en": "I love cooking, so I want to pursue my passion for food.",
+            "phrase": "pursue my passion",
+            "keywords": [
+              "pursue my passion",
+              "cooking",
+              "food"
+            ]
+          },
+          {
+            "id": "chef-ge",
+            "vi": "Học ở nhà hàng",
+            "en": "First, I plan to work in a restaurant to gain experience.",
+            "phrase": "gain experience",
+            "keywords": [
+              "gain experience",
+              "restaurant"
+            ]
+          },
+          {
+            "id": "chef-ds",
+            "vi": "Vài năm sau lương ổn",
+            "en": "A good chef can earn a decent salary after a few years.",
+            "phrase": "a decent salary",
+            "keywords": [
+              "decent salary",
+              "good chef",
+              "few years"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "designer",
+        "vi": "Làm nhà thiết kế",
+        "ask": "Bạn sẽ bắt đầu thế nào?",
+        "en": "I'd like to be a graphic designer.",
+        "options": [
+          {
+            "id": "designer-pp",
+            "vi": "Mê vẽ từ nhỏ",
+            "en": "I have loved drawing since I was a child, so I want to pursue my passion for art.",
+            "phrase": "pursue my passion",
+            "keywords": [
+              "pursue my passion",
+              "drawing",
+              "art"
+            ]
+          },
+          {
+            "id": "designer-ge",
+            "vi": "Làm dự án nhỏ",
+            "en": "I will take small projects to gain experience and build a portfolio.",
+            "phrase": "gain experience",
+            "keywords": [
+              "gain experience",
+              "small projects",
+              "portfolio"
+            ]
+          },
+          {
+            "id": "designer-js",
+            "vi": "Thấy sản phẩm của mình",
+            "en": "Seeing my designs in real life would give me job satisfaction.",
+            "phrase": "job satisfaction",
+            "keywords": [
+              "job satisfaction",
+              "my designs",
+              "real life"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "doctor",
+        "vi": "Làm bác sĩ",
+        "ask": "Bạn mong đợi điều gì ở nghề này?",
+        "en": "I'd like to be a doctor.",
+        "options": [
+          {
+            "id": "doctor-js",
+            "vi": "Giúp người bệnh",
+            "en": "Helping sick people get better would give me deep job satisfaction.",
+            "phrase": "job satisfaction",
+            "keywords": [
+              "job satisfaction",
+              "sick people",
+              "get better"
+            ]
+          },
+          {
+            "id": "doctor-ge",
+            "vi": "Thực tập ở bệnh viện",
+            "en": "I know I must work in a hospital for years to gain experience.",
+            "phrase": "gain experience",
+            "keywords": [
+              "gain experience",
+              "hospital",
+              "years"
+            ]
+          },
+          {
+            "id": "doctor-ds",
+            "vi": "Giúp được gia đình",
+            "en": "Doctors also earn a decent salary, which helps my family.",
+            "phrase": "a decent salary",
+            "keywords": [
+              "decent salary",
+              "doctors",
+              "my family"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "own-shop",
+        "vi": "Mở tiệm riêng",
+        "ask": "Bạn sẽ bán gì?",
+        "en": "I'd like to open my own small shop.",
+        "options": [
+          {
+            "id": "own-shop-pp",
+            "vi": "Bán thứ mình thích",
+            "en": "I want to pursue my passion for coffee and open a small cafe.",
+            "phrase": "pursue my passion",
+            "keywords": [
+              "pursue my passion",
+              "coffee",
+              "small cafe"
+            ]
+          },
+          {
+            "id": "own-shop-ds",
+            "vi": "Đủ sống là được",
+            "en": "At first I just need a decent salary to pay the rent.",
+            "phrase": "a decent salary",
+            "keywords": [
+              "decent salary",
+              "pay the rent"
+            ]
+          },
+          {
+            "id": "own-shop-ge",
+            "vi": "Làm thuê trước",
+            "en": "Before that, I will work for other people to gain experience.",
+            "phrase": "gain experience",
+            "keywords": [
+              "gain experience",
+              "work for other people"
+            ]
+          }
+        ]
+      }
+    ],
+    "samples": [
+      {
+        "id": "primary-teacher-future",
+        "title": "Muốn làm giáo viên tiểu học",
+        "sentences": [
+          "I'd like to be a primary school teacher in the future.",
+          "I want to pursue my passion for working with children.",
+          "First, I will teach at a small school to gain experience.",
+          "The pay is not very high, but a decent salary is enough for me.",
+          "Seeing my students smile would give me real job satisfaction."
+        ],
+        "phrases": [
+          "pursue my passion",
+          "gain experience",
+          "a decent salary",
+          "job satisfaction"
+        ]
+      },
+      {
+        "id": "chef-future",
+        "title": "Muốn làm đầu bếp",
+        "sentences": [
+          "The job I'd like to do is being a chef.",
+          "I love cooking for my family, so I want to pursue my passion for food.",
+          "I will start in a restaurant to gain experience.",
+          "Later, I hope to earn a decent salary and open my own place.",
+          "Serving happy customers would give me job satisfaction."
+        ],
+        "phrases": [
+          "pursue my passion",
+          "gain experience",
+          "a decent salary",
+          "job satisfaction"
+        ]
+      },
+      {
+        "id": "designer-future",
+        "title": "Muốn làm nhà thiết kế",
+        "sentences": [
+          "In the future, I'd like to become a graphic designer.",
+          "I enjoy drawing, so I want to pursue my passion for art.",
+          "I'll take small projects first to gain experience.",
+          "Designers can earn a decent salary if they build a strong portfolio.",
+          "Most of all, I want a job that gives me job satisfaction."
+        ],
+        "phrases": [
+          "pursue my passion",
+          "gain experience",
+          "a decent salary",
+          "job satisfaction"
+        ]
+      }
+    ]
+  },
+  "work-2": {
+    "ask": "Bạn nghĩ nên chọn việc yêu thích hay việc lương cao?",
+    "ideas": [
+      {
+        "id": "love-job",
+        "vi": "Nên chọn việc mình yêu",
+        "ask": "Việc mình yêu cho điều gì?",
+        "en": "Many people prefer a job they love.",
+        "options": [
+          {
+            "id": "love-job-pp",
+            "vi": "Làm theo đam mê",
+            "en": "People who pursue their passion for a subject often work harder.",
+            "phrase": "pursue my passion",
+            "keywords": [
+              "pursue their passion",
+              "work harder"
+            ]
+          },
+          {
+            "id": "love-job-js",
+            "vi": "Vui khi đi làm",
+            "en": "A job you love brings job satisfaction, even on tough days.",
+            "phrase": "job satisfaction",
+            "keywords": [
+              "job satisfaction",
+              "tough days"
+            ]
+          },
+          {
+            "id": "love-job-wl",
+            "vi": "Việc nhẹ hơn",
+            "en": "Loving the job can lead to a good work-life balance, because work feels lighter.",
+            "phrase": "a good work-life balance",
+            "keywords": [
+              "good work-life balance",
+              "work feels lighter"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "money",
+        "vi": "Lương cao rất quan trọng",
+        "ask": "Vì sao lương lại quan trọng?",
+        "en": "Money matters a lot for most families.",
+        "options": [
+          {
+            "id": "money-ds",
+            "vi": "Chi phí sinh hoạt",
+            "en": "A decent salary helps people pay for rent, food and their children's school.",
+            "phrase": "a decent salary",
+            "keywords": [
+              "decent salary",
+              "rent",
+              "food"
+            ]
+          },
+          {
+            "id": "money-js",
+            "vi": "Lương làm yên tâm",
+            "en": "Without enough money, even a good job gives little job satisfaction.",
+            "phrase": "job satisfaction",
+            "keywords": [
+              "job satisfaction",
+              "enough money"
+            ]
+          },
+          {
+            "id": "money-wl",
+            "vi": "Có thời gian cho gia đình",
+            "en": "A well-paid job may allow a good work-life balance and more family time.",
+            "phrase": "a good work-life balance",
+            "keywords": [
+              "good work-life balance",
+              "family time"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "balance",
+        "vi": "Cân bằng quan trọng nhất",
+        "ask": "Cân bằng giúp gì cho họ?",
+        "en": "A balanced life matters more than money.",
+        "options": [
+          {
+            "id": "balance-wl",
+            "vi": "Không kiệt sức",
+            "en": "A good work-life balance stops people from feeling exhausted.",
+            "phrase": "a good work-life balance",
+            "keywords": [
+              "good work-life balance",
+              "exhausted"
+            ]
+          },
+          {
+            "id": "balance-ds",
+            "vi": "Đủ sống là được",
+            "en": "Many people only need a decent salary, not a huge one.",
+            "phrase": "a decent salary",
+            "keywords": [
+              "decent salary",
+              "not a huge one"
+            ]
+          },
+          {
+            "id": "balance-pp",
+            "vi": "Còn thời gian cho sở thích",
+            "en": "With free time, people can pursue their passion for sports or music.",
+            "phrase": "pursue my passion",
+            "keywords": [
+              "pursue their passion",
+              "free time",
+              "sports"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "young-people",
+        "vi": "Người trẻ ưu tiên gì",
+        "ask": "Người trẻ ưu tiên điều gì?",
+        "en": "Young people think differently from older ones.",
+        "options": [
+          {
+            "id": "young-people-js",
+            "vi": "Muốn thấy ý nghĩa",
+            "en": "Young workers often look for job satisfaction, not only money.",
+            "phrase": "job satisfaction",
+            "keywords": [
+              "job satisfaction",
+              "young workers",
+              "money"
+            ]
+          },
+          {
+            "id": "young-people-wl",
+            "vi": "Không muốn làm thêm giờ",
+            "en": "They also want a good work-life balance and less overtime.",
+            "phrase": "a good work-life balance",
+            "keywords": [
+              "good work-life balance",
+              "overtime"
+            ]
+          },
+          {
+            "id": "young-people-ds",
+            "vi": "Vẫn cần lương",
+            "en": "Still, they need a decent salary to live in big cities.",
+            "phrase": "a decent salary",
+            "keywords": [
+              "decent salary",
+              "big cities"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "both",
+        "vi": "Tốt nhất là cả hai",
+        "ask": "Có thể có cả hai không?",
+        "en": "The best job gives both.",
+        "options": [
+          {
+            "id": "both-pp",
+            "vi": "Biến sở thích thành nghề",
+            "en": "Some people turn a hobby into work, so they pursue their passion and earn money.",
+            "phrase": "pursue my passion",
+            "keywords": [
+              "pursue their passion",
+              "hobby",
+              "earn money"
+            ]
+          },
+          {
+            "id": "both-js",
+            "vi": "Cả hai khi trưởng thành",
+            "en": "With time, a good career can bring both job satisfaction and money.",
+            "phrase": "job satisfaction",
+            "keywords": [
+              "job satisfaction",
+              "good career"
+            ]
+          },
+          {
+            "id": "both-ds",
+            "vi": "Chọn công ty tốt",
+            "en": "A good company can offer a decent salary and a friendly team.",
+            "phrase": "a decent salary",
+            "keywords": [
+              "decent salary",
+              "good company",
+              "friendly team"
+            ]
+          }
+        ]
+      }
+    ],
+    "samples": [
+      {
+        "id": "love-first",
+        "title": "Việc mình yêu quan trọng hơn",
+        "sentences": [
+          "I think a job you love is better in the long run.",
+          "It brings job satisfaction, and people who pursue their passion usually work harder.",
+          "Money is important, but it cannot replace a happy day at work."
+        ],
+        "phrases": [
+          "job satisfaction",
+          "pursue my passion"
+        ]
+      },
+      {
+        "id": "salary-first",
+        "title": "Lương đủ sống là điều cần",
+        "sentences": [
+          "A decent salary comes first for most families.",
+          "People need money for rent, food and their children's education.",
+          "After that, they can think about passion and a good work-life balance."
+        ],
+        "phrases": [
+          "a decent salary",
+          "a good work-life balance"
+        ]
+      },
+      {
+        "id": "balance-three",
+        "title": "Cân bằng giữa các điều",
+        "sentences": [
+          "Honestly, the best choice is a balance.",
+          "A good work-life balance and a decent salary matter to many young workers.",
+          "If they also find job satisfaction, that is perfect."
+        ],
+        "phrases": [
+          "a good work-life balance",
+          "a decent salary",
+          "job satisfaction"
+        ]
+      }
+    ]
+  },
+  "work-3": {
+    "ask": "Bạn nghĩ vì sao nhiều người hay đổi việc?",
+    "ideas": [
+      {
+        "id": "pay",
+        "vi": "Vì lương",
+        "ask": "Lương ảnh hưởng thế nào?",
+        "en": "Some people leave because of low pay.",
+        "options": [
+          {
+            "id": "pay-ds",
+            "vi": "Lương không đủ sống",
+            "en": "They leave when they cannot earn a decent salary in their current job.",
+            "phrase": "a decent salary",
+            "keywords": [
+              "decent salary",
+              "current job"
+            ]
+          },
+          {
+            "id": "pay-cp",
+            "vi": "Chỗ mới trả cao hơn",
+            "en": "A new company may offer better pay and better career prospects.",
+            "phrase": "career prospects",
+            "keywords": [
+              "career prospects",
+              "new company",
+              "better pay"
+            ]
+          },
+          {
+            "id": "pay-sw",
+            "vi": "Lương cao vẫn chưa đủ",
+            "en": "High pay is not enough without a supportive working environment.",
+            "phrase": "a supportive working environment",
+            "keywords": [
+              "supportive working environment",
+              "high pay"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "growth",
+        "vi": "Vì muốn thăng tiến",
+        "ask": "Họ muốn phát triển ra sao?",
+        "en": "Many workers want to move up quickly.",
+        "options": [
+          {
+            "id": "growth-cp",
+            "vi": "Không có cơ hội lên",
+            "en": "If there is no promotion, they see poor career prospects and leave.",
+            "phrase": "career prospects",
+            "keywords": [
+              "career prospects",
+              "promotion"
+            ]
+          },
+          {
+            "id": "growth-ds",
+            "vi": "Muốn tăng lương",
+            "en": "Changing jobs is often the fastest way to earn a decent salary.",
+            "phrase": "a decent salary",
+            "keywords": [
+              "decent salary",
+              "changing jobs"
+            ]
+          },
+          {
+            "id": "growth-sw",
+            "vi": "Được học hỏi",
+            "en": "They look for a supportive working environment where managers teach them new skills.",
+            "phrase": "a supportive working environment",
+            "keywords": [
+              "supportive working environment",
+              "managers",
+              "new skills"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "boss",
+        "vi": "Vì sếp và đồng nghiệp",
+        "ask": "Môi trường làm việc ra sao?",
+        "en": "A bad boss can make people quit.",
+        "options": [
+          {
+            "id": "boss-sw",
+            "vi": "Sếp biết lắng nghe",
+            "en": "People stay longer in a supportive working environment with a kind boss.",
+            "phrase": "a supportive working environment",
+            "keywords": [
+              "supportive working environment",
+              "stay longer",
+              "kind boss"
+            ]
+          },
+          {
+            "id": "boss-cp",
+            "vi": "Sếp không giúp phát triển",
+            "en": "A boss who ignores staff harms their career prospects.",
+            "phrase": "career prospects",
+            "keywords": [
+              "career prospects",
+              "ignores staff"
+            ]
+          },
+          {
+            "id": "boss-ds",
+            "vi": "Bị đối xử không công bằng",
+            "en": "Unfair treatment means they do not get a decent salary for hard work.",
+            "phrase": "a decent salary",
+            "keywords": [
+              "decent salary",
+              "unfair treatment",
+              "hard work"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "young",
+        "vi": "Người trẻ thích thử",
+        "ask": "Người trẻ muốn thử gì?",
+        "en": "Young people like to try different things.",
+        "options": [
+          {
+            "id": "young-cp",
+            "vi": "Muốn tìm hướng đi",
+            "en": "They want to find a path with better career prospects.",
+            "phrase": "career prospects",
+            "keywords": [
+              "career prospects",
+              "find a path"
+            ]
+          },
+          {
+            "id": "young-sw",
+            "vi": "Thích văn hoá công ty",
+            "en": "They often prefer a supportive working environment with a friendly team.",
+            "phrase": "a supportive working environment",
+            "keywords": [
+              "supportive working environment",
+              "friendly team"
+            ]
+          },
+          {
+            "id": "young-ds",
+            "vi": "Cần tiền thuê nhà",
+            "en": "Rent is expensive, so they need a decent salary soon.",
+            "phrase": "a decent salary",
+            "keywords": [
+              "decent salary",
+              "rent",
+              "expensive"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "industry",
+        "vi": "Do ngành thay đổi",
+        "ask": "Ngành thay đổi gây ra điều gì?",
+        "en": "Some industries change very quickly.",
+        "options": [
+          {
+            "id": "industry-cp",
+            "vi": "Công nghệ làm mất việc cũ",
+            "en": "New technology can reduce old jobs, so workers look for better career prospects.",
+            "phrase": "career prospects",
+            "keywords": [
+              "career prospects",
+              "new technology",
+              "old jobs"
+            ]
+          },
+          {
+            "id": "industry-ds",
+            "vi": "Công ty cắt giảm",
+            "en": "When companies cut costs, workers may lose a decent salary.",
+            "phrase": "a decent salary",
+            "keywords": [
+              "decent salary",
+              "cut costs"
+            ]
+          },
+          {
+            "id": "industry-sw",
+            "vi": "Công ty mới ổn định hơn",
+            "en": "A stable company with a supportive working environment feels safer.",
+            "phrase": "a supportive working environment",
+            "keywords": [
+              "supportive working environment",
+              "stable company",
+              "safer"
+            ]
+          }
+        ]
+      }
+    ],
+    "samples": [
+      {
+        "id": "change-for-pay",
+        "title": "Đổi việc để tăng lương",
+        "sentences": [
+          "Many people change jobs to earn a decent salary.",
+          "If the pay is low, they cannot support their family.",
+          "A new company may also offer better career prospects."
+        ],
+        "phrases": [
+          "a decent salary",
+          "career prospects"
+        ]
+      },
+      {
+        "id": "better-environment",
+        "title": "Tìm môi trường tốt hơn",
+        "sentences": [
+          "Some workers leave because of their boss or colleagues.",
+          "They want a supportive working environment where they can learn and feel respected.",
+          "If not, they may feel stuck and leave."
+        ],
+        "phrases": [
+          "a supportive working environment"
+        ]
+      },
+      {
+        "id": "young-growth",
+        "title": "Người trẻ tìm cơ hội phát triển",
+        "sentences": [
+          "Young people often change jobs more than older ones.",
+          "They want better career prospects, and they are not afraid to try new things.",
+          "Of course, a decent salary and a supportive working environment also matter."
+        ],
+        "phrases": [
+          "career prospects",
+          "a decent salary",
+          "a supportive working environment"
+        ]
+      }
+    ]
+  },
+  "health-1": {
+    "ask": "Bạn làm gì để giữ gìn sức khoẻ?",
+    "ideas": [
+      {
+        "id": "sports",
+        "vi": "Chơi thể thao",
+        "ask": "Bạn chơi môn gì?",
+        "en": "I do some sport every week.",
+        "options": [
+          {
+            "id": "sports-ss",
+            "vi": "Chạy bộ buổi sáng",
+            "en": "I go jogging in the morning to stay in shape.",
+            "phrase": "stay in shape",
+            "keywords": [
+              "stay in shape",
+              "jogging",
+              "morning"
+            ]
+          },
+          {
+            "id": "sports-bd",
+            "vi": "Chơi cầu lông, ăn lành mạnh",
+            "en": "I play badminton, and I try to eat a balanced diet too.",
+            "phrase": "a balanced diet",
+            "keywords": [
+              "balanced diet",
+              "badminton"
+            ]
+          },
+          {
+            "id": "sports-gs",
+            "vi": "Tập xong ngủ ngon",
+            "en": "After sport, I feel tired and get enough sleep at night.",
+            "phrase": "get enough sleep",
+            "keywords": [
+              "get enough sleep",
+              "after sport"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "food",
+        "vi": "Ăn uống lành mạnh",
+        "ask": "Bạn ăn như thế nào?",
+        "en": "I try to eat healthy food.",
+        "options": [
+          {
+            "id": "food-bd",
+            "vi": "Nhiều rau",
+            "en": "I eat lots of vegetables, so I have a balanced diet.",
+            "phrase": "a balanced diet",
+            "keywords": [
+              "balanced diet",
+              "vegetables"
+            ]
+          },
+          {
+            "id": "food-ss",
+            "vi": "Ít đồ ngọt",
+            "en": "I avoid sweet drinks because I want to stay in shape.",
+            "phrase": "stay in shape",
+            "keywords": [
+              "stay in shape",
+              "sweet drinks"
+            ]
+          },
+          {
+            "id": "food-gs",
+            "vi": "Không ăn khuya",
+            "en": "I don't eat late, so I can get enough sleep.",
+            "phrase": "get enough sleep",
+            "keywords": [
+              "get enough sleep",
+              "eat late"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "sleep",
+        "vi": "Ngủ đủ giấc",
+        "ask": "Giấc ngủ giúp bạn ra sao?",
+        "en": "I go to bed early.",
+        "options": [
+          {
+            "id": "sleep-gs",
+            "vi": "Ngủ đủ 8 tiếng",
+            "en": "I always try to get enough sleep, about eight hours a night.",
+            "phrase": "get enough sleep",
+            "keywords": [
+              "get enough sleep",
+              "eight hours"
+            ]
+          },
+          {
+            "id": "sleep-ss",
+            "vi": "Có sức để tập",
+            "en": "When I sleep well, I have energy to stay in shape.",
+            "phrase": "stay in shape",
+            "keywords": [
+              "stay in shape",
+              "energy"
+            ]
+          },
+          {
+            "id": "sleep-bd",
+            "vi": "Đỡ thèm ăn vặt",
+            "en": "With enough rest, I snack less and have a balanced diet.",
+            "phrase": "a balanced diet",
+            "keywords": [
+              "balanced diet",
+              "snack less",
+              "rest"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "walking",
+        "vi": "Đi bộ nhiều",
+        "ask": "Bạn đi bộ ở đâu?",
+        "en": "I walk a lot every day.",
+        "options": [
+          {
+            "id": "walking-ss",
+            "vi": "Đi bộ đến trường",
+            "en": "I walk to school every day, which helps me stay in shape.",
+            "phrase": "stay in shape",
+            "keywords": [
+              "stay in shape",
+              "walk to school"
+            ]
+          },
+          {
+            "id": "walking-gs",
+            "vi": "Đi bộ buổi tối",
+            "en": "A walk in the evening helps me relax and get enough sleep.",
+            "phrase": "get enough sleep",
+            "keywords": [
+              "get enough sleep",
+              "walk",
+              "evening"
+            ]
+          },
+          {
+            "id": "walking-bd",
+            "vi": "Đi chợ nấu ăn",
+            "en": "I walk to the market and cook meals for a balanced diet.",
+            "phrase": "a balanced diet",
+            "keywords": [
+              "balanced diet",
+              "market",
+              "cook meals"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "water",
+        "vi": "Uống đủ nước",
+        "ask": "Bạn còn thói quen nào nữa?",
+        "en": "I drink plenty of water.",
+        "options": [
+          {
+            "id": "water-bd",
+            "vi": "Hạn chế nước ngọt",
+            "en": "I drink water instead of soda, and I eat a balanced diet.",
+            "phrase": "a balanced diet",
+            "keywords": [
+              "balanced diet",
+              "water",
+              "soda"
+            ]
+          },
+          {
+            "id": "water-ss",
+            "vi": "Tập nhẹ trong nhà",
+            "en": "I do simple exercises at home to stay in shape.",
+            "phrase": "stay in shape",
+            "keywords": [
+              "stay in shape",
+              "simple exercises",
+              "home"
+            ]
+          },
+          {
+            "id": "water-gs",
+            "vi": "Tắt điện thoại sớm",
+            "en": "I turn off my phone early to get enough sleep.",
+            "phrase": "get enough sleep",
+            "keywords": [
+              "get enough sleep",
+              "turn off",
+              "phone"
+            ]
+          }
+        ]
+      }
+    ],
+    "samples": [
+      {
+        "id": "jog-and-eat",
+        "title": "Chạy bộ và ăn lành mạnh",
+        "sentences": [
+          "I try to stay healthy in a few simple ways.",
+          "I go jogging in the morning, which helps me stay in shape.",
+          "I also eat vegetables every day to have a balanced diet."
+        ],
+        "phrases": [
+          "stay in shape",
+          "a balanced diet"
+        ]
+      },
+      {
+        "id": "sleep-first",
+        "title": "Ngủ đủ và ít dùng điện thoại",
+        "sentences": [
+          "Sleep is the most important thing for my health.",
+          "I turn off my phone early so I can get enough sleep.",
+          "In the morning I feel fresh and ready to study."
+        ],
+        "phrases": [
+          "get enough sleep"
+        ]
+      },
+      {
+        "id": "daily-walk",
+        "title": "Đi bộ mỗi ngày",
+        "sentences": [
+          "I'm not very sporty, but I walk a lot.",
+          "I walk to work every day, and it helps me stay in shape.",
+          "I also get enough sleep and eat a balanced diet most days."
+        ],
+        "phrases": [
+          "stay in shape",
+          "get enough sleep",
+          "a balanced diet"
+        ]
+      }
+    ]
+  },
+  "health-p2": {
+    "ask": "Bạn muốn kể về thói quen tốt nào?",
+    "ideas": [
+      {
+        "id": "morning-run",
+        "vi": "Chạy bộ buổi sáng",
+        "ask": "Bạn bắt đầu như thế nào?",
+        "en": "I started running every morning.",
+        "options": [
+          {
+            "id": "morning-run-me",
+            "vi": "Bắt đầu 10 phút",
+            "en": "I began with ten minutes a day to make exercise a habit.",
+            "phrase": "make exercise a habit",
+            "keywords": [
+              "make exercise a habit",
+              "ten minutes"
+            ]
+          },
+          {
+            "id": "morning-run-ss",
+            "vi": "Người khoẻ hơn",
+            "en": "After two months, I felt lighter and I could stay in shape easily.",
+            "phrase": "stay in shape",
+            "keywords": [
+              "stay in shape",
+              "two months",
+              "lighter"
+            ]
+          },
+          {
+            "id": "morning-run-gs",
+            "vi": "Ngủ ngon hơn",
+            "en": "Running made me tired, so I could get enough sleep at night.",
+            "phrase": "get enough sleep",
+            "keywords": [
+              "get enough sleep",
+              "running",
+              "tired"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "early-bed",
+        "vi": "Đi ngủ sớm",
+        "ask": "Điều gì khiến bạn đổi thói quen?",
+        "en": "I started going to bed before eleven.",
+        "options": [
+          {
+            "id": "early-bed-gs",
+            "vi": "Hay mệt buổi sáng",
+            "en": "I felt tired every morning, so I decided to get enough sleep.",
+            "phrase": "get enough sleep",
+            "keywords": [
+              "get enough sleep",
+              "tired",
+              "every morning"
+            ]
+          },
+          {
+            "id": "early-bed-me",
+            "vi": "Có sức dậy sớm",
+            "en": "Sleeping early gave me energy, so I could make exercise a habit in the morning.",
+            "phrase": "make exercise a habit",
+            "keywords": [
+              "make exercise a habit",
+              "energy",
+              "morning"
+            ]
+          },
+          {
+            "id": "early-bed-ss",
+            "vi": "Có sức chơi thể thao",
+            "en": "With more energy, I could stay in shape by playing football.",
+            "phrase": "stay in shape",
+            "keywords": [
+              "stay in shape",
+              "more energy",
+              "football"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "cooking",
+        "vi": "Tự nấu ăn",
+        "ask": "Bạn nấu những món gì?",
+        "en": "I started cooking my own meals.",
+        "options": [
+          {
+            "id": "cooking-bd",
+            "vi": "Nhiều rau và cá",
+            "en": "I cook vegetables and fish to have a balanced diet.",
+            "phrase": "a balanced diet",
+            "keywords": [
+              "balanced diet",
+              "vegetables",
+              "fish"
+            ]
+          },
+          {
+            "id": "cooking-ss",
+            "vi": "Giữ dáng",
+            "en": "Home cooking helped me stay in shape after a long holiday.",
+            "phrase": "stay in shape",
+            "keywords": [
+              "stay in shape",
+              "home cooking",
+              "holiday"
+            ]
+          },
+          {
+            "id": "cooking-gs",
+            "vi": "Không ăn quá no",
+            "en": "I don't eat too much at night, so I can get enough sleep.",
+            "phrase": "get enough sleep",
+            "keywords": [
+              "get enough sleep",
+              "eat too much",
+              "night"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "gym",
+        "vi": "Đi tập gym",
+        "ask": "Ban đầu bạn thấy thế nào?",
+        "en": "I joined a small gym near my house.",
+        "options": [
+          {
+            "id": "gym-me",
+            "vi": "Đi cùng bạn",
+            "en": "I went with a friend, so it was easier to make exercise a habit.",
+            "phrase": "make exercise a habit",
+            "keywords": [
+              "make exercise a habit",
+              "friend",
+              "easier"
+            ]
+          },
+          {
+            "id": "gym-ss",
+            "vi": "Có huấn luyện viên",
+            "en": "A coach showed me how to stay in shape safely.",
+            "phrase": "stay in shape",
+            "keywords": [
+              "stay in shape",
+              "coach",
+              "safely"
+            ]
+          },
+          {
+            "id": "gym-bd",
+            "vi": "Học cách ăn uống",
+            "en": "The coach also taught me about a balanced diet.",
+            "phrase": "a balanced diet",
+            "keywords": [
+              "balanced diet",
+              "coach",
+              "taught"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "yoga",
+        "vi": "Tập yoga ở nhà",
+        "ask": "Bạn tập yoga khi nào?",
+        "en": "I started doing yoga at home.",
+        "options": [
+          {
+            "id": "yoga-me",
+            "vi": "Mỗi tối 15 phút",
+            "en": "I do fifteen minutes every evening to make exercise a habit.",
+            "phrase": "make exercise a habit",
+            "keywords": [
+              "make exercise a habit",
+              "fifteen minutes",
+              "evening"
+            ]
+          },
+          {
+            "id": "yoga-gs",
+            "vi": "Dễ ngủ hơn",
+            "en": "Yoga relaxes me, so I get enough sleep.",
+            "phrase": "get enough sleep",
+            "keywords": [
+              "get enough sleep",
+              "relaxes"
+            ]
+          },
+          {
+            "id": "yoga-bd",
+            "vi": "Tập xong ăn nhẹ",
+            "en": "After yoga I eat light food, which fits a balanced diet.",
+            "phrase": "a balanced diet",
+            "keywords": [
+              "balanced diet",
+              "light food",
+              "after yoga"
+            ]
+          }
+        ]
+      }
+    ],
+    "samples": [
+      {
+        "id": "morning-running",
+        "title": "Chạy bộ mỗi sáng",
+        "sentences": [
+          "The healthy habit I want to describe is morning running.",
+          "I started last year because I was always tired.",
+          "At first, I ran ten minutes a day to make exercise a habit.",
+          "Now I can stay in shape and I get enough sleep at night.",
+          "I also eat a balanced diet, so I feel full of energy."
+        ],
+        "phrases": [
+          "make exercise a habit",
+          "stay in shape",
+          "get enough sleep",
+          "a balanced diet"
+        ]
+      },
+      {
+        "id": "early-sleep",
+        "title": "Đi ngủ sớm",
+        "sentences": [
+          "One habit I started is going to bed early.",
+          "I used to stay up late watching videos.",
+          "Then I decided to get enough sleep, about eight hours.",
+          "I feel fresh now, so it is easier to make exercise a habit.",
+          "It helps me stay in shape too."
+        ],
+        "phrases": [
+          "get enough sleep",
+          "make exercise a habit",
+          "stay in shape"
+        ]
+      },
+      {
+        "id": "home-cooking",
+        "title": "Tự nấu ăn lành mạnh",
+        "sentences": [
+          "I started cooking my own meals two years ago.",
+          "I use lots of vegetables and fish to have a balanced diet.",
+          "It was hard at first, but I learned quickly.",
+          "Now I can stay in shape without any strict plan.",
+          "I also get enough sleep, because I don't eat late."
+        ],
+        "phrases": [
+          "a balanced diet",
+          "stay in shape",
+          "get enough sleep"
+        ]
+      }
+    ]
+  },
+  "health-2": {
+    "ask": "Bạn nghĩ vì sao nhiều người khó tập thể dục đều đặn?",
+    "ideas": [
+      {
+        "id": "office",
+        "vi": "Ngồi cả ngày ở bàn",
+        "ask": "Ngồi nhiều gây ra điều gì?",
+        "en": "Many people sit at a desk all day.",
+        "options": [
+          {
+            "id": "office-sl",
+            "vi": "Quen ngồi",
+            "en": "A sedentary lifestyle makes people tired, so they do not want to move.",
+            "phrase": "a sedentary lifestyle",
+            "keywords": [
+              "sedentary lifestyle",
+              "tired"
+            ]
+          },
+          {
+            "id": "office-lk",
+            "vi": "Hết giờ là mệt",
+            "en": "After work they feel tired and lack motivation to go out.",
+            "phrase": "lack motivation",
+            "keywords": [
+              "lack motivation",
+              "after work"
+            ]
+          },
+          {
+            "id": "office-me",
+            "vi": "Khó giữ thói quen",
+            "en": "It is hard to make exercise a habit when you finish work late.",
+            "phrase": "make exercise a habit",
+            "keywords": [
+              "make exercise a habit",
+              "finish work late"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "phones",
+        "vi": "Điện thoại, mạng xã hội",
+        "ask": "Điện thoại ảnh hưởng thế nào?",
+        "en": "Phones take a lot of our free time.",
+        "options": [
+          {
+            "id": "phones-sl",
+            "vi": "Nằm xem video",
+            "en": "Watching videos for hours leads to a sedentary lifestyle.",
+            "phrase": "a sedentary lifestyle",
+            "keywords": [
+              "sedentary lifestyle",
+              "videos",
+              "hours"
+            ]
+          },
+          {
+            "id": "phones-lk",
+            "vi": "Dễ bị phân tâm",
+            "en": "Social media is more fun than a workout, so people lack motivation.",
+            "phrase": "lack motivation",
+            "keywords": [
+              "lack motivation",
+              "social media",
+              "workout"
+            ]
+          },
+          {
+            "id": "phones-me",
+            "vi": "Không có giờ cố định",
+            "en": "Without a fixed time, they never make exercise a habit.",
+            "phrase": "make exercise a habit",
+            "keywords": [
+              "make exercise a habit",
+              "fixed time"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "weather",
+        "vi": "Thời tiết và chỗ tập",
+        "ask": "Điều kiện nào gây khó?",
+        "en": "Weather and space can also be a problem.",
+        "options": [
+          {
+            "id": "weather-me",
+            "vi": "Trời nóng",
+            "en": "In hot weather, it is hard to make exercise a habit outdoors.",
+            "phrase": "make exercise a habit",
+            "keywords": [
+              "make exercise a habit",
+              "hot weather",
+              "outdoors"
+            ]
+          },
+          {
+            "id": "weather-sl",
+            "vi": "Thiếu công viên",
+            "en": "Without parks, people in cities often end up with a sedentary lifestyle.",
+            "phrase": "a sedentary lifestyle",
+            "keywords": [
+              "sedentary lifestyle",
+              "parks",
+              "cities"
+            ]
+          },
+          {
+            "id": "weather-lk",
+            "vi": "Phòng gym đắt",
+            "en": "Gyms are expensive, so many people lack motivation to join.",
+            "phrase": "lack motivation",
+            "keywords": [
+              "lack motivation",
+              "gyms",
+              "expensive"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "mindset",
+        "vi": "Thiếu động lực",
+        "ask": "Vì sao họ bỏ giữa chừng?",
+        "en": "Many people start well but stop soon.",
+        "options": [
+          {
+            "id": "mindset-lk",
+            "vi": "Không thấy kết quả",
+            "en": "They see no quick results, so they lack motivation.",
+            "phrase": "lack motivation",
+            "keywords": [
+              "lack motivation",
+              "quick results"
+            ]
+          },
+          {
+            "id": "mindset-me",
+            "vi": "Mục tiêu quá cao",
+            "en": "Big goals are hard to keep, so small steps help make exercise a habit.",
+            "phrase": "make exercise a habit",
+            "keywords": [
+              "make exercise a habit",
+              "big goals",
+              "small steps"
+            ]
+          },
+          {
+            "id": "mindset-sl",
+            "vi": "Quay lại thói cũ",
+            "en": "After a few weeks, they go back to a sedentary lifestyle.",
+            "phrase": "a sedentary lifestyle",
+            "keywords": [
+              "sedentary lifestyle",
+              "few weeks"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "busy",
+        "vi": "Bận học và bận làm",
+        "ask": "Họ bận những việc gì?",
+        "en": "Life is busy for students and workers.",
+        "options": [
+          {
+            "id": "busy-me",
+            "vi": "Ưu tiên việc khác",
+            "en": "Study and family come first, so they cannot make exercise a habit.",
+            "phrase": "make exercise a habit",
+            "keywords": [
+              "make exercise a habit",
+              "study",
+              "family"
+            ]
+          },
+          {
+            "id": "busy-lk",
+            "vi": "Mệt nên lười",
+            "en": "When they are exhausted, they lack motivation to exercise.",
+            "phrase": "lack motivation",
+            "keywords": [
+              "lack motivation",
+              "exhausted"
+            ]
+          },
+          {
+            "id": "busy-sl",
+            "vi": "Ngồi học nhiều giờ",
+            "en": "Long study hours create a sedentary lifestyle, even for teenagers.",
+            "phrase": "a sedentary lifestyle",
+            "keywords": [
+              "sedentary lifestyle",
+              "study hours",
+              "teenagers"
+            ]
+          }
+        ]
+      }
+    ],
+    "samples": [
+      {
+        "id": "desk-jobs",
+        "title": "Công việc ngồi nhiều",
+        "sentences": [
+          "Many people have office jobs, so they sit all day.",
+          "A sedentary lifestyle makes them tired and slow.",
+          "After work, they simply lack motivation to exercise."
+        ],
+        "phrases": [
+          "a sedentary lifestyle",
+          "lack motivation"
+        ]
+      },
+      {
+        "id": "busy-habit",
+        "title": "Bận rộn và khó giữ thói quen",
+        "sentences": [
+          "Modern life is busy, and exercise is often the first thing people skip.",
+          "It takes time to make exercise a habit.",
+          "If they miss two or three days, they stop completely."
+        ],
+        "phrases": [
+          "make exercise a habit"
+        ]
+      },
+      {
+        "id": "phones-lazy",
+        "title": "Điện thoại làm người ta lười",
+        "sentences": [
+          "Smartphones are a big reason, I think.",
+          "People spend hours watching videos, so they lack motivation to move.",
+          "That slowly leads to a sedentary lifestyle."
+        ],
+        "phrases": [
+          "lack motivation",
+          "a sedentary lifestyle"
+        ]
+      }
+    ]
+  },
+  "health-3": {
+    "ask": "Bạn nghĩ chính phủ nên làm gì cho sức khoẻ cộng đồng?",
+    "ideas": [
+      {
+        "id": "campaigns",
+        "vi": "Chiến dịch truyền thông",
+        "ask": "Chiến dịch nên nói về gì?",
+        "en": "Governments can run public campaigns.",
+        "options": [
+          {
+            "id": "campaigns-ra",
+            "vi": "Quảng cáo trên TV",
+            "en": "Adverts on television can raise awareness of the risks of junk food.",
+            "phrase": "raise awareness of",
+            "keywords": [
+              "raise awareness of",
+              "television",
+              "junk food"
+            ]
+          },
+          {
+            "id": "campaigns-bd",
+            "vi": "Hướng dẫn ăn uống",
+            "en": "Campaigns can teach people why a balanced diet matters.",
+            "phrase": "a balanced diet",
+            "keywords": [
+              "balanced diet",
+              "campaigns"
+            ]
+          },
+          {
+            "id": "campaigns-ss",
+            "vi": "Khuyến khích vận động",
+            "en": "Simple posters can show people easy ways to stay in shape.",
+            "phrase": "stay in shape",
+            "keywords": [
+              "stay in shape",
+              "posters",
+              "easy ways"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "schools",
+        "vi": "Trường học",
+        "ask": "Trường học nên làm gì?",
+        "en": "Schools are a good place to start.",
+        "options": [
+          {
+            "id": "schools-ra",
+            "vi": "Dạy từ nhỏ",
+            "en": "Teachers can raise awareness of healthy habits when children are young.",
+            "phrase": "raise awareness of",
+            "keywords": [
+              "raise awareness of",
+              "healthy habits",
+              "young"
+            ]
+          },
+          {
+            "id": "schools-bd",
+            "vi": "Bữa ăn ở trường",
+            "en": "School lunches should offer a balanced diet with fresh vegetables.",
+            "phrase": "a balanced diet",
+            "keywords": [
+              "balanced diet",
+              "school lunches",
+              "vegetables"
+            ]
+          },
+          {
+            "id": "schools-ss",
+            "vi": "Giờ thể dục",
+            "en": "More sports lessons help children stay in shape.",
+            "phrase": "stay in shape",
+            "keywords": [
+              "stay in shape",
+              "sports lessons",
+              "children"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "facilities",
+        "vi": "Công viên và sân chơi",
+        "ask": "Công trình nào hữu ích?",
+        "en": "Cities need more free places to exercise.",
+        "options": [
+          {
+            "id": "facilities-ss",
+            "vi": "Công viên miễn phí",
+            "en": "Free parks let people stay in shape without paying for a gym.",
+            "phrase": "stay in shape",
+            "keywords": [
+              "stay in shape",
+              "free parks",
+              "gym"
+            ]
+          },
+          {
+            "id": "facilities-ra",
+            "vi": "Biển báo trong công viên",
+            "en": "Signs in parks can raise awareness of simple daily exercises.",
+            "phrase": "raise awareness of",
+            "keywords": [
+              "raise awareness of",
+              "signs",
+              "daily exercises"
+            ]
+          },
+          {
+            "id": "facilities-bd",
+            "vi": "Chợ rau sạch",
+            "en": "Local markets with fresh food make a balanced diet easier.",
+            "phrase": "a balanced diet",
+            "keywords": [
+              "balanced diet",
+              "local markets",
+              "fresh food"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "cost",
+        "vi": "Giảm chi phí",
+        "ask": "Chính phủ có thể giảm giá gì?",
+        "en": "Healthy living can be expensive.",
+        "options": [
+          {
+            "id": "cost-bd",
+            "vi": "Rau củ rẻ hơn",
+            "en": "Lower prices for fresh food help families eat a balanced diet.",
+            "phrase": "a balanced diet",
+            "keywords": [
+              "balanced diet",
+              "lower prices",
+              "families"
+            ]
+          },
+          {
+            "id": "cost-ss",
+            "vi": "Phòng tập giá rẻ",
+            "en": "Cheap sports centres help workers stay in shape.",
+            "phrase": "stay in shape",
+            "keywords": [
+              "stay in shape",
+              "sports centres",
+              "workers"
+            ]
+          },
+          {
+            "id": "cost-ra",
+            "vi": "Thuế đồ ngọt",
+            "en": "A tax on sugary drinks can raise awareness of health problems.",
+            "phrase": "raise awareness of",
+            "keywords": [
+              "raise awareness of",
+              "tax",
+              "sugary drinks"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "workplaces",
+        "vi": "Nơi làm việc",
+        "ask": "Công ty nên hỗ trợ gì?",
+        "en": "Companies also have a role to play.",
+        "options": [
+          {
+            "id": "workplaces-ra",
+            "vi": "Khám sức khoẻ định kỳ",
+            "en": "Regular check-ups raise awareness of problems before they get serious.",
+            "phrase": "raise awareness of",
+            "keywords": [
+              "raise awareness of",
+              "check-ups",
+              "serious"
+            ]
+          },
+          {
+            "id": "workplaces-ss",
+            "vi": "Giờ tập chung",
+            "en": "Short exercise breaks help staff stay in shape.",
+            "phrase": "stay in shape",
+            "keywords": [
+              "stay in shape",
+              "exercise breaks",
+              "staff"
+            ]
+          },
+          {
+            "id": "workplaces-bd",
+            "vi": "Căn tin lành mạnh",
+            "en": "A healthy canteen makes it easy to follow a balanced diet.",
+            "phrase": "a balanced diet",
+            "keywords": [
+              "balanced diet",
+              "healthy canteen"
+            ]
+          }
+        ]
+      }
+    ],
+    "samples": [
+      {
+        "id": "media-schools",
+        "title": "Truyền thông và giáo dục",
+        "sentences": [
+          "I believe governments should do more.",
+          "Campaigns can raise awareness of the risks of junk food.",
+          "Schools should also teach children why a balanced diet matters."
+        ],
+        "phrases": [
+          "raise awareness of",
+          "a balanced diet"
+        ]
+      },
+      {
+        "id": "parks-sport",
+        "title": "Công viên và thể thao",
+        "sentences": [
+          "Many people do not exercise because they have no place to go.",
+          "Governments can build free parks, so people can stay in shape.",
+          "That is cheaper than treating illness later."
+        ],
+        "phrases": [
+          "stay in shape"
+        ]
+      },
+      {
+        "id": "cheaper-food",
+        "title": "Giảm giá thực phẩm lành mạnh",
+        "sentences": [
+          "Healthy food is often more expensive than fast food.",
+          "Governments could lower the price of vegetables to help families eat a balanced diet.",
+          "They could also raise awareness of the dangers of sugar with clear labels."
+        ],
+        "phrases": [
+          "a balanced diet",
+          "raise awareness of"
+        ]
+      }
+    ]
+  },
+  "tech-1": {
+    "ask": "Bạn dùng điện thoại để làm gì?",
+    "ideas": [
+      {
+        "id": "messaging",
+        "vi": "Nhắn tin với bạn bè",
+        "ask": "Bạn nhắn tin với ai nhiều nhất?",
+        "en": "I use my phone to chat with people.",
+        "options": [
+          {
+            "id": "family-chat",
+            "vi": "Với gia đình",
+            "en": "I use a messaging app to stay in touch with my family. We chat every day.",
+            "phrase": "stay in touch with",
+            "keywords": [
+              "stay in touch with",
+              "messaging app",
+              "family"
+            ]
+          },
+          {
+            "id": "old-friends",
+            "vi": "Với bạn cũ",
+            "en": "My phone helps me stay in touch with old friends. They live in other cities.",
+            "phrase": "stay in touch with",
+            "keywords": [
+              "stay in touch with",
+              "old friends",
+              "other cities"
+            ]
+          },
+          {
+            "id": "group-chat",
+            "vi": "Nhóm chat của lớp",
+            "en": "I'm in a class group chat. It's the easiest way to stay in touch with everyone.",
+            "phrase": "stay in touch with",
+            "keywords": [
+              "group chat",
+              "stay in touch with",
+              "everyone"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "videos",
+        "vi": "Xem video giải trí",
+        "ask": "Bạn hay xem gì trên điện thoại?",
+        "en": "I watch a lot of videos on my phone.",
+        "options": [
+          {
+            "id": "glued-bed",
+            "vi": "Xem đến khuya",
+            "en": "Sometimes I'm glued to my phone before bed. I keep watching short videos.",
+            "phrase": "be glued to one's phone",
+            "keywords": [
+              "glued to my phone",
+              "before bed",
+              "short videos"
+            ]
+          },
+          {
+            "id": "glued-bus",
+            "vi": "Xem lúc đi xe buýt",
+            "en": "On the bus, I'm glued to my phone. It makes the trip feel shorter.",
+            "phrase": "be glued to one's phone",
+            "keywords": [
+              "glued to my phone",
+              "bus",
+              "trip"
+            ]
+          },
+          {
+            "id": "music-clips",
+            "vi": "Nghe nhạc, xem clip",
+            "en": "I have instant access to music and fun clips whenever I feel bored.",
+            "phrase": "have instant access to",
+            "keywords": [
+              "instant access to",
+              "music",
+              "bored"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "study",
+        "vi": "Học và tra cứu",
+        "ask": "Bạn tra cứu gì khi học?",
+        "en": "I also use my phone for study.",
+        "options": [
+          {
+            "id": "dictionary",
+            "vi": "Tra từ điển",
+            "en": "I have instant access to a dictionary on my phone. It saves me a lot of time.",
+            "phrase": "have instant access to",
+            "keywords": [
+              "instant access to",
+              "dictionary",
+              "saves"
+            ]
+          },
+          {
+            "id": "online-lessons",
+            "vi": "Xem bài giảng online",
+            "en": "I have instant access to online lessons. I can watch them on the bus.",
+            "phrase": "have instant access to",
+            "keywords": [
+              "instant access to",
+              "online lessons",
+              "bus"
+            ]
+          },
+          {
+            "id": "class-notes",
+            "vi": "Nhắn hỏi bài bạn",
+            "en": "When I miss a class, I stay in touch with classmates to ask for notes.",
+            "phrase": "stay in touch with",
+            "keywords": [
+              "stay in touch with",
+              "classmates",
+              "notes"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "maps-shopping",
+        "vi": "Bản đồ, mua sắm",
+        "ask": "Bạn dùng cho việc gì hằng ngày?",
+        "en": "I use it for daily things like maps and shopping.",
+        "options": [
+          {
+            "id": "map-app",
+            "vi": "Xem bản đồ",
+            "en": "I use a map app every day. I have instant access to the fastest route.",
+            "phrase": "have instant access to",
+            "keywords": [
+              "map app",
+              "instant access to",
+              "fastest route"
+            ]
+          },
+          {
+            "id": "ride-app",
+            "vi": "Gọi xe",
+            "en": "A ride-hailing app gives me instant access to a car in a few minutes.",
+            "phrase": "have instant access to",
+            "keywords": [
+              "ride-hailing app",
+              "instant access to",
+              "a few minutes"
+            ]
+          },
+          {
+            "id": "shopping",
+            "vi": "Mua đồ online",
+            "en": "I shop online and read reviews first. I'm often glued to my phone during sales.",
+            "phrase": "be glued to one's phone",
+            "keywords": [
+              "shop online",
+              "reviews",
+              "glued to my phone"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "too-much",
+        "vi": "Dùng hơi nhiều",
+        "ask": "Bạn dùng nhiều như thế nào?",
+        "en": "I think I use my phone too much.",
+        "options": [
+          {
+            "id": "hours",
+            "vi": "Vài tiếng mỗi ngày",
+            "en": "I'm glued to my phone for about three hours a day. I know that's a lot.",
+            "phrase": "be glued to one's phone",
+            "keywords": [
+              "glued to my phone",
+              "three hours",
+              "a lot"
+            ]
+          },
+          {
+            "id": "breaks",
+            "vi": "Đang cố giảm",
+            "en": "I'm trying to put it down more. I don't want to be glued to my phone all day.",
+            "phrase": "be glued to one's phone",
+            "keywords": [
+              "put it down",
+              "glued to my phone",
+              "all day"
+            ]
+          },
+          {
+            "id": "notifications",
+            "vi": "Thông báo liên tục",
+            "en": "Notifications keep coming, so I'm glued to my phone and can't focus.",
+            "phrase": "be glued to one's phone",
+            "keywords": [
+              "notifications",
+              "glued to my phone",
+              "focus"
+            ]
+          }
+        ]
+      }
+    ],
+    "samples": [
+      {
+        "id": "stay-in-touch",
+        "title": "Điện thoại để giữ liên lạc",
+        "sentences": [
+          "I use my phone every day, mostly to stay in touch with my family.",
+          "We chat on a messaging app, and I also call my parents at weekends.",
+          "It's really useful because I can share photos with them straight away."
+        ],
+        "phrases": [
+          "stay in touch with"
+        ]
+      },
+      {
+        "id": "glued-to-screen",
+        "title": "Hơi dán mắt vào màn hình",
+        "sentences": [
+          "Honestly, I'm glued to my phone for about three hours a day.",
+          "I mostly watch short videos, especially before I go to sleep.",
+          "I know it's too much, so I'm trying to turn it off earlier."
+        ],
+        "phrases": [
+          "be glued to one's phone"
+        ]
+      },
+      {
+        "id": "pocket-library",
+        "title": "Điện thoại như thư viện bỏ túi",
+        "sentences": [
+          "My phone is like a small library because I have instant access to information.",
+          "I look up words and watch lessons whenever I have free time.",
+          "It also helps me find the fastest way when I travel."
+        ],
+        "phrases": [
+          "have instant access to"
+        ]
+      }
+    ]
+  },
+  "tech-p2": {
+    "ask": "Bạn muốn kể về ứng dụng nào?",
+    "ideas": [
+      {
+        "id": "messaging-app",
+        "vi": "Ứng dụng nhắn tin",
+        "ask": "Bạn dùng nó để làm gì?",
+        "en": "I'd like to talk about a messaging app.",
+        "options": [
+          {
+            "id": "family-group",
+            "vi": "Nhóm chat gia đình",
+            "en": "I use it to stay in touch with my family. We share photos every day.",
+            "phrase": "stay in touch with",
+            "keywords": [
+              "stay in touch with",
+              "family",
+              "photos"
+            ]
+          },
+          {
+            "id": "group-work",
+            "vi": "Làm việc nhóm",
+            "en": "I use it for group projects. It makes life more convenient for all of us.",
+            "phrase": "make life more convenient",
+            "keywords": [
+              "group projects",
+              "makes life more convenient",
+              "all of us"
+            ]
+          },
+          {
+            "id": "send-files",
+            "vi": "Gửi file nhanh",
+            "en": "I can send files in seconds. I have instant access to my documents anywhere.",
+            "phrase": "have instant access to",
+            "keywords": [
+              "send files",
+              "instant access to",
+              "documents"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "map-app",
+        "vi": "Ứng dụng bản đồ",
+        "ask": "Nó giúp bạn thế nào?",
+        "en": "I'd like to talk about a map app.",
+        "options": [
+          {
+            "id": "find-way",
+            "vi": "Tìm đường đi",
+            "en": "It shows me the fastest way home. That makes life more convenient.",
+            "phrase": "make life more convenient",
+            "keywords": [
+              "fastest way",
+              "makes life more convenient"
+            ]
+          },
+          {
+            "id": "new-places",
+            "vi": "Tìm quán mới",
+            "en": "I have instant access to reviews of cafes nearby. I found my favourite place with it.",
+            "phrase": "have instant access to",
+            "keywords": [
+              "instant access to",
+              "reviews",
+              "cafes"
+            ]
+          },
+          {
+            "id": "travel-trip",
+            "vi": "Đi chơi xa",
+            "en": "When I travel, I use it to stay in touch with my friends by sharing my location.",
+            "phrase": "stay in touch with",
+            "keywords": [
+              "travel",
+              "stay in touch with",
+              "location"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "english-site",
+        "vi": "Trang web học tiếng Anh",
+        "ask": "Bạn dùng nó thế nào?",
+        "en": "I'd like to talk about a website for learning.",
+        "options": [
+          {
+            "id": "subtitles",
+            "vi": "Xem video có phụ đề",
+            "en": "I have instant access to videos with subtitles. I watch one every evening.",
+            "phrase": "have instant access to",
+            "keywords": [
+              "instant access to",
+              "videos",
+              "subtitles"
+            ]
+          },
+          {
+            "id": "short-exercises",
+            "vi": "Làm bài tập ngắn",
+            "en": "The short exercises make life more convenient for busy students like me.",
+            "phrase": "make life more convenient",
+            "keywords": [
+              "short exercises",
+              "make life more convenient",
+              "busy students"
+            ]
+          },
+          {
+            "id": "forum",
+            "vi": "Hỏi đáp với bạn học",
+            "en": "I can ask questions and stay in touch with other learners there.",
+            "phrase": "stay in touch with",
+            "keywords": [
+              "ask questions",
+              "stay in touch with",
+              "other learners"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "feeling",
+        "vi": "Cảm giác khi dùng",
+        "ask": "Bạn thấy thế nào khi dùng nó?",
+        "en": "I feel it is very useful for me.",
+        "options": [
+          {
+            "id": "save-time",
+            "vi": "Tiết kiệm thời gian",
+            "en": "It saves me time. It really makes life more convenient.",
+            "phrase": "make life more convenient",
+            "keywords": [
+              "saves me time",
+              "makes life more convenient"
+            ]
+          },
+          {
+            "id": "always-ready",
+            "vi": "Lúc nào cũng có sẵn",
+            "en": "It's always there, so I have instant access to help at any time.",
+            "phrase": "have instant access to",
+            "keywords": [
+              "always there",
+              "instant access to",
+              "any time"
+            ]
+          },
+          {
+            "id": "habit",
+            "vi": "Thành thói quen",
+            "en": "Now I open it every morning to stay in touch with my classmates.",
+            "phrase": "stay in touch with",
+            "keywords": [
+              "every morning",
+              "stay in touch with",
+              "classmates"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "when",
+        "vi": "Khi nào dùng",
+        "ask": "Bạn dùng nó vào lúc nào?",
+        "en": "I open it at certain times every day.",
+        "options": [
+          {
+            "id": "morning",
+            "vi": "Buổi sáng",
+            "en": "I check it with my coffee. I have instant access to everything I need.",
+            "phrase": "have instant access to",
+            "keywords": [
+              "coffee",
+              "instant access to",
+              "everything I need"
+            ]
+          },
+          {
+            "id": "commute",
+            "vi": "Trên đường đi học",
+            "en": "I use it on the way to school. It makes life more convenient when I'm in a hurry.",
+            "phrase": "make life more convenient",
+            "keywords": [
+              "way to school",
+              "makes life more convenient",
+              "in a hurry"
+            ]
+          },
+          {
+            "id": "night",
+            "vi": "Buổi tối",
+            "en": "In the evening, I use it to stay in touch with my friends.",
+            "phrase": "stay in touch with",
+            "keywords": [
+              "evening",
+              "stay in touch with",
+              "friends"
+            ]
+          }
+        ]
+      }
+    ],
+    "samples": [
+      {
+        "id": "my-map-app",
+        "title": "Ứng dụng bản đồ của mình",
+        "sentences": [
+          "I want to describe a map app that I use almost every day.",
+          "I started using it two years ago when I moved to a big city.",
+          "It shows me the fastest route, so it makes life more convenient.",
+          "I also have instant access to reviews of cafes nearby.",
+          "I feel very lucky to have it because I never get lost now."
+        ],
+        "phrases": [
+          "make life more convenient",
+          "have instant access to"
+        ]
+      },
+      {
+        "id": "family-chat-app",
+        "title": "Nhóm chat gia đình",
+        "sentences": [
+          "The app I'd like to talk about is a messaging app.",
+          "I mainly use it to stay in touch with my family in my hometown.",
+          "We have a group chat, and we share photos and news every day.",
+          "When I feel homesick, I can call them straight away.",
+          "It makes life more convenient, and I feel close to them."
+        ],
+        "phrases": [
+          "stay in touch with",
+          "make life more convenient"
+        ]
+      },
+      {
+        "id": "english-website",
+        "title": "Trang web học tiếng Anh",
+        "sentences": [
+          "I'd like to describe an English learning website I often use.",
+          "I found it through a friend last year.",
+          "I have instant access to short videos with subtitles.",
+          "I watch one every evening, and I also stay in touch with other learners there.",
+          "It helps me practise, and I feel more confident now."
+        ],
+        "phrases": [
+          "have instant access to",
+          "stay in touch with"
+        ]
+      }
+    ]
+  },
+  "tech-2": {
+    "ask": "Công nghệ giúp ích hay gây áp lực?",
+    "ideas": [
+      {
+        "id": "work-study",
+        "vi": "Học và làm việc",
+        "ask": "Công nghệ giúp học tập và làm việc ra sao?",
+        "en": "Technology helps people study and work.",
+        "options": [
+          {
+            "id": "online-tools",
+            "vi": "Công cụ online",
+            "en": "Online tools make life more convenient for students. They can submit work from home.",
+            "phrase": "make life more convenient",
+            "keywords": [
+              "online tools",
+              "make life more convenient",
+              "students"
+            ]
+          },
+          {
+            "id": "remote-work",
+            "vi": "Làm việc từ xa",
+            "en": "Remote work makes life more convenient for many employees. They save time on travelling.",
+            "phrase": "make life more convenient",
+            "keywords": [
+              "remote work",
+              "makes life more convenient",
+              "employees"
+            ]
+          },
+          {
+            "id": "always-on",
+            "vi": "Luôn phải online",
+            "en": "Emails after work can be a source of stress. Many people feel they must reply at once.",
+            "phrase": "a source of stress",
+            "keywords": [
+              "emails",
+              "source of stress",
+              "reply"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "social-media",
+        "vi": "Mạng xã hội",
+        "ask": "Mạng xã hội ảnh hưởng gì đến mọi người?",
+        "en": "Social media is part of daily life.",
+        "options": [
+          {
+            "id": "compare",
+            "vi": "So sánh với người khác",
+            "en": "Social media can be a source of stress for teenagers. They often compare themselves with others.",
+            "phrase": "a source of stress",
+            "keywords": [
+              "source of stress",
+              "teenagers",
+              "compare"
+            ]
+          },
+          {
+            "id": "left-out",
+            "vi": "Sợ bị bỏ lại",
+            "en": "Seeing other people's holidays can be a source of stress. It makes some people feel left out.",
+            "phrase": "a source of stress",
+            "keywords": [
+              "other people's holidays",
+              "source of stress",
+              "left out"
+            ]
+          },
+          {
+            "id": "far-apart",
+            "vi": "Kết nối người ở xa",
+            "en": "Social media makes life more convenient for families who live far apart.",
+            "phrase": "make life more convenient",
+            "keywords": [
+              "makes life more convenient",
+              "families",
+              "far apart"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "daily-life",
+        "vi": "Cuộc sống hằng ngày",
+        "ask": "Công nghệ giúp gì trong đời sống hằng ngày?",
+        "en": "Technology is everywhere in daily life.",
+        "options": [
+          {
+            "id": "payments",
+            "vi": "Thanh toán bằng điện thoại",
+            "en": "Paying by phone makes life more convenient. People do not need to carry cash.",
+            "phrase": "make life more convenient",
+            "keywords": [
+              "paying by phone",
+              "makes life more convenient",
+              "cash"
+            ]
+          },
+          {
+            "id": "shopping",
+            "vi": "Mua sắm online",
+            "en": "Online shopping makes life more convenient for busy people. Goods arrive at the door.",
+            "phrase": "make life more convenient",
+            "keywords": [
+              "online shopping",
+              "makes life more convenient",
+              "busy people"
+            ]
+          },
+          {
+            "id": "elderly",
+            "vi": "Người lớn tuổi",
+            "en": "New apps can be a source of stress for older people. Some of them find technology hard to learn.",
+            "phrase": "a source of stress",
+            "keywords": [
+              "new apps",
+              "source of stress",
+              "older people"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "balance",
+        "vi": "Cân bằng",
+        "ask": "Làm sao để dùng công nghệ cho vừa phải?",
+        "en": "People need to use technology in a healthy way.",
+        "options": [
+          {
+            "id": "screen-limits",
+            "vi": "Đặt giới hạn",
+            "en": "People should strike a balance by setting a daily screen limit.",
+            "phrase": "strike a balance",
+            "keywords": [
+              "strike a balance",
+              "daily screen limit"
+            ]
+          },
+          {
+            "id": "offline-time",
+            "vi": "Có giờ không điện thoại",
+            "en": "Families can strike a balance with phone-free meals. They talk more face to face.",
+            "phrase": "strike a balance",
+            "keywords": [
+              "strike a balance",
+              "phone-free meals",
+              "face to face"
+            ]
+          },
+          {
+            "id": "work-life",
+            "vi": "Tắt máy sau giờ làm",
+            "en": "Employees need to strike a balance between work and rest. They should switch off after work.",
+            "phrase": "strike a balance",
+            "keywords": [
+              "strike a balance",
+              "work and rest",
+              "switch off"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "children",
+        "vi": "Trẻ em",
+        "ask": "Trẻ em dùng công nghệ có vấn đề gì?",
+        "en": "Children now grow up with technology.",
+        "options": [
+          {
+            "id": "games",
+            "vi": "Chơi game quá nhiều",
+            "en": "Too many games can be a source of stress for children. They may sleep less.",
+            "phrase": "a source of stress",
+            "keywords": [
+              "too many games",
+              "source of stress",
+              "sleep less"
+            ]
+          },
+          {
+            "id": "learning-apps",
+            "vi": "Học qua ứng dụng",
+            "en": "Learning apps make life more convenient for parents. Children can practise at home.",
+            "phrase": "make life more convenient",
+            "keywords": [
+              "learning apps",
+              "make life more convenient",
+              "parents"
+            ]
+          },
+          {
+            "id": "house-rules",
+            "vi": "Bố mẹ đặt luật",
+            "en": "Parents can help children strike a balance with simple rules. For example, no phones at dinner.",
+            "phrase": "strike a balance",
+            "keywords": [
+              "strike a balance",
+              "simple rules",
+              "no phones at dinner"
+            ]
+          }
+        ]
+      }
+    ],
+    "samples": [
+      {
+        "id": "much-more-convenient",
+        "title": "Tiện lợi hơn nhiều",
+        "sentences": [
+          "Technology has made life more convenient for most people.",
+          "We can pay, shop and study online without leaving home.",
+          "This saves a lot of time, especially for busy workers."
+        ],
+        "phrases": [
+          "make life more convenient"
+        ]
+      },
+      {
+        "id": "invisible-pressure",
+        "title": "Áp lực vô hình",
+        "sentences": [
+          "On the other hand, technology can be a source of stress.",
+          "People feel they must answer messages at once, even at night.",
+          "Teenagers also compare themselves with others on social media."
+        ],
+        "phrases": [
+          "a source of stress"
+        ]
+      },
+      {
+        "id": "finding-balance",
+        "title": "Tìm điểm cân bằng",
+        "sentences": [
+          "I think the most important thing is to strike a balance.",
+          "Families can set simple rules, like no phones at dinner.",
+          "Then technology helps us instead of controlling us."
+        ],
+        "phrases": [
+          "strike a balance"
+        ]
+      }
+    ]
+  },
+  "tech-3": {
+    "ask": "AI có thể thay giáo viên không?",
+    "ideas": [
+      {
+        "id": "ai-helps",
+        "vi": "AI giúp học tập",
+        "ask": "AI giúp học sinh được gì?",
+        "en": "AI can help students in many ways.",
+        "options": [
+          {
+            "id": "own-pace",
+            "vi": "Học theo tốc độ riêng",
+            "en": "AI offers personalised learning. Each student can study at their own pace.",
+            "phrase": "personalised learning",
+            "keywords": [
+              "personalised learning",
+              "own pace"
+            ]
+          },
+          {
+            "id": "instant-feedback",
+            "vi": "Sửa bài ngay lập tức",
+            "en": "AI gives instant feedback, so personalised learning becomes easier for everyone.",
+            "phrase": "personalised learning",
+            "keywords": [
+              "instant feedback",
+              "personalised learning",
+              "everyone"
+            ]
+          },
+          {
+            "id": "ask-anytime",
+            "vi": "Hỏi bất cứ lúc nào",
+            "en": "With personalised learning, students can ask AI questions at any time.",
+            "phrase": "personalised learning",
+            "keywords": [
+              "personalised learning",
+              "ask AI questions",
+              "any time"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "teachers-special",
+        "vi": "Thầy cô khó thay thế",
+        "ask": "Giáo viên làm được gì mà AI khó làm?",
+        "en": "Teachers do things that AI cannot do.",
+        "options": [
+          {
+            "id": "emotions",
+            "vi": "Hiểu cảm xúc",
+            "en": "Teachers bring the human touch. They notice when a student feels sad.",
+            "phrase": "the human touch",
+            "keywords": [
+              "human touch",
+              "student",
+              "sad"
+            ]
+          },
+          {
+            "id": "motivation",
+            "vi": "Động viên học sinh",
+            "en": "The human touch is important for motivation. A kind teacher can change a child's attitude.",
+            "phrase": "the human touch",
+            "keywords": [
+              "human touch",
+              "motivation",
+              "kind teacher"
+            ]
+          },
+          {
+            "id": "values",
+            "vi": "Dạy cách sống",
+            "en": "Schools also teach values, and AI lacks the human touch.",
+            "phrase": "the human touch",
+            "keywords": [
+              "values",
+              "human touch"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "kids",
+        "vi": "Trẻ nhỏ",
+        "ask": "Còn học sinh nhỏ tuổi thì sao?",
+        "en": "Young children need extra care.",
+        "options": [
+          {
+            "id": "young-need",
+            "vi": "Cần người hướng dẫn",
+            "en": "Young children need the human touch more than anyone. They need a real person nearby.",
+            "phrase": "the human touch",
+            "keywords": [
+              "young children",
+              "human touch",
+              "real person"
+            ]
+          },
+          {
+            "id": "learn-differently",
+            "vi": "Mỗi bé một kiểu",
+            "en": "Every child learns differently, so personalised learning is useful for them.",
+            "phrase": "personalised learning",
+            "keywords": [
+              "learns differently",
+              "personalised learning"
+            ]
+          },
+          {
+            "id": "limit-screens",
+            "vi": "Dùng AI có giới hạn",
+            "en": "Schools should strike a balance and limit screen time for young children.",
+            "phrase": "strike a balance",
+            "keywords": [
+              "strike a balance",
+              "screen time"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "together",
+        "vi": "Cùng làm việc",
+        "ask": "Giáo viên và AI có thể phối hợp ra sao?",
+        "en": "Teachers and AI can work together.",
+        "options": [
+          {
+            "id": "assistant",
+            "vi": "AI làm trợ lý",
+            "en": "AI can mark homework, so teachers have more time for the human touch.",
+            "phrase": "the human touch",
+            "keywords": [
+              "mark homework",
+              "human touch"
+            ]
+          },
+          {
+            "id": "suggest",
+            "vi": "AI gợi ý bài tập",
+            "en": "AI can suggest exercises for personalised learning. Teachers then choose the best ones.",
+            "phrase": "personalised learning",
+            "keywords": [
+              "suggest exercises",
+              "personalised learning",
+              "teachers"
+            ]
+          },
+          {
+            "id": "share-work",
+            "vi": "Chia việc hợp lý",
+            "en": "Schools need to strike a balance between technology and teachers.",
+            "phrase": "strike a balance",
+            "keywords": [
+              "strike a balance",
+              "technology",
+              "teachers"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "future",
+        "vi": "Tương lai",
+        "ask": "Trong tương lai lớp học sẽ ra sao?",
+        "en": "I think classrooms will change a lot.",
+        "options": [
+          {
+            "id": "not-replace",
+            "vi": "Không thay hoàn toàn",
+            "en": "I don't think AI will replace teachers completely. We still need the human touch.",
+            "phrase": "the human touch",
+            "keywords": [
+              "replace teachers",
+              "human touch"
+            ]
+          },
+          {
+            "id": "mix",
+            "vi": "Kết hợp cả hai",
+            "en": "Classes will mix AI tools and real teachers to strike a balance.",
+            "phrase": "strike a balance",
+            "keywords": [
+              "AI tools",
+              "real teachers",
+              "strike a balance"
+            ]
+          },
+          {
+            "id": "more-pers",
+            "vi": "Học riêng cho từng người",
+            "en": "Personalised learning will become normal in many schools.",
+            "phrase": "personalised learning",
+            "keywords": [
+              "personalised learning",
+              "many schools"
+            ]
+          }
+        ]
+      }
+    ],
+    "samples": [
+      {
+        "id": "learning-for-each",
+        "title": "AI giúp học riêng",
+        "sentences": [
+          "AI can support personalised learning because every student has a different level.",
+          "It gives instant feedback and lets students study at their own pace.",
+          "This is hard for one teacher to do in a big class."
+        ],
+        "phrases": [
+          "personalised learning"
+        ]
+      },
+      {
+        "id": "teachers-still-matter",
+        "title": "Thầy cô vẫn quan trọng",
+        "sentences": [
+          "I don't think AI will replace teachers in the future.",
+          "Teachers bring the human touch, which helps students feel safe and motivated.",
+          "A machine cannot really understand a child's feelings."
+        ],
+        "phrases": [
+          "the human touch"
+        ]
+      },
+      {
+        "id": "both-help",
+        "title": "Hai bên cùng giúp",
+        "sentences": [
+          "The best idea is to strike a balance between AI and teachers.",
+          "AI can mark homework and suggest exercises.",
+          "Teachers can then spend their time on discussion and support."
+        ],
+        "phrases": [
+          "strike a balance"
+        ]
+      }
+    ]
+  },
+  "env-1": {
+    "ask": "Bạn làm gì để bảo vệ môi trường?",
+    "ideas": [
+      {
+        "id": "less-plastic",
+        "vi": "Ít đồ nhựa hơn",
+        "ask": "Bạn dùng ít nhựa bằng cách nào?",
+        "en": "I try to use less plastic.",
+        "options": [
+          {
+            "id": "cloth-bag",
+            "vi": "Mang túi vải",
+            "en": "I carry a cloth bag, so I don't need single-use plastic bags.",
+            "phrase": "single-use plastic",
+            "keywords": [
+              "cloth bag",
+              "single-use plastic"
+            ]
+          },
+          {
+            "id": "own-bottle",
+            "vi": "Dùng bình nước riêng",
+            "en": "I bring my own bottle. I don't buy single-use plastic bottles.",
+            "phrase": "single-use plastic",
+            "keywords": [
+              "own bottle",
+              "single-use plastic",
+              "bottles"
+            ]
+          },
+          {
+            "id": "no-straws",
+            "vi": "Không dùng ống hút nhựa",
+            "en": "I try to cut down on single-use plastic, like straws.",
+            "phrase": "cut down on",
+            "keywords": [
+              "cut down on",
+              "single-use plastic",
+              "straws"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "save-energy",
+        "vi": "Tiết kiệm điện",
+        "ask": "Bạn tiết kiệm điện thế nào?",
+        "en": "I also save energy at home.",
+        "options": [
+          {
+            "id": "lights",
+            "vi": "Tắt đèn khi ra ngoài",
+            "en": "I turn off the lights when I leave. I try to cut down on electricity.",
+            "phrase": "cut down on",
+            "keywords": [
+              "turn off the lights",
+              "cut down on",
+              "electricity"
+            ]
+          },
+          {
+            "id": "aircon",
+            "vi": "Ít bật điều hoà",
+            "en": "I use the air conditioner less. I want to cut down on energy use.",
+            "phrase": "cut down on",
+            "keywords": [
+              "air conditioner",
+              "cut down on",
+              "energy use"
+            ]
+          },
+          {
+            "id": "small-habits",
+            "vi": "Thói quen nhỏ cũng có ích",
+            "en": "Small habits like this can have a huge impact on the planet.",
+            "phrase": "have a huge impact on",
+            "keywords": [
+              "small habits",
+              "huge impact on",
+              "planet"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "green-travel",
+        "vi": "Đi lại xanh hơn",
+        "ask": "Bạn đi lại thế nào cho xanh hơn?",
+        "en": "I choose greener ways to travel.",
+        "options": [
+          {
+            "id": "bike",
+            "vi": "Đi xe đạp",
+            "en": "I cycle to school. I want to cut down on motorbike trips.",
+            "phrase": "cut down on",
+            "keywords": [
+              "cycle",
+              "cut down on",
+              "motorbike trips"
+            ]
+          },
+          {
+            "id": "bus",
+            "vi": "Đi xe buýt",
+            "en": "I often take the bus. Fewer private vehicles can have a huge impact on air quality.",
+            "phrase": "have a huge impact on",
+            "keywords": [
+              "take the bus",
+              "huge impact on",
+              "air quality"
+            ]
+          },
+          {
+            "id": "walk",
+            "vi": "Đi bộ quãng ngắn",
+            "en": "I walk when it's close. It helps me cut down on petrol costs.",
+            "phrase": "cut down on",
+            "keywords": [
+              "walk",
+              "cut down on",
+              "petrol costs"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "sort-rubbish",
+        "vi": "Phân loại rác",
+        "ask": "Ở nhà bạn xử lý rác thế nào?",
+        "en": "We sort our rubbish at home.",
+        "options": [
+          {
+            "id": "recycle",
+            "vi": "Tách giấy và chai",
+            "en": "We separate paper and bottles. Recycling can have a huge impact on waste.",
+            "phrase": "have a huge impact on",
+            "keywords": [
+              "separate paper",
+              "huge impact on",
+              "waste"
+            ]
+          },
+          {
+            "id": "food-waste",
+            "vi": "Không bỏ phí đồ ăn",
+            "en": "My mum cooks small portions to cut down on food waste.",
+            "phrase": "cut down on",
+            "keywords": [
+              "small portions",
+              "cut down on",
+              "food waste"
+            ]
+          },
+          {
+            "id": "reuse",
+            "vi": "Dùng lại hộp",
+            "en": "We reuse boxes and jars instead of single-use plastic containers.",
+            "phrase": "single-use plastic",
+            "keywords": [
+              "reuse",
+              "single-use plastic",
+              "containers"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "with-others",
+        "vi": "Làm cùng mọi người",
+        "ask": "Bạn có làm cùng bạn bè không?",
+        "en": "I sometimes join green activities.",
+        "options": [
+          {
+            "id": "clean-up",
+            "vi": "Dọn rác ở bãi biển",
+            "en": "I joined a beach clean-up. We picked up a lot of single-use plastic.",
+            "phrase": "single-use plastic",
+            "keywords": [
+              "beach clean-up",
+              "single-use plastic"
+            ]
+          },
+          {
+            "id": "school-club",
+            "vi": "Câu lạc bộ xanh",
+            "en": "Our school club tries to cut down on paper. We print less and reuse more.",
+            "phrase": "cut down on",
+            "keywords": [
+              "school club",
+              "cut down on",
+              "paper"
+            ]
+          },
+          {
+            "id": "remind",
+            "vi": "Nhắc bạn bè",
+            "en": "I remind my friends because small actions can have a huge impact on nature.",
+            "phrase": "have a huge impact on",
+            "keywords": [
+              "remind",
+              "huge impact on",
+              "nature"
+            ]
+          }
+        ]
+      }
+    ],
+    "samples": [
+      {
+        "id": "less-plastic-bags",
+        "title": "Giảm đồ nhựa",
+        "sentences": [
+          "I try to avoid single-use plastic, so I carry a cloth bag.",
+          "I also bring my own water bottle to school.",
+          "It's a small thing, but I feel good about it."
+        ],
+        "phrases": [
+          "single-use plastic"
+        ]
+      },
+      {
+        "id": "saving-every-day",
+        "title": "Tiết kiệm mỗi ngày",
+        "sentences": [
+          "I try to cut down on electricity at home.",
+          "I turn off the lights and use the air conditioner less.",
+          "My family also cooks small portions to avoid wasting food."
+        ],
+        "phrases": [
+          "cut down on"
+        ]
+      },
+      {
+        "id": "small-big",
+        "title": "Việc nhỏ, tác động lớn",
+        "sentences": [
+          "I think small actions can have a huge impact on the environment.",
+          "For example, I take the bus instead of asking for a lift.",
+          "If many people do the same, our city will be cleaner."
+        ],
+        "phrases": [
+          "have a huge impact on"
+        ]
+      }
+    ]
+  },
+  "env-p2": {
+    "ask": "Bạn thấy rác ở nơi công cộng nào?",
+    "ideas": [
+      {
+        "id": "beach",
+        "vi": "Ở bãi biển",
+        "ask": "Bạn thấy rác ở đó như thế nào?",
+        "en": "I saw a lot of rubbish at the beach.",
+        "options": [
+          {
+            "id": "bottles",
+            "vi": "Chai nhựa khắp nơi",
+            "en": "There were bottles and bags everywhere. Most of it was single-use plastic.",
+            "phrase": "single-use plastic",
+            "keywords": [
+              "bottles",
+              "bags",
+              "single-use plastic"
+            ]
+          },
+          {
+            "id": "after-holiday",
+            "vi": "Sau kỳ nghỉ lễ",
+            "en": "It was just after a holiday. Visitors did not take responsibility for their rubbish.",
+            "phrase": "take responsibility for",
+            "keywords": [
+              "after a holiday",
+              "take responsibility for",
+              "rubbish"
+            ]
+          },
+          {
+            "id": "into-sea",
+            "vi": "Rác trôi ra biển",
+            "en": "Waves carried the rubbish into the sea. That can have a huge impact on sea animals.",
+            "phrase": "have a huge impact on",
+            "keywords": [
+              "waves",
+              "huge impact on",
+              "sea animals"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "park",
+        "vi": "Ở công viên",
+        "ask": "Chuyện gì xảy ra ở công viên đó?",
+        "en": "I once saw a lot of rubbish in a park.",
+        "options": [
+          {
+            "id": "picnic",
+            "vi": "Sau buổi dã ngoại",
+            "en": "A big picnic group left cups and boxes behind. Most were single-use plastic.",
+            "phrase": "single-use plastic",
+            "keywords": [
+              "picnic",
+              "cups",
+              "single-use plastic"
+            ]
+          },
+          {
+            "id": "full-bins",
+            "vi": "Thùng rác đã đầy",
+            "en": "The bins were full, but nobody wanted to take responsibility for emptying them.",
+            "phrase": "take responsibility for",
+            "keywords": [
+              "bins",
+              "take responsibility for",
+              "emptying"
+            ]
+          },
+          {
+            "id": "bad-smell",
+            "vi": "Mùi hôi khó chịu",
+            "en": "The smell was terrible. Dirty parks can have a huge impact on health.",
+            "phrase": "have a huge impact on",
+            "keywords": [
+              "smell",
+              "huge impact on",
+              "health"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "market",
+        "vi": "Ở chợ gần nhà",
+        "ask": "Bạn thấy gì ở khu chợ?",
+        "en": "I noticed a lot of rubbish near a market.",
+        "options": [
+          {
+            "id": "market-bags",
+            "vi": "Túi ni lông bay khắp nơi",
+            "en": "Plastic bags were flying in the wind. They were all single-use plastic.",
+            "phrase": "single-use plastic",
+            "keywords": [
+              "plastic bags",
+              "wind",
+              "single-use plastic"
+            ]
+          },
+          {
+            "id": "sellers",
+            "vi": "Người bán không dọn",
+            "en": "Some sellers did not take responsibility for cleaning their area.",
+            "phrase": "take responsibility for",
+            "keywords": [
+              "sellers",
+              "take responsibility for",
+              "cleaning"
+            ]
+          },
+          {
+            "id": "shoppers",
+            "vi": "Ảnh hưởng người xung quanh",
+            "en": "The mess had a huge impact on shoppers. Many covered their noses.",
+            "phrase": "have a huge impact on",
+            "keywords": [
+              "mess",
+              "huge impact on",
+              "shoppers"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "feelings",
+        "vi": "Cảm xúc của mình",
+        "ask": "Bạn cảm thấy thế nào lúc đó?",
+        "en": "I felt sad and a bit angry.",
+        "options": [
+          {
+            "id": "sad",
+            "vi": "Buồn vì nơi đẹp bị bẩn",
+            "en": "I felt sad because it was a beautiful place. It had a huge impact on my mood.",
+            "phrase": "have a huge impact on",
+            "keywords": [
+              "sad",
+              "beautiful place",
+              "huge impact on"
+            ]
+          },
+          {
+            "id": "guilty",
+            "vi": "Thấy áy náy",
+            "en": "I felt guilty because I also use single-use plastic sometimes.",
+            "phrase": "single-use plastic",
+            "keywords": [
+              "guilty",
+              "single-use plastic"
+            ]
+          },
+          {
+            "id": "decided",
+            "vi": "Quyết tâm làm gì đó",
+            "en": "I decided to take responsibility for my own rubbish from then on.",
+            "phrase": "take responsibility for",
+            "keywords": [
+              "decided",
+              "take responsibility for",
+              "own rubbish"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "others",
+        "vi": "Mọi người làm gì",
+        "ask": "Mọi người xung quanh làm gì?",
+        "en": "Some people did something about it.",
+        "options": [
+          {
+            "id": "volunteers",
+            "vi": "Tình nguyện viên dọn",
+            "en": "A group of volunteers took responsibility for cleaning the area.",
+            "phrase": "take responsibility for",
+            "keywords": [
+              "volunteers",
+              "responsibility for",
+              "cleaning"
+            ]
+          },
+          {
+            "id": "collected",
+            "vi": "Nhặt túi và chai",
+            "en": "They collected bags and bottles. Most were single-use plastic.",
+            "phrase": "single-use plastic",
+            "keywords": [
+              "collected",
+              "bags and bottles",
+              "single-use plastic"
+            ]
+          },
+          {
+            "id": "walked-past",
+            "vi": "Số đông đi qua",
+            "en": "Many people just walked past. I think one small cleanup can have a huge impact on others.",
+            "phrase": "have a huge impact on",
+            "keywords": [
+              "walked past",
+              "small cleanup",
+              "huge impact on"
+            ]
+          }
+        ]
+      }
+    ],
+    "samples": [
+      {
+        "id": "beach-after-holiday",
+        "title": "Rác ở bãi biển sau lễ",
+        "sentences": [
+          "Last summer, I went to a beach in Vung Tau just after a holiday.",
+          "I was shocked because there was rubbish everywhere, mostly single-use plastic.",
+          "Visitors did not take responsibility for their own bags and bottles.",
+          "I felt sad because rubbish can have a huge impact on sea animals.",
+          "Luckily, some volunteers came and started cleaning up before I left."
+        ],
+        "phrases": [
+          "single-use plastic",
+          "take responsibility for",
+          "have a huge impact on"
+        ]
+      },
+      {
+        "id": "full-park",
+        "title": "Công viên đầy rác",
+        "sentences": [
+          "A few months ago, I visited a park near my house.",
+          "A big group had a picnic and left cups and boxes behind.",
+          "Most of it was single-use plastic, and the bins were already full.",
+          "I felt a bit angry, so I picked up some rubbish myself.",
+          "After that, I decided to take responsibility for my own waste in public places."
+        ],
+        "phrases": [
+          "single-use plastic",
+          "take responsibility for"
+        ]
+      },
+      {
+        "id": "messy-market",
+        "title": "Khu chợ ngổn ngang",
+        "sentences": [
+          "I remember seeing a lot of rubbish near a market in my area.",
+          "Plastic bags were flying in the wind, and the smell was terrible.",
+          "The mess had a huge impact on shoppers, and many people covered their noses.",
+          "Some sellers did not take responsibility for cleaning their stalls.",
+          "I wished everyone would use fewer single-use plastic bags."
+        ],
+        "phrases": [
+          "have a huge impact on",
+          "take responsibility for",
+          "single-use plastic"
+        ]
+      }
+    ]
+  },
+  "env-2": {
+    "ask": "Vấn đề môi trường lớn nhất ở nước bạn?",
+    "ideas": [
+      {
+        "id": "dirty-air",
+        "vi": "Không khí bẩn",
+        "ask": "Ô nhiễm không khí ở nước bạn ra sao?",
+        "en": "Air quality is a big problem in my country.",
+        "options": [
+          {
+            "id": "big-cities",
+            "vi": "Ở thành phố lớn",
+            "en": "In big cities, air pollution is a serious problem. Many people wear masks.",
+            "phrase": "air pollution",
+            "keywords": [
+              "big cities",
+              "air pollution",
+              "masks"
+            ]
+          },
+          {
+            "id": "traffic",
+            "vi": "Do xe máy nhiều",
+            "en": "Traffic causes a lot of air pollution. There are so many motorbikes.",
+            "phrase": "air pollution",
+            "keywords": [
+              "traffic",
+              "air pollution",
+              "motorbikes"
+            ]
+          },
+          {
+            "id": "grey-days",
+            "vi": "Có ngày rất mù",
+            "en": "On some days, air pollution makes the sky look grey. It is hard to breathe.",
+            "phrase": "air pollution",
+            "keywords": [
+              "air pollution",
+              "grey",
+              "breathe"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "rubbish",
+        "vi": "Rác thải",
+        "ask": "Rác thải gây vấn đề gì?",
+        "en": "Rubbish is another big problem.",
+        "options": [
+          {
+            "id": "rivers",
+            "vi": "Sông kênh bị bẩn",
+            "en": "Rubbish in rivers can have a huge impact on fish and local people.",
+            "phrase": "have a huge impact on",
+            "keywords": [
+              "rubbish in rivers",
+              "huge impact on",
+              "fish"
+            ]
+          },
+          {
+            "id": "plastic",
+            "vi": "Quá nhiều túi nhựa",
+            "en": "People throw away so much plastic. This has a huge impact on nature.",
+            "phrase": "have a huge impact on",
+            "keywords": [
+              "plastic",
+              "huge impact on",
+              "nature"
+            ]
+          },
+          {
+            "id": "burning",
+            "vi": "Đốt rác ngoài trời",
+            "en": "Burning rubbish adds to air pollution. Many families don't sort it.",
+            "phrase": "air pollution",
+            "keywords": [
+              "burning rubbish",
+              "air pollution",
+              "sort"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "health",
+        "vi": "Ảnh hưởng sức khoẻ",
+        "ask": "Vấn đề này ảnh hưởng gì đến con người?",
+        "en": "These problems affect people's health.",
+        "options": [
+          {
+            "id": "lungs",
+            "vi": "Bệnh về hô hấp",
+            "en": "Air pollution can cause breathing problems, especially for children.",
+            "phrase": "air pollution",
+            "keywords": [
+              "air pollution",
+              "breathing problems",
+              "children"
+            ]
+          },
+          {
+            "id": "daily-life",
+            "vi": "Sinh hoạt hằng ngày",
+            "en": "Pollution can have a huge impact on daily life. People stay indoors more.",
+            "phrase": "have a huge impact on",
+            "keywords": [
+              "huge impact on",
+              "daily life",
+              "indoors"
+            ]
+          },
+          {
+            "id": "cost",
+            "vi": "Tốn tiền chữa bệnh",
+            "en": "Health problems have a huge impact on family budgets.",
+            "phrase": "have a huge impact on",
+            "keywords": [
+              "health problems",
+              "huge impact on",
+              "family budgets"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "solutions",
+        "vi": "Cách giải quyết",
+        "ask": "Theo bạn nên làm gì để cải thiện?",
+        "en": "I think we need practical solutions.",
+        "options": [
+          {
+            "id": "buses",
+            "vi": "Phát triển xe buýt",
+            "en": "Cities should improve public transport. Then fewer people need motorbikes.",
+            "phrase": "public transport",
+            "keywords": [
+              "improve public transport",
+              "motorbikes"
+            ]
+          },
+          {
+            "id": "metro",
+            "vi": "Thêm tuyến metro",
+            "en": "More metro lines would make public transport faster and cleaner.",
+            "phrase": "public transport",
+            "keywords": [
+              "metro lines",
+              "public transport",
+              "faster"
+            ]
+          },
+          {
+            "id": "electric",
+            "vi": "Xe điện",
+            "en": "Electric vehicles can reduce air pollution in busy streets.",
+            "phrase": "air pollution",
+            "keywords": [
+              "electric vehicles",
+              "air pollution",
+              "busy streets"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "habits",
+        "vi": "Thói quen của người dân",
+        "ask": "Thói quen nào cần thay đổi?",
+        "en": "Some everyday habits need to change.",
+        "options": [
+          {
+            "id": "motorbike-habit",
+            "vi": "Quen đi xe máy",
+            "en": "Many people prefer motorbikes because public transport is not very convenient.",
+            "phrase": "public transport",
+            "keywords": [
+              "motorbikes",
+              "public transport",
+              "convenient"
+            ]
+          },
+          {
+            "id": "school-run",
+            "vi": "Đưa đón con đi học",
+            "en": "Parents drive children to school. Public transport could help to reduce traffic.",
+            "phrase": "public transport",
+            "keywords": [
+              "drive children",
+              "public transport",
+              "traffic"
+            ]
+          },
+          {
+            "id": "plastic-habit",
+            "vi": "Dùng túi nhựa",
+            "en": "Using plastic bags every day has a huge impact on the environment.",
+            "phrase": "have a huge impact on",
+            "keywords": [
+              "plastic bags",
+              "huge impact on",
+              "environment"
+            ]
+          }
+        ]
+      }
+    ],
+    "samples": [
+      {
+        "id": "city-smog",
+        "title": "Khói bụi ở thành phố",
+        "sentences": [
+          "I think the biggest problem is air pollution in big cities like Hanoi.",
+          "There are so many motorbikes and cars on the roads.",
+          "This can cause breathing problems, especially for children."
+        ],
+        "phrases": [
+          "air pollution"
+        ]
+      },
+      {
+        "id": "rubbish-problem",
+        "title": "Rác và môi trường sống",
+        "sentences": [
+          "Rubbish is also serious, especially plastic in rivers and on beaches.",
+          "It can have a huge impact on fish and local communities.",
+          "People need to change their habits, like using fewer plastic bags."
+        ],
+        "phrases": [
+          "have a huge impact on"
+        ]
+      },
+      {
+        "id": "better-transport",
+        "title": "Cần giao thông tốt hơn",
+        "sentences": [
+          "To reduce pollution, cities need better public transport.",
+          "If buses and metro lines are fast and clean, fewer people will ride motorbikes.",
+          "That would make the air cleaner and the streets less crowded."
+        ],
+        "phrases": [
+          "public transport"
+        ]
+      }
+    ]
+  },
+  "env-3": {
+    "ask": "Ai nên chịu trách nhiệm bảo vệ môi trường?",
+    "ideas": [
+      {
+        "id": "individuals",
+        "vi": "Mỗi cá nhân",
+        "ask": "Cá nhân có thể làm gì?",
+        "en": "Individuals can do a lot.",
+        "options": [
+          {
+            "id": "habits",
+            "vi": "Thay đổi thói quen",
+            "en": "Everyone should take responsibility for their own rubbish and energy use.",
+            "phrase": "take responsibility for",
+            "keywords": [
+              "take responsibility for",
+              "own rubbish",
+              "energy use"
+            ]
+          },
+          {
+            "id": "green-transport",
+            "vi": "Chọn phương tiện xanh",
+            "en": "People can use public transport instead of private cars.",
+            "phrase": "public transport",
+            "keywords": [
+              "public transport",
+              "private cars"
+            ]
+          },
+          {
+            "id": "role-models",
+            "vi": "Làm gương cho người khác",
+            "en": "Parents should take responsibility for teaching children to protect nature.",
+            "phrase": "take responsibility for",
+            "keywords": [
+              "take responsibility for",
+              "teaching children",
+              "nature"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "government",
+        "vi": "Chính phủ",
+        "ask": "Chính phủ nên làm gì?",
+        "en": "Governments have the power to make big changes.",
+        "options": [
+          {
+            "id": "laws",
+            "vi": "Ban hành luật chặt",
+            "en": "Governments should introduce strict regulations on factories.",
+            "phrase": "strict regulations",
+            "keywords": [
+              "strict regulations",
+              "factories"
+            ]
+          },
+          {
+            "id": "fines",
+            "vi": "Phạt người xả rác",
+            "en": "Strict regulations, like fines for dumping rubbish, can change behaviour.",
+            "phrase": "strict regulations",
+            "keywords": [
+              "strict regulations",
+              "fines",
+              "dumping rubbish"
+            ]
+          },
+          {
+            "id": "invest",
+            "vi": "Đầu tư giao thông công cộng",
+            "en": "Governments should invest in public transport so people have better choices.",
+            "phrase": "public transport",
+            "keywords": [
+              "invest in",
+              "public transport",
+              "better choices"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "companies",
+        "vi": "Doanh nghiệp",
+        "ask": "Các công ty có vai trò gì?",
+        "en": "Companies are part of the problem and the solution.",
+        "options": [
+          {
+            "id": "factories",
+            "vi": "Xử lý nước thải",
+            "en": "Factories must take responsibility for cleaning their waste water.",
+            "phrase": "take responsibility for",
+            "keywords": [
+              "take responsibility for",
+              "cleaning",
+              "waste water"
+            ]
+          },
+          {
+            "id": "packaging",
+            "vi": "Giảm bao bì",
+            "en": "Companies can use less packaging if there are strict regulations.",
+            "phrase": "strict regulations",
+            "keywords": [
+              "less packaging",
+              "strict regulations"
+            ]
+          },
+          {
+            "id": "staff-bus",
+            "vi": "Xe đưa đón nhân viên",
+            "en": "Companies can give their staff free tickets for public transport.",
+            "phrase": "public transport",
+            "keywords": [
+              "free tickets",
+              "public transport"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "together",
+        "vi": "Cùng hợp tác",
+        "ask": "Vì sao cần cả hai bên?",
+        "en": "I think everyone must work together.",
+        "options": [
+          {
+            "id": "both-sides",
+            "vi": "Mỗi bên một phần",
+            "en": "Governments make rules, and individuals take responsibility for following them.",
+            "phrase": "take responsibility for",
+            "keywords": [
+              "make rules",
+              "take responsibility for",
+              "following"
+            ]
+          },
+          {
+            "id": "without-law",
+            "vi": "Không có luật thì khó",
+            "en": "Without strict regulations, many people will not change their habits.",
+            "phrase": "strict regulations",
+            "keywords": [
+              "strict regulations",
+              "change their habits"
+            ]
+          },
+          {
+            "id": "people-use-it",
+            "vi": "Luật cần người thực hiện",
+            "en": "Good public transport only works if people actually use it.",
+            "phrase": "public transport",
+            "keywords": [
+              "public transport",
+              "actually use it"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "education",
+        "vi": "Giáo dục",
+        "ask": "Trường học có thể giúp thế nào?",
+        "en": "Education is important for the long term.",
+        "options": [
+          {
+            "id": "schools",
+            "vi": "Dạy từ nhỏ",
+            "en": "Schools should teach children to take responsibility for the planet.",
+            "phrase": "take responsibility for",
+            "keywords": [
+              "take responsibility for",
+              "planet"
+            ]
+          },
+          {
+            "id": "campaigns",
+            "vi": "Chiến dịch truyền thông",
+            "en": "Media campaigns can remind people about strict regulations and fines.",
+            "phrase": "strict regulations",
+            "keywords": [
+              "media campaigns",
+              "strict regulations",
+              "fines"
+            ]
+          },
+          {
+            "id": "school-buses",
+            "vi": "Xe buýt đưa đón học sinh",
+            "en": "School buses are a kind of public transport that can reduce traffic.",
+            "phrase": "public transport",
+            "keywords": [
+              "school buses",
+              "public transport",
+              "traffic"
+            ]
+          }
+        ]
+      }
+    ],
+    "samples": [
+      {
+        "id": "personal-duty",
+        "title": "Trách nhiệm của mỗi người",
+        "sentences": [
+          "I believe individuals should take responsibility for their own habits.",
+          "For example, we can use less plastic and travel by bus.",
+          "If everyone does a little, the total effect is big."
+        ],
+        "phrases": [
+          "take responsibility for"
+        ]
+      },
+      {
+        "id": "strong-government",
+        "title": "Chính phủ cần luật mạnh",
+        "sentences": [
+          "I think governments play the bigger role.",
+          "They can introduce strict regulations for factories and fines for dumping rubbish.",
+          "They should also invest in public transport so people have better choices."
+        ],
+        "phrases": [
+          "strict regulations",
+          "public transport"
+        ]
+      },
+      {
+        "id": "both-together",
+        "title": "Cả hai cùng làm",
+        "sentences": [
+          "Honestly, both sides are important.",
+          "Governments make rules, and citizens take responsibility for following them.",
+          "Without strict regulations, people often go back to old habits."
+        ],
+        "phrases": [
+          "take responsibility for",
+          "strict regulations"
+        ]
+      }
+    ]
+  }
+}

@@ -77,6 +77,7 @@ Mỗi việc có thể làm riêng (mock dữ liệu/interface khi chưa có ph�
 | 50 | [x] Sổ tay thêm mục Bài đã nói: câu hỏi, bài của mình, cụm đã dùng, bài mẫu | Sơn | Nói xong là thấy trong danh sách |
 | 51 | [x] Hồ sơ: số liệu học, mục tiêu tuần 3/5/7 ngày, xoá dữ liệu có hỏi lại | Sơn | Xoá xong số liệu về 0 |
 | 52 | [x] Màn chào lần đầu: trình độ và mục tiêu tuần, đổi lại được trong Hồ sơ | Sơn | Mở app lần đầu thấy màn chào, lần sau vào thẳng |
+| 53 | [x] Nội dung Học cùng Giọt: ý gợi sẵn và bài mẫu cho 24 câu, chấm nhắc câu theo từ | Tú | Test dữ liệu pass |
 
 ## Quy ước
 
