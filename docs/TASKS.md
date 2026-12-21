@@ -79,6 +79,7 @@ Mỗi việc có thể làm riêng (mock dữ liệu/interface khi chưa có ph�
 | 52 | [x] Màn chào lần đầu: trình độ và mục tiêu tuần, đổi lại được trong Hồ sơ | Sơn | Mở app lần đầu thấy màn chào, lần sau vào thẳng |
 | 53 | [x] Nội dung Học cùng Giọt: ý gợi sẵn và bài mẫu cho 24 câu, chấm nhắc câu theo từ | Tú | Test dữ liệu pass |
 | 54 | [x] Linh vật Giọt: phản ứng khi luyện cụm, chúc mừng kèm pháo giấy khi xong | Tú | Làm đúng một câu thấy Giọt cười |
+| 55 | [x] Học cùng Giọt: chạm chọn ý, nghe rồi nhắc câu, trả lời cả câu hỏi với từ khoá | Tú | Chạm hai lần có câu để nói |
 
 ## Quy ước
 
