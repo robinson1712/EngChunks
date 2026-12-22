@@ -10,7 +10,7 @@ import java.time.LocalDate
 
 // shortcut: JSON trong SharedPreferences thay Room; đủ cho vài trăm thẻ, đổi sang Room khi cần đồng bộ/truy vấn lớn.
 class CardStore(context: Context) {
-    private val prefs = context.getSharedPreferences("cards", Context.MODE_PRIVATE)
+    private val prefs = AccountStorage.prefs(context, "cards")
 
     fun all(): List<Flashcard> {
         val arr = JSONArray(prefs.getString("list", "[]"))
