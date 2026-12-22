@@ -13,8 +13,11 @@ import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import com.example.englishstudyapp.data.AuthRepository
 import com.example.englishstudyapp.data.ReminderWorker
 import com.example.englishstudyapp.ui.AppRoot
+import com.example.englishstudyapp.ui.auth.LoginScreen
+import androidx.compose.runtime.key
 import com.example.englishstudyapp.ui.components.OfflineBar
 import com.example.englishstudyapp.ui.theme.EnglishStudyAppTheme
 import com.example.englishstudyapp.ui.theme.Night
@@ -26,6 +29,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        AuthRepository.ensureInit(this)
         ReminderWorker.schedule(this)
         val openReview = intent.getBooleanExtra(ReminderWorker.EXTRA_REVIEW, false)
         setContent {
@@ -37,7 +41,8 @@ class MainActivity : ComponentActivity() {
                 ) {
                     Column {
                         OfflineBar()
-                        AppRoot(startOnReview = openReview)
+                        // key theo tài khoản: đổi tài khoản thì dựng lại app với dữ liệu của tài khoản đó
+                        if (AuthRepository.isEntered) key(AuthRepository.account.uid) { AppRoot(startOnReview = openReview) } else LoginScreen()
                     }
                 }
             }

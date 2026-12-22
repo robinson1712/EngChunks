@@ -1,27 +1,24 @@
 package com.example.englishstudyapp.data
 
+import android.content.Context
 import com.example.englishstudyapp.domain.XpStreak
 import java.time.LocalDate
 
 data class UserStats(
     val displayName: String,
+    val isGuest: Boolean,
     val streak: Int,
     val lastStudy: LocalDate?,
     val weeklyXp: Int,
     val totalXp: Int,
-    val dueCards: Int,
     val currentQuestionId: String?,
 )
 
-// shortcut: dữ liệu mẫu cứng, chưa có đăng nhập/Firestore; thay phần thân khi nối backend.
+/** Số liệu của tài khoản hiện tại; khách luôn là 0 vì không được lưu streak/XP. */
 object UserStatsRepository {
-    fun stats(today: LocalDate = LocalDate.now(XpStreak.VN)) = UserStats(
-        displayName = "Bạn",
-        streak = 5,
-        lastStudy = today.minusDays(1),
-        weeklyXp = 135,
-        totalXp = 1280,
-        dueCards = 8,
-        currentQuestionId = "w-2",
-    )
+    fun stats(context: Context, today: LocalDate = LocalDate.now(XpStreak.VN)): UserStats {
+        val account = AuthRepository.account
+        val p = ProgressStore(context).progress()
+        return UserStats(account.displayName, account.isGuest, p.streakOn(today), p.lastStudy, p.weeklyXpOn(today), p.totalXp, currentQuestionId = null)
+    }
 }
