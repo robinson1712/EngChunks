@@ -23,6 +23,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.platform.LocalContext
 import com.example.englishstudyapp.data.CardStore
+import com.example.englishstudyapp.data.ProgressStore
 import com.example.englishstudyapp.data.SessionResultStore
 import com.example.englishstudyapp.data.SessionStore
 import com.example.englishstudyapp.domain.SessionRules
@@ -188,7 +189,9 @@ fun AppRoot(startOnReview: Boolean = false) {
                 onBack = { screen = Screen.Build(s.questionId, s.chunkIds) },
                 onDone = { text, _ ->
                     CardStore(context).addChunks(picked, LocalDate.now(XpStreak.VN))
-                    SessionResultStore(context).add(SessionRules.result(q.id, text, picked, games.toList(), LocalDate.now(XpStreak.VN).toString()))
+                    val result = SessionRules.result(q.id, text, picked, games.toList(), LocalDate.now(XpStreak.VN).toString())
+                    SessionResultStore(context).add(result)
+                    ProgressStore(context).record(result.xp)
                     screen = Screen.Home
                 },
             )

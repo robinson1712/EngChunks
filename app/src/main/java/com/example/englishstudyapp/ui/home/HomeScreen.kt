@@ -42,6 +42,7 @@ import com.example.englishstudyapp.data.UserStatsRepository
 import com.example.englishstudyapp.domain.Notebook
 import com.example.englishstudyapp.domain.XpStreak
 import com.example.englishstudyapp.ui.theme.Amber500
+import androidx.compose.material3.TextButton
 import com.example.englishstudyapp.ui.theme.Rose500
 import com.example.englishstudyapp.ui.theme.Teal500
 import java.time.LocalDate
@@ -58,10 +59,10 @@ fun HomeScreen(
 ) {
     val today = remember { LocalDate.now(XpStreak.VN) }
     val context = androidx.compose.ui.platform.LocalContext.current
-    val stats = remember { UserStatsRepository.stats(today) }
+    val stats = remember { UserStatsRepository.stats(context, today) }
     val due = remember { Notebook.due(CardStore(context).all(), today).size }
     val topics = remember { ContentRepository.topics() }
-    val streak = XpStreak.displayStreak(stats.streak, stats.lastStudy, today)
+    val streak = stats.streak
     val current = stats.currentQuestionId?.let(ContentRepository::question)
 
     Column(
@@ -77,7 +78,13 @@ fun HomeScreen(
                 Modifier.size(48.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary)
                     .clickable(onClickLabel = "Hồ sơ & cài đặt", onClick = onOpenProfile),
                 contentAlignment = Alignment.Center,
-            ) { Text(stats.displayName.first().uppercase(), color = MaterialTheme.colorScheme.onPrimary, fontWeight = FontWeight.Bold) }
+            ) { Text(stats.displayName.take(1).uppercase(), color = MaterialTheme.colorScheme.onPrimary, fontWeight = FontWeight.Bold) }
+        }
+        if (stats.isGuest) Card(shape = RoundedCornerShape(20.dp), modifier = Modifier.fillMaxWidth()) {
+            Row(Modifier.padding(start = 16.dp, top = 8.dp, bottom = 8.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text("Chế độ khách: lịch sử học tập và streak sẽ không được lưu.", Modifier.weight(1f), style = MaterialTheme.typography.bodySmall)
+                TextButton(onOpenProfile) { Text("Đăng nhập") }
+            }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             StatCard("🔥", "$streak ngày", if (XpStreak.atRisk(stats.lastStudy, today)) "Sắp mất chuỗi!" else "Chuỗi học", Rose500, Modifier.weight(1f))

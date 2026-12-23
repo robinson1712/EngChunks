@@ -39,6 +39,9 @@ import com.example.englishstudyapp.data.SettingsStore
 import com.example.englishstudyapp.data.UserStatsRepository
 import com.example.englishstudyapp.domain.ReminderTime
 import com.example.englishstudyapp.domain.XpStreak
+import com.example.englishstudyapp.data.AuthRepository
+import com.example.englishstudyapp.ui.auth.GoogleSignInButton
+import androidx.compose.material3.OutlinedButton
 import com.example.englishstudyapp.ui.components.GradientHeader
 import java.time.LocalDate
 
@@ -47,7 +50,7 @@ fun ProfileScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val store = remember { SettingsStore(context) }
     val today = remember { LocalDate.now(XpStreak.VN) }
-    val stats = remember { UserStatsRepository.stats(today) }
+    val stats = remember { UserStatsRepository.stats(context, today) }
     var enabled by remember { mutableStateOf(store.reminderEnabled) }
     var minutes by remember { mutableIntStateOf(store.reminderMinutes) }
     val notifPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
@@ -58,14 +61,27 @@ fun ProfileScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
             Card(shape = RoundedCornerShape(24.dp), elevation = CardDefaults.cardElevation(2.dp), modifier = Modifier.fillMaxWidth()) {
                 Row(Modifier.padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.size(64.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary), contentAlignment = Alignment.Center) {
-                        Text(stats.displayName.first().uppercase(), color = MaterialTheme.colorScheme.onPrimary, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                        Text(stats.displayName.take(1).uppercase(), color = MaterialTheme.colorScheme.onPrimary, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
                     }
                     Column(Modifier.padding(start = 16.dp)) {
                         Text(stats.displayName, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                         Text(
-                            "🔥 ${XpStreak.displayStreak(stats.streak, stats.lastStudy, today)} ngày  ·  ⭐ ${stats.totalXp} XP",
+                            if (stats.isGuest) "Chế độ khách" else "🔥 ${stats.streak} ngày  ·  ⭐ ${stats.totalXp} XP",
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
+                        AuthRepository.account.email?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                    }
+                }
+            }
+            Card(shape = RoundedCornerShape(24.dp), elevation = CardDefaults.cardElevation(2.dp), modifier = Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    if (stats.isGuest) {
+                        Text("Đăng nhập để lưu lịch sử học tập và chuỗi streak", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                        Text("Ở chế độ khách bạn vẫn học được mọi bài, nhưng lịch sử, XP và streak sẽ không được lưu.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        GoogleSignInButton("Đăng nhập bằng Google")
+                    } else {
+                        Text("Lịch sử học tập và streak đang được lưu cho tài khoản này.", style = MaterialTheme.typography.bodyMedium)
+                        OutlinedButton({ AuthRepository.signOut(context) }, Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp)) { Text("Đăng xuất") }
                     }
                 }
             }

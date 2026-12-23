@@ -6,8 +6,8 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 // shortcut: JSON trong SharedPreferences thay Room/Firestore; đổi khi cần truy vấn lịch sử lớn.
-class SessionResultStore(context: Context) {
-    private val prefs = context.getSharedPreferences("session_results", Context.MODE_PRIVATE)
+class SessionResultStore(private val context: Context) {
+    private val prefs = AccountStorage.prefs(context, "session_results")
 
     fun all(): List<SessionResult> {
         val arr = JSONArray(prefs.getString("list", "[]"))
@@ -23,6 +23,7 @@ class SessionResultStore(context: Context) {
     }
 
     fun add(r: SessionResult) {
+        if (!AccountStorage.canSaveHistory(context)) return // khách không lưu lịch sử
         val arr = JSONArray(prefs.getString("list", "[]"))
         arr.put(JSONObject().put("q", r.questionId).put("t", r.transcript).put("u", JSONArray(r.usedChunkIds))
             .put("g", JSONArray(r.gameResults)).put("xp", r.xp).put("d", r.date))
