@@ -18,9 +18,9 @@ class VocabTest {
         assertEquals(listOf(0, 3), r.map { it.id })
     }
 
-    @Test fun realAssetHasAboutTenThousandCompleteWords() {
+    @Test fun realAssetHasAboutSevenThousandCompleteWords() {
         val all = Vocab.parse(File("src/main/assets/vocab.tsv").readLines().asSequence())
-        assertTrue(all.size > 9000)
+        assertTrue(all.size > 7000)
         assertTrue(all.all { it.word.isNotBlank() && it.meaning.isNotBlank() })
     }
 
@@ -58,8 +58,8 @@ class VocabLessonsTest {
     private val all = Vocab.parse(File("src/main/assets/vocab.tsv").readLines().asSequence())
     private val lessons = Vocab.lessons(all)
 
-    @Test fun aboutFiveHundredLessonsOfTwentyWords() {
-        assertEquals(492, lessons.size)
+    @Test fun lessonsOfAboutTwentyWords() {
+        assertEquals(355, lessons.size)
         assertTrue(lessons.all { it.size in 20..21 })
         assertEquals(all.size, lessons.sumOf { it.size })
     }

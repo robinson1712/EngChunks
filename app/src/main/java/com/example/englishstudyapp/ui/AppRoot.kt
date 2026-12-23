@@ -139,7 +139,7 @@ fun AppRoot(startOnReview: Boolean = false) {
         Screen.Review -> ReviewScreen(onBack = { screen = Screen.Home })
         Screen.Vocab -> VocabHubScreen(
             modes = listOf(
-                Triple("📖 Học theo bài", "492 bài, mỗi bài ~20 từ rải đều chữ cái đầu") { screen = Screen.VocabLessons },
+                Triple("📖 Học theo bài", "355 bài, mỗi bài ~20 từ rải đều chữ cái đầu") { screen = Screen.VocabLessons },
                 Triple("🃏 Flashcard", "Xem từ, lật xem nghĩa, tự chấm nhớ/chưa nhớ") { screen = Screen.VocabFlash() },
                 Triple("🔗 Nối từ", "Nối từ tiếng Anh với nghĩa, 5 cặp mỗi vòng") { screen = Screen.VocabMatch() },
                 Triple("⌨️ Gõ chữ", "Thấy nghĩa tiếng Việt, gõ từ tiếng Anh") { screen = Screen.VocabTyping() },

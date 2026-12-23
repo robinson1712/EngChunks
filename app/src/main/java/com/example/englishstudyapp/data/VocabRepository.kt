@@ -7,13 +7,13 @@ import com.example.englishstudyapp.domain.VocabEntry
 import org.json.JSONObject
 import java.time.LocalDate
 
-/** Đọc vocab.tsv trong assets (~10 nghìn từ) một lần rồi giữ trong bộ nhớ. Gọi từ luồng nền. */
+/** Đọc vocab.tsv trong assets (~7 nghìn từ, từ TDict) một lần rồi giữ trong bộ nhớ. Gọi từ luồng nền. */
 object VocabRepository {
     @Volatile private var cache: List<VocabEntry>? = null
 
     @Volatile private var lessonCache: List<List<VocabEntry>>? = null
 
-    /** ~492 bài học cố định, mỗi bài ~20 từ rải đều chữ cái đầu. */
+    /** ~355 bài học cố định, mỗi bài ~20 từ rải đều chữ cái đầu. */
     fun lessons(context: Context): List<List<VocabEntry>> = lessonCache ?: synchronized(this) {
         lessonCache ?: Vocab.lessons(all(context)).also { lessonCache = it }
     }
@@ -23,12 +23,13 @@ object VocabRepository {
     }
 }
 
-// shortcut: JSON trong SharedPreferences, chỉ lưu từ đã học (không lưu cả 10 nghìn từ); đổi sang Room khi cần đồng bộ.
+// shortcut: JSON trong SharedPreferences, chỉ lưu từ đã học (không lưu cả bộ từ); đổi sang Room khi cần đồng bộ.
+// Khóa "p2": id là số dòng của bộ từ TDict, không dùng lại tiến độ của bộ từ cũ.
 class VocabProgressStore(private val context: Context) {
     private val prefs = AccountStorage.prefs(context, "vocab_progress")
 
     fun all(): Map<Int, SpacedRepetition.Schedule> {
-        val o = JSONObject(prefs.getString("p", "{}")!!)
+        val o = JSONObject(prefs.getString("p2", "{}")!!)
         return o.keys().asSequence().associate { k ->
             val a = o.getJSONArray(k)
             k.toInt() to SpacedRepetition.Schedule(a.getInt(0), LocalDate.parse(a.getString(1)), a.getBoolean(2))
@@ -42,6 +43,6 @@ class VocabProgressStore(private val context: Context) {
         ids.forEach { cur[it] = SpacedRepetition.review(cur[it] ?: SpacedRepetition.initial(today), correct, today) }
         val o = JSONObject()
         cur.forEach { (k, s) -> o.put(k.toString(), org.json.JSONArray().put(s.level).put(s.nextReview.toString()).put(s.mastered)) }
-        prefs.edit().putString("p", o.toString()).apply()
+        prefs.edit().putString("p2", o.toString()).apply()
     }
 }
