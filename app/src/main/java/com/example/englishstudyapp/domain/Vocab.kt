@@ -15,10 +15,15 @@ object Vocab {
     }.toList()
 
     /** Chuẩn hóa để so chữ gõ: bỏ hoa/thường, dấu phụ, dấu câu; gạch nối thành khoảng trắng. */
+    private val MARKS = Regex("\\p{Mn}+")
+    private val DASHES = Regex("[-–]")
+    private val PUNCT = Regex("[^\\p{L}\\p{N} ]")
+    private val SPACES = Regex("\\s+")
+
     fun normalize(s: String): String = Normalizer.normalize(s, Normalizer.Form.NFD)
-        .replace(Regex("\\p{Mn}+"), "").lowercase()
-        .replace(Regex("[-–]"), " ").replace(Regex("[^\\p{L}\\p{N} ]"), "")
-        .replace(Regex("\\s+"), " ").trim()
+        .replace(MARKS, "").lowercase()
+        .replace(DASHES, " ").replace(PUNCT, "")
+        .replace(SPACES, " ").trim()
 
     /** Đúng nếu khớp từ đích hoặc một từ khác cùng nghĩa ([alternatives]). */
     fun isCorrect(input: String, entry: VocabEntry, alternatives: List<VocabEntry> = emptyList()): Boolean {
@@ -40,7 +45,8 @@ object Vocab {
         val count = maxOf(1, all.size / size)
         val rnd = Random(seed)
         val buckets = List(count) { ArrayList<VocabEntry>() }
-        all.shuffled(rnd).sortedBy { firstLetter(it.word) }.forEachIndexed { i, e -> buckets[i % count] += e }
+        // Tính chữ cái đầu một lần cho mỗi từ (sắp xếp ổn định nên kết quả giữ nguyên so với trước).
+        all.shuffled(rnd).map { firstLetter(it.word) to it }.sortedBy { it.first }.forEachIndexed { i, (_, e) -> buckets[i % count] += e }
         return buckets.map { it.shuffled(rnd) }
     }
 
