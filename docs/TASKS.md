@@ -56,6 +56,7 @@ Mỗi việc có thể làm riêng (mock dữ liệu/interface khi chưa có ph�
 | 34 | [x] Chia 9.843 từ thành 492 bài × ~20 từ, chữ cái đầu rải đều | Unit test độ đều theo chữ cái |
 | 35 | [x] Màn danh sách bài học từ vựng + học từng bài bằng 3 chế độ | Mở bài, học flashcard/nối/gõ theo bài |
 | 36 | [x] Thiết kế lại giao diện theo thư mục `mãu giao diện` (theme, header, thanh điều hướng, Trang chủ, Từ vựng) | Build được, đúng phong cách mẫu |
+| 38 | [x] Từ vựng trên màn hình khoá: thông báo công khai hiện từ, phiên âm, nghĩa; nút "Từ khác"; tự đổi từ mỗi 15 phút–3 giờ; bật/tắt trong Hồ sơ | Hiện trên màn hình khoá, unit test chọn từ |
 
 ## Quy ước
 
