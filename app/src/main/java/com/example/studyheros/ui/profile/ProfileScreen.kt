@@ -111,6 +111,7 @@ fun ProfileScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                     }
                 }
             }
+            LockVocabCard()
             AppearanceCard()
         }
     }
