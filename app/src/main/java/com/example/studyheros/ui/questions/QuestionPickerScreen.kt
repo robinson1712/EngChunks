@@ -1,5 +1,7 @@
 package com.example.studyheros.ui.questions
 
+import com.example.studyheros.ui.components.BlockCard
+import com.example.studyheros.ui.theme.BlockShape
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -15,7 +17,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -80,7 +81,7 @@ fun QuestionPickerScreen(
         Button(
             onClick = { selected?.let(onContinue) },
             enabled = selected != null,
-            shape = RoundedCornerShape(16.dp),
+            shape = BlockShape,
             modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(20.dp),
         ) { Text("Tiếp tục chọn cụm", Modifier.padding(vertical = 6.dp), fontWeight = FontWeight.SemiBold) }
     }
@@ -89,18 +90,17 @@ fun QuestionPickerScreen(
 @Composable
 private fun QuestionCard(number: Int, q: Question, selected: Boolean, onClick: () -> Unit) {
     val primary = MaterialTheme.colorScheme.primary
-    Card(
-        shape = RoundedCornerShape(20.dp),
+    BlockCard(
+        shape = BlockShape,
         border = BorderStroke(if (selected) 2.dp else 1.dp, if (selected) primary else MaterialTheme.colorScheme.outlineVariant),
         colors = CardDefaults.cardColors(
             containerColor = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
         ),
-        elevation = CardDefaults.cardElevation(if (selected) 4.dp else 1.dp),
-        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).selectable(selected, onClick = onClick),
+        modifier = Modifier.fillMaxWidth().clip(BlockShape).selectable(selected, onClick = onClick),
     ) {
         Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(
-                Modifier.size(36.dp).clip(CircleShape).background(if (selected) primary else MaterialTheme.colorScheme.primaryContainer),
+                Modifier.size(36.dp).clip(BlockShape).background(if (selected) primary else MaterialTheme.colorScheme.primaryContainer),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(

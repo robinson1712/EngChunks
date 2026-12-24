@@ -1,5 +1,7 @@
 package com.example.studyheros.ui.games
 
+import com.example.studyheros.ui.components.BlockCard
+import com.example.studyheros.ui.theme.BlockShape
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -52,7 +54,7 @@ fun FillBlankGameScreen(chunks: List<Chunk>, onBack: () -> Unit, onFinish: (Bool
             modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 16.dp),
         )
         Column(Modifier.weight(1f).padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Card(shape = RoundedCornerShape(24.dp), elevation = CardDefaults.cardElevation(2.dp), modifier = Modifier.fillMaxWidth()) {
+            BlockCard(shape = BlockShape, modifier = Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(24.dp)) {
                     Text(
                         if (state.solved) state.current.example else state.sentence,
@@ -64,10 +66,10 @@ fun FillBlankGameScreen(chunks: List<Chunk>, onBack: () -> Unit, onFinish: (Bool
             }
             options.forEach { o ->
                 val isRight = state.solved && o.id == state.current.id
-                Card(
-                    shape = RoundedCornerShape(16.dp),
+                BlockCard(
+                    shape = BlockShape,
                     border = BorderStroke(2.dp, when { isRight -> Teal500; wrong == o.id -> Rose500; else -> MaterialTheme.colorScheme.outlineVariant }),
-                    modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).clickable(enabled = !state.solved) {
+                    modifier = Modifier.fillMaxWidth().clip(BlockShape).clickable(enabled = !state.solved) {
                         if (o.id != state.current.id) wrong = o.id
                         state = state.pick(o.id)
                     },
@@ -81,7 +83,7 @@ fun FillBlankGameScreen(chunks: List<Chunk>, onBack: () -> Unit, onFinish: (Bool
                 val last = state.index == chunks.lastIndex
                 Button(
                     onClick = { if (last) onFinish(state.correctWithoutHint && !hints.anyUsed) else state = state.next() },
-                    shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth(),
+                    shape = BlockShape, modifier = Modifier.fillMaxWidth(),
                 ) { Text(if (last) "Hoàn thành" else "Câu tiếp theo", Modifier.padding(vertical = 6.dp), fontWeight = FontWeight.SemiBold) }
             } else {
                 HintBar(state.current, hints, { hints = it })

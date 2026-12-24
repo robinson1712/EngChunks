@@ -1,5 +1,7 @@
 package com.example.studyheros.ui.profile
 
+import com.example.studyheros.ui.components.BlockCard
+import com.example.studyheros.ui.theme.BlockShape
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -61,7 +63,7 @@ fun ProfileScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
     Column(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         GradientHeader("Hồ sơ & cài đặt", "Quản lý tài khoản và nhắc ôn", onBack = onBack)
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(20.dp).navigationBarsPadding(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            Card(shape = RoundedCornerShape(24.dp), elevation = CardDefaults.cardElevation(2.dp), modifier = Modifier.fillMaxWidth()) {
+            BlockCard(shape = BlockShape, modifier = Modifier.fillMaxWidth()) {
                 Row(Modifier.padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
                     AccountAvatar(AuthRepository.account, 64.dp)
                     Column(Modifier.padding(start = 16.dp)) {
@@ -74,10 +76,10 @@ fun ProfileScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                     }
                 }
             }
-            if (!stats.isGuest) Card(shape = RoundedCornerShape(24.dp), elevation = CardDefaults.cardElevation(2.dp), modifier = Modifier.fillMaxWidth()) {
+            if (!stats.isGuest) BlockCard(shape = BlockShape, modifier = Modifier.fillMaxWidth()) {
                 com.example.studyheros.ui.components.StreakChain(stats.streak, stats.bestStreak, Modifier.fillMaxWidth().padding(20.dp))
             }
-            Card(shape = RoundedCornerShape(24.dp), elevation = CardDefaults.cardElevation(2.dp), modifier = Modifier.fillMaxWidth()) {
+            BlockCard(shape = BlockShape, modifier = Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     if (stats.isGuest) {
                         Text("Đăng nhập để lưu lịch sử học tập và chuỗi streak", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
@@ -85,11 +87,11 @@ fun ProfileScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                         GoogleSignInButton("Đăng nhập bằng Google")
                     } else {
                         Text("Lịch sử học tập và streak đang được lưu cho tài khoản này.", style = MaterialTheme.typography.bodyMedium)
-                        OutlinedButton({ AuthRepository.signOut(context) }, Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp)) { Text("Đăng xuất") }
+                        OutlinedButton({ AuthRepository.signOut(context) }, Modifier.fillMaxWidth(), shape = BlockShape) { Text("Đăng xuất") }
                     }
                 }
             }
-            Card(shape = RoundedCornerShape(24.dp), elevation = CardDefaults.cardElevation(2.dp), modifier = Modifier.fillMaxWidth()) {
+            BlockCard(shape = BlockShape, modifier = Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
