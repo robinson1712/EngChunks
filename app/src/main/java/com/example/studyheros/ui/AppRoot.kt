@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
@@ -15,8 +16,7 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Text
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import com.example.studyheros.ui.components.blockHeaderColor
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.Composable
@@ -205,20 +205,17 @@ fun AppRoot(startOnReview: Boolean = false) {
         }
     }
     }
-    // Thanh điều hướng kiểu sidebar của web: nền xanh đậm, chữ trắng in hoa.
-    if (showBar) NavigationBar(containerColor = blockHeaderColor(), contentColor = Color.White, tonalElevation = 0.dp) {
+    if (showBar) NavigationBar(Modifier.clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))) {
         tabs.forEach { t ->
             NavigationBarItem(
                 selected = t.screen == screen,
                 onClick = { screen = t.screen },
                 icon = { Icon(painterResource(t.icon), contentDescription = null) },
-                label = { Text(t.label.uppercase(), maxLines = 1, style = MaterialTheme.typography.labelSmall) },
+                label = { Text(t.label, maxLines = 1) },
                 colors = NavigationBarItemDefaults.colors(
-                    selectedIconColor = Color.White,
-                    selectedTextColor = Color.White,
-                    indicatorColor = Color.White.copy(alpha = 0.2f),
-                    unselectedIconColor = Color.White.copy(alpha = 0.7f),
-                    unselectedTextColor = Color.White.copy(alpha = 0.7f),
+                    selectedIconColor = MaterialTheme.colorScheme.primary,
+                    selectedTextColor = MaterialTheme.colorScheme.primary,
+                    indicatorColor = MaterialTheme.colorScheme.primaryContainer,
                 ),
             )
         }

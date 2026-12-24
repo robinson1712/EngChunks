@@ -3,9 +3,6 @@ package com.example.studyheros.ui.theme
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Shapes
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.ui.unit.dp
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
@@ -47,14 +44,12 @@ private fun lightScheme(p: AppPalette): ColorScheme = lightColorScheme(
     onPrimaryContainer = Ink,
     secondaryContainer = p.secondaryContainer,
     onSecondaryContainer = Ink,
-    outlineVariant = BlockLine,
-    outline = BlockLine,
+    outlineVariant = p.line,
 )
 
 /** Hai màu nền chuyển sắc (trên → dưới) của [palette] theo chế độ sáng/tối. */
 fun skyColors(palette: AppPalette, darkTheme: Boolean): List<Color> =
-    // Phong cách block: nền phẳng, không chuyển sắc.
-    if (darkTheme) listOf(palette.night, palette.night) else listOf(BlockBg, BlockBg)
+    if (darkTheme) listOf(palette.nightTop, palette.night) else listOf(palette.skyTop, palette.skyBottom)
 
 @Composable
 fun StudyHerosTheme(
@@ -66,18 +61,6 @@ fun StudyHerosTheme(
     MaterialTheme(
         colorScheme = if (darkTheme) darkScheme(palette) else lightScheme(palette),
         typography = typographyFor(font.family),
-        shapes = BlockShapes,
         content = content
     )
 }
-
-/** Góc bo nhỏ dùng chung cho thẻ, nút, ô nhập (phong cách block vuông vức). */
-val BlockShape = RoundedCornerShape(4.dp)
-
-private val BlockShapes = Shapes(
-    extraSmall = RoundedCornerShape(2.dp),
-    small = BlockShape,
-    medium = BlockShape,
-    large = RoundedCornerShape(6.dp),
-    extraLarge = RoundedCornerShape(8.dp),
-)

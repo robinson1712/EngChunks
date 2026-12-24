@@ -1,7 +1,5 @@
 package com.example.studyheros.ui.chunks
 
-import com.example.studyheros.ui.components.BlockCard
-import com.example.studyheros.ui.theme.BlockShape
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -17,6 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -76,7 +75,7 @@ fun ChunkPickerScreen(
             Button(
                 onClick = { onContinue(chunks.filter { it.id in selected }) },
                 enabled = selected.isNotEmpty(),
-                shape = BlockShape,
+                shape = RoundedCornerShape(16.dp),
                 modifier = Modifier.fillMaxWidth(),
             ) { Text("Bắt đầu luyện", Modifier.padding(vertical = 6.dp), fontWeight = FontWeight.SemiBold) }
         }
@@ -86,17 +85,18 @@ fun ChunkPickerScreen(
 @Composable
 private fun ChunkCard(c: Chunk, selected: Boolean, onToggle: () -> Unit, onSpeak: () -> Unit) {
     val primary = MaterialTheme.colorScheme.primary
-    BlockCard(
-        shape = BlockShape,
+    Card(
+        shape = RoundedCornerShape(20.dp),
         border = BorderStroke(if (selected) 2.dp else 1.dp, if (selected) primary else MaterialTheme.colorScheme.outlineVariant),
         colors = CardDefaults.cardColors(
             containerColor = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
         ),
-        modifier = Modifier.fillMaxWidth().clip(BlockShape).clickable(onClick = onToggle),
+        elevation = CardDefaults.cardElevation(if (selected) 4.dp else 1.dp),
+        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).clickable(onClick = onToggle),
     ) {
         Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(
-                Modifier.size(28.dp).clip(BlockShape).background(if (selected) primary else MaterialTheme.colorScheme.surface)
+                Modifier.size(28.dp).clip(CircleShape).background(if (selected) primary else MaterialTheme.colorScheme.surface)
                     .padding(1.dp),
                 contentAlignment = Alignment.Center,
             ) { Text(if (selected) "✓" else "", color = MaterialTheme.colorScheme.onPrimary, fontWeight = FontWeight.Bold) }
@@ -106,7 +106,7 @@ private fun ChunkCard(c: Chunk, selected: Boolean, onToggle: () -> Unit, onSpeak
                 Text("“${c.example}”", style = MaterialTheme.typography.bodySmall, fontStyle = FontStyle.Italic, modifier = Modifier.padding(top = 6.dp))
             }
             Box(
-                Modifier.size(44.dp).clip(BlockShape).background(MaterialTheme.colorScheme.primaryContainer).clickable(onClick = onSpeak),
+                Modifier.size(44.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer).clickable(onClick = onSpeak),
                 contentAlignment = Alignment.Center,
             ) { Text("🔊") }
         }

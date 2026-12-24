@@ -1,7 +1,5 @@
 package com.example.studyheros.ui.vocab
 
-import com.example.studyheros.ui.components.BlockCard
-import com.example.studyheros.ui.theme.BlockShape
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -71,7 +69,7 @@ fun VocabFlashcardScreen(lesson: Int?, onBack: () -> Unit, modifier: Modifier = 
             if (q != null && index < q.size) {
                 val e = q[index]
                 LinearProgressIndicator({ index / q.size.toFloat() }, Modifier.fillMaxWidth())
-                BlockCard(Modifier.fillMaxWidth().heightIn(min = 220.dp).clip(BlockShape).clickable { flipped = !flipped }, shape = BlockShape) {
+                Card(Modifier.fillMaxWidth().heightIn(min = 220.dp).clip(RoundedCornerShape(24.dp)).clickable { flipped = !flipped }, shape = RoundedCornerShape(24.dp)) {
                     Column(Modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         if (!flipped) {
                             Text(e.word, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
@@ -91,7 +89,7 @@ fun VocabFlashcardScreen(lesson: Int?, onBack: () -> Unit, modifier: Modifier = 
         }
         Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(20.dp)) {
             if (q != null && index < q.size) {
-                if (!flipped) Button({ flipped = true }, Modifier.fillMaxWidth(), shape = BlockShape) { Text("Lật thẻ") }
+                if (!flipped) Button({ flipped = true }, Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp)) { Text("Lật thẻ") }
                 else Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     for ((label, ok) in listOf("Chưa nhớ" to false, "Đã nhớ" to true)) {
                         val click = {
@@ -100,11 +98,11 @@ fun VocabFlashcardScreen(lesson: Int?, onBack: () -> Unit, modifier: Modifier = 
                             if (ok) remembered++ else if (e !in q.drop(index + 1)) queue = q + e
                             index++; flipped = false
                         }
-                        if (ok) Button(click, Modifier.weight(1f), shape = BlockShape) { Text(label) }
-                        else OutlinedButton(click, Modifier.weight(1f), shape = BlockShape) { Text(label) }
+                        if (ok) Button(click, Modifier.weight(1f), shape = RoundedCornerShape(16.dp)) { Text(label) }
+                        else OutlinedButton(click, Modifier.weight(1f), shape = RoundedCornerShape(16.dp)) { Text(label) }
                     }
                 }
-            } else if (q != null) Button(onBack, Modifier.fillMaxWidth(), shape = BlockShape) { Text("Xong") }
+            } else if (q != null) Button(onBack, Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp)) { Text("Xong") }
         }
     }
 }

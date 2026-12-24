@@ -1,7 +1,5 @@
 package com.example.studyheros.ui.vocab
 
-import com.example.studyheros.ui.components.BlockCard
-import com.example.studyheros.ui.theme.BlockShape
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -91,7 +89,7 @@ fun VocabTypingScreen(lesson: Int?, onBack: () -> Unit, modifier: Modifier = Mod
             if (s != null && !done) {
                 val e = s.words[index]
                 LinearProgressIndicator({ index / s.words.size.toFloat() }, Modifier.fillMaxWidth())
-                BlockCard(Modifier.fillMaxWidth(), shape = BlockShape) {
+                Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp)) {
                     Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text(e.meaning, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
                         if (e.pos.isNotEmpty()) Text("Loại từ: ${e.pos}", color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -116,11 +114,11 @@ fun VocabTypingScreen(lesson: Int?, onBack: () -> Unit, modifier: Modifier = Mod
         Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             when {
                 s == null -> {}
-                done -> Button(onBack, Modifier.fillMaxWidth(), shape = BlockShape) { Text("Xong") }
-                solved || gaveUp -> Button(::next, Modifier.fillMaxWidth(), shape = BlockShape) { Text(if (index == s.words.lastIndex) "Hoàn thành" else "Từ tiếp theo") }
+                done -> Button(onBack, Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp)) { Text("Xong") }
+                solved || gaveUp -> Button(::next, Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp)) { Text(if (index == s.words.lastIndex) "Hoàn thành" else "Từ tiếp theo") }
                 else -> {
-                    Button(::check, Modifier.fillMaxWidth(), enabled = input.isNotBlank(), shape = BlockShape) { Text("Kiểm tra") }
-                    OutlinedButton({ gaveUp = true; mistakes++ }, Modifier.fillMaxWidth(), shape = BlockShape) { Text("Hiện đáp án") }
+                    Button(::check, Modifier.fillMaxWidth(), enabled = input.isNotBlank(), shape = RoundedCornerShape(16.dp)) { Text("Kiểm tra") }
+                    OutlinedButton({ gaveUp = true; mistakes++ }, Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp)) { Text("Hiện đáp án") }
                 }
             }
         }
