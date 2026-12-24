@@ -1,13 +1,13 @@
 package com.example.studyheros.ui.home
 
+import com.example.studyheros.ui.components.BlockCard
+import com.example.studyheros.ui.theme.BlockShape
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -19,12 +19,14 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.HorizontalDivider
+import com.example.studyheros.ui.components.BlockChip
+import com.example.studyheros.ui.components.BlockSection
+import com.example.studyheros.ui.components.BlockTag
+import com.example.studyheros.ui.components.blockHeaderColor
+import com.example.studyheros.ui.theme.BlockOrange
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -41,10 +43,8 @@ import com.example.studyheros.data.CardStore
 import com.example.studyheros.data.UserStatsRepository
 import com.example.studyheros.domain.Notebook
 import com.example.studyheros.domain.XpStreak
-import com.example.studyheros.ui.theme.Amber500
 import androidx.compose.material3.TextButton
 import com.example.studyheros.ui.theme.Rose500
-import com.example.studyheros.ui.theme.Teal500
 import java.time.LocalDate
 
 @Composable
@@ -65,64 +65,73 @@ fun HomeScreen(
     val streak = stats.streak
     val current = stats.currentQuestionId?.let(ContentRepository::question)
 
-    Column(
-        modifier.fillMaxSize().verticalScroll(rememberScrollState()).statusBarsPadding().navigationBarsPadding().padding(20.dp),
-        verticalArrangement = Arrangement.spacedBy(20.dp),
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text("StudyHeros", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.primary)
-                Text("Xin chào, ${stats.displayName} 👋", color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-            com.example.studyheros.ui.components.AccountAvatar(
-                com.example.studyheros.data.AuthRepository.account, 48.dp,
-                Modifier.clickable(onClickLabel = "Hồ sơ & cài đặt", onClick = onOpenProfile),
-            )
-        }
-        if (stats.isGuest) Card(shape = RoundedCornerShape(20.dp), modifier = Modifier.fillMaxWidth()) {
-            Row(Modifier.padding(start = 16.dp, top = 8.dp, bottom = 8.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text("Chế độ khách: lịch sử học tập và streak sẽ không được lưu.", Modifier.weight(1f), style = MaterialTheme.typography.bodySmall)
-                TextButton(onOpenProfile) { Text("Đăng nhập") }
-            }
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            StatCard("🔥", "$streak ngày", if (XpStreak.atRisk(stats.lastStudy, today)) "Sắp mất chuỗi!" else "Chuỗi học", Rose500, Modifier.weight(1f))
-            StatCard("⭐", "${stats.weeklyXp} XP", "Tuần này", Amber500, Modifier.weight(1f))
-            StatCard("🔁", "$due cụm", "Cần ôn", Teal500, Modifier.weight(1f))
-        }
-        Text("Hôm nay bạn muốn học gì?", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
-        Row(Modifier.height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            FeatureTile("Học từ vựng", "Aa", listOf(Color(0xFF2B7BF5), Color(0xFF1F5FD6)), onOpenVocab, Modifier.weight(1f).fillMaxHeight().heightIn(min = 230.dp))
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                FeatureTile("Ôn hôm nay", "🔁", listOf(Color(0xFF3DBE7A), Color(0xFF219A5C)), onOpenReview, Modifier.fillMaxWidth().heightIn(min = 108.dp))
-                FeatureTile("Sổ tay", "📒", listOf(Color(0xFFF7A81B), Color(0xFFE08600)), onOpenNotebook, Modifier.fillMaxWidth().heightIn(min = 108.dp))
-            }
-        }
-        if (current != null) {
-            Card(shape = RoundedCornerShape(24.dp)) {
-                Column(Modifier.fillMaxWidth().padding(20.dp)) {
-                    Badge("Đang học dở")
-                    Text(current.text, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.padding(vertical = 10.dp))
-                    Button(onClick = { onContinue(current.id) }, shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth()) {
-                        Text("Tiếp tục bài", Modifier.padding(vertical = 6.dp), fontWeight = FontWeight.SemiBold)
-                    }
+    Column(modifier.fillMaxSize().navigationBarsPadding()) {
+        // Thanh trên giống web: nền trắng, tên app xanh đậm in hoa, nhãn vai trò, ảnh đại diện.
+        Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface)) {
+            Row(Modifier.statusBarsPadding().padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text("STUDYHEROS", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.primary)
+                    Text("Xin chào, ${stats.displayName} 👋", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
+                BlockTag(if (stats.isGuest) "KHÁCH" else "HỌC VIÊN", modifier = Modifier.padding(end = 10.dp))
+                com.example.studyheros.ui.components.AccountAvatar(
+                    com.example.studyheros.data.AuthRepository.account, 40.dp,
+                    Modifier.clickable(onClickLabel = "Hồ sơ & cài đặt", onClick = onOpenProfile),
+                )
             }
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
         }
-        Text("Luyện nói theo chủ đề", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
-        topics.forEach { t ->
-            Card(
-                shape = RoundedCornerShape(24.dp),
-                modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).clickable { onOpenTopic(t.id) },
+        Column(
+            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            if (stats.isGuest) Row(
+                Modifier.fillMaxWidth().border(1.dp, BlockOrange, BlockShape).background(BlockOrange.copy(alpha = 0.1f), BlockShape)
+                    .padding(start = 12.dp, top = 4.dp, bottom = 4.dp, end = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(80.dp).clip(RoundedCornerShape(18.dp)).background(MaterialTheme.colorScheme.primaryContainer), contentAlignment = Alignment.Center) {
-                        Text(t.emoji, style = MaterialTheme.typography.headlineLarge)
+                Text("⚠ Chế độ khách: lịch sử học tập và streak sẽ không được lưu.", Modifier.weight(1f), style = MaterialTheme.typography.bodySmall, color = Color(0xFF8A5A00))
+                TextButton(onOpenProfile) { Text("ĐĂNG NHẬP") }
+            }
+            // Dải "Thống kê" như web: ô nhãn + ô số nền xanh.
+            BlockCard(Modifier.fillMaxWidth()) {
+                Row(Modifier.height(IntrinsicSize.Min).padding(8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.fillMaxHeight().clip(BlockShape).background(blockHeaderColor()).padding(horizontal = 10.dp), contentAlignment = Alignment.Center) {
+                        Text("Thống\nkê", color = Color.White, style = MaterialTheme.typography.labelMedium, textAlign = TextAlign.Center)
                     }
-                    Column(Modifier.padding(start = 16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Badge("Nói")
-                        Text(t.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                        Text("${ContentRepository.questions(t.id).size} câu hỏi", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    StatCell(if (XpStreak.atRisk(stats.lastStudy, today)) "Sắp mất chuỗi" else "🔥 Chuỗi", "$streak ngày", Rose500, Modifier.weight(1f))
+                    StatCell("⭐ XP tuần", "${stats.weeklyXp}", BlockOrange, Modifier.weight(1f))
+                    StatCell("🔁 Cần ôn", "$due cụm", MaterialTheme.colorScheme.primary, Modifier.weight(1f))
+                }
+            }
+            SectionLabel("Hôm nay bạn muốn học gì?")
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FeatureTile("Từ vựng", "Aa", onOpenVocab, Modifier.weight(1f))
+                FeatureTile("Ôn hôm nay", "🔁", onOpenReview, Modifier.weight(1f))
+                FeatureTile("Sổ tay", "📒", onOpenNotebook, Modifier.weight(1f))
+            }
+            if (current != null) {
+                BlockSection("Đang học dở", tag = "Tiếp tục") {
+                    Text(current.text, style = MaterialTheme.typography.bodyLarge)
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                        Button(onClick = { onContinue(current.id) }, shape = BlockShape) { Text("TIẾP TỤC BÀI") }
+                    }
+                }
+            }
+            SectionLabel("Luyện nói theo chủ đề")
+            topics.forEachIndexed { i, t ->
+                BlockSection("Chủ đề ${i + 1}", tag = "Nói", onClick = { onOpenTopic(t.id) }, actions = { BlockChip("Học") }) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Box(Modifier.size(52.dp).clip(BlockShape).background(MaterialTheme.colorScheme.primaryContainer), contentAlignment = Alignment.Center) {
+                            Text(t.emoji, style = MaterialTheme.typography.headlineSmall)
+                        }
+                        Column(Modifier.padding(start = 12.dp)) {
+                            Text(t.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                            Text(
+                                "NGUỒN: ${ContentRepository.questions(t.id).size} CÂU HỎI", style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.primary,
+                            )
+                        }
                     }
                 }
             }
@@ -131,29 +140,35 @@ fun HomeScreen(
 }
 
 @Composable
-private fun FeatureTile(title: String, art: String, colors: List<Color>, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    Box(modifier.clip(RoundedCornerShape(24.dp)).background(Brush.verticalGradient(colors)).clickable(onClick = onClick).padding(18.dp)) {
-        Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold, color = Color.White)
-        Text(art, style = MaterialTheme.typography.displayMedium, fontWeight = FontWeight.ExtraBold, color = Color.White.copy(alpha = 0.9f), modifier = Modifier.align(Alignment.BottomEnd).padding(top = 32.dp))
+private fun SectionLabel(text: String) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(width = 4.dp, height = 18.dp).background(MaterialTheme.colorScheme.primary))
+        Text(text.uppercase(), Modifier.padding(start = 8.dp), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.ExtraBold)
+    }
+}
+
+/** Ô chức năng kiểu nút ở cột trái của web: ô xanh đậm, biểu tượng trên, chữ in hoa dưới. */
+@Composable
+private fun FeatureTile(title: String, art: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Column(
+        modifier.clip(BlockShape).background(blockHeaderColor()).clickable(onClick = onClick).padding(vertical = 14.dp, horizontal = 6.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(art, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.ExtraBold, color = Color.White)
+        Text(title.uppercase(), Modifier.padding(top = 6.dp), style = MaterialTheme.typography.labelMedium, color = Color.White, textAlign = TextAlign.Center, maxLines = 1)
     }
 }
 
 @Composable
-private fun Badge(text: String) {
-    val c = MaterialTheme.colorScheme.primary
-    Text(
-        text, Modifier.border(1.dp, c, RoundedCornerShape(8.dp)).background(c.copy(alpha = 0.08f), RoundedCornerShape(8.dp)).padding(horizontal = 10.dp, vertical = 3.dp),
-        color = c, style = MaterialTheme.typography.labelLarge,
-    )
-}
-
-@Composable
-private fun StatCard(emoji: String, value: String, label: String, accent: Color, modifier: Modifier = Modifier) {
-    Card(shape = RoundedCornerShape(20.dp), elevation = CardDefaults.cardElevation(2.dp), modifier = modifier) {
-        Column(Modifier.fillMaxWidth().padding(vertical = 14.dp, horizontal = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(emoji, style = MaterialTheme.typography.headlineSmall)
-            Text(value, fontWeight = FontWeight.Bold, color = accent, textAlign = TextAlign.Center)
-            Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
-        }
+private fun StatCell(label: String, value: String, accent: Color, modifier: Modifier = Modifier) {
+    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(
+            label, Modifier.fillMaxWidth().border(1.dp, MaterialTheme.colorScheme.outlineVariant, BlockShape).padding(vertical = 3.dp),
+            style = MaterialTheme.typography.labelSmall, textAlign = TextAlign.Center, maxLines = 1,
+        )
+        Text(
+            value, Modifier.fillMaxWidth().clip(BlockShape).background(accent).padding(vertical = 4.dp),
+            style = MaterialTheme.typography.labelLarge, color = Color.White, textAlign = TextAlign.Center, maxLines = 1,
+        )
     }
 }

@@ -2,6 +2,7 @@ package com.example.studyheros.ui.theme
 
 import androidx.compose.material3.Typography
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
 
 /** Typography mặc định của Material 3 nhưng đổi toàn bộ sang phông [family] người dùng chọn. */
 fun typographyFor(family: FontFamily): Typography {
@@ -19,8 +20,8 @@ fun typographyFor(family: FontFamily): Typography {
         bodyLarge = d.bodyLarge.copy(fontFamily = family),
         bodyMedium = d.bodyMedium.copy(fontFamily = family),
         bodySmall = d.bodySmall.copy(fontFamily = family),
-        labelLarge = d.labelLarge.copy(fontFamily = family),
-        labelMedium = d.labelMedium.copy(fontFamily = family),
-        labelSmall = d.labelSmall.copy(fontFamily = family),
+        labelLarge = d.labelLarge.copy(fontFamily = family, fontWeight = FontWeight.Bold),
+        labelMedium = d.labelMedium.copy(fontFamily = family, fontWeight = FontWeight.Bold),
+        labelSmall = d.labelSmall.copy(fontFamily = family, fontWeight = FontWeight.Bold),
     )
 }

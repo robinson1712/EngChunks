@@ -1,5 +1,6 @@
 package com.example.studyheros.ui.vocab
 
+import com.example.studyheros.ui.theme.BlockShape
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -72,7 +73,7 @@ fun VocabMatchScreen(lesson: Int?, onBack: () -> Unit, modifier: Modifier = Modi
                 Text("🎉 $perfect/${r.size} vòng không nhầm lần nào", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
             }
             Column(Modifier.navigationBarsPadding().padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(onBack, Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp)) { Text("Xong") }
+                Button(onBack, Modifier.fillMaxWidth(), shape = BlockShape) { Text("Xong") }
             }
         }
     }

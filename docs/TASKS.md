@@ -56,6 +56,7 @@ Mỗi việc có thể làm riêng (mock dữ liệu/interface khi chưa có ph�
 | 34 | [x] Chia 9.843 từ thành 492 bài × ~20 từ, chữ cái đầu rải đều | Unit test độ đều theo chữ cái |
 | 35 | [x] Màn danh sách bài học từ vựng + học từng bài bằng 3 chế độ | Mở bài, học flashcard/nối/gõ theo bài |
 | 36 | [x] Thiết kế lại giao diện theo thư mục `mãu giao diện` (theme, header, thanh điều hướng, Trang chủ, Từ vựng) | Build được, đúng phong cách mẫu |
+| 37 | [x] Giao diện phong cách block giống trang quản trị web (nền phẳng, thẻ viền mảnh góc vuông, thanh tiêu đề xanh, chip/tag in hoa, thanh điều hướng xanh đậm) | Build được, mọi màn dùng chung BlockCard/BlockSection |
 
 ## Quy ước
 

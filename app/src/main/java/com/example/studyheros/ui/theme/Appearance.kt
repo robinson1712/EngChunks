@@ -29,8 +29,9 @@ class AppPalette(
 )
 
 val AppPalettes = listOf(
+    // Mặc định: xanh lá giống trang quản trị StudyHeros (phong cách block).
+    AppPalette("green", "Xanh lá", Color(0xFF1E8A4C), Color(0xFF6FCF97), BlockBg, BlockBg, Color(0xFFE3F2E8), Color(0xFFBFE5CB), BlockLine, Color(0xFF12291C), Color(0xFF0C1A12), Color(0xFF1A2E22), Color(0xFF1F5A37)),
     AppPalette("blue", "Xanh dương", Blue600, Blue400, SkyTop, SkyBottom, BlueSoft, Color(0xFFC9DAFB), Line, NightTop, Night, NightCard, Color(0xFF263A66)),
-    AppPalette("green", "Xanh lá", Color(0xFF2E8B57), Color(0xFF6FCF97), Color(0xFFD6F0DE), Color(0xFFF3FBF5), Color(0xFFE3F4E8), Color(0xFFBFE5CB), Color(0xFFDCEEE1), Color(0xFF12291C), Color(0xFF0C1A12), Color(0xFF1A2E22), Color(0xFF1F4A31)),
     AppPalette("teal", "Xanh ngọc", Color(0xFF0F9DA8), Color(0xFF5CD6DF), Color(0xFFD2F0F2), Color(0xFFF2FBFC), Color(0xFFDFF4F5), Color(0xFFB5E4E7), Color(0xFFD8EEF0), Color(0xFF10282B), Color(0xFF0B1A1C), Color(0xFF183033), Color(0xFF195A5F)),
     AppPalette("purple", "Tím", Color(0xFF7C4DDB), Color(0xFFB69BFF), Color(0xFFE6DCFB), Color(0xFFF8F5FF), Color(0xFFEEE8FC), Color(0xFFD7C8F7), Color(0xFFE8E1F7), Color(0xFF1E1838), Color(0xFF141026), Color(0xFF251E3F), Color(0xFF3A2D66)),
     AppPalette("pink", "Hồng", Color(0xFFE0457B), Color(0xFFFF8FB4), Color(0xFFFBDCE8), Color(0xFFFFF5F8), Color(0xFFFCE6EE), Color(0xFFF8C6D8), Color(0xFFF5E1E9), Color(0xFF2E1520), Color(0xFF1F0E16), Color(0xFF33202B), Color(0xFF5C2640)),

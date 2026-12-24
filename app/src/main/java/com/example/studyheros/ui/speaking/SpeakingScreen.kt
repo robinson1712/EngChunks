@@ -1,5 +1,7 @@
 package com.example.studyheros.ui.speaking
 
+import com.example.studyheros.ui.components.BlockCard
+import com.example.studyheros.ui.theme.BlockShape
 import android.Manifest
 import android.content.Intent
 import android.os.Bundle
@@ -85,7 +87,7 @@ fun SpeakingScreen(question: Question, chunks: List<Chunk>, onBack: () -> Unit, 
     Column(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         GradientHeader("Luyện nói", "Đọc to câu hỏi bên dưới, app sẽ chấm số chữ đúng", onBack = onBack)
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp)) {
+            BlockCard(Modifier.fillMaxWidth(), shape = BlockShape) {
                 Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(question.text, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
                     Text("Cụm gợi ý: " + chunks.joinToString(", ") { it.text }, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -96,7 +98,7 @@ fun SpeakingScreen(question: Question, chunks: List<Chunk>, onBack: () -> Unit, 
                     if (context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == android.content.pm.PackageManager.PERMISSION_GRANTED) listen()
                     else permission.launch(Manifest.permission.RECORD_AUDIO)
                 },
-                enabled = !listening, shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth(),
+                enabled = !listening, shape = BlockShape, modifier = Modifier.fillMaxWidth(),
             ) { Text(if (listening) "Đang nghe…" else "🎙 Bắt đầu ghi âm", Modifier.padding(vertical = 6.dp)) }
             else Text("Máy không hỗ trợ nhận dạng giọng nói, hãy gõ câu trả lời bên dưới.", color = MaterialTheme.colorScheme.onSurfaceVariant)
             OutlinedTextField(transcript, { transcript = it; score = null }, label = { Text("Kết quả") }, modifier = Modifier.fillMaxWidth(), minLines = 3,
@@ -105,7 +107,7 @@ fun SpeakingScreen(question: Question, chunks: List<Chunk>, onBack: () -> Unit, 
             message?.let { Text(it, color = MaterialTheme.colorScheme.error) }
         }
         Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(20.dp)) {
-            Button(onClick = { onDone(transcript, true) }, enabled = transcript.isNotBlank() && !listening, shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth()) {
+            Button(onClick = { onDone(transcript, true) }, enabled = transcript.isNotBlank() && !listening, shape = BlockShape, modifier = Modifier.fillMaxWidth()) {
                 Text("Xong", Modifier.padding(vertical = 6.dp), fontWeight = FontWeight.SemiBold)
             }
             SkipButton(onSkip, Modifier.align(Alignment.CenterHorizontally))
@@ -120,7 +122,7 @@ private fun ScoreCard(s: SpeechScore) {
         SpeechGrade.FAIR, SpeechGrade.PASS -> MaterialTheme.colorScheme.tertiary
         SpeechGrade.FAIL -> MaterialTheme.colorScheme.error
     }
-    Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp)) {
+    BlockCard(Modifier.fillMaxWidth(), shape = BlockShape) {
         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text("${s.grade.label} · ${s.percent}%", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold, color = color)
         }

@@ -1,5 +1,7 @@
 package com.example.studyheros.ui.vocab
 
+import com.example.studyheros.ui.components.BlockCard
+import com.example.studyheros.ui.theme.BlockShape
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -60,7 +62,7 @@ fun VocabHubScreen(modes: List<Triple<String, String, () -> Unit>>, onBack: () -
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(20.dp).navigationBarsPadding(), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             LevelChart(progress.values)
             modes.forEach { (title, desc, go) ->
-                Card(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).clickable(enabled = total > 0, onClick = go), shape = RoundedCornerShape(24.dp)) {
+                BlockCard(Modifier.fillMaxWidth().clip(BlockShape).clickable(enabled = total > 0, onClick = go), shape = BlockShape) {
                     Column(Modifier.padding(18.dp)) {
                         Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                         Text(desc, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -77,14 +79,14 @@ private fun LevelChart(schedules: Collection<SpacedRepetition.Schedule>) {
     val colors = listOf(Rose500, Color(0xFFF2711C), Amber500, Teal500, Blue600)
     val counts = SpacedRepetition.INTERVALS.indices.map { lv -> schedules.count { !it.mastered && it.level == lv } } + schedules.count { it.mastered }
     val max = maxOf(1, counts.max())
-    Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp)) {
+    BlockCard(Modifier.fillMaxWidth(), shape = BlockShape) {
         Column(Modifier.padding(20.dp)) {
             Text("Thống kê", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
             Row(Modifier.padding(top = 16.dp).height(140.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.Bottom) {
                 counts.forEachIndexed { i, n ->
                     Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                         Text("$n", color = colors[i], fontWeight = FontWeight.Bold)
-                        Box(Modifier.fillMaxWidth().height((6 + 84 * n / max).dp).clip(RoundedCornerShape(6.dp)).background(colors[i]))
+                        Box(Modifier.fillMaxWidth().height((6 + 84 * n / max).dp).clip(BlockShape).background(colors[i]))
                         Text(if (i == counts.lastIndex) "Nhớ sâu" else "LV${i + 1}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
                     }
                 }

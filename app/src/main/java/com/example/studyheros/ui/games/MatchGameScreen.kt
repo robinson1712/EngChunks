@@ -1,5 +1,7 @@
 package com.example.studyheros.ui.games
 
+import com.example.studyheros.ui.components.BlockCard
+import com.example.studyheros.ui.theme.BlockShape
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -83,7 +85,7 @@ fun MatchGameScreen(chunks: List<Chunk>, onBack: () -> Unit, onFinish: (Boolean)
                 )
                 Button(
                     onClick = { onFinish(state.correctWithoutHint && !hints.anyUsed) },
-                    shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth(),
+                    shape = BlockShape, modifier = Modifier.fillMaxWidth(),
                 ) { Text("Tiếp tục", Modifier.padding(vertical = 6.dp), fontWeight = FontWeight.SemiBold) }
             } else {
                 // gợi ý cho cụm đang chọn, nếu chưa chọn thì cho cụm đầu tiên chưa nối
@@ -99,8 +101,8 @@ fun MatchGameScreen(chunks: List<Chunk>, onBack: () -> Unit, onFinish: (Boolean)
 private fun Tile(text: String, matched: Boolean, selected: Boolean, wrong: Boolean, onClick: () -> Unit) {
     val primary = MaterialTheme.colorScheme.primary
     val border = when { wrong -> Rose500; matched -> Teal500; selected -> primary; else -> MaterialTheme.colorScheme.outlineVariant }
-    Card(
-        shape = RoundedCornerShape(16.dp),
+    BlockCard(
+        shape = BlockShape,
         border = BorderStroke(if (selected || wrong || matched) 2.dp else 1.dp, border),
         colors = CardDefaults.cardColors(
             containerColor = when {
@@ -109,7 +111,7 @@ private fun Tile(text: String, matched: Boolean, selected: Boolean, wrong: Boole
                 else -> MaterialTheme.colorScheme.surface
             },
         ),
-        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).clickable(enabled = !matched, onClick = onClick),
+        modifier = Modifier.fillMaxWidth().clip(BlockShape).clickable(enabled = !matched, onClick = onClick),
     ) {
         Text(
             text, Modifier.fillMaxWidth().padding(vertical = 14.dp, horizontal = 8.dp),
