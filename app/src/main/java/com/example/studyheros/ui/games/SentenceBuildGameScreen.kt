@@ -54,7 +54,10 @@ fun SentenceBuildGameScreen(chunks: List<Chunk>, onBack: () -> Unit, onFinish: (
                         style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold,
                         color = if (state.solved) Teal500 else MaterialTheme.colorScheme.onSurface,
                     )
-                    Text("Sắp xếp các từ bên dưới thành câu hoàn chỉnh.", Modifier.padding(top = 8.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(
+                        state.current.exampleVi.ifEmpty { "Sắp xếp các từ bên dưới thành câu hoàn chỉnh." },
+                        Modifier.padding(top = 8.dp), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                     Text("Cụm cần dùng: ${state.current.text} (${state.current.meaning})", Modifier.padding(top = 4.dp), color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
                 }
             }
