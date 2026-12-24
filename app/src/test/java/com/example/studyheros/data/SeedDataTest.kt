@@ -19,6 +19,10 @@ class SeedDataTest {
         }
     }
 
+    @Test fun everyExampleHasVietnameseTranslation() {
+        SeedData.chunks.forEach { assertTrue("missing exampleVi for ${it.id}", it.exampleVi.isNotBlank()) }
+    }
+
     @Test fun chunkIdsAreUnique() {
         assertEquals(SeedData.chunks.size, SeedData.chunks.map { it.id }.toSet().size)
     }

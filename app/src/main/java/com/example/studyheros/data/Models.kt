@@ -12,4 +12,6 @@ data class Chunk(
     val meaning: String,
     val example: String,
     val variants: List<String> = emptyList(),
+    /** Nghĩa tiếng Việt của cả câu [example]. */
+    val exampleVi: String = "",
 )
