@@ -1,7 +1,5 @@
 package com.example.studyheros.ui.games
 
-import com.example.studyheros.ui.components.BlockCard
-import com.example.studyheros.ui.theme.BlockShape
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -49,7 +47,7 @@ fun SentenceBuildGameScreen(chunks: List<Chunk>, onBack: () -> Unit, onFinish: (
             modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 16.dp),
         )
         Column(Modifier.weight(1f).padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            BlockCard(shape = BlockShape, modifier = Modifier.fillMaxWidth()) {
+            Card(shape = RoundedCornerShape(24.dp), elevation = CardDefaults.cardElevation(2.dp), modifier = Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(24.dp)) {
                     Text(
                         state.placed.joinToString(" ") { words[it] }.ifEmpty { "…" },
@@ -65,10 +63,10 @@ fun SentenceBuildGameScreen(chunks: List<Chunk>, onBack: () -> Unit, onFinish: (
             }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 state.pool.filter { it !in state.placed }.forEach { i ->
-                    BlockCard(
-                        shape = BlockShape,
+                    Card(
+                        shape = RoundedCornerShape(12.dp),
                         border = BorderStroke(2.dp, MaterialTheme.colorScheme.outlineVariant),
-                        modifier = Modifier.clip(BlockShape).clickable { state = state.tap(i) },
+                        modifier = Modifier.clip(RoundedCornerShape(12.dp)).clickable { state = state.tap(i) },
                     ) { Text(words[i], Modifier.padding(horizontal = 14.dp, vertical = 10.dp), fontWeight = FontWeight.SemiBold) }
                 }
             }
@@ -78,7 +76,7 @@ fun SentenceBuildGameScreen(chunks: List<Chunk>, onBack: () -> Unit, onFinish: (
             if (state.solved) {
                 Button(
                     onClick = { if (state.last) onFinish(state.correctWithoutHint && !hints.anyUsed) else state = state.next() },
-                    shape = BlockShape, modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth(),
                 ) { Text(if (state.last) "Hoàn thành" else "Câu tiếp theo", Modifier.padding(vertical = 6.dp), fontWeight = FontWeight.SemiBold) }
             } else {
                 Text("Nhầm: ${state.mistakes}", color = MaterialTheme.colorScheme.onSurfaceVariant)

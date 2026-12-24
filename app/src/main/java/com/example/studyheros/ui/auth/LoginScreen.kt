@@ -1,6 +1,5 @@
 package com.example.studyheros.ui.auth
 
-import com.example.studyheros.ui.theme.BlockShape
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -45,7 +44,7 @@ fun GoogleSignInButton(label: String = "Tiếp tục với Google", modifier: Mo
                     busy = false
                 }
             },
-            enabled = !busy, shape = BlockShape, modifier = Modifier.fillMaxWidth(),
+            enabled = !busy, shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth(),
         ) {
             if (busy) CircularProgressIndicator(Modifier.padding(vertical = 6.dp), strokeWidth = 2.dp)
             else Text("G  $label", Modifier.padding(vertical = 6.dp), fontWeight = FontWeight.SemiBold)

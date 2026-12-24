@@ -1,7 +1,5 @@
 package com.example.studyheros.ui.profile
 
-import com.example.studyheros.ui.components.BlockCard
-import com.example.studyheros.ui.theme.BlockShape
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -37,7 +35,7 @@ fun AppearanceCard() {
     val context = LocalContext.current
     val palette = Appearance.palette
     val font = Appearance.font
-    BlockCard(shape = BlockShape, modifier = Modifier.fillMaxWidth()) {
+    Card(shape = RoundedCornerShape(24.dp), elevation = CardDefaults.cardElevation(2.dp), modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Text("Giao diện", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
 
@@ -59,8 +57,8 @@ fun AppearanceCard() {
                 AppFonts.forEach { f ->
                     val selected = f.id == font.id
                     Row(
-                        Modifier.fillMaxWidth().clip(BlockShape)
-                            .border(BorderStroke(if (selected) 2.dp else 1.dp, if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant), BlockShape)
+                        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
+                            .border(BorderStroke(if (selected) 2.dp else 1.dp, if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant), RoundedCornerShape(16.dp))
                             .clickable { Appearance.select(context, f) }.padding(horizontal = 16.dp, vertical = 12.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {

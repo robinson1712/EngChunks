@@ -1,7 +1,5 @@
 package com.example.studyheros.ui.vocab
 
-import com.example.studyheros.ui.components.BlockCard
-import com.example.studyheros.ui.theme.BlockShape
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -60,7 +58,7 @@ fun VocabLessonsScreen(onOpen: (lesson: Int) -> Unit, onBack: () -> Unit, modifi
             itemsIndexed(l, key = { i, _ -> i }) { i, words ->
                 val learned = words.count { it.id in progress }
                 val mastered = words.count { progress[it.id]?.mastered == true }
-                BlockCard(Modifier.fillMaxWidth().clip(BlockShape).clickable { onOpen(i) }, shape = BlockShape) {
+                Card(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).clickable { onOpen(i) }, shape = RoundedCornerShape(16.dp)) {
                     Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
                             Text("Bài ${i + 1}", fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleMedium)
@@ -90,7 +88,7 @@ fun VocabLessonScreen(lesson: Int, onMode: (mode: Int) -> Unit, onBack: () -> Un
         LazyColumn(Modifier.weight(1f), contentPadding = androidx.compose.foundation.layout.PaddingValues(20.dp)) {
             item {
                 Row(
-                    Modifier.fillMaxWidth().clip(RoundedCornerShape(topStart = 4.dp, topEnd = 4.dp)).background(Color(0xFFDCEFDD))
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp)).background(Color(0xFFDCEFDD))
                         .padding(horizontal = 14.dp, vertical = 12.dp),
                 ) {
                     Text("English", Modifier.weight(1f), fontWeight = FontWeight.Bold, color = greenDark)
@@ -101,7 +99,7 @@ fun VocabLessonScreen(lesson: Int, onMode: (mode: Int) -> Unit, onBack: () -> Un
                 val last = i == words.lastIndex
                 Column(
                     Modifier.fillMaxWidth()
-                        .clip(if (last) RoundedCornerShape(bottomStart = 4.dp, bottomEnd = 4.dp) else BlockShape)
+                        .clip(if (last) RoundedCornerShape(bottomStart = 16.dp, bottomEnd = 16.dp) else RoundedCornerShape(0.dp))
                         .background(if (i % 2 == 0) Color.White else Color(0xFFF3FAF3)),
                 ) {
                     Box(Modifier.fillMaxWidth().height(1.dp).background(line))
@@ -117,9 +115,9 @@ fun VocabLessonScreen(lesson: Int, onMode: (mode: Int) -> Unit, onBack: () -> Un
             }
         }
         Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button({ onMode(0) }, Modifier.fillMaxWidth(), shape = BlockShape) { Text("🃏 Flashcard") }
-            OutlinedButton({ onMode(1) }, Modifier.fillMaxWidth(), shape = BlockShape) { Text("🔗 Nối từ") }
-            OutlinedButton({ onMode(2) }, Modifier.fillMaxWidth(), shape = BlockShape) { Text("⌨️ Gõ chữ") }
+            Button({ onMode(0) }, Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp)) { Text("🃏 Flashcard") }
+            OutlinedButton({ onMode(1) }, Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp)) { Text("🔗 Nối từ") }
+            OutlinedButton({ onMode(2) }, Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp)) { Text("⌨️ Gõ chữ") }
         }
     }
 }

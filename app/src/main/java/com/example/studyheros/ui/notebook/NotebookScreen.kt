@@ -1,7 +1,5 @@
 package com.example.studyheros.ui.notebook
 
-import com.example.studyheros.ui.components.BlockCard
-import com.example.studyheros.ui.theme.BlockShape
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -77,7 +75,7 @@ fun NotebookScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
             )
         } else LazyColumn(Modifier.weight(1f), contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             items(shown, key = { it.id }) { c ->
-                BlockCard(Modifier.fillMaxWidth(), shape = BlockShape) {
+                Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp)) {
                     Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
                             Text(c.text, fontWeight = FontWeight.SemiBold)
@@ -92,7 +90,7 @@ fun NotebookScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
         }
         Button(
             onClick = { editing = Flashcard("", "", "", "", SpacedRepetition.initial(LocalDate.now(XpStreak.VN))) },
-            shape = BlockShape, modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(20.dp),
+            shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(20.dp),
         ) { Text("＋ Thêm thẻ", Modifier.padding(vertical = 6.dp)) }
     }
 

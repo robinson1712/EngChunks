@@ -1,7 +1,5 @@
 package com.example.studyheros.ui.review
 
-import com.example.studyheros.ui.components.BlockCard
-import com.example.studyheros.ui.theme.BlockShape
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -56,7 +54,7 @@ fun ReviewScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                 )
                 else -> {
                     LinearProgressIndicator({ index / queue.size.toFloat() }, Modifier.fillMaxWidth())
-                    BlockCard(Modifier.fillMaxWidth(), shape = BlockShape) {
+                    Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp)) {
                         Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Text(queue[index].text, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
                             Text(if (revealed) queue[index].meaning else "Chạm “Hiện nghĩa” để kiểm tra", color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -67,7 +65,7 @@ fun ReviewScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
         }
         Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (index < queue.size) {
-                if (!revealed) Button({ revealed = true }, Modifier.fillMaxWidth(), shape = BlockShape) { Text("Hiện nghĩa") }
+                if (!revealed) Button({ revealed = true }, Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp)) { Text("Hiện nghĩa") }
                 else Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     for ((label, ok) in listOf("Chưa nhớ" to false, "Đã nhớ" to true)) {
                         val onClick = {
@@ -76,11 +74,11 @@ fun ReviewScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                             ProgressStore(context).record(XpStreak.reviewXp(1), today)
                             index++; revealed = false
                         }
-                        if (ok) Button(onClick, Modifier.weight(1f), shape = BlockShape) { Text(label) }
-                        else OutlinedButton(onClick, Modifier.weight(1f), shape = BlockShape) { Text(label) }
+                        if (ok) Button(onClick, Modifier.weight(1f), shape = RoundedCornerShape(16.dp)) { Text(label) }
+                        else OutlinedButton(onClick, Modifier.weight(1f), shape = RoundedCornerShape(16.dp)) { Text(label) }
                     }
                 }
-            } else Button(onBack, Modifier.fillMaxWidth(), shape = BlockShape) { Text("Về trang chủ") }
+            } else Button(onBack, Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp)) { Text("Về trang chủ") }
         }
     }
 }
