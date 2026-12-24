@@ -7,13 +7,13 @@ plugins {
 if (file("google-services.json").exists()) apply(plugin = libs.plugins.google.services.get().pluginId)
 
 android {
-    namespace = "com.example.englishstudyapp"
+    namespace = "com.example.studyheros"
     compileSdk {
         version = release(37)
     }
 
     defaultConfig {
-        applicationId = "com.example.englishstudyapp"
+        applicationId = "com.example.englishstudyapp" // giữ nguyên: đã đăng ký trong Firebase (google-services.json)
         minSdk = 36
         targetSdk = 37
         versionCode = 1

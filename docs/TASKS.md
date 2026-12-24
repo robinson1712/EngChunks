@@ -1,4 +1,4 @@
-# EngChunks – 30 đầu việc độc lập (2 người)
+# StudyHeros – 30 đầu việc độc lập (2 người)
 
 Căn cứ: `docs/22521590_22521253_SE114_EngChunks.pdf` (mục 5, 6, 9).
 Mỗi việc có thể làm riêng (mock dữ liệu/interface khi chưa có phần của người kia). Tick `[x]` khi xong.

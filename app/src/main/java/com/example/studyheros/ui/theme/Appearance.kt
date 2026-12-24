@@ -1,0 +1,69 @@
+package com.example.studyheros.ui.theme
+
+import android.content.Context
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.DeviceFontFamilyName
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import com.example.studyheros.data.SettingsStore
+
+/** Bảng màu người dùng chọn: màu chủ đạo, nền chuyển sắc sáng/tối và các sắc phụ đi kèm. */
+class AppPalette(
+    val id: String,
+    val name: String,
+    val primary: Color,
+    val primaryDark: Color,
+    val skyTop: Color,
+    val skyBottom: Color,
+    val soft: Color,
+    val secondaryContainer: Color,
+    val line: Color,
+    val nightTop: Color,
+    val night: Color,
+    val nightCard: Color,
+    val darkContainer: Color,
+)
+
+val AppPalettes = listOf(
+    AppPalette("blue", "Xanh dương", Blue600, Blue400, SkyTop, SkyBottom, BlueSoft, Color(0xFFC9DAFB), Line, NightTop, Night, NightCard, Color(0xFF263A66)),
+    AppPalette("green", "Xanh lá", Color(0xFF2E8B57), Color(0xFF6FCF97), Color(0xFFD6F0DE), Color(0xFFF3FBF5), Color(0xFFE3F4E8), Color(0xFFBFE5CB), Color(0xFFDCEEE1), Color(0xFF12291C), Color(0xFF0C1A12), Color(0xFF1A2E22), Color(0xFF1F4A31)),
+    AppPalette("teal", "Xanh ngọc", Color(0xFF0F9DA8), Color(0xFF5CD6DF), Color(0xFFD2F0F2), Color(0xFFF2FBFC), Color(0xFFDFF4F5), Color(0xFFB5E4E7), Color(0xFFD8EEF0), Color(0xFF10282B), Color(0xFF0B1A1C), Color(0xFF183033), Color(0xFF195A5F)),
+    AppPalette("purple", "Tím", Color(0xFF7C4DDB), Color(0xFFB69BFF), Color(0xFFE6DCFB), Color(0xFFF8F5FF), Color(0xFFEEE8FC), Color(0xFFD7C8F7), Color(0xFFE8E1F7), Color(0xFF1E1838), Color(0xFF141026), Color(0xFF251E3F), Color(0xFF3A2D66)),
+    AppPalette("pink", "Hồng", Color(0xFFE0457B), Color(0xFFFF8FB4), Color(0xFFFBDCE8), Color(0xFFFFF5F8), Color(0xFFFCE6EE), Color(0xFFF8C6D8), Color(0xFFF5E1E9), Color(0xFF2E1520), Color(0xFF1F0E16), Color(0xFF33202B), Color(0xFF5C2640)),
+    AppPalette("orange", "Cam", Color(0xFFE8710A), Color(0xFFFFAA66), Color(0xFFFDE5CF), Color(0xFFFFF8F1), Color(0xFFFEEEDD), Color(0xFFFAD3AE), Color(0xFFF6E5D2), Color(0xFF2E2012), Color(0xFF1F150C), Color(0xFF332619), Color(0xFF5C3A18)),
+)
+
+/** Phông chữ người dùng chọn: dùng phông có sẵn của hệ thống (đều có tiếng Việt), không cần nhúng tệp. */
+class AppFont(val id: String, val name: String, val family: FontFamily)
+
+private val weights = listOf(FontWeight.Light, FontWeight.Normal, FontWeight.Medium, FontWeight.SemiBold, FontWeight.Bold)
+
+private fun device(name: String) = FontFamily(weights.map { Font(DeviceFontFamilyName(name), it) })
+
+val AppFonts = listOf(
+    AppFont("default", "Mặc định", FontFamily.Default),
+    AppFont("condensed", "Gọn", device("sans-serif-condensed")),
+    AppFont("serif", "Có chân", FontFamily.Serif),
+    AppFont("mono", "Đơn cách", FontFamily.Monospace),
+)
+
+/** Lựa chọn giao diện hiện tại; là state của Compose nên đổi là toàn app đổi theo ngay, và được lưu vào [SettingsStore]. */
+object Appearance {
+    var palette by mutableStateOf(AppPalettes.first())
+        private set
+    var font by mutableStateOf(AppFonts.first())
+        private set
+
+    fun load(context: Context) {
+        val store = SettingsStore(context)
+        palette = AppPalettes.firstOrNull { it.id == store.paletteId } ?: AppPalettes.first()
+        font = AppFonts.firstOrNull { it.id == store.fontId } ?: AppFonts.first()
+    }
+
+    fun select(context: Context, p: AppPalette) { palette = p; SettingsStore(context).paletteId = p.id }
+    fun select(context: Context, f: AppFont) { font = f; SettingsStore(context).fontId = f.id }
+}
