@@ -1,16 +1,9 @@
 package com.example.studyheros.ui.vocab
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -21,14 +14,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import com.example.studyheros.data.Chunk
 import com.example.studyheros.data.VocabProgressStore
 import com.example.studyheros.data.VocabRepository
 import com.example.studyheros.domain.Vocab
 import com.example.studyheros.domain.XpStreak
+import com.example.studyheros.ui.components.BottomActions
+import com.example.studyheros.ui.components.EmptyState
 import com.example.studyheros.ui.components.GradientHeader
+import com.example.studyheros.ui.components.PrimaryButton
 import com.example.studyheros.ui.games.MatchGameScreen
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -68,12 +62,10 @@ fun VocabMatchScreen(lesson: Int?, onBack: () -> Unit, modifier: Modifier = Modi
         }
         else -> Column(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
             GradientHeader("Nối từ", "Hoàn thành", onBack = onBack)
-            Column(Modifier.weight(1f).padding(20.dp)) {
-                Text("🎉 $perfect/${r.size} vòng không nhầm lần nào", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+            Column(Modifier.weight(1f)) {
+                EmptyState("🎉", "Xong ${r.size} vòng nối từ", "$perfect/${r.size} vòng không nhầm lần nào.")
             }
-            Column(Modifier.navigationBarsPadding().padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(onBack, Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp)) { Text("Xong") }
-            }
+            BottomActions { PrimaryButton("Xong", onBack) }
         }
     }
 }

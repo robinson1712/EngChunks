@@ -2,23 +2,23 @@ package com.example.studyheros.ui.notebook
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -38,7 +38,15 @@ import com.example.studyheros.domain.Flashcard
 import com.example.studyheros.domain.Notebook
 import com.example.studyheros.domain.SpacedRepetition
 import com.example.studyheros.domain.XpStreak
+import com.example.studyheros.ui.components.AppCard
+import com.example.studyheros.ui.components.BottomActions
+import com.example.studyheros.ui.components.EmptyState
 import com.example.studyheros.ui.components.GradientHeader
+import com.example.studyheros.ui.components.Pill
+import com.example.studyheros.ui.components.PrimaryButton
+import com.example.studyheros.ui.components.ScreenPadding
+import com.example.studyheros.ui.components.TileShape
+import com.example.studyheros.ui.theme.Teal500
 import java.time.LocalDate
 import java.util.UUID
 
@@ -52,46 +60,65 @@ fun NotebookScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
     var topic by remember { mutableStateOf<String?>(null) }
     var status by remember { mutableStateOf<CardStatus?>(null) }
     var editing by remember { mutableStateOf<Flashcard?>(null) }
+    var deleting by remember { mutableStateOf<Flashcard?>(null) }
     val topics = remember { ContentRepository.topics() }
     val shown = Notebook.filter(cards, query, topic, status)
 
     Column(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         GradientHeader("Sổ tay", "${cards.size} thẻ", onBack = onBack)
-        Column(Modifier.padding(horizontal = 20.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedTextField(query, { query = it }, label = { Text("Tìm cụm hoặc nghĩa") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(Modifier.padding(top = 8.dp, bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedTextField(
+                query, { query = it }, placeholder = { Text("Tìm cụm hoặc nghĩa") }, leadingIcon = { Text("🔍") }, singleLine = true,
+                shape = TileShape, modifier = Modifier.fillMaxWidth().padding(horizontal = ScreenPadding),
+                colors = OutlinedTextFieldDefaults.colors(
+                    unfocusedContainerColor = MaterialTheme.colorScheme.surface, focusedContainerColor = MaterialTheme.colorScheme.surface,
+                    unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
+                ),
+            )
+            Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = ScreenPadding), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FilterChip(status == null, { status = null }, { Text("Tất cả") })
+                CardStatus.entries.forEach { s -> FilterChip(status == s, { status = if (status == s) null else s }, { Text(s.label) }) }
+                Box(Modifier.padding(horizontal = 4.dp).size(1.dp, 32.dp).background(MaterialTheme.colorScheme.outlineVariant).align(Alignment.CenterVertically))
                 FilterChip(topic == null, { topic = null }, { Text("Mọi chủ đề") })
                 topics.forEach { t -> FilterChip(topic == t.id, { topic = if (topic == t.id) null else t.id }, { Text(t.emoji + " " + t.name) }) }
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilterChip(status == null, { status = null }, { Text("Tất cả") })
-                CardStatus.entries.forEach { s -> FilterChip(status == s, { status = if (status == s) null else s }, { Text(s.label) }) }
-            }
         }
         if (shown.isEmpty()) {
-            Text(
-                if (cards.isEmpty()) "Sổ tay còn trống. Học một bài hoặc bấm “Thêm thẻ” để bắt đầu." else "Không có thẻ nào khớp bộ lọc.",
-                Modifier.weight(1f).fillMaxWidth().padding(32.dp), color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        } else LazyColumn(Modifier.weight(1f), contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Box(Modifier.weight(1f).fillMaxWidth()) {
+                if (cards.isEmpty()) EmptyState("📒", "Sổ tay còn trống", "Học một bài để tự lưu cụm từ, hoặc bấm “Thêm thẻ” để tự tạo.")
+                else EmptyState("🔍", "Không có thẻ nào khớp", "Thử đổi từ khoá hoặc bộ lọc.")
+            }
+        } else LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(horizontal = ScreenPadding, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             items(shown, key = { it.id }) { c ->
-                Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp)) {
-                    Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f)) {
-                            Text(c.text, fontWeight = FontWeight.SemiBold)
-                            Text(c.meaning, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            Text(Notebook.status(c).label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                val st = Notebook.status(c)
+                AppCard {
+                    Row(Modifier.padding(start = 16.dp, top = 14.dp, bottom = 14.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text(c.text, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                            Text(c.meaning, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Pill(st.label, if (st == CardStatus.MASTERED) Teal500 else MaterialTheme.colorScheme.primary, Modifier.padding(top = 6.dp))
                         }
                         TextButton({ editing = c }) { Text("Sửa") }
-                        TextButton({ store.delete(c.id); cards = store.all() }) { Text("Xóa") }
+                        TextButton({ deleting = c }) { Text("Xóa", color = MaterialTheme.colorScheme.error) }
                     }
                 }
             }
         }
-        Button(
-            onClick = { editing = Flashcard("", "", "", "", SpacedRepetition.initial(LocalDate.now(XpStreak.VN))) },
-            shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(20.dp),
-        ) { Text("＋ Thêm thẻ", Modifier.padding(vertical = 6.dp)) }
+        BottomActions {
+            PrimaryButton("＋  Thêm thẻ", { editing = Flashcard("", "", "", "", SpacedRepetition.initial(LocalDate.now(XpStreak.VN))) })
+        }
+    }
+
+    deleting?.let { card ->
+        AlertDialog(
+            onDismissRequest = { deleting = null },
+            title = { Text("Xóa thẻ?") },
+            text = { Text("“${card.text}” sẽ bị xóa khỏi sổ tay cùng lịch ôn của nó.") },
+            confirmButton = {
+                TextButton({ store.delete(card.id); cards = store.all(); deleting = null }) { Text("Xóa", color = MaterialTheme.colorScheme.error) }
+            },
+            dismissButton = { TextButton({ deleting = null }) { Text("Hủy") } },
+        )
     }
 
     editing?.let { card ->

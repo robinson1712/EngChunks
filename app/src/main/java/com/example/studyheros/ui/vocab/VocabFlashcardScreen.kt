@@ -1,23 +1,16 @@
 package com.example.studyheros.ui.vocab
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -27,7 +20,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -38,7 +30,16 @@ import com.example.studyheros.domain.Vocab
 import com.example.studyheros.domain.VocabEntry
 import com.example.studyheros.domain.XpStreak
 import com.example.studyheros.ui.common.rememberSpeaker
+import androidx.compose.material3.FilledTonalButton
+import com.example.studyheros.ui.components.AppCard
+import com.example.studyheros.ui.components.AppProgress
+import com.example.studyheros.ui.components.BottomActions
+import com.example.studyheros.ui.components.EmptyState
 import com.example.studyheros.ui.components.GradientHeader
+import com.example.studyheros.ui.components.Pill
+import com.example.studyheros.ui.components.PrimaryButton
+import com.example.studyheros.ui.components.RecallButtons
+import com.example.studyheros.ui.components.ScreenPadding
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.time.LocalDate
@@ -65,44 +66,47 @@ fun VocabFlashcardScreen(lesson: Int?, onBack: () -> Unit, modifier: Modifier = 
 
     Column(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         GradientHeader("Flashcard", if (q == null) "Đang tải…" else "Thẻ ${minOf(index + 1, q.size)}/${q.size}", onBack = onBack)
-        Column(Modifier.weight(1f).padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        Column(Modifier.weight(1f).padding(horizontal = ScreenPadding, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
             if (q != null && index < q.size) {
                 val e = q[index]
-                LinearProgressIndicator({ index / q.size.toFloat() }, Modifier.fillMaxWidth())
-                Card(Modifier.fillMaxWidth().heightIn(min = 220.dp).clip(RoundedCornerShape(24.dp)).clickable { flipped = !flipped }, shape = RoundedCornerShape(24.dp)) {
-                    Column(Modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                AppProgress(index / q.size.toFloat())
+                AppCard(
+                    Modifier.weight(1f, fill = false).heightIn(min = 280.dp).clickable(onClickLabel = "Lật thẻ") { flipped = !flipped },
+                    border = if (flipped) BorderStroke(2.dp, MaterialTheme.colorScheme.primary) else null,
+                ) {
+                    Column(
+                        Modifier.fillMaxWidth().heightIn(min = 280.dp).padding(28.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterVertically),
+                    ) {
                         if (!flipped) {
-                            Text(e.word, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
-                            if (e.pos.isNotEmpty()) Text(e.pos, color = MaterialTheme.colorScheme.primary)
-                            if (e.ipa.isNotEmpty()) Text(e.ipa, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            TextButton({ speak(e.word) }) { Text("🔊 Nghe") }
-                            Text("Chạm thẻ để xem nghĩa", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(e.word, style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+                            if (e.ipa.isNotEmpty()) Text(e.ipa, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            if (e.pos.isNotEmpty()) Pill(e.pos, MaterialTheme.colorScheme.primary)
+                            FilledTonalButton({ speak(e.word) }, Modifier.padding(top = 8.dp)) { Text("🔊  Nghe") }
                         } else {
-                            Text(e.meaning, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
-                            Text(e.word, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(e.meaning, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
+                            Text(e.word, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
                         }
                     }
                 }
+                Text(
+                    if (flipped) "Bạn đã nhớ từ này chưa?" else "Chạm thẻ để xem nghĩa",
+                    Modifier.fillMaxWidth(), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center,
+                )
             } else if (q != null) {
-                Text("🎉 Xong phiên: nhớ $remembered/${q.size} thẻ", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                EmptyState("🎉", "Xong phiên học", "Bạn nhớ $remembered/${q.size} thẻ. Từ chưa nhớ sẽ được ôn lại sớm.")
             }
         }
-        Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(20.dp)) {
+        BottomActions {
             if (q != null && index < q.size) {
-                if (!flipped) Button({ flipped = true }, Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp)) { Text("Lật thẻ") }
-                else Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    for ((label, ok) in listOf("Chưa nhớ" to false, "Đã nhớ" to true)) {
-                        val click = {
-                            val e = q[index]
-                            VocabProgressStore(context).review(listOf(e.id), ok, today)
-                            if (ok) remembered++ else if (e !in q.drop(index + 1)) queue = q + e
-                            index++; flipped = false
-                        }
-                        if (ok) Button(click, Modifier.weight(1f), shape = RoundedCornerShape(16.dp)) { Text(label) }
-                        else OutlinedButton(click, Modifier.weight(1f), shape = RoundedCornerShape(16.dp)) { Text(label) }
-                    }
-                }
-            } else if (q != null) Button(onBack, Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp)) { Text("Xong") }
+                if (!flipped) PrimaryButton("Lật thẻ", { flipped = true })
+                else RecallButtons({ ok ->
+                    val e = q[index]
+                    VocabProgressStore(context).review(listOf(e.id), ok, today)
+                    if (ok) remembered++ else if (e !in q.drop(index + 1)) queue = q + e
+                    index++; flipped = false
+                })
+            } else if (q != null) PrimaryButton("Xong", onBack)
         }
     }
 }

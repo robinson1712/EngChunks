@@ -2,21 +2,16 @@ package com.example.studyheros.ui.profile
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilledTonalIconButton
+import com.example.studyheros.ui.components.AppCard
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -28,7 +23,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -43,7 +37,7 @@ import com.example.studyheros.domain.ReminderTime
 import com.example.studyheros.domain.XpStreak
 import com.example.studyheros.data.AuthRepository
 import com.example.studyheros.ui.auth.GoogleSignInButton
-import androidx.compose.material3.OutlinedButton
+import com.example.studyheros.ui.components.SecondaryButton
 import com.example.studyheros.ui.components.AccountAvatar
 import com.example.studyheros.ui.components.GradientHeader
 import java.time.LocalDate
@@ -59,9 +53,9 @@ fun ProfileScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
     val notifPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
 
     Column(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
-        GradientHeader("Hồ sơ & cài đặt", "Quản lý tài khoản và nhắc ôn", onBack = onBack)
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(20.dp).navigationBarsPadding(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            Card(shape = RoundedCornerShape(24.dp), elevation = CardDefaults.cardElevation(2.dp), modifier = Modifier.fillMaxWidth()) {
+        GradientHeader("Hồ sơ & cài đặt", "Tài khoản, nhắc ôn và giao diện", onBack = onBack)
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 8.dp).navigationBarsPadding(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            AppCard {
                 Row(Modifier.padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
                     AccountAvatar(AuthRepository.account, 64.dp)
                     Column(Modifier.padding(start = 16.dp)) {
@@ -74,10 +68,10 @@ fun ProfileScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                     }
                 }
             }
-            if (!stats.isGuest) Card(shape = RoundedCornerShape(24.dp), elevation = CardDefaults.cardElevation(2.dp), modifier = Modifier.fillMaxWidth()) {
+            if (!stats.isGuest) AppCard {
                 com.example.studyheros.ui.components.StreakChain(stats.streak, stats.bestStreak, Modifier.fillMaxWidth().padding(20.dp))
             }
-            Card(shape = RoundedCornerShape(24.dp), elevation = CardDefaults.cardElevation(2.dp), modifier = Modifier.fillMaxWidth()) {
+            AppCard {
                 Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     if (stats.isGuest) {
                         Text("Đăng nhập để lưu lịch sử học tập và chuỗi streak", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
@@ -85,11 +79,11 @@ fun ProfileScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                         GoogleSignInButton("Đăng nhập bằng Google")
                     } else {
                         Text("Lịch sử học tập và streak đang được lưu cho tài khoản này.", style = MaterialTheme.typography.bodyMedium)
-                        OutlinedButton({ AuthRepository.signOut(context) }, Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp)) { Text("Đăng xuất") }
+                        SecondaryButton("Đăng xuất", { AuthRepository.signOut(context) })
                     }
                 }
             }
-            Card(shape = RoundedCornerShape(24.dp), elevation = CardDefaults.cardElevation(2.dp), modifier = Modifier.fillMaxWidth()) {
+            AppCard {
                 Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {

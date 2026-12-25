@@ -1,20 +1,13 @@
 package com.example.studyheros.ui.games
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -30,11 +23,25 @@ import com.example.studyheros.data.Chunk
 import com.example.studyheros.domain.SentenceBuildState
 import com.example.studyheros.domain.HintState
 import com.example.studyheros.domain.LessonScore
+import com.example.studyheros.ui.components.AppCard
+import com.example.studyheros.ui.components.AppProgress
+import com.example.studyheros.ui.components.BottomActions
+import com.example.studyheros.ui.components.ChoiceTile
 import com.example.studyheros.ui.components.GradientHeader
+import com.example.studyheros.ui.components.Pill
+import com.example.studyheros.ui.components.PrimaryButton
+import com.example.studyheros.ui.components.ScreenPadding
+import com.example.studyheros.ui.components.SkipButton
+import com.example.studyheros.ui.components.TileShape
+import com.example.studyheros.ui.components.TileState
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.Alignment
 import com.example.studyheros.ui.components.HintBar
-import com.example.studyheros.ui.theme.Rose500
 import com.example.studyheros.ui.theme.Teal500
-import androidx.compose.ui.graphics.Color
 import androidx.compose.runtime.LaunchedEffect
 import kotlinx.coroutines.delay
 
@@ -56,51 +63,53 @@ fun SentenceBuildGameScreen(chunks: List<Chunk>, onBack: () -> Unit, onFinish: (
     }
 
     Column(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
-        GradientHeader("Ghép câu", "Câu ${state.index + 1}/${chunks.size}", onBack = onBack)
-        LinearProgressIndicator(
-            progress = { state.index / chunks.size.toFloat() },
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 16.dp),
-        )
-        Column(Modifier.weight(1f).padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            Card(shape = RoundedCornerShape(24.dp), elevation = CardDefaults.cardElevation(2.dp), modifier = Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(24.dp)) {
-                    Text(
-                        state.placed.joinToString(" ") { words[it] }.ifEmpty { "…" },
-                        style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold,
-                        color = if (state.solved) Teal500 else MaterialTheme.colorScheme.onSurface,
-                    )
-                    Text(
-                        state.current.exampleVi.ifEmpty { "Sắp xếp các từ bên dưới thành câu hoàn chỉnh." },
-                        Modifier.padding(top = 8.dp), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    Text("Cụm cần dùng: ${state.current.text} (${state.current.meaning})", Modifier.padding(top = 4.dp), color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
+        GradientHeader("Ghép câu", "Câu ${state.index + 1}/${chunks.size} · chạm các từ theo đúng thứ tự", onBack = onBack)
+        AppProgress(state.index / chunks.size.toFloat(), Modifier.padding(horizontal = ScreenPadding, vertical = 12.dp))
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = ScreenPadding), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            AppCard {
+                Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text(state.current.exampleVi.ifEmpty { "Sắp xếp các từ bên dưới thành câu hoàn chỉnh." }, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                    Pill("${state.current.text} · ${state.current.meaning}", MaterialTheme.colorScheme.primary)
                 }
+            }
+            // ô câu trả lời: các từ đã chọn, viền xanh khi ghép đúng
+            Box(
+                Modifier.fillMaxWidth().heightIn(min = 72.dp).clip(TileShape)
+                    .background(if (state.solved) Teal500.copy(alpha = 0.10f) else MaterialTheme.colorScheme.surface)
+                    .border(if (state.solved) 2.dp else 1.dp, if (state.solved) Teal500 else MaterialTheme.colorScheme.outlineVariant, TileShape)
+                    .padding(16.dp),
+                contentAlignment = Alignment.CenterStart,
+            ) {
+                Text(
+                    state.placed.joinToString(" ") { words[it] }.ifEmpty { "Câu của bạn sẽ hiện ở đây…" },
+                    style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold,
+                    color = when {
+                        state.solved -> Teal500
+                        state.placed.isEmpty() -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
+                        else -> MaterialTheme.colorScheme.onSurface
+                    },
+                )
             }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 state.pool.filter { it !in state.placed }.forEach { i ->
-                    val isWrong = wrong == i
-                    Card(
-                        shape = RoundedCornerShape(12.dp),
-                        border = if (isWrong) WrongBorder else BorderStroke(2.dp, MaterialTheme.colorScheme.outlineVariant),
-                        colors = if (isWrong) CardDefaults.cardColors(containerColor = WrongFill) else CardDefaults.cardColors(),
-                        modifier = Modifier.clip(RoundedCornerShape(12.dp)).clickable(enabled = !failed) {
+                    ChoiceTile(
+                        words[i], if (wrong == i) TileState.Wrong else TileState.Idle,
+                        onClick = {
                             val next = state.tap(i)
                             if (next.mistakes > state.mistakes) wrong = i
                             state = next
                         },
-                    ) { Text(words[i], Modifier.padding(horizontal = 14.dp, vertical = 10.dp), fontWeight = FontWeight.SemiBold, color = if (isWrong) Rose500 else Color.Unspecified) }
+                        enabled = !failed, shape = RoundedCornerShape(12.dp),
+                    )
                 }
             }
         }
-        Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(20.dp)) {
+        BottomActions {
             if (state.solved && !state.last) {
-                Button(
-                    onClick = { state = state.next() },
-                    shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth(),
-                ) { Text("Câu tiếp theo", Modifier.padding(vertical = 6.dp), fontWeight = FontWeight.SemiBold) }
+                PrimaryButton("Câu tiếp theo", { state = state.next() })
             } else if (!state.solved && !failed) {
                 HintBar(state.current, hints, { hints = it })
-                com.example.studyheros.ui.components.SkipButton(onSkip)
+                SkipButton(onSkip)
             }
         }
     }
