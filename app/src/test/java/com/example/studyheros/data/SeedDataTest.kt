@@ -14,7 +14,7 @@ class SeedDataTest {
         SeedData.questions.forEach { q ->
             val chunks = ContentRepository.chunks(q)
             assertEquals("missing chunk in ${q.id}", q.chunkIds.size, chunks.size)
-            assertTrue(q.chunkIds.size in 5..7)
+            assertEquals("${q.id} cần 10 cụm", 10, q.chunkIds.size)
             assertTrue(chunks.all { it.topicId == q.topicId })
         }
     }

@@ -20,7 +20,7 @@ class LessonValidatorTest {
         assertEquals(listOf("Câu ví dụ không chứa cụm 'take a break'"), LessonValidator.chunk(ok.copy(example = "Nothing here.")))
     }
 
-    @Test fun questionNeedsFiveToSevenKnownUniqueChunks() {
+    @Test fun questionNeedsFiveToTenKnownUniqueChunks() {
         val known = SeedData.chunks.associateBy { it.id }
         assertTrue(LessonValidator.question(SeedData.questions.first(), known).isEmpty())
         assertEquals(1, LessonValidator.question(Question("q", "work", "Hi?", listOf("w1", "w2")), known).size)
