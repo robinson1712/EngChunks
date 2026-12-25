@@ -21,6 +21,7 @@ class SettingsStoreTest {
             stringPreferencesKey("theme_mode") to "dark",
             booleanPreferencesKey("lock_vocab_enabled") to true,
             intPreferencesKey("lock_vocab_last_id") to 42,
+            booleanPreferencesKey("streak_reminder_enabled") to false,
         )
         val s = SettingsStore.toSettings(p)
         assertEquals(false, s.reminderEnabled)
@@ -28,6 +29,7 @@ class SettingsStoreTest {
         assertEquals("dark", s.themeModeId)
         assertEquals(true, s.lockVocabEnabled)
         assertEquals(42, s.lockVocabLastId)
+        assertEquals(false, s.streakReminderEnabled)
         assertEquals(Settings().paletteId, s.paletteId)
     }
 }

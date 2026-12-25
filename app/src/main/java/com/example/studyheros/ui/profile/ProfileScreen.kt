@@ -115,7 +115,7 @@ fun ProfileScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
             }
 
             SettingsGroup("Học tập") {
-                SettingRow("🔔", Fun.Orange, "Nhắc ôn hằng ngày", "Thông báo khi có thẻ đến hạn") {
+                SettingRow("🔔", Fun.Orange, "Nhắc học hằng ngày", "Thông báo khi có thẻ đến hạn ôn") {
                     Switch(checked = enabled, onCheckedChange = {
                         vm.setReminderEnabled(it)
                         if (it && NotificationPermission.shouldRequest(context)) notifPermission.launch(NotificationPermission.NAME)
@@ -128,6 +128,10 @@ fun ProfileScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                         Text(ReminderTime.format(minutes), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                         FilledTonalIconButton(enabled = enabled, onClick = { vm.stepReminder(+1) }, modifier = Modifier.size(36.dp)) { Text("+") }
                     }
+                }
+                RowDivider()
+                SettingRow("🔥", Fun.Red, "Nhắc giữ chuỗi", if (enabled) "Cũng nhắc nếu đến giờ mà hôm nay chưa học" else "Cần bật nhắc học hằng ngày") {
+                    Switch(checked = settings.streakReminderEnabled, enabled = enabled, onCheckedChange = vm::setStreakReminderEnabled)
                 }
                 RowDivider()
                 LockVocabRows()

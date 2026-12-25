@@ -32,6 +32,8 @@ class ProfileViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /** Lùi/tiến giờ nhắc một nấc rồi hẹn lại. */
+    fun setStreakReminderEnabled(v: Boolean) = viewModelScope.launch { settingsStore.setStreakReminderEnabled(v) }
+
     fun stepReminder(delta: Int) = viewModelScope.launch {
         settingsStore.setReminderMinutes(ReminderTime.step(settingsStore.current().reminderMinutes, delta))
         ReminderWorker.schedule(getApplication())
