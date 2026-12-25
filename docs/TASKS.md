@@ -80,6 +80,7 @@ Mỗi việc có thể làm riêng (mock dữ liệu/interface khi chưa có ph�
 | # | Việc | Kết quả nghiệm thu |
 |---|------|--------------------|
 | 56 | [x] Sửa cộng dư XP: kết quả và điểm mỗi bài ghi theo vị trí bài (`LessonRun`), quay lại làm lại bài chỉ ghi đè | Làm lại trò chơi không cộng thêm XP, unit test `LessonRun` |
+| 57 | [x] Trang chủ hiện thẻ "Tiếp tục bài đang học" (giữ bài dở khi rời về Trang chủ, xoá khi học xong); bài dở lưu riêng theo tài khoản; Hồ sơ ghi đúng "Lưu trên máy này" thay vì "Đang đồng bộ" | Rời bài về Trang chủ thấy thẻ tiếp tục, unit test `SessionStore` |
 
 ## Quy ước
 
