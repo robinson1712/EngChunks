@@ -1,56 +1,58 @@
 package com.example.studyheros.data
 
 import android.content.Context
+import androidx.room.withTransaction
+import com.example.studyheros.data.db.AppDatabase
+import com.example.studyheros.data.db.CardEntity
 import com.example.studyheros.domain.Flashcard
 import com.example.studyheros.domain.Notebook
 import com.example.studyheros.domain.SpacedRepetition
 import com.example.studyheros.domain.VocabEntry
-import org.json.JSONArray
-import org.json.JSONObject
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 import java.time.LocalDate
 
-// shortcut: JSON trong SharedPreferences thay Room; đủ cho vài trăm thẻ, đổi sang Room khi cần đồng bộ/truy vấn lớn.
+/** Thẻ sổ tay của tài khoản hiện tại (bảng cards). Xoá là đánh dấu [CardEntity.deleted] để đồng bộ được việc xoá. */
 class CardStore(context: Context) {
-    private val prefs = AccountStorage.prefs(context, "cards")
+    private val db = AppDatabase.get(context)
+    private val dao = db.user()
+    private val owner = AccountStorage.owner(context)
 
-    fun all(): List<Flashcard> {
-        val arr = JSONArray(prefs.getString("list", "[]"))
-        return (0 until arr.length()).map { i ->
-            val o = arr.getJSONObject(i)
-            Flashcard(
-                o.getString("id"), o.getString("t"), o.getString("m"), o.getString("topic"),
-                SpacedRepetition.Schedule(o.getInt("lv"), LocalDate.parse(o.getString("next")), o.getBoolean("done")),
-            )
-        }
+    fun observe(): Flow<List<Flashcard>> = dao.observeCards(owner).map { l -> l.map(::toCard) }
+
+    suspend fun all(): List<Flashcard> = dao.cards(owner).map(::toCard)
+
+    /** Thẻ đến hạn ôn hôm nay, truy vấn thẳng trong database. */
+    suspend fun due(today: LocalDate): List<Flashcard> = dao.dueCards(owner, today.toString()).map(::toCard)
+
+    fun observeDueCount(today: LocalDate): Flow<Int> = dao.observeDueCount(owner, today.toString())
+
+    fun observeHas(id: String): Flow<Boolean> = dao.observeHasCard(owner, id)
+
+    suspend fun upsert(card: Flashcard) = dao.upsertCards(listOf(toEntity(card)))
+
+    suspend fun delete(id: String) = dao.markCardDeleted(owner, id, System.currentTimeMillis())
+
+    /** Thêm cụm vừa học vào sổ tay nếu chưa có (thẻ đã xoá thì thêm lại). */
+    suspend fun addChunks(chunks: List<Chunk>, today: LocalDate) = db.withTransaction {
+        val fresh = chunks.map { Notebook.fromChunk(it, today) }.filter { c -> dao.card(owner, c.id)?.deleted != false }
+        dao.upsertCards(fresh.map(::toEntity))
     }
-
-    fun saveAll(cards: List<Flashcard>) {
-        val arr = JSONArray()
-        cards.forEach {
-            arr.put(JSONObject().put("id", it.id).put("t", it.text).put("m", it.meaning).put("topic", it.topicId)
-                .put("lv", it.schedule.level).put("next", it.schedule.nextReview.toString()).put("done", it.schedule.mastered))
-        }
-        prefs.edit().putString("list", arr.toString()).apply()
-    }
-
-    fun upsert(card: Flashcard) {
-        val cur = all()
-        saveAll(if (cur.any { it.id == card.id }) cur.map { if (it.id == card.id) card else it } else cur + card)
-    }
-
-    fun delete(id: String) = saveAll(all().filter { it.id != id })
-
-    /** Thêm cụm vừa học vào sổ tay nếu chưa có. */
-    fun addChunks(chunks: List<Chunk>, today: LocalDate) {
-        val have = all().map { it.id }.toSet()
-        saveAll(all() + chunks.map { Notebook.fromChunk(it, today) }.filter { it.id !in have })
-    }
-
-    fun has(id: String) = all().any { it.id == id }
 
     /** Lưu từ vựng vào sổ tay nếu chưa có, có rồi thì bỏ ra; trả về true nếu sau đó từ đang có trong sổ tay. */
-    fun toggleVocab(e: VocabEntry, today: LocalDate): Boolean {
+    suspend fun toggleVocab(e: VocabEntry, today: LocalDate): Boolean = db.withTransaction {
         val id = Notebook.vocabId(e)
-        return if (has(id)) { delete(id); false } else { upsert(Notebook.fromVocab(e, today)); true }
+        if (dao.card(owner, id)?.deleted == false) { delete(id); false } else { upsert(Notebook.fromVocab(e, today)); true }
+    }
+
+    private fun toEntity(c: Flashcard) = CardEntity(
+        owner, c.id, c.text, c.meaning, c.topicId, c.example, c.schedule.level, c.schedule.nextReview.toString(), c.schedule.mastered,
+        System.currentTimeMillis(),
+    )
+
+    companion object {
+        fun toCard(e: CardEntity) = Flashcard(
+            e.id, e.text, e.meaning, e.topicId, SpacedRepetition.Schedule(e.level, LocalDate.parse(e.nextReview), e.mastered), e.example,
+        )
     }
 }

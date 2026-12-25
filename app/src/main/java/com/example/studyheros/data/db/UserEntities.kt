@@ -1,0 +1,69 @@
+package com.example.studyheros.data.db
+
+import androidx.room.Entity
+import androidx.room.Index
+import androidx.room.PrimaryKey
+
+/*
+ * Dữ liệu học tập của từng tài khoản. Cột owner là "u_<uid>" khi đã đăng nhập hoặc "guest" cho khách
+ * (xem AccountScope.owner); ngày lưu dạng chuỗi ISO "yyyy-MM-dd" nên so sánh chuỗi cũng đúng thứ tự ngày.
+ */
+
+/** Thẻ sổ tay kèm lịch ôn. [deleted] = đã xoá (giữ lại để đồng bộ việc xoá sang máy khác). */
+@Entity(tableName = "cards", primaryKeys = ["owner", "id"], indices = [Index("owner", "nextReview")])
+data class CardEntity(
+    val owner: String,
+    val id: String,
+    val text: String,
+    val meaning: String,
+    val topicId: String,
+    val example: String,
+    val level: Int,
+    val nextReview: String,
+    val mastered: Boolean,
+    val updatedAt: Long,
+    val deleted: Boolean = false,
+)
+
+/** Một lượt học đã xong. [gameResults]/[scores] lưu dạng "1,0,1" và "100,-1,87" (-1 = bỏ qua). */
+@Entity(tableName = "session_results", indices = [Index("owner", "date")])
+data class SessionResultEntity(
+    @PrimaryKey val id: String,
+    val owner: String,
+    val questionId: String,
+    val transcript: String,
+    val usedChunkIds: List<String>,
+    val gameResults: String,
+    val xp: Int,
+    val date: String,
+    val scores: String,
+    val createdAt: Long,
+)
+
+/** Tiến độ ôn của một từ vựng. */
+@Entity(tableName = "vocab_progress", primaryKeys = ["owner", "vocabId"])
+data class VocabProgressEntity(
+    val owner: String,
+    val vocabId: Int,
+    val level: Int,
+    val nextReview: String,
+    val mastered: Boolean,
+    val updatedAt: Long,
+)
+
+/** Streak và XP của một tài khoản. */
+@Entity(tableName = "progress")
+data class ProgressEntity(
+    @PrimaryKey val owner: String,
+    val streak: Int,
+    val lastStudy: String?,
+    val totalXp: Int,
+    val weeklyXp: Int,
+    val weekId: String?,
+    val bestStreak: Int,
+    val updatedAt: Long,
+)
+
+/** XP trong một ngày (có dòng = ngày đó có học, kể cả 0 XP), cho lịch học theo tháng. */
+@Entity(tableName = "day_xp", primaryKeys = ["owner", "date"])
+data class DayXpEntity(val owner: String, val date: String, val xp: Int)

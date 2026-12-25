@@ -11,7 +11,8 @@ import androidx.core.app.NotificationCompat
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
-import androidx.work.Worker
+import androidx.work.CoroutineWorker
+import kotlinx.coroutines.launch
 import androidx.work.WorkerParameters
 import com.example.studyheros.MainActivity
 import com.example.studyheros.R
@@ -21,8 +22,8 @@ import java.time.LocalDate
 import java.util.concurrent.TimeUnit
 
 /** Đổi từ trên màn hình khoá theo chu kỳ người dùng chọn. */
-class LockScreenWorker(private val context: Context, params: WorkerParameters) : Worker(context, params) {
-    override fun doWork(): Result {
+class LockScreenWorker(private val context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
+    override suspend fun doWork(): Result {
         LockScreenNotifier.showNext(context)
         return Result.success()
     }
@@ -31,10 +32,10 @@ class LockScreenWorker(private val context: Context, params: WorkerParameters) :
 /** Nút "Từ khác" trên thông báo: hiện ngay từ tiếp theo. */
 class LockScreenReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        val pending = goAsync() // đọc bộ từ trong assets ở luồng nền
-        Thread {
+        val pending = goAsync() // đọc bộ từ trong database ở luồng nền
+        AppScope.launch {
             try { LockScreenNotifier.showNext(context.applicationContext) } finally { pending.finish() }
-        }.start()
+        }
     }
 }
 
@@ -62,11 +63,11 @@ object LockScreenNotifier {
             WORK, ExistingPeriodicWorkPolicy.UPDATE,
             PeriodicWorkRequestBuilder<LockScreenWorker>(minutes, TimeUnit.MINUTES).build(),
         )
-        Thread { showNext(context.applicationContext) }.start()
+        AppScope.launch { showNext(context.applicationContext) }
     }
 
-    /** Chọn và hiện từ tiếp theo. Gọi từ luồng nền (đọc assets). */
-    fun showNext(context: Context) {
+    /** Chọn và hiện từ tiếp theo (đọc bộ từ và tiến độ trong database). */
+    suspend fun showNext(context: Context) {
         val settings = SettingsStore(context)
         if (!settings.lockVocabEnabled) return
         if (!NotificationPermission.granted(context)) return

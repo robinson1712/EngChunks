@@ -1,5 +1,8 @@
 package com.example.studyheros.ui.vocab
 
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -32,10 +35,13 @@ import java.time.LocalDate
 private fun rememberSaved(entry: VocabEntry): Pair<Boolean, () -> Unit> {
     val context = LocalContext.current
     val store = remember { CardStore(context) }
-    var saved by remember(entry.id) { mutableStateOf(store.has(Notebook.vocabId(entry))) }
+    val scope = rememberCoroutineScope()
+    val saved by remember(entry.id) { store.observeHas(Notebook.vocabId(entry)) }.collectAsState(false)
     return saved to {
-        saved = store.toggleVocab(entry, LocalDate.now(XpStreak.VN))
-        Toast.makeText(context, if (saved) "Đã lưu “${entry.word}” vào sổ tay" else "Đã bỏ “${entry.word}” khỏi sổ tay", Toast.LENGTH_SHORT).show()
+        scope.launch {
+            val now = store.toggleVocab(entry, LocalDate.now(XpStreak.VN))
+            Toast.makeText(context, if (now) "Đã lưu “${entry.word}” vào sổ tay" else "Đã bỏ “${entry.word}” khỏi sổ tay", Toast.LENGTH_SHORT).show()
+        }
     }
 }
 

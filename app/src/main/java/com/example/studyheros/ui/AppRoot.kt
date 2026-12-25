@@ -17,8 +17,12 @@ import com.example.studyheros.ui.components.NavItem
 import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.key
 import androidx.compose.ui.platform.LocalContext
+import com.example.studyheros.data.AppScope
 import com.example.studyheros.data.CardStore
+import com.example.studyheros.ui.common.ScreenScope
+import kotlinx.coroutines.launch
 import com.example.studyheros.data.ProgressStore
 import com.example.studyheros.data.SessionResultStore
 import com.example.studyheros.data.SessionStore
@@ -96,6 +100,48 @@ fun decodeScreen(s: String?): Screen? {
     }.takeIf { it !is Screen.Match && it !is Screen.FillBlank && it !is Screen.Build && it !is Screen.Speak || ids.isNotEmpty() }
 }
 
+/** Dạng chuỗi của mọi màn, để giữ màn đang mở khi xoay màn hình hoặc hệ thống tạm huỷ Activity. */
+fun Screen.route(): String = encode() ?: when (this) {
+    Screen.Home -> "Home"
+    Screen.Profile -> "Profile"
+    Screen.Notebook -> "Notebook"
+    Screen.Review -> "Review"
+    Screen.Vocab -> "Vocab"
+    Screen.VocabLessons -> "VocabLessons"
+    is Screen.VocabLesson -> "VocabLesson|$lesson"
+    is Screen.VocabFlash -> "VocabFlash|${lesson ?: ""}"
+    is Screen.VocabMatch -> "VocabMatch|${lesson ?: ""}"
+    is Screen.VocabTyping -> "VocabTyping|${lesson ?: ""}"
+    is Screen.Questions -> "Questions|${topicId ?: ""}"
+    is Screen.Result -> "Result|$questionId|${scores.joinToString(",") { (it ?: -1).toString() }}"
+    else -> "Home"
+}
+
+fun screenFromRoute(r: String): Screen {
+    decodeScreen(r)?.let { return it }
+    val p = r.split('|')
+    val arg = p.getOrNull(1).orEmpty()
+    return when (p[0]) {
+        "Profile" -> Screen.Profile
+        "Notebook" -> Screen.Notebook
+        "Review" -> Screen.Review
+        "Vocab" -> Screen.Vocab
+        "VocabLessons" -> Screen.VocabLessons
+        "VocabLesson" -> arg.toIntOrNull()?.let { Screen.VocabLesson(it) } ?: Screen.VocabLessons
+        "VocabFlash" -> Screen.VocabFlash(arg.toIntOrNull())
+        "VocabMatch" -> Screen.VocabMatch(arg.toIntOrNull())
+        "VocabTyping" -> Screen.VocabTyping(arg.toIntOrNull())
+        "Questions" -> Screen.Questions(arg.ifEmpty { null })
+        "Result" -> Screen.Result(arg, p.getOrNull(2).orEmpty().split(',').filter { it.isNotEmpty() }.map { s -> s.toInt().takeIf { it >= 0 } })
+        else -> Screen.Home
+    }
+}
+
+private val ScreenSaver = androidx.compose.runtime.saveable.Saver<androidx.compose.runtime.MutableState<Screen>, String>(
+    save = { it.value.route() },
+    restore = { mutableStateOf(screenFromRoute(it)) },
+)
+
 private fun backTarget(s: Screen): Screen = when (s) {
     is Screen.VocabFlash -> s.lesson?.let { Screen.VocabLesson(it) } ?: Screen.Vocab
     is Screen.VocabMatch -> s.lesson?.let { Screen.VocabLesson(it) } ?: Screen.Vocab
@@ -110,7 +156,10 @@ private fun backTarget(s: Screen): Screen = when (s) {
 fun AppRoot(startOnReview: Boolean = false) {
     val store = SessionStore(LocalContext.current)
     // tắt app giữa bài thì mở lại đúng bài; đã rời bài về Trang chủ thì mở Trang chủ (có thẻ tiếp tục)
-    var screen by remember { mutableStateOf(if (startOnReview) Screen.Review else store.inLesson.takeIf { it }?.let { decodeScreen(store.saved) } ?: Screen.Home) }
+    // rememberSaveable: xoay màn hình vẫn ở đúng màn đang mở
+    var screen by androidx.compose.runtime.saveable.rememberSaveable(saver = ScreenSaver) {
+        mutableStateOf(if (startOnReview) Screen.Review else store.inLesson.takeIf { it }?.let { decodeScreen(store.saved) } ?: Screen.Home)
+    }
     val context = LocalContext.current
     // kết quả và điểm từng bài của lượt hiện tại, ghi theo vị trí bài nên làm lại không cộng dư
     var run by remember { mutableStateOf(LessonRun()) }
@@ -122,7 +171,7 @@ fun AppRoot(startOnReview: Boolean = false) {
     }
     // Vào học là tính streak: bỏ dở giữa chừng vẫn giữ chuỗi ngày.
     val inLesson = screen is Screen.Match || screen is Screen.FillBlank || screen is Screen.Build || screen is Screen.Speak
-    LaunchedEffect(inLesson) { if (inLesson) ProgressStore(context).record(0) }
+    LaunchedEffect(inLesson) { if (inLesson) AppScope.launch { ProgressStore(context).record(0) } }
     BackHandler(enabled = screen !is Screen.Home) { screen = backTarget(screen) }
     val tabs = listOf(
         Tab(Screen.Home, "Trang chủ", R.drawable.ic_home, Color(0xFF3B82F6)),
@@ -135,6 +184,8 @@ fun AppRoot(startOnReview: Boolean = false) {
     Column(Modifier.fillMaxSize()) {
     // Thanh điều hướng đã chừa vùng hệ thống nên màn bên trong không chừa lần nữa.
     Box(Modifier.weight(1f).then(if (showBar) Modifier.consumeWindowInsets(WindowInsets.navigationBars) else Modifier)) {
+    // mỗi lần mở một màn là một phạm vi ViewModel riêng (key: đổi màn thì tạo phạm vi mới)
+    key(screen) { ScreenScope {
     when (val s = screen) {
         Screen.Home -> HomeScreen(
             onOpenTopic = { screen = Screen.Questions(it) },
@@ -200,10 +251,13 @@ fun AppRoot(startOnReview: Boolean = false) {
             fun finishSession(text: String, speakScore: Int?) {
                 val done = run.finishSpeaking(speakScore)
                 run = done
-                CardStore(context).addChunks(picked, LocalDate.now(XpStreak.VN))
                 val result = SessionRules.result(q.id, text, picked, done.gameResults, LocalDate.now(XpStreak.VN).toString(), done.scores)
-                SessionResultStore(context).add(result)
-                ProgressStore(context).record(result.xp)
+                // ghi ở phạm vi app: rời màn kết quả ngay vẫn lưu đủ
+                AppScope.launch {
+                    CardStore(context).addChunks(picked, LocalDate.now(XpStreak.VN))
+                    SessionResultStore(context).add(result)
+                    ProgressStore(context).record(result.xp)
+                }
                 screen = Screen.Result(q.id, done.scores)
             }
             SpeakingScreen(
@@ -221,6 +275,7 @@ fun AppRoot(startOnReview: Boolean = false) {
         )
     }
     }
+    } }
     if (showBar) FunNavBar(tabs.map { t -> NavItem(t.label, t.icon, t.color, t.screen == screen) { screen = t.screen } })
     }
 }

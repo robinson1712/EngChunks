@@ -10,12 +10,14 @@ data class Flashcard(
     val meaning: String,
     val topicId: String,
     val schedule: SpacedRepetition.Schedule,
+    /** Câu ví dụ (tuỳ chọn). */
+    val example: String = "",
 )
 
 enum class CardStatus(val label: String) { LEARNING("Đang học"), MASTERED("Đã thuộc") }
 
 object Notebook {
-    fun fromChunk(c: Chunk, today: LocalDate) = Flashcard("chunk-${c.id}", c.text, c.meaning, c.topicId, SpacedRepetition.initial(today))
+    fun fromChunk(c: Chunk, today: LocalDate) = Flashcard("chunk-${c.id}", c.text, c.meaning, c.topicId, SpacedRepetition.initial(today), c.example)
 
     /** Chủ đề của thẻ lưu từ phần Từ vựng. */
     const val VOCAB_TOPIC = "vocab"

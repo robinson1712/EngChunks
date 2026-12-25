@@ -1,5 +1,7 @@
 package com.example.studyheros.ui.vocab
 
+import com.example.studyheros.data.AppScope
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -53,7 +55,7 @@ fun VocabMatchScreen(lesson: Int?, onBack: () -> Unit, modifier: Modifier = Modi
             MatchGameScreen(
                 chunks = r[round], onBack = onBack,
                 onFinish = { ok, _ ->
-                    VocabProgressStore(context).review(r[round].map { it.id.toInt() }, ok, today)
+                    AppScope.launch { VocabProgressStore(context).review(r[round].map { it.id.toInt() }, ok, today) }
                     if (ok) perfect++
                     round++
                 },

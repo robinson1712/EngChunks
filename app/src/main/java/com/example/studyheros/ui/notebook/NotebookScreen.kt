@@ -22,6 +22,8 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -53,22 +55,22 @@ import java.util.UUID
 /** Sổ tay: danh sách thẻ, tìm kiếm, lọc chủ đề/trạng thái, tự thêm/sửa/xóa thẻ. */
 @Composable
 fun NotebookScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
-    val context = LocalContext.current
-    val store = remember { CardStore(context) }
-    var cards by remember { mutableStateOf(store.all()) }
-    var query by remember { mutableStateOf("") }
-    var topic by remember { mutableStateOf<String?>(null) }
-    var status by remember { mutableStateOf<CardStatus?>(null) }
+    val vm: NotebookViewModel = viewModel()
+    val ui = vm.state.collectAsState().value ?: return
+    val cards = ui.cards
+    val query = ui.filter.query
+    val topic = ui.filter.topicId
+    val status = ui.filter.status
     var editing by remember { mutableStateOf<Flashcard?>(null) }
     var deleting by remember { mutableStateOf<Flashcard?>(null) }
-    val topics = remember { ContentRepository.topics() }
-    val shown = Notebook.filter(cards, query, topic, status)
+    val topics = ContentRepository.snapshot.collectAsState().value.topics
+    val shown = ui.shown
 
     Column(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         GradientHeader("Sổ tay", "${cards.size} thẻ", onBack = onBack)
         Column(Modifier.padding(top = 8.dp, bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedTextField(
-                query, { query = it }, placeholder = { Text("Tìm cụm hoặc nghĩa") }, leadingIcon = { Text("🔍") }, singleLine = true,
+                query, vm::setQuery, placeholder = { Text("Tìm cụm hoặc nghĩa") }, leadingIcon = { Text("🔍") }, singleLine = true,
                 shape = TileShape, modifier = Modifier.fillMaxWidth().padding(horizontal = ScreenPadding),
                 colors = OutlinedTextFieldDefaults.colors(
                     unfocusedContainerColor = MaterialTheme.colorScheme.surface, focusedContainerColor = MaterialTheme.colorScheme.surface,
@@ -76,12 +78,12 @@ fun NotebookScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                 ),
             )
             Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = ScreenPadding), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilterChip(status == null, { status = null }, { Text("Tất cả") })
-                CardStatus.entries.forEach { s -> FilterChip(status == s, { status = if (status == s) null else s }, { Text(s.label) }) }
+                FilterChip(status == null, { vm.setStatus(null) }, { Text("Tất cả") })
+                CardStatus.entries.forEach { s -> FilterChip(status == s, { vm.setStatus(if (status == s) null else s) }, { Text(s.label) }) }
                 Box(Modifier.padding(horizontal = 4.dp).size(1.dp, 32.dp).background(MaterialTheme.colorScheme.outlineVariant).align(Alignment.CenterVertically))
-                FilterChip(topic == null, { topic = null }, { Text("Mọi chủ đề") })
-                FilterChip(topic == Notebook.VOCAB_TOPIC, { topic = if (topic == Notebook.VOCAB_TOPIC) null else Notebook.VOCAB_TOPIC }, { Text("📚 Từ vựng") })
-                topics.forEach { t -> FilterChip(topic == t.id, { topic = if (topic == t.id) null else t.id }, { Text(t.emoji + " " + t.name) }) }
+                FilterChip(topic == null, { vm.setTopic(null) }, { Text("Mọi chủ đề") })
+                FilterChip(topic == Notebook.VOCAB_TOPIC, { vm.setTopic(if (topic == Notebook.VOCAB_TOPIC) null else Notebook.VOCAB_TOPIC) }, { Text("📚 Từ vựng") })
+                topics.forEach { t -> FilterChip(topic == t.id, { vm.setTopic(if (topic == t.id) null else t.id) }, { Text(t.emoji + " " + t.name) }) }
             }
         }
         if (shown.isEmpty()) {
@@ -116,7 +118,7 @@ fun NotebookScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
             title = { Text("Xóa thẻ?") },
             text = { Text("“${card.text}” sẽ bị xóa khỏi sổ tay cùng lịch ôn của nó.") },
             confirmButton = {
-                TextButton({ store.delete(card.id); cards = store.all(); deleting = null }) { Text("Xóa", color = MaterialTheme.colorScheme.error) }
+                TextButton({ vm.delete(card.id); deleting = null }) { Text("Xóa", color = MaterialTheme.colorScheme.error) }
             },
             dismissButton = { TextButton({ deleting = null }) { Text("Hủy") } },
         )
@@ -137,8 +139,8 @@ fun NotebookScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
             },
             confirmButton = {
                 TextButton(enabled = valid, onClick = {
-                    store.upsert(card.copy(id = card.id.ifEmpty { "own-" + UUID.randomUUID() }, text = text.trim(), meaning = meaning.trim()))
-                    cards = store.all(); editing = null
+                    vm.save(card.copy(id = card.id.ifEmpty { "own-" + UUID.randomUUID() }, text = text.trim(), meaning = meaning.trim()))
+                    editing = null
                 }) { Text("Lưu") }
             },
             dismissButton = { TextButton({ editing = null }) { Text("Hủy") } },

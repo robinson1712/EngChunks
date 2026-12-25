@@ -16,6 +16,16 @@ class SessionCodecTest {
         assertNull(Screen.Profile.encode())
     }
 
+    @Test fun everyScreenSurvivesRoute() {
+        val all = listOf(
+            Screen.Home, Screen.Profile, Screen.Notebook, Screen.Review, Screen.Vocab, Screen.VocabLessons, Screen.VocabLesson(3),
+            Screen.VocabFlash(), Screen.VocabFlash(2), Screen.VocabMatch(), Screen.VocabTyping(7), Screen.Questions(), Screen.Questions("home"),
+            Screen.Chunks("w-1"), Screen.Build("w-1", listOf("w1")), Screen.Result("w-1", listOf(100, null, 87, 50)),
+        )
+        all.forEach { assertEquals(it, screenFromRoute(it.route())) }
+        assertEquals(Screen.Home, screenFromRoute("junk"))
+    }
+
     @Test fun badInputFallsBackToNull() {
         assertNull(decodeScreen(null))
         assertNull(decodeScreen("Match|nope|w1"))

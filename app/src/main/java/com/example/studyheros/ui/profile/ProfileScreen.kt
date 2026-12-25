@@ -37,6 +37,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -72,8 +74,9 @@ import java.time.YearMonth
 fun ProfileScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val store = remember { SettingsStore(context) }
-    val today = remember { LocalDate.now(XpStreak.VN) }
-    val stats = remember { UserStatsRepository.stats(context, today) }
+    val vm: ProfileViewModel = viewModel()
+    val today = vm.today
+    val stats = vm.stats.collectAsState().value ?: return
     var enabled by remember { mutableStateOf(store.reminderEnabled) }
     var minutes by remember { mutableIntStateOf(store.reminderMinutes) }
     var calendarMonth by remember { mutableStateOf(YearMonth.from(today)) }

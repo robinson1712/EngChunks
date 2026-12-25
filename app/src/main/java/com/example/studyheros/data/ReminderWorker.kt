@@ -9,7 +9,7 @@ import androidx.core.app.NotificationCompat
 import androidx.work.ExistingWorkPolicy
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
-import androidx.work.Worker
+import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import com.example.studyheros.MainActivity
 import com.example.studyheros.R
@@ -21,11 +21,11 @@ import java.time.LocalDateTime
 import java.util.concurrent.TimeUnit
 
 /** Nhắc ôn mỗi ngày: chỉ báo khi có thẻ đến hạn, bấm mở thẳng "Ôn hôm nay", rồi tự hẹn lại ngày sau. */
-class ReminderWorker(private val context: Context, params: WorkerParameters) : Worker(context, params) {
-    override fun doWork(): Result {
+class ReminderWorker(private val context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
+    override suspend fun doWork(): Result {
         val settings = SettingsStore(context)
         if (!settings.reminderEnabled) return Result.success()
-        val due = Notebook.due(CardStore(context).all(), LocalDate.now(XpStreak.VN)).size
+        val due = CardStore(context).due(LocalDate.now(XpStreak.VN)).size
         val granted = NotificationPermission.granted(context)
         if (due > 0 && granted) notify(due)
         schedule(context)

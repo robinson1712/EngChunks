@@ -1,35 +1,34 @@
 package com.example.studyheros.data
 
 import android.content.Context
+import com.example.studyheros.data.db.AppDatabase
+import com.example.studyheros.data.db.SessionResultEntity
 import com.example.studyheros.domain.SessionResult
-import org.json.JSONArray
-import org.json.JSONObject
+import java.util.UUID
 
-// shortcut: JSON trong SharedPreferences thay Room/Firestore; đổi khi cần truy vấn lịch sử lớn.
+/** Lịch sử lượt học của tài khoản hiện tại (bảng session_results). Khách không được lưu. */
 class SessionResultStore(private val context: Context) {
-    private val prefs = AccountStorage.prefs(context, "session_results")
+    private val dao = AppDatabase.get(context).user()
+    private val owner = AccountStorage.owner(context)
 
-    fun all(): List<SessionResult> {
-        val arr = JSONArray(prefs.getString("list", "[]"))
-        return (0 until arr.length()).map { i ->
-            val o = arr.getJSONObject(i)
-            SessionResult(
-                o.getString("q"), o.getString("t"),
-                o.getJSONArray("u").let { a -> (0 until a.length()).map(a::getString) },
-                o.getJSONArray("g").let { a -> (0 until a.length()).map(a::getBoolean) },
-                o.getInt("xp"), o.getString("d"),
-                // lượt cũ chưa có điểm; -1 = bài bị bỏ qua
-                o.optJSONArray("s")?.let { a -> (0 until a.length()).map { j -> a.getInt(j).takeIf { it >= 0 } } }.orEmpty(),
-            )
-        }
+    suspend fun all(): List<SessionResult> = dao.results(owner).map(::toResult)
+
+    suspend fun add(r: SessionResult) {
+        if (!AccountStorage.canSaveHistory(context)) return // khách không lưu lịch sử
+        dao.insertResults(listOf(toEntity(owner, r, UUID.randomUUID().toString(), System.currentTimeMillis())))
     }
 
-    fun add(r: SessionResult) {
-        if (!AccountStorage.canSaveHistory(context)) return // khách không lưu lịch sử
-        val arr = JSONArray(prefs.getString("list", "[]"))
-        arr.put(JSONObject().put("q", r.questionId).put("t", r.transcript).put("u", JSONArray(r.usedChunkIds))
-            .put("g", JSONArray(r.gameResults)).put("xp", r.xp).put("d", r.date)
-            .put("s", JSONArray(r.scores.map { it ?: -1 })))
-        prefs.edit().putString("list", arr.toString()).apply()
+    companion object {
+        fun toEntity(owner: String, r: SessionResult, id: String, createdAt: Long) = SessionResultEntity(
+            id, owner, r.questionId, r.transcript, r.usedChunkIds, r.gameResults.joinToString(",") { if (it) "1" else "0" },
+            r.xp, r.date, r.scores.joinToString(",") { (it ?: -1).toString() }, createdAt,
+        )
+
+        fun toResult(e: SessionResultEntity) = SessionResult(
+            e.questionId, e.transcript, e.usedChunkIds,
+            e.gameResults.split(',').filter { it.isNotEmpty() }.map { it == "1" },
+            e.xp, e.date,
+            e.scores.split(',').filter { it.isNotEmpty() }.map { s -> s.toInt().takeIf { it >= 0 } },
+        )
     }
 }

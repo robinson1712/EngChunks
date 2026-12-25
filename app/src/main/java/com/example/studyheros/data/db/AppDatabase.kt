@@ -1,6 +1,7 @@
 package com.example.studyheros.data.db
 
 import android.content.Context
+import androidx.room.AutoMigration
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
@@ -8,18 +9,26 @@ import androidx.room.TypeConverters
 
 /**
  * Database SQLite của app (qua Room), nằm trong bộ nhớ riêng của app trên máy.
- * Bảng nội dung: chủ đề, câu hỏi, cụm, bộ từ vựng. Schema mỗi phiên bản xuất ra thư mục app/schemas.
+ * - Nội dung: chủ đề, câu hỏi, cụm, bộ từ vựng (v1).
+ * - Dữ liệu người học theo tài khoản: sổ tay, lịch sử lượt học, tiến độ từ vựng, streak/XP, XP từng ngày (v2).
+ * Schema mỗi phiên bản xuất ra thư mục app/schemas; nâng phiên bản bằng migration để không mất dữ liệu.
  */
 @Database(
-    entities = [TopicEntity::class, QuestionEntity::class, ChunkEntity::class, VocabEntity::class, MetaEntity::class],
-    version = 1,
+    entities = [
+        TopicEntity::class, QuestionEntity::class, ChunkEntity::class, VocabEntity::class, MetaEntity::class,
+        CardEntity::class, SessionResultEntity::class, VocabProgressEntity::class, ProgressEntity::class, DayXpEntity::class,
+    ],
+    version = 2,
     exportSchema = true,
+    autoMigrations = [AutoMigration(from = 1, to = 2)],
 )
 @TypeConverters(Converters::class)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun content(): ContentDao
 
     abstract fun vocab(): VocabDao
+
+    abstract fun user(): UserDao
 
     companion object {
         const val NAME = "engchunks.db"

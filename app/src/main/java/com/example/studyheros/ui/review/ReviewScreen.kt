@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -39,12 +41,11 @@ import java.time.LocalDate
 /** Ôn hôm nay: lần lượt các thẻ đến hạn, tự chấm nhớ/chưa nhớ rồi cập nhật lịch ôn. */
 @Composable
 fun ReviewScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
-    val context = LocalContext.current
-    val store = remember { CardStore(context) }
-    val today = remember { LocalDate.now(XpStreak.VN) }
-    val queue = remember { Notebook.due(store.all(), today) }
-    var index by remember { mutableIntStateOf(0) }
-    var revealed by remember { mutableStateOf(false) }
+    val vm: ReviewViewModel = viewModel()
+    val ui = vm.state.collectAsState().value ?: return
+    val queue = ui.queue
+    val index = ui.index
+    val revealed = ui.revealed
 
     Column(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         GradientHeader("Ôn hôm nay", if (queue.isEmpty()) "Không có thẻ cần ôn" else "Thẻ ${minOf(index + 1, queue.size)}/${queue.size}", onBack = onBack)
@@ -73,13 +74,8 @@ fun ReviewScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
         }
         BottomActions {
             if (index < queue.size) {
-                if (!revealed) PrimaryButton("Hiện nghĩa", { revealed = true })
-                else RecallButtons({ ok ->
-                    val c = queue[index]
-                    store.upsert(c.copy(schedule = SpacedRepetition.review(c.schedule, ok, today)))
-                    ProgressStore(context).record(XpStreak.reviewXp(1), today)
-                    index++; revealed = false
-                })
+                if (!revealed) PrimaryButton("Hiện nghĩa", vm::reveal)
+                else RecallButtons(vm::answer)
             } else PrimaryButton("Về trang chủ", onBack)
         }
     }

@@ -6,7 +6,10 @@ import com.example.studyheros.data.db.VocabEntity
 import com.example.studyheros.domain.SpacedRepetition
 import com.example.studyheros.domain.Vocab
 import com.example.studyheros.domain.VocabEntry
-import org.json.JSONObject
+import androidx.room.withTransaction
+import com.example.studyheros.data.db.VocabProgressEntity
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 import java.time.LocalDate
 
 /**
@@ -43,26 +46,32 @@ object VocabRepository {
     }
 }
 
-// shortcut: JSON trong SharedPreferences, chỉ lưu từ đã học (không lưu cả bộ từ); đổi sang Room khi cần đồng bộ.
-// Khóa "p2": id là số dòng của bộ từ TDict, không dùng lại tiến độ của bộ từ cũ.
+/** Tiến độ ôn từng từ vựng của tài khoản hiện tại (bảng vocab_progress), chỉ có dòng cho từ đã học. */
 class VocabProgressStore(private val context: Context) {
-    private val prefs = AccountStorage.prefs(context, "vocab_progress")
+    private val db = AppDatabase.get(context)
+    private val dao = db.user()
+    private val owner = AccountStorage.owner(context)
 
-    fun all(): Map<Int, SpacedRepetition.Schedule> {
-        val o = JSONObject(prefs.getString("p2", "{}")!!)
-        return o.keys().asSequence().associate { k ->
-            val a = o.getJSONArray(k)
-            k.toInt() to SpacedRepetition.Schedule(a.getInt(0), LocalDate.parse(a.getString(1)), a.getBoolean(2))
+    suspend fun all(): Map<Int, SpacedRepetition.Schedule> = dao.vocabProgress(owner).associate(::toPair)
+
+    fun observe(): Flow<Map<Int, SpacedRepetition.Schedule>> = dao.observeVocabProgress(owner).map { l -> l.associate(::toPair) }
+
+    /** Ghi kết quả ôn một nhóm từ (từ mới bắt đầu từ lịch ban đầu); học từ vựng cũng giữ streak. */
+    suspend fun review(ids: Collection<Int>, correct: Boolean, today: LocalDate) {
+        ProgressStore(context).record(0, today)
+        db.withTransaction {
+            val cur = all()
+            val now = System.currentTimeMillis()
+            dao.upsertVocabProgress(
+                ids.map { id ->
+                    val s = SpacedRepetition.review(cur[id] ?: SpacedRepetition.initial(today), correct, today)
+                    VocabProgressEntity(owner, id, s.level, s.nextReview.toString(), s.mastered, now)
+                },
+            )
         }
     }
 
-    /** Ghi kết quả ôn một từ (từ mới bắt đầu từ lịch ban đầu). */
-    fun review(ids: Collection<Int>, correct: Boolean, today: LocalDate) {
-        ProgressStore(context).record(0, today) // học từ vựng cũng giữ streak
-        val cur = all().toMutableMap()
-        ids.forEach { cur[it] = SpacedRepetition.review(cur[it] ?: SpacedRepetition.initial(today), correct, today) }
-        val o = JSONObject()
-        cur.forEach { (k, s) -> o.put(k.toString(), org.json.JSONArray().put(s.level).put(s.nextReview.toString()).put(s.mastered)) }
-        prefs.edit().putString("p2", o.toString()).apply()
+    companion object {
+        fun toPair(e: VocabProgressEntity) = e.vocabId to SpacedRepetition.Schedule(e.level, LocalDate.parse(e.nextReview), e.mastered)
     }
 }

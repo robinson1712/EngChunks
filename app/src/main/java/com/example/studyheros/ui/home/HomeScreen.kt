@@ -39,10 +39,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.studyheros.data.AuthRepository
-import com.example.studyheros.data.CardStore
-import com.example.studyheros.data.ContentRepository
-import com.example.studyheros.data.UserStatsRepository
-import com.example.studyheros.domain.Notebook
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.studyheros.domain.XpStreak
 import com.example.studyheros.ui.components.AccountAvatar
 import com.example.studyheros.ui.components.AppCard
@@ -66,14 +63,14 @@ fun HomeScreen(
     onOpenVocab: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val today = remember { LocalDate.now(XpStreak.VN) }
-    val context = LocalContext.current
-    val stats = remember { UserStatsRepository.stats(context, today) }
-    val due = remember { Notebook.due(CardStore(context).all(), today).size }
-    // vẽ lại khi nội dung bài học đổi (admin xuất bản/ẩn bài, tải bài mới)
-    val content by ContentRepository.snapshot.collectAsState()
-    val topics = content.topics
-    val current = stats.currentQuestionId?.let(content::question)
+    val vm: HomeViewModel = viewModel()
+    val today = vm.today
+    // vẽ lại khi database đổi (học xong, ôn thẻ, admin xuất bản/ẩn bài)
+    val ui = vm.state.collectAsState().value ?: return
+    val stats = ui.stats
+    val due = ui.due
+    val topics = ui.topics
+    val current = ui.current
 
     // statusBarsPadding nằm ngoài vùng cuộn để nội dung không trôi dưới giờ/pin.
     Column(modifier.fillMaxSize().statusBarsPadding()) {
@@ -127,7 +124,7 @@ fun HomeScreen(
                         Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
                             Text(t.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                             Text(
-                                "${content.questions(t.id).size} câu hỏi · Luyện nói",
+                                "${ui.questionCount[t.id] ?: 0} câu hỏi · Luyện nói",
                                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
