@@ -39,7 +39,7 @@ private val LESSONS = listOf("🔗" to "Nối cụm với nghĩa", "✏️" to "
 
 /** Tổng kết điểm 4 bài của một lượt học. [scores] theo thứ tự [LESSONS]; null = bỏ qua. */
 @Composable
-fun LessonResultScreen(question: String, scores: List<Int?>, onHome: () -> Unit, onNextQuestion: () -> Unit, modifier: Modifier = Modifier) {
+fun LessonResultScreen(questionId: String, question: String, scores: List<Int?>, onHome: () -> Unit, onNextQuestion: () -> Unit, modifier: Modifier = Modifier) {
     val average = LessonScore.average(scores)
     Column(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         GradientHeader("Kết quả bài học", question)
@@ -78,6 +78,7 @@ fun LessonResultScreen(question: String, scores: List<Int?>, onHome: () -> Unit,
                 Modifier.padding(horizontal = 4.dp, vertical = 4.dp),
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            AiReviewCard(questionId)
         }
         BottomActions {
             PrimaryButton("Học câu khác", onNextQuestion)
