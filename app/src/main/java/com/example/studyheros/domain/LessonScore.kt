@@ -8,6 +8,9 @@ package com.example.studyheros.domain
  */
 object LessonScore {
     const val MAX_MISTAKES = 4
+
+    /** Ghép câu dễ chạm nhầm nên 2 lần chạm sai mới tính 1 lỗi. */
+    const val BUILD_TAPS_PER_MISTAKE = 2
     private val BY_MISTAKES = listOf(100, 87, 73, 50)
 
     fun game(mistakes: Int): Int = BY_MISTAKES.getOrElse(mistakes) { 0 }
