@@ -57,6 +57,7 @@ import androidx.compose.ui.unit.dp
 import com.example.studyheros.R
 import com.example.studyheros.data.AuthRepository
 import com.example.studyheros.data.ReminderWorker
+import com.example.studyheros.data.UserRepository
 import com.example.studyheros.data.SettingsStore
 import com.example.studyheros.data.UserStatsRepository
 import com.example.studyheros.domain.ReminderTime
@@ -145,6 +146,12 @@ fun ProfileScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                     GoogleSignInButton("Đăng nhập bằng Google", Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp))
                 } else {
                     SettingRow("💾", Fun.Green, "Lưu trên máy này", "Lịch sử học tập, XP và streak được lưu riêng cho tài khoản này trên điện thoại")
+                    RowDivider()
+                    SettingRow(
+                        if (UserRepository.isAdmin) "🛡" else "🎓", if (UserRepository.isAdmin) Fun.Purple else Fun.Blue,
+                        "Vai trò: ${UserRepository.role.label}",
+                        UserRepository.cloudError ?: if (UserRepository.profileSynced) "Hồ sơ đã lưu trên máy chủ" else "Đang kết nối máy chủ…",
+                    )
                     RowDivider()
                     SettingRow(
                         "🚪", Fun.Red, "Đăng xuất", modifier = Modifier.clickable { AuthRepository.signOut(context) },
