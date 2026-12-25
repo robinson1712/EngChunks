@@ -80,12 +80,13 @@ fun NotebookScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                 CardStatus.entries.forEach { s -> FilterChip(status == s, { status = if (status == s) null else s }, { Text(s.label) }) }
                 Box(Modifier.padding(horizontal = 4.dp).size(1.dp, 32.dp).background(MaterialTheme.colorScheme.outlineVariant).align(Alignment.CenterVertically))
                 FilterChip(topic == null, { topic = null }, { Text("Mọi chủ đề") })
+                FilterChip(topic == Notebook.VOCAB_TOPIC, { topic = if (topic == Notebook.VOCAB_TOPIC) null else Notebook.VOCAB_TOPIC }, { Text("📚 Từ vựng") })
                 topics.forEach { t -> FilterChip(topic == t.id, { topic = if (topic == t.id) null else t.id }, { Text(t.emoji + " " + t.name) }) }
             }
         }
         if (shown.isEmpty()) {
             Box(Modifier.weight(1f).fillMaxWidth()) {
-                if (cards.isEmpty()) EmptyState("📒", "Sổ tay còn trống", "Học một bài để tự lưu cụm từ, hoặc bấm “Thêm thẻ” để tự tạo.")
+                if (cards.isEmpty()) EmptyState("📒", "Sổ tay còn trống", "Học một bài để tự lưu cụm từ, bấm “Lưu vào sổ tay” khi học từ vựng, hoặc bấm “Thêm thẻ” để tự tạo.")
                 else EmptyState("🔍", "Không có thẻ nào khớp", "Thử đổi từ khoá hoặc bộ lọc.")
             }
         } else LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(horizontal = ScreenPadding, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
