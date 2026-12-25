@@ -4,6 +4,19 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.layout.offset
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.ripple
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.semantics.Role
+import com.example.studyheros.ui.theme.Appearance
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,21 +32,20 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
@@ -61,27 +73,37 @@ fun SkipButton(onSkip: () -> Unit, modifier: Modifier = Modifier) {
     TextButton(onSkip, modifier) { Text("Bỏ qua ›", color = MaterialTheme.colorScheme.onSurfaceVariant) }
 }
 
-/** Đầu màn hình dùng chung: nút quay lại tròn, tiêu đề lớn trên nền chuyển sắc. */
+/** Đầu màn hình dùng chung: khối màu chủ đạo bo góc dưới, nút quay lại tròn mờ, tiêu đề chữ trắng. */
 @Composable
 fun GradientHeader(title: String, subtitle: String, modifier: Modifier = Modifier, onBack: (() -> Unit)? = null) {
-    Row(
-        modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = ScreenPadding, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
+    val base = Appearance.palette.primary
+    Box(
+        modifier.fillMaxWidth()
+            .clip(RoundedCornerShape(bottomStart = 28.dp, bottomEnd = 28.dp))
+            .background(Brush.linearGradient(listOf(lerp(base, Color.White, 0.06f), lerp(base, Color.Black, 0.28f))))
+            // vòng tròn trang trí mờ ở góc phải, vẽ nền nên không làm khối cao thêm
+            .drawBehind { drawCircle(Color.White.copy(alpha = 0.08f), radius = 85.dp.toPx(), center = Offset(size.width - 25.dp.toPx(), 35.dp.toPx())) },
     ) {
-        onBack?.let {
-            FilledIconButton(
-                it, Modifier.padding(end = 14.dp).size(44.dp).semantics { contentDescription = "Quay lại" },
-                colors = IconButtonDefaults.filledIconButtonColors(containerColor = MaterialTheme.colorScheme.surface, contentColor = MaterialTheme.colorScheme.onSurface),
-            ) { Image(painterResource(R.drawable.ic_back_arrow), null, Modifier.size(26.dp).rotate(-90f)) }
-        }
-        Column(Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onBackground, maxLines = 1)
-            if (subtitle.isNotEmpty()) {
-                Spacer(Modifier.height(2.dp))
-                Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2)
+        Row(
+            Modifier.fillMaxWidth().statusBarsPadding().padding(start = ScreenPadding, end = ScreenPadding, top = 10.dp, bottom = 20.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            onBack?.let {
+                FilledIconButton(
+                    it, Modifier.padding(end = 14.dp).size(44.dp).semantics { contentDescription = "Quay lại" },
+                    colors = IconButtonDefaults.filledIconButtonColors(containerColor = Color.White.copy(alpha = 0.22f)),
+                ) { Image(painterResource(R.drawable.ic_back_arrow), null, Modifier.size(26.dp).rotate(-90f)) }
+            }
+            Column(Modifier.weight(1f)) {
+                Text(title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.ExtraBold, color = Color.White, maxLines = 1)
+                if (subtitle.isNotEmpty()) {
+                    Spacer(Modifier.height(2.dp))
+                    Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = Color.White.copy(alpha = 0.85f), maxLines = 2)
+                }
             }
         }
     }
+    Spacer(Modifier.height(12.dp))
 }
 
 /** Thẻ phẳng, viền mảnh, bo 20dp: nền chung cho mọi khối nội dung. */
@@ -103,14 +125,15 @@ fun AppCard(
     )
 }
 
-/** Ô vuông bo góc nền nhạt theo [tint], chứa biểu tượng (emoji hoặc chữ). */
+/** Ô vuông bo góc màu đặc theo [tint] (chuyển sắc nhẹ), chứa biểu tượng (emoji hoặc chữ trắng). */
 @Composable
 fun IconBadge(icon: String, tint: Color, size: Dp = 44.dp, modifier: Modifier = Modifier) {
     Box(
-        modifier.size(size).clip(RoundedCornerShape(size / 3.5f)).background(tint.copy(alpha = 0.12f)),
+        modifier.size(size).clip(RoundedCornerShape(size / 3.2f))
+            .background(Brush.linearGradient(listOf(lerp(tint, Color.White, 0.15f), lerp(tint, Color.Black, 0.12f)))),
         contentAlignment = Alignment.Center,
     ) {
-        Text(icon, style = if (size > 48.dp) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = tint)
+        Text(icon, style = if (size > 48.dp) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold, color = Color.White)
     }
 }
 
@@ -128,22 +151,52 @@ fun SectionTitle(text: String, modifier: Modifier = Modifier) {
     Text(text, modifier.padding(top = 4.dp), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
 }
 
-/** Nút chính cao 52dp, bo 16dp. */
+/** Độ dày gờ 3D phía dưới nút; bấm vào thì nút lún xuống bằng đúng độ dày này. */
+private val ButtonLip = 4.dp
+
+/** Nút chính 3D: cao 52dp, có gờ màu đậm bên dưới, bấm thì lún xuống. */
 @Composable
 fun PrimaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
-    Button(onClick, modifier.fillMaxWidth().heightIn(min = 52.dp), enabled = enabled, shape = ButtonShape) {
-        Text(text, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleSmall)
-    }
+    val base = MaterialTheme.colorScheme.primary
+    Button3D(
+        onClick, modifier, enabled,
+        face = base, lip = lerp(base, Color.Black, 0.3f), content = MaterialTheme.colorScheme.onPrimary,
+    ) { Text(text, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.titleSmall) }
 }
 
-/** Nút phụ viền, cùng kích thước với [PrimaryButton]. */
+/** Nút phụ 3D: nền trắng viền mảnh, gờ xám bên dưới, cùng kích thước với [PrimaryButton]. */
 @Composable
 fun SecondaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
-    OutlinedButton(
-        onClick, modifier.fillMaxWidth().heightIn(min = 52.dp), enabled = enabled, shape = ButtonShape,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        colors = ButtonDefaults.outlinedButtonColors(containerColor = MaterialTheme.colorScheme.surface),
-    ) { Text(text, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleSmall) }
+    Button3D(
+        onClick, modifier, enabled,
+        face = MaterialTheme.colorScheme.surface, lip = MaterialTheme.colorScheme.outlineVariant, content = MaterialTheme.colorScheme.primary,
+        border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.outlineVariant),
+    ) { Text(text, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.titleSmall) }
+}
+
+@Composable
+private fun Button3D(
+    onClick: () -> Unit, modifier: Modifier, enabled: Boolean,
+    face: Color, lip: Color, content: Color, border: BorderStroke? = null,
+    label: @Composable () -> Unit,
+) {
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val down = if (pressed || !enabled) ButtonLip else 0.dp
+    Box(modifier.fillMaxWidth()) {
+        // gờ đậm: lộ ra bên dưới mặt nút
+        Box(Modifier.matchParentSize().padding(top = ButtonLip).clip(ButtonShape).background(if (enabled) lip else Color.Transparent))
+        Box(
+            Modifier.fillMaxWidth().padding(bottom = ButtonLip).offset(y = down).heightIn(min = 52.dp).clip(ButtonShape)
+                .background(if (enabled) face else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f))
+                .then(if (border != null && enabled) Modifier.border(border, ButtonShape) else Modifier)
+                .clickable(interactionSource = interaction, indication = ripple(), enabled = enabled, role = Role.Button, onClick = onClick)
+                .padding(horizontal = 16.dp, vertical = 14.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            CompositionLocalProvider(LocalContentColor provides if (enabled) content else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)) { label() }
+        }
+    }
 }
 
 /** Hai nút tự chấm "Chưa nhớ" / "Đã nhớ" nằm cạnh nhau. */
