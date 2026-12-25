@@ -1,6 +1,7 @@
 package com.example.studyheros.data
 
 import android.content.Context
+import com.example.studyheros.ui.theme.Appearance
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -26,6 +27,8 @@ object AppStartup {
         if (_ready.value) return@withLock
         val app = context.applicationContext
         AuthRepository.ensureInit(app)
+        Appearance.load(app)
+        ReminderWorker.schedule(app)
         AccountStorage.wipeGuestData(app)
         LegacyPrefsImport.runOnce(app)
         ContentRepository.load(app)

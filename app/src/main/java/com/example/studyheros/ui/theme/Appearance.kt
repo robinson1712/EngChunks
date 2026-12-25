@@ -11,7 +11,9 @@ import androidx.compose.ui.text.font.DeviceFontFamilyName
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import com.example.studyheros.data.AppScope
 import com.example.studyheros.data.SettingsStore
+import kotlinx.coroutines.launch
 import com.example.studyheros.domain.ThemeMode
 
 /** Bảng màu người dùng chọn: màu chủ đạo, nền chuyển sắc sáng/tối và các sắc phụ đi kèm. */
@@ -67,14 +69,16 @@ object Appearance {
     @Composable
     fun isDark(): Boolean = themeMode.isDark(isSystemInDarkTheme())
 
-    fun load(context: Context) {
-        val store = SettingsStore(context)
-        palette = AppPalettes.firstOrNull { it.id == store.paletteId } ?: AppPalettes.first()
-        font = AppFonts.firstOrNull { it.id == store.fontId } ?: AppFonts.first()
-        themeMode = ThemeMode.fromId(store.themeModeId)
+    /** Đọc lựa chọn đã lưu trong DataStore (gọi khi app khởi động). */
+    suspend fun load(context: Context) {
+        val s = SettingsStore(context).current()
+        palette = AppPalettes.firstOrNull { it.id == s.paletteId } ?: AppPalettes.first()
+        font = AppFonts.firstOrNull { it.id == s.fontId } ?: AppFonts.first()
+        themeMode = ThemeMode.fromId(s.themeModeId)
     }
 
-    fun select(context: Context, p: AppPalette) { palette = p; SettingsStore(context).paletteId = p.id }
-    fun select(context: Context, f: AppFont) { font = f; SettingsStore(context).fontId = f.id }
-    fun select(context: Context, m: ThemeMode) { themeMode = m; SettingsStore(context).themeModeId = m.id }
+    // đổi giao diện ngay, ghi DataStore ở nền
+    fun select(context: Context, p: AppPalette) { palette = p; AppScope.launch { SettingsStore(context).setPaletteId(p.id) } }
+    fun select(context: Context, f: AppFont) { font = f; AppScope.launch { SettingsStore(context).setFontId(f.id) } }
+    fun select(context: Context, m: ThemeMode) { themeMode = m; AppScope.launch { SettingsStore(context).setThemeModeId(m.id) } }
 }

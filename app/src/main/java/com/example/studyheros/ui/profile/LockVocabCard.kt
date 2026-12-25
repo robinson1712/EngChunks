@@ -22,6 +22,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.example.studyheros.data.LockScreenNotifier
 import com.example.studyheros.data.SettingsStore
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 import com.example.studyheros.domain.LockScreenVocab
 
 /** Các dòng cài đặt từ vựng trên màn hình khoá: bật/tắt và chọn bao lâu đổi từ một lần. */
@@ -29,15 +32,17 @@ import com.example.studyheros.domain.LockScreenVocab
 fun LockVocabRows() {
     val context = LocalContext.current
     val store = remember { SettingsStore(context) }
-    var enabled by remember { mutableStateOf(store.lockVocabEnabled) }
-    var minutes by remember { mutableIntStateOf(LockScreenVocab.normalize(store.lockVocabMinutes)) }
+    val scope = rememberCoroutineScope()
+    val settings = store.data.collectAsState(initial = null).value ?: return
+    val enabled = settings.lockVocabEnabled
+    val minutes = LockScreenVocab.normalize(settings.lockVocabMinutes)
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        if (granted) LockScreenNotifier.apply(context)
+        if (granted) scope.launch { LockScreenNotifier.apply(context) }
     }
 
     SettingRow("🔒", Fun.Purple, "Từ vựng trên màn hình khoá", "Mỗi lần mở máy thấy một từ kèm nghĩa") {
         Switch(checked = enabled, onCheckedChange = {
-            enabled = it; store.lockVocabEnabled = it; LockScreenNotifier.apply(context)
+            scope.launch { store.setLockVocabEnabled(it); LockScreenNotifier.apply(context) }
             if (it && NotificationPermission.shouldRequest(context)) permission.launch(NotificationPermission.NAME)
         })
     }
@@ -48,7 +53,7 @@ fun LockVocabRows() {
         LockScreenVocab.INTERVALS.forEach { m ->
             FilterChip(
                 selected = m == minutes, enabled = enabled,
-                onClick = { minutes = m; store.lockVocabMinutes = m; LockScreenNotifier.apply(context) },
+                onClick = { scope.launch { store.setLockVocabMinutes(m); LockScreenNotifier.apply(context) } },
                 label = { Text(LockScreenVocab.label(m)) },
             )
         }

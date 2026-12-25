@@ -34,9 +34,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        Appearance.load(this)
         AuthRepository.ensureInit(this)
-        ReminderWorker.schedule(this)
         val openReview = intent.getBooleanExtra(ReminderWorker.EXTRA_REVIEW, false)
         setContent {
             val dark = Appearance.isDark()

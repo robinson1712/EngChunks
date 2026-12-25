@@ -23,7 +23,7 @@ import java.util.concurrent.TimeUnit
 /** Nhắc ôn mỗi ngày: chỉ báo khi có thẻ đến hạn, bấm mở thẳng "Ôn hôm nay", rồi tự hẹn lại ngày sau. */
 class ReminderWorker(private val context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
-        val settings = SettingsStore(context)
+        val settings = SettingsStore(context).current()
         if (!settings.reminderEnabled) return Result.success()
         val due = CardStore(context).due(LocalDate.now(XpStreak.VN)).size
         val granted = NotificationPermission.granted(context)
@@ -49,9 +49,9 @@ class ReminderWorker(private val context: Context, params: WorkerParameters) : C
         private const val NAME = "daily_review"
 
         /** Hẹn (hoặc hủy nếu đã tắt) lần nhắc kế tiếp theo cài đặt hiện tại. */
-        fun schedule(context: Context) {
+        suspend fun schedule(context: Context) {
             val wm = WorkManager.getInstance(context)
-            val settings = SettingsStore(context)
+            val settings = SettingsStore(context).current()
             if (!settings.reminderEnabled) { wm.cancelUniqueWork(NAME); return }
             val delay = ReminderSchedule.delayUntil(settings.reminderMinutes, LocalDateTime.now(XpStreak.VN))
             wm.enqueueUniqueWork(NAME, ExistingWorkPolicy.REPLACE, OneTimeWorkRequestBuilder<ReminderWorker>().setInitialDelay(delay.toMillis(), TimeUnit.MILLISECONDS).build())
