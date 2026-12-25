@@ -32,6 +32,7 @@ object AppStartup {
         AccountStorage.wipeGuestData(app)
         LegacyPrefsImport.runOnce(app)
         ContentRepository.load(app)
+        UserSync.watch(app)
         _ready.value = true
     }
 }

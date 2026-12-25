@@ -5,6 +5,8 @@ rules_version = '2';
 //   users/{uid}                       hồ sơ + tiến độ (role: learner | admin)
 //   users/{uid}/cards/{cardId}        thẻ sổ tay (deleted = true là đã xoá, để đồng bộ)
 //   users/{uid}/results/{resultId}    lịch sử lượt học (chỉ thêm, không sửa)
+//   users/{uid}/vocab/{vocabId}       tiến độ ôn từng từ vựng
+//   users/{uid}/days/{yyyy-MM-dd}     XP từng ngày (lịch học)
 //   leaderboard/{weekId}/entries/{uid} XP tuần cho bảng xếp hạng
 //   topics, questions, chunks         nội dung bài học do admin soạn
 // XP tuần chỉ được tăng tối đa 100 mỗi lần ghi (XpStreak.MAX_WEEKLY_WRITE trong app).
@@ -69,9 +71,10 @@ service cloud.firestore {
       match /cards/{cardId} {
         function validCard(d) {
           return d.keys().hasOnly(['text', 'meaning', 'topicId', 'example', 'level', 'nextReview', 'mastered', 'updatedAt', 'deleted'])
-            && d.text is string && d.text.size() > 0 && d.text.size() <= 80
-            && d.meaning is string && d.meaning.size() <= 120
-            && d.topicId is string && optString(d, 'example', 200)
+            // thẻ lưu từ phần Từ vựng có nghĩa dài (tới ~200 ký tự) nên giới hạn rộng hơn form tự thêm thẻ
+            && d.text is string && d.text.size() > 0 && d.text.size() <= 200
+            && d.meaning is string && d.meaning.size() <= 500
+            && d.topicId is string && optString(d, 'example', 500)
             && isNonNegInt(d.level) && d.nextReview is string && d.nextReview.size() == 10
             && d.mastered is bool && d.updatedAt is int && d.deleted is bool;
         }
@@ -89,6 +92,28 @@ service cloud.firestore {
         allow read: if isOwner(uid);
         allow create: if isOwner(uid) && validResult(incoming());
         allow update, delete: if false;
+      }
+
+      match /vocab/{vocabId} {
+        function validVocab(d) {
+          return d.keys().hasOnly(['level', 'nextReview', 'mastered', 'updatedAt'])
+            && isNonNegInt(d.level) && d.nextReview is string && d.nextReview.size() == 10
+            && d.mastered is bool && d.updatedAt is int;
+        }
+        allow read: if isOwner(uid);
+        allow create, update: if isOwner(uid) && vocabId.matches('^[0-9]+$') && validVocab(incoming());
+        allow delete: if false;
+      }
+
+      match /days/{date} {
+        function validDay(d) {
+          return d.keys().hasOnly(['xp', 'updatedAt']) && isNonNegInt(d.xp) && d.xp <= 5000 && d.updatedAt is int;
+        }
+        allow read: if isOwner(uid);
+        // XP một ngày chỉ tăng (gộp từ nhiều máy lấy số lớn hơn)
+        allow create: if isOwner(uid) && date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$') && validDay(incoming());
+        allow update: if isOwner(uid) && validDay(incoming()) && incoming().xp >= existing().xp;
+        allow delete: if false;
       }
     }
 

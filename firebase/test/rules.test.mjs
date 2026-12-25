@@ -108,6 +108,24 @@ describe('sổ tay và lịch sử của người học', () => {
     await seed((f) => setDoc(doc(f, 'users/u1/cards/c1'), card()));
     await assertSucceeds(updateDoc(doc(db('u1'), 'users/u1/cards/c1'), { deleted: true, updatedAt: 2 }));
   });
+  test('thẻ lưu từ phần Từ vựng có nghĩa dài vẫn ghi được', async () => {
+    await assertSucceeds(setDoc(doc(db('u1'), 'users/u1/cards/vocab-7'), card({ text: 'serialization', meaning: 'x'.repeat(213), topicId: 'vocab' })));
+    await assertFails(setDoc(doc(db('u1'), 'users/u1/cards/vocab-8'), card({ meaning: 'x'.repeat(501) })));
+  });
+  test('tiến độ từ vựng: chỉ chủ tài khoản, id là số', async () => {
+    const v = { level: 1, nextReview: '2026-12-28', mastered: false, updatedAt: 1 };
+    await assertSucceeds(setDoc(doc(db('u1'), 'users/u1/vocab/42'), v));
+    await assertFails(setDoc(doc(db('u1'), 'users/u1/vocab/abc'), v));
+    await assertFails(setDoc(doc(db('u2'), 'users/u1/vocab/43'), v));
+    await assertFails(setDoc(doc(db('u1'), 'users/u1/vocab/44'), { ...v, level: -1 }));
+  });
+  test('XP theo ngày chỉ tăng, id là ngày', async () => {
+    await assertSucceeds(setDoc(doc(db('u1'), 'users/u1/days/2026-12-25'), { xp: 30, updatedAt: 1 }));
+    await assertSucceeds(updateDoc(doc(db('u1'), 'users/u1/days/2026-12-25'), { xp: 50, updatedAt: 2 }));
+    await assertFails(updateDoc(doc(db('u1'), 'users/u1/days/2026-12-25'), { xp: 10, updatedAt: 3 }));
+    await assertFails(setDoc(doc(db('u1'), 'users/u1/days/hom-nay'), { xp: 1, updatedAt: 1 }));
+    await assertFails(getDoc(doc(db('u2'), 'users/u1/days/2026-12-25')));
+  });
   test('lịch sử chỉ được thêm, không sửa', async () => {
     await assertSucceeds(setDoc(doc(db('u1'), 'users/u1/results/r1'), result()));
     await assertFails(updateDoc(doc(db('u1'), 'users/u1/results/r1'), { xp: 200 }));

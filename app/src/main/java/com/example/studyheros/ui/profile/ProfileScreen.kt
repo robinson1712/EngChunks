@@ -71,6 +71,7 @@ import com.example.studyheros.ui.theme.skyColors
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.rememberCoroutineScope
 import com.example.studyheros.data.ContentSync
+import com.example.studyheros.data.UserSync
 import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.LocalDate
@@ -167,7 +168,18 @@ fun ProfileScreen(onBack: () -> Unit, modifier: Modifier = Modifier, onOpenAdmin
                     SettingRow("👤", Fun.Blue, "Bạn đang dùng chế độ khách", "Đăng nhập để lưu lịch sử học tập, XP và chuỗi streak")
                     GoogleSignInButton("Đăng nhập bằng Google", Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp))
                 } else {
-                    SettingRow("💾", Fun.Green, "Lưu trên máy này", "Lịch sử học tập, XP và streak được lưu riêng cho tài khoản này trên điện thoại")
+                    val syncedAt = UserSync.lastSyncedAt
+                    SettingRow(
+                        "🔄", Fun.Green, "Đồng bộ dữ liệu",
+                        when {
+                            UserSync.syncing -> "Đang đồng bộ sổ tay, lịch sử, XP…"
+                            UserSync.error != null -> UserSync.error!!
+                            syncedAt != null -> "Đã đồng bộ lúc " + SyncTimeFormat.format(Instant.ofEpochMilli(syncedAt).atZone(XpStreak.VN))
+                            else -> "Lưu trên máy này, sẽ đồng bộ khi kết nối được máy chủ"
+                        },
+                    ) {
+                        TextButton(enabled = !UserSync.syncing, onClick = { scope.launch { UserSync.sync(context) } }) { Text("Đồng bộ") }
+                    }
                     RowDivider()
                     SettingRow(
                         if (UserRepository.isAdmin) "🛡" else "🎓", if (UserRepository.isAdmin) Fun.Purple else Fun.Blue,
