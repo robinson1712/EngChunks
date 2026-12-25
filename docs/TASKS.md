@@ -72,6 +72,7 @@ Mỗi việc có thể làm riêng (mock dữ liệu/interface khi chưa có ph�
 | 51 | [x] Giao diện vui nhiều màu cho mọi màn: đầu màn khối màu bo góc chữ trắng, nút chính/phụ dạng 3D lún khi bấm, ô biểu tượng màu đặc riêng cho từng chủ đề và chế độ học | Build được, đúng chế độ sáng/tối |
 | 52 | [x] Bảng từ của bài học: chia 3 cột Tiếng Anh / Loại / Nghĩa, hàng tiêu đề màu, dòng xen kẽ màu nền, nhãn loại từ có màu riêng | Build được, bảng hiển thị đúng |
 | 53 | [x] Thanh điều hướng dưới dạng nổi bo tròn có bóng, mỗi tab một màu, tab đang chọn có ô màu đặc biểu tượng trắng nhô lên | Build được, đúng chế độ sáng/tối |
+| 54 | [x] Chế độ sáng/tối: chọn Theo máy / Sáng / Tối trong Hồ sơ → Giao diện, lưu lại, áp dụng ngay cho cả app và icon thanh trạng thái | Build được, unit test ThemeMode |
 
 ## Quy ước
 
