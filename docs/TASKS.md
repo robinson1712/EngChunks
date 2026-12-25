@@ -67,6 +67,7 @@ Mỗi việc có thể làm riêng (mock dữ liệu/interface khi chưa có ph�
 | 46 | [x] Luyện nói: chọn bao nhiêu cụm thì nói bấy nhiêu câu (mỗi cụm 1 câu ví dụ, nói lần lượt); điểm luyện nói là trung bình các câu | Màn nói hiện "Câu x/n", unit test điểm nhiều câu |
 | 47 | [x] Rà lại giao diện: bộ thành phần dùng chung (thẻ phẳng, nút 52dp, thanh tiến độ, ô lựa chọn, trạng thái rỗng), áp cho mọi màn; bỏ màu cứng ở màn bài từ vựng; tab "Từ vựng"; hỏi trước khi xoá thẻ | Build được, đúng cả chế độ sáng/tối và mọi bảng màu |
 | 48 | [x] Ghép câu: bỏ nhãn gợi ý cụm cần dùng (cụm · nghĩa) dưới câu tiếng Việt | Màn ghép câu chỉ còn câu tiếng Việt |
+| 49 | [x] Hồ sơ & cài đặt phong cách vui nhiều màu: phần đầu màu có ảnh lớn, 3 ô số liệu, hành trình 21 ngày màu cam gọn hơn, cài đặt chia nhóm có biểu tượng màu | Build được, đúng chế độ sáng/tối |
 
 ## Quy ước
 
