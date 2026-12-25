@@ -10,6 +10,8 @@ data class SessionResult(
     val gameResults: List<Boolean>,
     val xp: Int,
     val date: String,
+    /** Điểm 4 bài theo thứ tự nối cụm, điền cụm, ghép câu, luyện nói; null = bỏ qua. */
+    val scores: List<Int?> = emptyList(),
 )
 
 /** Lượt học hoàn thành khi lời nói đủ ≥ 20 từ và dùng ≥ 1 cụm, hoặc người học tự xác nhận. */
@@ -31,8 +33,8 @@ object SessionRules {
         }
     }
 
-    fun result(questionId: String, transcript: String, chunks: List<Chunk>, gameResults: List<Boolean>, date: String): SessionResult {
+    fun result(questionId: String, transcript: String, chunks: List<Chunk>, gameResults: List<Boolean>, date: String, scores: List<Int?> = emptyList()): SessionResult {
         val usedIds = used(transcript, chunks).map { it.id }
-        return SessionResult(questionId, transcript, usedIds, gameResults, XpStreak.sessionXp(gameResults, usedIds.size), date)
+        return SessionResult(questionId, transcript, usedIds, gameResults, XpStreak.sessionXp(gameResults, usedIds.size), date, scores)
     }
 }

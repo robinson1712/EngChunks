@@ -29,16 +29,24 @@ import androidx.compose.ui.unit.dp
 import com.example.studyheros.data.Chunk
 import com.example.studyheros.domain.SentenceBuildState
 import com.example.studyheros.domain.HintState
+import com.example.studyheros.domain.LessonScore
 import com.example.studyheros.ui.components.GradientHeader
 import com.example.studyheros.ui.components.HintBar
 import com.example.studyheros.ui.theme.Teal500
+import androidx.compose.runtime.LaunchedEffect
+import kotlinx.coroutines.delay
 
-/** Trò 3: ghép mảnh thành câu. [onFinish] nhận true nếu cả lượt không nhầm lần nào. */
+/**
+ * Trò 3: ghép mảnh thành câu. [onFinish] nhận (cả lượt không nhầm lần nào, điểm bài).
+ * Sai tổng cộng [LessonScore.MAX_MISTAKES] lần là trượt bài: báo 0 điểm rồi tự chuyển tiếp.
+ */
 @Composable
-fun SentenceBuildGameScreen(chunks: List<Chunk>, onBack: () -> Unit, onFinish: (Boolean) -> Unit, onSkip: () -> Unit, modifier: Modifier = Modifier) {
+fun SentenceBuildGameScreen(chunks: List<Chunk>, onBack: () -> Unit, onFinish: (clean: Boolean, score: Int) -> Unit, onSkip: () -> Unit, modifier: Modifier = Modifier) {
     var state by remember { mutableStateOf(SentenceBuildState(chunks)) }
     var hints by remember { mutableStateOf(HintState()) }
     val words = state.words
+    val failed = LessonScore.failed(state.mistakes)
+    LaunchedEffect(failed) { if (failed) { delay(FAIL_DELAY_MS); onFinish(false, 0) } }
 
     Column(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         GradientHeader("Ghép câu", "Câu ${state.index + 1}/${chunks.size}", onBack = onBack)
@@ -66,20 +74,23 @@ fun SentenceBuildGameScreen(chunks: List<Chunk>, onBack: () -> Unit, onFinish: (
                     Card(
                         shape = RoundedCornerShape(12.dp),
                         border = BorderStroke(2.dp, MaterialTheme.colorScheme.outlineVariant),
-                        modifier = Modifier.clip(RoundedCornerShape(12.dp)).clickable { state = state.tap(i) },
+                        modifier = Modifier.clip(RoundedCornerShape(12.dp)).clickable(enabled = !failed) { state = state.tap(i) },
                     ) { Text(words[i], Modifier.padding(horizontal = 14.dp, vertical = 10.dp), fontWeight = FontWeight.SemiBold) }
                 }
             }
         }
         Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(20.dp)) {
-            if (!state.solved) HintBar(state.current, hints, { hints = it })
-            if (state.solved) {
+            if (failed) {
+                FailedNotice(LessonScore.MAX_MISTAKES)
+            } else if (state.solved) {
+                if (state.last) ScoreLine(LessonScore.game(state.mistakes))
                 Button(
-                    onClick = { if (state.last) onFinish(state.correctWithoutHint && !hints.anyUsed) else state = state.next() },
+                    onClick = { if (state.last) onFinish(state.correctWithoutHint && !hints.anyUsed, LessonScore.game(state.mistakes)) else state = state.next() },
                     shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth(),
                 ) { Text(if (state.last) "Hoàn thành" else "Câu tiếp theo", Modifier.padding(vertical = 6.dp), fontWeight = FontWeight.SemiBold) }
             } else {
-                Text("Nhầm: ${state.mistakes}", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                HintBar(state.current, hints, { hints = it })
+                MistakeLine(state.mistakes, LessonScore.MAX_MISTAKES)
                 com.example.studyheros.ui.components.SkipButton(onSkip)
             }
         }

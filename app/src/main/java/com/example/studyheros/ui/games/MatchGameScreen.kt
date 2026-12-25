@@ -30,6 +30,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.studyheros.data.Chunk
+import com.example.studyheros.domain.LessonScore
 import com.example.studyheros.domain.MatchState
 import com.example.studyheros.domain.HintState
 import com.example.studyheros.ui.components.GradientHeader
@@ -38,15 +39,27 @@ import com.example.studyheros.ui.theme.Rose500
 import com.example.studyheros.ui.theme.Teal500
 import kotlinx.coroutines.delay
 
-/** Trò 1: chạm một cụm bên trái rồi chạm nghĩa tương ứng bên phải. [onFinish] nhận true nếu không nhầm lần nào. */
+/**
+ * Trò 1: chạm một cụm bên trái rồi chạm nghĩa tương ứng bên phải. [onFinish] nhận (không nhầm lần nào, điểm bài).
+ * Có [failAfter] thì sai đủ số lần đó là trượt bài: báo 0 điểm rồi tự chuyển tiếp.
+ */
 @Composable
-fun MatchGameScreen(chunks: List<Chunk>, onBack: () -> Unit, onFinish: (Boolean) -> Unit, onSkip: (() -> Unit)? = null, modifier: Modifier = Modifier) {
+fun MatchGameScreen(
+    chunks: List<Chunk>,
+    onBack: () -> Unit,
+    onFinish: (clean: Boolean, score: Int) -> Unit,
+    onSkip: (() -> Unit)? = null,
+    failAfter: Int? = null,
+    modifier: Modifier = Modifier,
+) {
     val meanings = remember(chunks) { chunks.shuffled(java.util.Random(chunks.joinToString { it.id }.hashCode().toLong())) }
     var state by remember { mutableStateOf(MatchState(chunks.size)) }
     var picked by remember { mutableStateOf<String?>(null) }
     var wrong by remember { mutableStateOf<String?>(null) }
     var hints by remember { mutableStateOf(HintState()) }
     LaunchedEffect(wrong) { if (wrong != null) { delay(500); wrong = null } }
+    val failed = failAfter != null && LessonScore.failed(state.mistakes) && !state.done
+    LaunchedEffect(failed) { if (failed) { delay(FAIL_DELAY_MS); onFinish(false, 0) } }
 
     Column(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         GradientHeader("Nối cụm với nghĩa", "Chạm cụm bên trái, rồi chạm nghĩa đúng bên phải", onBack = onBack)
@@ -65,6 +78,7 @@ fun MatchGameScreen(chunks: List<Chunk>, onBack: () -> Unit, onFinish: (Boolean)
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 meanings.forEach { m ->
                     Tile(m.meaning, matched = m.id in state.matched, selected = false, wrong = wrong == m.id) {
+                        if (failed) return@Tile
                         val p = picked ?: return@Tile
                         if (m.id in state.matched) return@Tile
                         state = state.answer(p, m.id)
@@ -75,20 +89,23 @@ fun MatchGameScreen(chunks: List<Chunk>, onBack: () -> Unit, onFinish: (Boolean)
             }
         }
         Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            if (state.done) {
+            if (failed) {
+                FailedNotice(failAfter!!)
+            } else if (state.done) {
                 Text(
                     if (state.correctWithoutHint) "🎉 Tuyệt vời, không nhầm lần nào!" else "✅ Xong rồi, nhầm ${state.mistakes} lần",
                     style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold,
                     modifier = Modifier.padding(bottom = 12.dp),
                 )
+                if (failAfter != null) ScoreLine(LessonScore.game(state.mistakes))
                 Button(
-                    onClick = { onFinish(state.correctWithoutHint && !hints.anyUsed) },
+                    onClick = { onFinish(state.correctWithoutHint && !hints.anyUsed, LessonScore.game(state.mistakes)) },
                     shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth(),
                 ) { Text("Tiếp tục", Modifier.padding(vertical = 6.dp), fontWeight = FontWeight.SemiBold) }
             } else {
                 // gợi ý cho cụm đang chọn, nếu chưa chọn thì cho cụm đầu tiên chưa nối
                 chunks.firstOrNull { it.id == picked || (picked == null && it.id !in state.matched) }?.let { HintBar(it, hints, { h -> hints = h }) }
-                Text("Nhầm: ${state.mistakes}", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                MistakeLine(state.mistakes, failAfter)
                 onSkip?.let { com.example.studyheros.ui.components.SkipButton(it) }
             }
         }

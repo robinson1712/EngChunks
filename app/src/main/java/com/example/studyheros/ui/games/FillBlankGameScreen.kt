@@ -30,19 +30,25 @@ import androidx.compose.ui.unit.dp
 import com.example.studyheros.data.Chunk
 import com.example.studyheros.domain.FillBlankState
 import com.example.studyheros.domain.HintState
+import com.example.studyheros.domain.LessonScore
 import com.example.studyheros.ui.components.GradientHeader
 import com.example.studyheros.ui.components.HintBar
 import com.example.studyheros.ui.theme.Rose500
 import com.example.studyheros.ui.theme.Teal500
 import kotlinx.coroutines.delay
 
-/** Trò 2: điền cụm còn thiếu vào câu ví dụ. [onFinish] nhận true nếu cả lượt không nhầm lần nào. */
+/**
+ * Trò 2: điền cụm còn thiếu vào câu ví dụ. [onFinish] nhận (cả lượt không nhầm lần nào, điểm bài).
+ * Sai tổng cộng [LessonScore.MAX_MISTAKES] lần là trượt bài: báo 0 điểm rồi tự chuyển tiếp.
+ */
 @Composable
-fun FillBlankGameScreen(chunks: List<Chunk>, onBack: () -> Unit, onFinish: (Boolean) -> Unit, onSkip: () -> Unit, modifier: Modifier = Modifier) {
+fun FillBlankGameScreen(chunks: List<Chunk>, onBack: () -> Unit, onFinish: (clean: Boolean, score: Int) -> Unit, onSkip: () -> Unit, modifier: Modifier = Modifier) {
     var state by remember { mutableStateOf(FillBlankState(chunks)) }
     var wrong by remember { mutableStateOf<String?>(null) }
     var hints by remember { mutableStateOf(HintState()) }
     LaunchedEffect(wrong) { if (wrong != null) { delay(500); wrong = null } }
+    val failed = LessonScore.failed(state.mistakes)
+    LaunchedEffect(failed) { if (failed) { delay(FAIL_DELAY_MS); onFinish(false, 0) } }
     val options = remember(state.index) { chunks.shuffled(java.util.Random(state.index.toLong() + 7)) }
 
     Column(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
@@ -67,7 +73,7 @@ fun FillBlankGameScreen(chunks: List<Chunk>, onBack: () -> Unit, onFinish: (Bool
                 Card(
                     shape = RoundedCornerShape(16.dp),
                     border = BorderStroke(2.dp, when { isRight -> Teal500; wrong == o.id -> Rose500; else -> MaterialTheme.colorScheme.outlineVariant }),
-                    modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).clickable(enabled = !state.solved) {
+                    modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).clickable(enabled = !state.solved && !failed) {
                         if (o.id != state.current.id) wrong = o.id
                         state = state.pick(o.id)
                     },
@@ -77,15 +83,18 @@ fun FillBlankGameScreen(chunks: List<Chunk>, onBack: () -> Unit, onFinish: (Bool
             }
         }
         Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(20.dp)) {
-            if (state.solved) {
+            if (failed) {
+                FailedNotice(LessonScore.MAX_MISTAKES)
+            } else if (state.solved) {
                 val last = state.index == chunks.lastIndex
+                if (last) ScoreLine(LessonScore.game(state.mistakes))
                 Button(
-                    onClick = { if (last) onFinish(state.correctWithoutHint && !hints.anyUsed) else state = state.next() },
+                    onClick = { if (last) onFinish(state.correctWithoutHint && !hints.anyUsed, LessonScore.game(state.mistakes)) else state = state.next() },
                     shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth(),
                 ) { Text(if (last) "Hoàn thành" else "Câu tiếp theo", Modifier.padding(vertical = 6.dp), fontWeight = FontWeight.SemiBold) }
             } else {
                 HintBar(state.current, hints, { hints = it })
-                Text("Nhầm: ${state.mistakes}", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                MistakeLine(state.mistakes, LessonScore.MAX_MISTAKES)
                 com.example.studyheros.ui.components.SkipButton(onSkip)
             }
         }
