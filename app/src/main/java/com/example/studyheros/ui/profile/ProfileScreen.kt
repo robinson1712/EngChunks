@@ -64,10 +64,11 @@ import com.example.studyheros.domain.XpStreak
 import com.example.studyheros.ui.auth.GoogleSignInButton
 import com.example.studyheros.ui.components.AccountAvatar
 import com.example.studyheros.ui.components.AppCard
-import com.example.studyheros.ui.components.StreakChain
+import com.example.studyheros.ui.components.StudyCalendarView
 import com.example.studyheros.ui.theme.Appearance
 import com.example.studyheros.ui.theme.skyColors
 import java.time.LocalDate
+import java.time.YearMonth
 
 @Composable
 fun ProfileScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
@@ -77,6 +78,7 @@ fun ProfileScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
     val stats = remember { UserStatsRepository.stats(context, today) }
     var enabled by remember { mutableStateOf(store.reminderEnabled) }
     var minutes by remember { mutableIntStateOf(store.reminderMinutes) }
+    var calendarMonth by remember { mutableStateOf(YearMonth.from(today)) }
     val notifPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
 
     val dark = isSystemInDarkTheme()
@@ -100,14 +102,13 @@ fun ProfileScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
             if (!stats.isGuest) AppCard {
                 Column(Modifier.fillMaxWidth().padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                        IconTile("🗓", Fun.Orange)
+                        IconTile("🗓", Fun.Green)
                         Column(Modifier.weight(1f).padding(start = 14.dp)) {
-                            Text("Hành trình 21 ngày", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-                            Text("Mỗi ngày học là một ô màu cam", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text("Lịch học", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                            Text("Mỗi ô là một ngày, càng xanh càng học nhiều", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
-                        Text("${XpStreak.chainFilled(stats.streak)}/${XpStreak.CHAIN_SIZE}", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold, color = Fun.Orange)
                     }
-                    StreakChain(stats.streak, stats.bestStreak, Modifier.padding(top = 16.dp), showHeader = false)
+                    StudyCalendarView(calendarMonth, stats.studyDays, today, { calendarMonth = it }, Modifier.padding(top = 16.dp))
                 }
             }
 
