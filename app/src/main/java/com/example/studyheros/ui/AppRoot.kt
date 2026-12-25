@@ -8,16 +8,12 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBars
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Text
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.graphics.Color
+import com.example.studyheros.ui.components.FunNavBar
+import com.example.studyheros.ui.components.NavItem
 import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -124,11 +120,11 @@ fun AppRoot(startOnReview: Boolean = false) {
     LaunchedEffect(inLesson) { if (inLesson) ProgressStore(context).record(0) }
     BackHandler(enabled = screen !is Screen.Home) { screen = backTarget(screen) }
     val tabs = listOf(
-        Tab(Screen.Home, "Trang chủ", R.drawable.ic_home),
-        Tab(Screen.Vocab, "Từ vựng", R.drawable.ic_book),
-        Tab(Screen.Review, "Ôn tập", R.drawable.ic_review),
-        Tab(Screen.Notebook, "Sổ tay", R.drawable.ic_bookmark),
-        Tab(Screen.Profile, "Hồ sơ", R.drawable.ic_person),
+        Tab(Screen.Home, "Trang chủ", R.drawable.ic_home, Color(0xFF3B82F6)),
+        Tab(Screen.Vocab, "Từ vựng", R.drawable.ic_book, Color(0xFF8B5CF6)),
+        Tab(Screen.Review, "Ôn tập", R.drawable.ic_review, Color(0xFF22B573)),
+        Tab(Screen.Notebook, "Sổ tay", R.drawable.ic_bookmark, Color(0xFFFF8A3D)),
+        Tab(Screen.Profile, "Hồ sơ", R.drawable.ic_person, Color(0xFFF0508C)),
     )
     val showBar = tabs.any { it.screen == screen }
     Column(Modifier.fillMaxSize()) {
@@ -219,22 +215,8 @@ fun AppRoot(startOnReview: Boolean = false) {
         )
     }
     }
-    if (showBar) NavigationBar(Modifier.clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))) {
-        tabs.forEach { t ->
-            NavigationBarItem(
-                selected = t.screen == screen,
-                onClick = { screen = t.screen },
-                icon = { Icon(painterResource(t.icon), contentDescription = null) },
-                label = { Text(t.label, maxLines = 1) },
-                colors = NavigationBarItemDefaults.colors(
-                    selectedIconColor = MaterialTheme.colorScheme.primary,
-                    selectedTextColor = MaterialTheme.colorScheme.primary,
-                    indicatorColor = MaterialTheme.colorScheme.primaryContainer,
-                ),
-            )
-        }
-    }
+    if (showBar) FunNavBar(tabs.map { t -> NavItem(t.label, t.icon, t.color, t.screen == screen) { screen = t.screen } })
     }
 }
 
-private class Tab(val screen: Screen, val label: String, val icon: Int)
+private class Tab(val screen: Screen, val label: String, val icon: Int, val color: Color)
