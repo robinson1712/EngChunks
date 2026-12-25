@@ -30,7 +30,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.example.studyheros.data.ContentRepository
+import com.example.studyheros.data.repository.ContentRepository
 import com.example.studyheros.domain.model.Question
 import com.example.studyheros.ui.components.AppCard
 import com.example.studyheros.ui.components.BottomActions

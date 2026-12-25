@@ -35,7 +35,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.example.studyheros.data.AdminRepository
+import com.example.studyheros.data.repository.AdminRepository
 import com.example.studyheros.domain.model.LessonStatus
 import com.example.studyheros.domain.model.Question
 import com.example.studyheros.ui.components.AppCard

@@ -2,8 +2,8 @@ package com.example.studyheros.ui.admin
 
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
-import com.example.studyheros.data.AdminRepository
-import com.example.studyheros.data.ContentRepository
+import com.example.studyheros.data.repository.AdminRepository
+import com.example.studyheros.data.repository.ContentRepository
 import com.example.studyheros.domain.model.LessonStatus
 import com.example.studyheros.domain.model.Topic
 import com.example.studyheros.domain.ChunkDraft

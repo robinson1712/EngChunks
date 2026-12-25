@@ -1,5 +1,6 @@
 package com.example.studyheros.domain.model
 
+import com.example.studyheros.data.local.SeedData
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
@@ -41,7 +42,7 @@ class ContentSnapshotTest {
     }
 
     @Test fun seedQuestionsKeepListOrder() {
-        val seed = ContentSnapshot.fromSeed()
+        val seed = SeedData.snapshot()
         assertTrue(seed.questions("work").zipWithNext().all { (a, b) -> a.order < b.order })
         assertEquals("w-1", seed.questions("work").first().id)
     }

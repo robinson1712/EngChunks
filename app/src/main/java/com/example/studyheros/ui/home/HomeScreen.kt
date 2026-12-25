@@ -38,7 +38,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.example.studyheros.data.AuthRepository
+import com.example.studyheros.data.repository.AuthRepository
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.studyheros.domain.XpStreak
 import com.example.studyheros.ui.components.AccountAvatar
@@ -51,7 +51,6 @@ import com.example.studyheros.ui.theme.Blue600
 import com.example.studyheros.ui.theme.FunPalette
 import com.example.studyheros.ui.theme.Teal500
 import java.time.LocalDate
-
 
 @Composable
 fun HomeScreen(

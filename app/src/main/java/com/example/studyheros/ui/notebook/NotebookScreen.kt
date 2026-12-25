@@ -40,8 +40,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.example.studyheros.data.CardStore
-import com.example.studyheros.data.ContentRepository
+import com.example.studyheros.data.local.CardStore
+import com.example.studyheros.data.repository.ContentRepository
 import com.example.studyheros.domain.model.ContentSnapshot
 import com.example.studyheros.domain.CardStatus
 import com.example.studyheros.domain.Flashcard

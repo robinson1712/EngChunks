@@ -1,6 +1,6 @@
 package com.example.studyheros.ui.vocab
 
-import com.example.studyheros.data.AppScope
+import com.example.studyheros.core.AppScope
 import kotlinx.coroutines.launch
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -26,8 +26,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.example.studyheros.data.VocabProgressStore
-import com.example.studyheros.data.VocabRepository
+import com.example.studyheros.data.repository.VocabProgressStore
+import com.example.studyheros.data.repository.VocabRepository
 import com.example.studyheros.domain.Vocab
 import com.example.studyheros.domain.VocabEntry
 import com.example.studyheros.domain.XpStreak

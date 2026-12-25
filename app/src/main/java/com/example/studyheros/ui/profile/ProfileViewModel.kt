@@ -3,11 +3,11 @@ package com.example.studyheros.ui.profile
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.studyheros.data.ReminderWorker
-import com.example.studyheros.data.Settings
-import com.example.studyheros.data.SettingsStore
-import com.example.studyheros.data.UserStats
-import com.example.studyheros.data.UserStatsRepository
+import com.example.studyheros.work.ReminderWorker
+import com.example.studyheros.data.local.Settings
+import com.example.studyheros.data.local.SettingsStore
+import com.example.studyheros.data.repository.UserStats
+import com.example.studyheros.data.repository.UserStatsRepository
 import com.example.studyheros.domain.ReminderTime
 import com.example.studyheros.domain.XpStreak
 import kotlinx.coroutines.flow.SharingStarted

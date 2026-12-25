@@ -1,6 +1,6 @@
 package com.example.studyheros.ui.profile
 
-import com.example.studyheros.data.NotificationPermission
+import com.example.studyheros.work.NotificationPermission
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
@@ -55,11 +55,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.studyheros.R
-import com.example.studyheros.data.AuthRepository
-import com.example.studyheros.data.ReminderWorker
-import com.example.studyheros.data.UserRepository
-import com.example.studyheros.data.SettingsStore
-import com.example.studyheros.data.UserStatsRepository
+import com.example.studyheros.data.repository.AuthRepository
+import com.example.studyheros.work.ReminderWorker
+import com.example.studyheros.data.repository.UserRepository
+import com.example.studyheros.data.local.SettingsStore
+import com.example.studyheros.data.repository.UserStatsRepository
 import com.example.studyheros.domain.ReminderTime
 import com.example.studyheros.domain.XpStreak
 import com.example.studyheros.ui.auth.GoogleSignInButton
@@ -70,9 +70,9 @@ import com.example.studyheros.ui.theme.Appearance
 import com.example.studyheros.ui.theme.skyColors
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.rememberCoroutineScope
-import com.example.studyheros.data.ContentSync
-import com.example.studyheros.data.UserSync
-import com.example.studyheros.data.AiCoach
+import com.example.studyheros.data.sync.ContentSync
+import com.example.studyheros.data.sync.UserSync
+import com.example.studyheros.data.remote.AiCoach
 import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.LocalDate

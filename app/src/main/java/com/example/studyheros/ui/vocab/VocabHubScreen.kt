@@ -29,8 +29,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.example.studyheros.data.VocabProgressStore
-import com.example.studyheros.data.VocabRepository
+import com.example.studyheros.data.repository.VocabProgressStore
+import com.example.studyheros.data.repository.VocabRepository
 import com.example.studyheros.domain.SpacedRepetition
 import com.example.studyheros.domain.XpStreak
 import com.example.studyheros.ui.components.AppCard

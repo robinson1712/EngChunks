@@ -1,6 +1,6 @@
 package com.example.studyheros.ui.profile
 
-import com.example.studyheros.data.NotificationPermission
+import com.example.studyheros.work.NotificationPermission
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.horizontalScroll
@@ -20,8 +20,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
-import com.example.studyheros.data.LockScreenNotifier
-import com.example.studyheros.data.SettingsStore
+import com.example.studyheros.work.LockScreenNotifier
+import com.example.studyheros.data.local.SettingsStore
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.launch

@@ -3,7 +3,7 @@ package com.example.studyheros.ui.notebook
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.studyheros.data.CardStore
+import com.example.studyheros.data.local.CardStore
 import com.example.studyheros.domain.CardStatus
 import com.example.studyheros.domain.Flashcard
 import com.example.studyheros.domain.Notebook

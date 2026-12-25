@@ -1,7 +1,5 @@
 package com.example.studyheros.domain.model
 
-import com.example.studyheros.data.SeedData
-
 /**
  * Toàn bộ nội dung bài học tại một thời điểm (đọc từ database). Người học chỉ thấy câu hỏi [LessonStatus.PUBLISHED]
  * thuộc chủ đề đã xuất bản; chủ đề không còn câu nào xuất bản thì ẩn khỏi người học. Admin xem được mọi trạng thái.
@@ -33,8 +31,4 @@ class ContentSnapshot(topics: List<Topic>, questions: List<Question>, chunks: Li
     fun chunk(id: String): Chunk? = chunkById[id]
 
     fun chunks(question: Question): List<Chunk> = question.chunkIds.mapNotNull { chunkById[it] }
-
-    companion object {
-        fun fromSeed() = ContentSnapshot(SeedData.topics, SeedData.questions, SeedData.chunks)
-    }
 }

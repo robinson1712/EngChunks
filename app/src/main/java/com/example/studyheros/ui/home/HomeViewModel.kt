@@ -3,12 +3,12 @@ package com.example.studyheros.ui.home
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.studyheros.data.CardStore
-import com.example.studyheros.data.ContentRepository
+import com.example.studyheros.data.local.CardStore
+import com.example.studyheros.data.repository.ContentRepository
 import com.example.studyheros.domain.model.Question
 import com.example.studyheros.domain.model.Topic
-import com.example.studyheros.data.UserStats
-import com.example.studyheros.data.UserStatsRepository
+import com.example.studyheros.data.repository.UserStats
+import com.example.studyheros.data.repository.UserStatsRepository
 import com.example.studyheros.domain.XpStreak
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow

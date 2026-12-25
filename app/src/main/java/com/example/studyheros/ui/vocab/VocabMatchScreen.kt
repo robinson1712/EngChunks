@@ -1,6 +1,6 @@
 package com.example.studyheros.ui.vocab
 
-import com.example.studyheros.data.AppScope
+import com.example.studyheros.core.AppScope
 import kotlinx.coroutines.launch
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
@@ -17,8 +17,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import com.example.studyheros.domain.model.Chunk
-import com.example.studyheros.data.VocabProgressStore
-import com.example.studyheros.data.VocabRepository
+import com.example.studyheros.data.repository.VocabProgressStore
+import com.example.studyheros.data.repository.VocabRepository
 import com.example.studyheros.domain.Vocab
 import com.example.studyheros.domain.XpStreak
 import com.example.studyheros.ui.components.BottomActions

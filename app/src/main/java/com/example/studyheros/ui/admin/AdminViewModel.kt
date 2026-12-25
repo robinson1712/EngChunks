@@ -3,8 +3,8 @@ package com.example.studyheros.ui.admin
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.studyheros.data.AdminRepository
-import com.example.studyheros.data.ContentRepository
+import com.example.studyheros.data.repository.AdminRepository
+import com.example.studyheros.data.repository.ContentRepository
 import com.example.studyheros.domain.model.LessonStatus
 import com.example.studyheros.domain.model.Question
 import com.example.studyheros.domain.model.Topic

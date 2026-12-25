@@ -14,8 +14,8 @@ import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import com.example.studyheros.data.AuthRepository
-import com.example.studyheros.data.ReminderWorker
+import com.example.studyheros.data.repository.AuthRepository
+import com.example.studyheros.work.ReminderWorker
 import com.example.studyheros.ui.AppRoot
 import com.example.studyheros.ui.auth.LoginScreen
 import androidx.compose.runtime.key
@@ -24,10 +24,9 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.ui.Alignment
-import com.example.studyheros.data.AppStartup
-import com.example.studyheros.data.AppScope
-import com.example.studyheros.data.ContentSync
-import com.example.studyheros.data.UserSync
+import com.example.studyheros.core.AppScope
+import com.example.studyheros.data.sync.ContentSync
+import com.example.studyheros.data.sync.UserSync
 import kotlinx.coroutines.launch
 import com.example.studyheros.ui.components.OfflineBar
 import com.example.studyheros.ui.theme.StudyHerosTheme
