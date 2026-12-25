@@ -1,17 +1,36 @@
 package com.example.studyheros.ui.profile
 
+import android.Manifest
+import android.content.pm.PackageManager
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.windowInsetsTopHeight
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.FilledTonalIconButton
-import com.example.studyheros.ui.components.AppCard
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -23,23 +42,31 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import android.Manifest
-import android.content.pm.PackageManager
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
+import com.example.studyheros.R
+import com.example.studyheros.data.AuthRepository
 import com.example.studyheros.data.ReminderWorker
 import com.example.studyheros.data.SettingsStore
 import com.example.studyheros.data.UserStatsRepository
 import com.example.studyheros.domain.ReminderTime
 import com.example.studyheros.domain.XpStreak
-import com.example.studyheros.data.AuthRepository
 import com.example.studyheros.ui.auth.GoogleSignInButton
-import com.example.studyheros.ui.components.SecondaryButton
 import com.example.studyheros.ui.components.AccountAvatar
-import com.example.studyheros.ui.components.GradientHeader
+import com.example.studyheros.ui.components.AppCard
+import com.example.studyheros.ui.components.StreakChain
+import com.example.studyheros.ui.theme.Appearance
+import com.example.studyheros.ui.theme.skyColors
 import java.time.LocalDate
 
 @Composable
@@ -52,61 +79,132 @@ fun ProfileScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
     var minutes by remember { mutableIntStateOf(store.reminderMinutes) }
     val notifPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
 
-    Column(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
-        GradientHeader("Hồ sơ & cài đặt", "Tài khoản, nhắc ôn và giao diện", onBack = onBack)
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 8.dp).navigationBarsPadding(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            AppCard {
-                Row(Modifier.padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
-                    AccountAvatar(AuthRepository.account, 64.dp)
-                    Column(Modifier.padding(start = 16.dp)) {
-                        Text(stats.displayName, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                        Text(
-                            if (stats.isGuest) "Chế độ khách" else "🔥 ${stats.streak} ngày  ·  ⭐ ${stats.totalXp} XP",
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        AuthRepository.account.email?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
-                    }
-                }
-            }
+    val dark = isSystemInDarkTheme()
+    val scroll = rememberScrollState()
+    Box(modifier.fillMaxSize()) {
+    Column(Modifier.fillMaxSize().verticalScroll(scroll)) {
+        ProfileHero(stats.displayName, AuthRepository.account.email, stats.isGuest, onBack)
+        // 3 ô số liệu nằm đè lên mép dưới phần đầu màu
+        Row(
+            Modifier.fillMaxWidth().offset(y = (-36).dp).padding(horizontal = 20.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            StatTile("🔥", "${stats.streak}", "Ngày liên tiếp", Fun.Orange, Modifier.weight(1f))
+            StatTile("⭐", "${stats.totalXp}", "Tổng XP", Fun.Yellow, Modifier.weight(1f))
+            StatTile("🏆", "${stats.bestStreak}", "Kỷ lục ngày", Fun.Purple, Modifier.weight(1f))
+        }
+        Column(
+            Modifier.offset(y = (-16).dp).padding(horizontal = 20.dp),
+            verticalArrangement = Arrangement.spacedBy(20.dp),
+        ) {
             if (!stats.isGuest) AppCard {
-                com.example.studyheros.ui.components.StreakChain(stats.streak, stats.bestStreak, Modifier.fillMaxWidth().padding(20.dp))
-            }
-            AppCard {
-                Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    if (stats.isGuest) {
-                        Text("Đăng nhập để lưu lịch sử học tập và chuỗi streak", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                        Text("Ở chế độ khách bạn vẫn học được mọi bài, nhưng lịch sử, XP và streak sẽ không được lưu.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        GoogleSignInButton("Đăng nhập bằng Google")
-                    } else {
-                        Text("Lịch sử học tập và streak đang được lưu cho tài khoản này.", style = MaterialTheme.typography.bodyMedium)
-                        SecondaryButton("Đăng xuất", { AuthRepository.signOut(context) })
+                Column(Modifier.fillMaxWidth().padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        IconTile("🗓", Fun.Orange)
+                        Column(Modifier.weight(1f).padding(start = 14.dp)) {
+                            Text("Hành trình 21 ngày", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                            Text("Mỗi ngày học là một ô màu cam", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        Text("${XpStreak.chainFilled(stats.streak)}/${XpStreak.CHAIN_SIZE}", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold, color = Fun.Orange)
                     }
+                    StreakChain(stats.streak, stats.bestStreak, Modifier.padding(top = 16.dp), showHeader = false)
                 }
             }
-            AppCard {
-                Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f)) {
-                            Text("Nhắc ôn hằng ngày", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                            Text("Thông báo khi có thẻ đến hạn", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
-                        Switch(checked = enabled, onCheckedChange = {
-                            enabled = it; store.reminderEnabled = it; ReminderWorker.schedule(context)
-                            if (it && context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) notifPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
-                        })
-                    }
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
-                        Text("Giờ nhắc", color = if (enabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant)
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                            FilledTonalIconButton(enabled = enabled, onClick = { minutes = ReminderTime.step(minutes, -1); store.reminderMinutes = minutes; ReminderWorker.schedule(context) }) { Text("−") }
-                            Text(ReminderTime.format(minutes), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                            FilledTonalIconButton(enabled = enabled, onClick = { minutes = ReminderTime.step(minutes, +1); store.reminderMinutes = minutes; ReminderWorker.schedule(context) }) { Text("+") }
-                        }
+
+            SettingsGroup("Học tập") {
+                SettingRow("🔔", Fun.Orange, "Nhắc ôn hằng ngày", "Thông báo khi có thẻ đến hạn") {
+                    Switch(checked = enabled, onCheckedChange = {
+                        enabled = it; store.reminderEnabled = it; ReminderWorker.schedule(context)
+                        if (it && context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) notifPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+                    })
+                }
+                RowDivider()
+                SettingRow("⏰", Fun.Blue, "Giờ nhắc", if (enabled) "Mỗi ngày lúc ${ReminderTime.format(minutes)}" else "Đang tắt") {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        FilledTonalIconButton(enabled = enabled, onClick = { minutes = ReminderTime.step(minutes, -1); store.reminderMinutes = minutes; ReminderWorker.schedule(context) }, modifier = Modifier.size(36.dp)) { Text("−") }
+                        Text(ReminderTime.format(minutes), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                        FilledTonalIconButton(enabled = enabled, onClick = { minutes = ReminderTime.step(minutes, +1); store.reminderMinutes = minutes; ReminderWorker.schedule(context) }, modifier = Modifier.size(36.dp)) { Text("+") }
                     }
                 }
+                RowDivider()
+                LockVocabRows()
             }
-            LockVocabCard()
-            AppearanceCard()
+
+            SettingsGroup("Giao diện") { AppearanceRows() }
+
+            SettingsGroup("Tài khoản") {
+                if (stats.isGuest) {
+                    SettingRow("👤", Fun.Blue, "Bạn đang dùng chế độ khách", "Đăng nhập để lưu lịch sử học tập, XP và chuỗi streak")
+                    GoogleSignInButton("Đăng nhập bằng Google", Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp))
+                } else {
+                    SettingRow("☁️", Fun.Green, "Đang đồng bộ", "Lịch sử học tập và streak được lưu cho tài khoản này")
+                    RowDivider()
+                    SettingRow(
+                        "🚪", Fun.Red, "Đăng xuất", modifier = Modifier.clickable { AuthRepository.signOut(context) },
+                        titleColor = Fun.Red,
+                    ) { Text("›", style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                }
+            }
+            Spacer(Modifier.height(4.dp))
+        }
+    }
+    // dải che thanh trạng thái khi đã cuộn, để nội dung không chạy dưới giờ/pin
+    if (scroll.value > 0) Box(Modifier.fillMaxWidth().windowInsetsTopHeight(WindowInsets.statusBars).background(skyColors(Appearance.palette, dark).first()))
+    }
+}
+
+/** Phần đầu màu đậm: nút quay lại, ảnh đại diện có viền trắng, tên và email. */
+@Composable
+private fun ProfileHero(name: String, email: String?, guest: Boolean, onBack: () -> Unit) {
+    val base = Appearance.palette.primary
+    Box(
+        Modifier.fillMaxWidth()
+            .clip(RoundedCornerShape(bottomStart = 36.dp, bottomEnd = 36.dp))
+            .background(Brush.linearGradient(listOf(lerp(base, Fun.Purple, 0.15f), lerp(base, Color.Black, 0.25f))))
+    ) {
+        // vòng tròn trang trí mờ ở góc
+        Box(Modifier.offset(x = 250.dp, y = (-40).dp).size(200.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.08f)))
+        Box(Modifier.offset(x = (-60).dp, y = 120.dp).size(140.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.06f)))
+        Column(
+            Modifier.fillMaxWidth().statusBarsPadding().padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 56.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                FilledIconButton(
+                    onBack, Modifier.size(44.dp).semantics { contentDescription = "Quay lại" },
+                    colors = IconButtonDefaults.filledIconButtonColors(containerColor = Color.White.copy(alpha = 0.2f)),
+                ) { Image(painterResource(R.drawable.ic_back_arrow), null, Modifier.size(26.dp).rotate(-90f)) }
+                Text(
+                    "Hồ sơ của tôi", Modifier.weight(1f).padding(end = 44.dp),
+                    style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = Color.White,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                )
+            }
+            Box(Modifier.padding(top = 12.dp).border(4.dp, Color.White, CircleShape).padding(4.dp)) {
+                AccountAvatar(AuthRepository.account, 92.dp)
+            }
+            Text(
+                name, Modifier.padding(top = 12.dp), style = MaterialTheme.typography.headlineSmall,
+                fontWeight = FontWeight.ExtraBold, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                if (guest) "Chế độ khách" else email.orEmpty(),
+                style = MaterialTheme.typography.bodyMedium, color = Color.White.copy(alpha = 0.85f),
+            )
+        }
+    }
+}
+
+/** Ô số liệu trắng nổi, biểu tượng trong vòng màu, số lớn. */
+@Composable
+private fun StatTile(icon: String, value: String, label: String, color: Color, modifier: Modifier = Modifier) {
+    AppCard(modifier) {
+        Column(Modifier.fillMaxWidth().padding(vertical = 14.dp, horizontal = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Box(Modifier.size(40.dp).clip(CircleShape).background(color.copy(alpha = 0.18f)), contentAlignment = Alignment.Center) {
+                Text(icon, style = MaterialTheme.typography.titleMedium)
+            }
+            Text(value, Modifier.padding(top = 6.dp), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold, color = lerp(color, Color.Black, 0.15f))
+            Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
         }
     }
 }
