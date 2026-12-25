@@ -78,7 +78,7 @@ import java.time.format.DateTimeFormatter
 import java.time.YearMonth
 
 @Composable
-fun ProfileScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
+fun ProfileScreen(onBack: () -> Unit, modifier: Modifier = Modifier, onOpenAdmin: () -> Unit = {}) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
 
@@ -175,6 +175,13 @@ fun ProfileScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                         UserRepository.cloudError ?: if (UserRepository.profileSynced) "Hồ sơ đã lưu trên máy chủ" else "Đang kết nối máy chủ…",
                     )
                     RowDivider()
+                    if (UserRepository.isAdmin) {
+                        SettingRow(
+                            "🛠", Fun.Purple, "Quản lý bài học", "Thêm, sửa, xuất bản hoặc ẩn câu hỏi và cụm từ",
+                            modifier = Modifier.clickable(onClick = onOpenAdmin),
+                        ) { Text("›", style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                        RowDivider()
+                    }
                     SettingRow(
                         "🚪", Fun.Red, "Đăng xuất", modifier = Modifier.clickable { AuthRepository.signOut(context) },
                         titleColor = Fun.Red,

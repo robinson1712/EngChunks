@@ -46,6 +46,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import com.example.studyheros.data.ContentRepository
 import com.example.studyheros.data.Question
+import com.example.studyheros.data.UserRepository
+import com.example.studyheros.ui.admin.AdminScreen
+import com.example.studyheros.ui.admin.LessonEditScreen
 import com.example.studyheros.ui.chunks.ChunkPickerScreen
 import com.example.studyheros.ui.home.HomeScreen
 import com.example.studyheros.ui.games.FillBlankGameScreen
@@ -84,6 +87,10 @@ sealed interface Screen {
     data class Build(val questionId: String, val chunkIds: List<String>) : Screen
     data class Speak(val questionId: String, val chunkIds: List<String>) : Screen
     data class Result(val questionId: String, val scores: List<Int?>) : Screen
+    /** Quản lý bài học (chỉ admin). */
+    data object Admin : Screen
+    /** Thêm ([questionId] = null) hoặc sửa câu hỏi (chỉ admin). */
+    data class AdminEdit(val questionId: String? = null) : Screen
 }
 
 /** Dạng chuỗi của màn đang học dở ("Kind|questionId|id,id"); màn khác không lưu. */
@@ -124,6 +131,8 @@ fun Screen.route(): String = encode() ?: when (this) {
     is Screen.VocabTyping -> "VocabTyping|${lesson ?: ""}"
     is Screen.Questions -> "Questions|${topicId ?: ""}"
     is Screen.Result -> "Result|$questionId|${scores.joinToString(",") { (it ?: -1).toString() }}"
+    Screen.Admin -> "Admin"
+    is Screen.AdminEdit -> "AdminEdit|${questionId ?: ""}"
     else -> "Home"
 }
 
@@ -143,6 +152,8 @@ fun screenFromRoute(r: String): Screen {
         "VocabTyping" -> Screen.VocabTyping(arg.toIntOrNull())
         "Questions" -> Screen.Questions(arg.ifEmpty { null })
         "Result" -> Screen.Result(arg, p.getOrNull(2).orEmpty().split(',').filter { it.isNotEmpty() }.map { s -> s.toInt().takeIf { it >= 0 } })
+        "Admin" -> Screen.Admin
+        "AdminEdit" -> Screen.AdminEdit(arg.ifEmpty { null })
         else -> Screen.Home
     }
 }
@@ -158,6 +169,8 @@ private fun backTarget(s: Screen): Screen = when (s) {
     is Screen.VocabTyping -> s.lesson?.let { Screen.VocabLesson(it) } ?: Screen.Vocab
     is Screen.VocabLesson -> Screen.VocabLessons
     Screen.VocabLessons -> Screen.Vocab
+    Screen.Admin -> Screen.Profile
+    is Screen.AdminEdit -> Screen.Admin
     else -> Screen.Home
 }
 
@@ -218,6 +231,8 @@ private fun AppContent(lesson: LessonViewModel, startOnReview: Boolean) {
         else -> null
     }?.let(ContentRepository::question)
     if (screen.encode() != null && lessonQuestion == null) { LaunchedEffect(Unit) { screen = Screen.Home }; return }
+    // màn quản lý chỉ dành cho admin (bị bỏ quyền khi đang mở thì về Hồ sơ)
+    if ((screen is Screen.Admin || screen is Screen.AdminEdit) && !UserRepository.isAdmin) { LaunchedEffect(Unit) { screen = Screen.Profile }; return }
     fun picked(ids: List<String>) = ContentRepository.chunks(lessonQuestion!!).filter { it.id in ids }
     // tiến độ trong bài: chỉ dùng khi lượt dở đúng là bài đang mở
     fun progressFor(step: LessonStep) = session?.takeIf { it.step == step && it.questionId == lessonQuestion?.id }?.progress ?: GameProgress()
@@ -236,7 +251,9 @@ private fun AppContent(lesson: LessonViewModel, startOnReview: Boolean) {
             onOpenReview = { screen = Screen.Review },
             onOpenVocab = { screen = Screen.Vocab },
         )
-        Screen.Profile -> ProfileScreen(onBack = { screen = Screen.Home })
+        Screen.Profile -> ProfileScreen(onBack = { screen = Screen.Home }, onOpenAdmin = { screen = Screen.Admin })
+        Screen.Admin -> AdminScreen(onBack = { screen = Screen.Profile }, onEdit = { screen = Screen.AdminEdit(it) })
+        is Screen.AdminEdit -> LessonEditScreen(s.questionId, onDone = { screen = Screen.Admin })
         Screen.Notebook -> NotebookScreen(onBack = { screen = Screen.Home })
         Screen.Review -> ReviewScreen(onBack = { screen = Screen.Home })
         Screen.Vocab -> VocabHubScreen(
