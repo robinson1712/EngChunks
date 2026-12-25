@@ -14,7 +14,7 @@ android {
 
     defaultConfig {
         applicationId = "com.example.englishstudyapp" // giữ nguyên: đã đăng ký trong Firebase (google-services.json)
-        minSdk = 36
+        minSdk = 26
         targetSdk = 37
         versionCode = 1
         versionName = "1.0"
