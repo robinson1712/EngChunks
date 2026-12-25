@@ -1,6 +1,12 @@
 package com.example.studyheros.ui.auth
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.draw.clip
+import com.example.studyheros.ui.components.ButtonShape
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -44,10 +50,10 @@ fun GoogleSignInButton(label: String = "Tiếp tục với Google", modifier: Mo
                     busy = false
                 }
             },
-            enabled = !busy, shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth(),
+            enabled = !busy, shape = ButtonShape, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
         ) {
-            if (busy) CircularProgressIndicator(Modifier.padding(vertical = 6.dp), strokeWidth = 2.dp)
-            else Text("G  $label", Modifier.padding(vertical = 6.dp), fontWeight = FontWeight.SemiBold)
+            if (busy) CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.onPrimary)
+            else Text("G   $label", fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleSmall)
         }
         error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center) }
     }
@@ -61,7 +67,11 @@ fun LoginScreen(modifier: Modifier = Modifier) {
         modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(28.dp),
         verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text("StudyHeros", style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.primary)
+        Box(
+            Modifier.size(88.dp).clip(RoundedCornerShape(28.dp)).background(MaterialTheme.colorScheme.primary),
+            contentAlignment = Alignment.Center,
+        ) { Text("Aa", style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.onPrimary) }
+        Text("StudyHeros", Modifier.padding(top = 20.dp), style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.primary)
         Text("Học cụm từ tiếng Anh để nói tự nhiên hơn", Modifier.padding(top = 8.dp, bottom = 40.dp), textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant)
         GoogleSignInButton()
         Text(
