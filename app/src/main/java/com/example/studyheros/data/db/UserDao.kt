@@ -26,6 +26,10 @@ interface UserDao {
     @Query("SELECT EXISTS(SELECT 1 FROM cards WHERE owner = :owner AND id = :id AND deleted = 0)")
     fun observeHasCard(owner: String, id: String): Flow<Boolean>
 
+    /** Mọi thẻ kể cả đã xoá (để đồng bộ việc xoá). */
+    @Query("SELECT * FROM cards WHERE owner = :owner")
+    suspend fun cardsWithDeleted(owner: String): List<CardEntity>
+
     @Query("SELECT * FROM cards WHERE owner = :owner AND id = :id")
     suspend fun card(owner: String, id: String): CardEntity?
 
