@@ -30,6 +30,8 @@ data class Settings(
     val lockVocabEnabled: Boolean = false,
     val lockVocabMinutes: Int = LockScreenVocab.DEFAULT_INTERVAL,
     val lockVocabLastId: Int = -1,
+    /** Đến giờ nhắc mà hôm nay chưa học thì cũng nhắc (giữ chuỗi ngày học). */
+    val streakReminderEnabled: Boolean = true,
 )
 
 // Một DataStore cho cả app; lần đầu chép cài đặt cũ từ SharedPreferences "settings" (cùng tên khoá) rồi xoá tệp cũ.
@@ -56,6 +58,7 @@ class SettingsStore(context: Context) {
     suspend fun setLockVocabEnabled(v: Boolean) = ds.edit { it[LOCK_VOCAB_ENABLED] = v }
     suspend fun setLockVocabMinutes(v: Int) = ds.edit { it[LOCK_VOCAB_MINUTES] = v }
     suspend fun setLockVocabLastId(v: Int) = ds.edit { it[LOCK_VOCAB_LAST_ID] = v }
+    suspend fun setStreakReminderEnabled(v: Boolean) = ds.edit { it[STREAK_REMINDER] = v }
 
     companion object {
         private val REMINDER_ENABLED = booleanPreferencesKey("reminder_enabled")
@@ -66,6 +69,7 @@ class SettingsStore(context: Context) {
         private val LOCK_VOCAB_ENABLED = booleanPreferencesKey("lock_vocab_enabled")
         private val LOCK_VOCAB_MINUTES = intPreferencesKey("lock_vocab_minutes")
         private val LOCK_VOCAB_LAST_ID = intPreferencesKey("lock_vocab_last_id")
+        private val STREAK_REMINDER = booleanPreferencesKey("streak_reminder_enabled")
 
         fun toSettings(p: Preferences): Settings {
             val d = Settings()
@@ -73,6 +77,7 @@ class SettingsStore(context: Context) {
                 p[REMINDER_ENABLED] ?: d.reminderEnabled, p[REMINDER_MINUTES] ?: d.reminderMinutes,
                 p[PALETTE_ID] ?: d.paletteId, p[FONT_ID] ?: d.fontId, p[THEME_MODE] ?: d.themeModeId,
                 p[LOCK_VOCAB_ENABLED] ?: d.lockVocabEnabled, p[LOCK_VOCAB_MINUTES] ?: d.lockVocabMinutes, p[LOCK_VOCAB_LAST_ID] ?: d.lockVocabLastId,
+                p[STREAK_REMINDER] ?: d.streakReminderEnabled,
             )
         }
     }
