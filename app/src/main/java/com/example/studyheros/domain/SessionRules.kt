@@ -33,6 +33,14 @@ object SessionRules {
         }
     }
 
+    /** Nối một lượt nói mới vào câu trả lời đang có (viết hoa đầu câu, thêm dấu chấm nếu thiếu). */
+    fun appendSpoken(answer: String, said: String): String {
+        val s = said.trim().replaceFirstChar(Char::uppercase)
+        if (s.isEmpty()) return answer
+        val sentence = if (s.last() in ".!?") s else "$s."
+        return listOf(answer.trim(), sentence).filter { it.isNotEmpty() }.joinToString(" ")
+    }
+
     fun result(questionId: String, transcript: String, chunks: List<Chunk>, gameResults: List<Boolean>, date: String, scores: List<Int?> = emptyList()): SessionResult {
         val usedIds = used(transcript, chunks).map { it.id }
         return SessionResult(questionId, transcript, usedIds, gameResults, XpStreak.sessionXp(gameResults, usedIds.size), date, scores)
