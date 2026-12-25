@@ -60,6 +60,7 @@ Mỗi việc có thể làm riêng (mock dữ liệu/interface khi chưa có ph�
 | 39 | [x] Luyện nói: mở rộng từ 3 lên 10 chủ đề (Gia đình, Du lịch, Ăn uống, Sức khoẻ, Công nghệ, Mua sắm, Thời tiết và môi trường), mỗi chủ đề 4 câu hỏi, 12 cụm từ | Trang chủ hiện 10 chủ đề, unit test dữ liệu mẫu |
 | 40 | [x] Luyện nói: mỗi chủ đề 10 câu hỏi (thêm 6 câu cho mỗi chủ đề, dùng lại cụm từ sẵn có) | Mỗi chủ đề hiện 10 câu, unit test dữ liệu mẫu |
 | 41 | [x] Luyện nói: mỗi câu hỏi gợi ý 10 cụm (mỗi chủ đề tăng lên 20 cụm); kiểm tra dữ liệu cho phép 5–10 cụm | Màn chọn cụm hiện 10 cụm, unit test dữ liệu mẫu |
+| 42 | [x] Điền cụm còn thiếu: gợi ý bằng bản dịch tiếng Việt của cả câu thay vì nghĩa của cụm | Màn chơi hiện nghĩa cả câu |
 
 ## Quy ước
 
