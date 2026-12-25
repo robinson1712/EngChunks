@@ -19,6 +19,12 @@ import com.example.studyheros.data.ReminderWorker
 import com.example.studyheros.ui.AppRoot
 import com.example.studyheros.ui.auth.LoginScreen
 import androidx.compose.runtime.key
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.collectAsState
+import androidx.compose.foundation.layout.Box
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.ui.Alignment
+import com.example.studyheros.data.ContentRepository
 import com.example.studyheros.ui.components.OfflineBar
 import com.example.studyheros.ui.theme.StudyHerosTheme
 import com.example.studyheros.ui.theme.Appearance
@@ -46,10 +52,14 @@ class MainActivity : ComponentActivity() {
                     Modifier.fillMaxSize().background(Brush.verticalGradient(sky)),
                     color = Color.Transparent, contentColor = MaterialTheme.colorScheme.onBackground,
                 ) {
+                    // mở database và nạp bài học (lần đầu nạp dữ liệu mẫu) trước khi vào app
+                    val contentLoaded by ContentRepository.loaded.collectAsState()
+                    LaunchedEffect(Unit) { ContentRepository.load(applicationContext) }
                     Column {
                         OfflineBar()
+                        if (!contentLoaded) Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
                         // key theo tài khoản: đổi tài khoản thì dựng lại app với dữ liệu của tài khoản đó
-                        if (AuthRepository.isEntered) key(AuthRepository.account.uid) { AppRoot(startOnReview = openReview) } else LoginScreen()
+                        else if (AuthRepository.isEntered) key(AuthRepository.account.uid) { AppRoot(startOnReview = openReview) } else LoginScreen()
                     }
                 }
             }

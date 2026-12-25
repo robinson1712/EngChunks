@@ -26,6 +26,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -68,8 +70,10 @@ fun HomeScreen(
     val context = LocalContext.current
     val stats = remember { UserStatsRepository.stats(context, today) }
     val due = remember { Notebook.due(CardStore(context).all(), today).size }
-    val topics = remember { ContentRepository.topics() }
-    val current = stats.currentQuestionId?.let(ContentRepository::question)
+    // vẽ lại khi nội dung bài học đổi (admin xuất bản/ẩn bài, tải bài mới)
+    val content by ContentRepository.snapshot.collectAsState()
+    val topics = content.topics
+    val current = stats.currentQuestionId?.let(content::question)
 
     // statusBarsPadding nằm ngoài vùng cuộn để nội dung không trôi dưới giờ/pin.
     Column(modifier.fillMaxSize().statusBarsPadding()) {
@@ -123,7 +127,7 @@ fun HomeScreen(
                         Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
                             Text(t.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                             Text(
-                                "${ContentRepository.questions(t.id).size} câu hỏi · Luyện nói",
+                                "${content.questions(t.id).size} câu hỏi · Luyện nói",
                                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
