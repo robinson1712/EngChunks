@@ -13,34 +13,30 @@ import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import com.example.studyheros.MainActivity
 import com.example.studyheros.R
-import com.example.studyheros.domain.Notebook
+import com.example.studyheros.domain.DailyReminder
+import com.example.studyheros.domain.ReminderNote
 import com.example.studyheros.domain.ReminderSchedule
 import com.example.studyheros.domain.XpStreak
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.util.concurrent.TimeUnit
 
-/** Nhắc ôn mỗi ngày: chỉ báo khi có thẻ đến hạn, bấm mở thẳng "Ôn hôm nay", rồi tự hẹn lại ngày sau. */
+/**
+ * Nhắc học mỗi ngày vào giờ đã chọn: có thẻ đến hạn thì nhắc ôn (bấm mở thẳng "Ôn hôm nay"); hôm nay chưa học thì nhắc
+ * giữ chuỗi ngày học (bấm mở Trang chủ). Nội dung chọn bởi [DailyReminder]; xong thì tự hẹn lại ngày sau.
+ */
 class ReminderWorker(private val context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
         val settings = SettingsStore(context).current()
         if (!settings.reminderEnabled) return Result.success()
-        val due = CardStore(context).due(LocalDate.now(XpStreak.VN)).size
-        val granted = NotificationPermission.granted(context)
-        if (due > 0 && granted) notify(due)
-        schedule(context)
-        return Result.success()
-    }
-
-    private fun notify(due: Int) {
-        val nm = context.getSystemService(NotificationManager::class.java)
-        nm.createNotificationChannel(NotificationChannel(CHANNEL, "Nhắc ôn", NotificationManager.IMPORTANCE_DEFAULT))
-        val open = PendingIntent.getActivity(
-            context, 0, Intent(context, MainActivity::class.java).putExtra(EXTRA_REVIEW, true).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        val today = LocalDate.now(XpStreak.VN)
+        val note = DailyReminder.note(
+            due = CardStore(context).due(today).size, progress = ProgressStore(context).progress(), today = today,
+            remindNotStudied = settings.streakReminderEnabled, canTrack = AccountStorage.canSaveHistory(context),
         )
-        nm.notify(1, NotificationCompat.Builder(context, CHANNEL).setSmallIcon(R.mipmap.ic_launcher).setContentTitle("Đến giờ ôn rồi!")
-            .setContentText("Bạn có $due thẻ cần ôn hôm nay").setContentIntent(open).setAutoCancel(true).build())
+        if (note != null && NotificationPermission.granted(context)) notify(context, note)
+        schedule(context, fromWorker = true)
+        return Result.success()
     }
 
     companion object {
@@ -48,13 +44,30 @@ class ReminderWorker(private val context: Context, params: WorkerParameters) : C
         private const val CHANNEL = "review"
         private const val NAME = "daily_review"
 
-        /** Hẹn (hoặc hủy nếu đã tắt) lần nhắc kế tiếp theo cài đặt hiện tại. */
-        suspend fun schedule(context: Context) {
+        fun notify(context: Context, note: ReminderNote) {
+            val nm = context.getSystemService(NotificationManager::class.java)
+            nm.createNotificationChannel(NotificationChannel(CHANNEL, "Nhắc học", NotificationManager.IMPORTANCE_DEFAULT))
+            val open = PendingIntent.getActivity(
+                context, 0, Intent(context, MainActivity::class.java).putExtra(EXTRA_REVIEW, note.openReview).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+            )
+            nm.notify(1, NotificationCompat.Builder(context, CHANNEL).setSmallIcon(R.mipmap.ic_launcher).setContentTitle(note.title)
+                .setContentText(note.text).setStyle(NotificationCompat.BigTextStyle().bigText(note.text))
+                .setContentIntent(open).setAutoCancel(true).build())
+        }
+
+
+        /**
+         * Hẹn (hoặc hủy nếu đã tắt) lần nhắc kế tiếp theo cài đặt hiện tại.
+         * Gọi từ trong worker ([fromWorker]) thì nối lần sau vào sau lần đang chạy, vì REPLACE sẽ huỷ luôn lần đang chạy.
+         */
+        suspend fun schedule(context: Context, fromWorker: Boolean = false) {
             val wm = WorkManager.getInstance(context)
             val settings = SettingsStore(context).current()
             if (!settings.reminderEnabled) { wm.cancelUniqueWork(NAME); return }
             val delay = ReminderSchedule.delayUntil(settings.reminderMinutes, LocalDateTime.now(XpStreak.VN))
-            wm.enqueueUniqueWork(NAME, ExistingWorkPolicy.REPLACE, OneTimeWorkRequestBuilder<ReminderWorker>().setInitialDelay(delay.toMillis(), TimeUnit.MILLISECONDS).build())
+            val policy = if (fromWorker) ExistingWorkPolicy.APPEND_OR_REPLACE else ExistingWorkPolicy.REPLACE
+            wm.enqueueUniqueWork(NAME, policy, OneTimeWorkRequestBuilder<ReminderWorker>().setInitialDelay(delay.toMillis(), TimeUnit.MILLISECONDS).build())
         }
     }
 }
