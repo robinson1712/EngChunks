@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import com.example.studyheros.ui.components.AppCard
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -28,46 +27,44 @@ import com.example.studyheros.ui.theme.AppFonts
 import com.example.studyheros.ui.theme.AppPalettes
 import com.example.studyheros.ui.theme.Appearance
 
-/** Chọn màu giao diện (bảng màu) và phông chữ; đổi là áp dụng ngay cho cả app và được lưu lại. */
+/** Các dòng chọn màu chủ đạo và phông chữ; đổi là áp dụng ngay cho cả app và được lưu lại. */
 @Composable
-fun AppearanceCard() {
+fun AppearanceRows() {
     val context = LocalContext.current
     val palette = Appearance.palette
     val font = Appearance.font
-    AppCard {
-        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            Text("Giao diện", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
 
-            Text("Màu chủ đạo · ${palette.name}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                AppPalettes.forEach { p ->
-                    val selected = p.id == palette.id
-                    Box(
-                        Modifier.size(40.dp).clip(CircleShape).background(p.primary)
-                            .then(if (selected) Modifier.border(3.dp, MaterialTheme.colorScheme.onSurface, CircleShape) else Modifier)
-                            .clickable(onClickLabel = p.name) { Appearance.select(context, p) },
-                        contentAlignment = Alignment.Center,
-                    ) { if (selected) Text("✓", color = Color.White, fontWeight = FontWeight.Bold) }
+    SettingRow("🎨", Fun.Pink, "Màu chủ đạo", palette.name)
+    Row(Modifier.fillMaxWidth().padding(start = 70.dp, end = 16.dp, bottom = 16.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+        AppPalettes.forEach { p ->
+            val selected = p.id == palette.id
+            Box(
+                Modifier.size(36.dp)
+                    .then(if (selected) Modifier.border(3.dp, p.primary.copy(alpha = 0.35f), CircleShape) else Modifier)
+                    .padding(if (selected) 4.dp else 0.dp)
+                    .clip(CircleShape).background(p.primary)
+                    .clickable(onClickLabel = p.name) { Appearance.select(context, p) },
+                contentAlignment = Alignment.Center,
+            ) { if (selected) Text("✓", color = Color.White, fontWeight = FontWeight.Bold) }
+        }
+    }
+    RowDivider()
+    SettingRow("🔤", Fun.Blue, "Phông chữ", font.name)
+    Column(Modifier.padding(start = 70.dp, end = 16.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        AppFonts.forEach { f ->
+            val selected = f.id == font.id
+            Row(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp))
+                    .background(if (selected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent)
+                    .border(BorderStroke(if (selected) 2.dp else 1.dp, if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant), RoundedCornerShape(14.dp))
+                    .clickable { Appearance.select(context, f) }.padding(horizontal = 14.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text(f.name, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("Học tiếng Anh mỗi ngày", fontFamily = f.family, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleSmall)
                 }
-            }
-
-            Text("Phông chữ", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                AppFonts.forEach { f ->
-                    val selected = f.id == font.id
-                    Row(
-                        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
-                            .border(BorderStroke(if (selected) 2.dp else 1.dp, if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant), RoundedCornerShape(16.dp))
-                            .clickable { Appearance.select(context, f) }.padding(horizontal = 16.dp, vertical = 12.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Column(Modifier.weight(1f)) {
-                            Text(f.name, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            Text("Học tiếng Anh mỗi ngày — Aa", fontFamily = f.family, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleMedium)
-                        }
-                        if (selected) Text("✓", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
-                    }
-                }
+                if (selected) Text("✓", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
             }
         }
     }

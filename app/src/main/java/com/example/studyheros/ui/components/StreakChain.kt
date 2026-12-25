@@ -18,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
@@ -29,22 +30,22 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.studyheros.domain.XpStreak
 
-private val StreakGreen = Color(0xFF1E7B3A)
-private val StreakGrey = Color(0xFFA3AAB8)
+// cam: ngày đã học; ngày chưa tới là xám nhạt tính theo theme (xem todo bên dưới)
+private val StreakDone = Color(0xFFFF8A3D)
 
 /**
  * Chuỗi streak dạng rắn 3 cột × 7 hàng (21 ngày một vòng): xanh là ngày đã học, xám là ngày chưa tới.
  * Nối các ô liền nhau; đường nối xanh khi cả hai ô đều xanh.
  */
 @Composable
-fun StreakChain(streak: Int, bestStreak: Int, modifier: Modifier = Modifier) {
+fun StreakChain(streak: Int, bestStreak: Int, modifier: Modifier = Modifier, showHeader: Boolean = true) {
     Column(
         modifier.semantics { contentDescription = "Chuỗi $streak ngày liên tiếp, kỷ lục $bestStreak ngày" },
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Box(Modifier.size(48.dp).clip(CircleShape).background(StreakGreen), contentAlignment = Alignment.Center) {
+        if (showHeader) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Box(Modifier.size(48.dp).clip(CircleShape).background(StreakDone), contentAlignment = Alignment.Center) {
                 Text("⚡", style = MaterialTheme.typography.titleLarge, color = Color.White)
             }
             Column {
@@ -55,12 +56,13 @@ fun StreakChain(streak: Int, bestStreak: Int, modifier: Modifier = Modifier) {
                 Text("Kỷ lục $bestStreak ngày", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
+        val todo = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.2f).compositeOver(MaterialTheme.colorScheme.surface)
         val filled = XpStreak.chainFilled(streak)
         val cols = XpStreak.CHAIN_COLS
         val rows = XpStreak.CHAIN_ROWS
-        val dx = 56.dp
-        val dy = 52.dp
-        val r = 17.dp
+        val dx = 52.dp
+        val dy = 40.dp
+        val r = 14.dp
         Canvas(Modifier.size(width = dx * (cols - 1) + r * 2, height = dy * (rows - 1) + r * 2).testTag("streak_chain")) {
             fun center(step: Int): Offset {
                 val (c, row) = XpStreak.chainCell(step)
@@ -68,12 +70,12 @@ fun StreakChain(streak: Int, bestStreak: Int, modifier: Modifier = Modifier) {
             }
             val line = Stroke(width = 5.dp.toPx(), cap = StrokeCap.Round)
             for (s in 0 until XpStreak.CHAIN_SIZE - 1) {
-                drawLine(if (s + 1 < filled) StreakGreen else StreakGrey, center(s), center(s + 1), strokeWidth = line.width, cap = StrokeCap.Round)
+                drawLine(if (s + 1 < filled) StreakDone else todo, center(s), center(s + 1), strokeWidth = line.width, cap = StrokeCap.Round)
             }
             for (s in 0 until XpStreak.CHAIN_SIZE) {
                 val c = center(s)
                 val done = s < filled
-                drawCircle(if (done) StreakGreen else StreakGrey, r.toPx(), c)
+                drawCircle(if (done) StreakDone else todo, r.toPx(), c)
                 if (done) {
                     val k = r.toPx()
                     val tick = Path().apply {
