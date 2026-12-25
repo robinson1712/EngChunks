@@ -50,8 +50,8 @@ object LockScreenNotifier {
     private const val ACTION_NEXT = "com.example.studyheros.LOCK_VOCAB_NEXT"
 
     /** Bật/tắt theo cài đặt: bật thì hiện từ ngay và hẹn đổi từ định kỳ, tắt thì gỡ thông báo. */
-    fun apply(context: Context) {
-        val settings = SettingsStore(context)
+    suspend fun apply(context: Context) {
+        val settings = SettingsStore(context).current()
         val wm = WorkManager.getInstance(context)
         if (!settings.lockVocabEnabled) {
             wm.cancelUniqueWork(WORK)
@@ -63,12 +63,13 @@ object LockScreenNotifier {
             WORK, ExistingPeriodicWorkPolicy.UPDATE,
             PeriodicWorkRequestBuilder<LockScreenWorker>(minutes, TimeUnit.MINUTES).build(),
         )
-        AppScope.launch { showNext(context.applicationContext) }
+        showNext(context.applicationContext)
     }
 
     /** Chọn và hiện từ tiếp theo (đọc bộ từ và tiến độ trong database). */
     suspend fun showNext(context: Context) {
-        val settings = SettingsStore(context)
+        val store = SettingsStore(context)
+        val settings = store.current()
         if (!settings.lockVocabEnabled) return
         if (!NotificationPermission.granted(context)) return
         val today = LocalDate.now(XpStreak.VN)
@@ -76,7 +77,7 @@ object LockScreenNotifier {
             VocabRepository.all(context), VocabProgressStore(context).all(), today,
             lastId = settings.lockVocabLastId.takeIf { it >= 0 },
         ) ?: return
-        settings.lockVocabLastId = word.id
+        store.setLockVocabLastId(word.id)
 
         val nm = context.getSystemService(NotificationManager::class.java)
         nm.createNotificationChannel(

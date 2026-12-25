@@ -73,12 +73,13 @@ import java.time.YearMonth
 @Composable
 fun ProfileScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
     val context = LocalContext.current
-    val store = remember { SettingsStore(context) }
+
     val vm: ProfileViewModel = viewModel()
     val today = vm.today
     val stats = vm.stats.collectAsState().value ?: return
-    var enabled by remember { mutableStateOf(store.reminderEnabled) }
-    var minutes by remember { mutableIntStateOf(store.reminderMinutes) }
+    val settings = vm.settings.collectAsState().value ?: return
+    val enabled = settings.reminderEnabled
+    val minutes = settings.reminderMinutes
     var calendarMonth by remember { mutableStateOf(YearMonth.from(today)) }
     val notifPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
 
@@ -116,16 +117,16 @@ fun ProfileScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
             SettingsGroup("Học tập") {
                 SettingRow("🔔", Fun.Orange, "Nhắc ôn hằng ngày", "Thông báo khi có thẻ đến hạn") {
                     Switch(checked = enabled, onCheckedChange = {
-                        enabled = it; store.reminderEnabled = it; ReminderWorker.schedule(context)
+                        vm.setReminderEnabled(it)
                         if (it && NotificationPermission.shouldRequest(context)) notifPermission.launch(NotificationPermission.NAME)
                     })
                 }
                 RowDivider()
                 SettingRow("⏰", Fun.Blue, "Giờ nhắc", if (enabled) "Mỗi ngày lúc ${ReminderTime.format(minutes)}" else "Đang tắt") {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        FilledTonalIconButton(enabled = enabled, onClick = { minutes = ReminderTime.step(minutes, -1); store.reminderMinutes = minutes; ReminderWorker.schedule(context) }, modifier = Modifier.size(36.dp)) { Text("−") }
+                        FilledTonalIconButton(enabled = enabled, onClick = { vm.stepReminder(-1) }, modifier = Modifier.size(36.dp)) { Text("−") }
                         Text(ReminderTime.format(minutes), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                        FilledTonalIconButton(enabled = enabled, onClick = { minutes = ReminderTime.step(minutes, +1); store.reminderMinutes = minutes; ReminderWorker.schedule(context) }, modifier = Modifier.size(36.dp)) { Text("+") }
+                        FilledTonalIconButton(enabled = enabled, onClick = { vm.stepReminder(+1) }, modifier = Modifier.size(36.dp)) { Text("+") }
                     }
                 }
                 RowDivider()

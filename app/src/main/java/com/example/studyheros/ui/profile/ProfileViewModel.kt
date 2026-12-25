@@ -3,17 +3,37 @@ package com.example.studyheros.ui.profile
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.studyheros.data.ReminderWorker
+import com.example.studyheros.data.Settings
+import com.example.studyheros.data.SettingsStore
 import com.example.studyheros.data.UserStats
 import com.example.studyheros.data.UserStatsRepository
+import com.example.studyheros.domain.ReminderTime
 import com.example.studyheros.domain.XpStreak
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 import java.time.LocalDate
 
-/** Hồ sơ: streak, XP và lịch học lấy từ database, tự cập nhật. */
+/** Hồ sơ: streak, XP và lịch học lấy từ database; cài đặt nhắc ôn đọc/ghi qua DataStore. */
 class ProfileViewModel(app: Application) : AndroidViewModel(app) {
+    private val settingsStore = SettingsStore(app)
     val today: LocalDate = LocalDate.now(XpStreak.VN)
 
     val stats: StateFlow<UserStats?> = UserStatsRepository.observe(app, today).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    val settings: StateFlow<Settings?> = settingsStore.data.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    /** Bật/tắt nhắc ôn rồi hẹn lại (hoặc huỷ) lần nhắc kế tiếp. */
+    fun setReminderEnabled(v: Boolean) = viewModelScope.launch {
+        settingsStore.setReminderEnabled(v)
+        ReminderWorker.schedule(getApplication())
+    }
+
+    /** Lùi/tiến giờ nhắc một nấc rồi hẹn lại. */
+    fun stepReminder(delta: Int) = viewModelScope.launch {
+        settingsStore.setReminderMinutes(ReminderTime.step(settingsStore.current().reminderMinutes, delta))
+        ReminderWorker.schedule(getApplication())
+    }
 }
