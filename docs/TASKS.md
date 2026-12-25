@@ -65,6 +65,7 @@ Mỗi việc có thể làm riêng (mock dữ liệu/interface khi chưa có ph�
 | 44 | [x] Chấm điểm bài học: bài chơi đúng hết 100, sai 1 lần 87, 2 lần 73, 3 lần 50, sai 4 lần trượt và tự chuyển bài; luyện nói tính theo % từ đúng; màn tổng kết điểm và lưu điểm vào lịch sử | Unit test cách tính điểm, màn kết quả sau bài nói |
 | 45 | [x] Điểm bài học: ghép câu 2 lần chạm sai tính 1 lỗi; ô chọn sai tô nền đỏ ở cả 3 bài; bỏ dòng "Sai x/4 · Điểm"; xong mỗi bài hiện cửa sổ báo điểm | Cửa sổ điểm sau mỗi bài, unit test quy đổi lỗi ghép câu |
 | 46 | [x] Luyện nói: chọn bao nhiêu cụm thì nói bấy nhiêu câu (mỗi cụm 1 câu ví dụ, nói lần lượt); điểm luyện nói là trung bình các câu | Màn nói hiện "Câu x/n", unit test điểm nhiều câu |
+| 47 | [x] Rà lại giao diện: bộ thành phần dùng chung (thẻ phẳng, nút 52dp, thanh tiến độ, ô lựa chọn, trạng thái rỗng), áp cho mọi màn; bỏ màu cứng ở màn bài từ vựng; tab "Từ vựng"; hỏi trước khi xoá thẻ | Build được, đúng cả chế độ sáng/tối và mọi bảng màu |
 
 ## Quy ước
 
