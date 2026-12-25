@@ -33,7 +33,7 @@ Mỗi việc có thể làm riêng (mock dữ liệu/interface khi chưa có ph�
 | 16 | [ ] Cấu hình Firebase project, `google-services.json`, Authentication, thêm dependency Firebase/Room/WorkManager | App build được |
 | 17 | [x] Màn **Đăng nhập/Đăng ký** email + quên mật khẩu, báo lỗi (sai mật khẩu, email sai, mất mạng): kiểm tra từng ô trước khi gửi (`AuthForm`), đăng ký đặt tên hiển thị và gửi email xác minh, email đặt lại mật khẩu tiếng Việt, mã lỗi Firebase đổi sang câu tiếng Việt. Cần bật **Email/Password** trong Firebase Console → Authentication | Báo lỗi từng ô, gửi được email quên mật khẩu trên máy ảo; unit test `AuthForm` |
 | 18 | [ ] Đăng nhập Google + tạo `users/{uid}` + đăng xuất | Có hồ sơ user trên Firestore |
-| 19 | [ ] Phân quyền learner/admin + Firestore Security Rules (XP tuần tăng tối đa 100/lần ghi) | Test bằng Firebase Emulator |
+| 19 | [x] Phân quyền learner/admin + Firestore Security Rules (XP tuần tăng tối đa 100/lần ghi): `firebase/firestore.rules` cho hồ sơ, sổ tay, lịch sử, bảng xếp hạng, nội dung bài học (người học chỉ đọc bài Đã xuất bản, chỉ admin sửa, không tự nâng quyền) | Test bằng Firebase Emulator: `cd firebase && npm test` (26 test) |
 | 20 | [x] Màn **Trang chủ**: streak, XP tuần, số cụm cần ôn, 3 chủ đề, nút tiếp tục bài | Dữ liệu đúng theo user |
 | 21 | [x] Màn **Luyện nói**: xin quyền micro, ghi âm, nghe lại | Ghi và phát lại được |
 | 22 | [x] SpeechRecognizer chuyển lời nói thành chữ + chế độ gõ khi không có micro | Ra văn bản 2–4 câu |
