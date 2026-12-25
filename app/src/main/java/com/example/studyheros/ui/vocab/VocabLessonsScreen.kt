@@ -25,15 +25,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.style.TextAlign
+import com.example.studyheros.ui.components.Pill
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.example.studyheros.data.VocabProgressStore
 import com.example.studyheros.data.VocabRepository
 import com.example.studyheros.domain.SpacedRepetition
@@ -105,22 +104,22 @@ fun VocabLessonScreen(lesson: Int, onMode: (mode: Int) -> Unit, onBack: () -> Un
             item {
                 AppCard {
                     Column {
-                        Row(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.primaryContainer).padding(horizontal = 16.dp, vertical = 12.dp)) {
-                            Text("English", Modifier.weight(1f), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
-                            Text("Tiếng Việt", Modifier.weight(1.3f), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                        Row(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.primary).padding(horizontal = 14.dp, vertical = 12.dp)) {
+                            Text("Tiếng Anh", Modifier.weight(1.1f), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.ExtraBold, color = Color.White)
+                            Text("Loại", Modifier.weight(0.55f), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.ExtraBold, color = Color.White, textAlign = TextAlign.Center)
+                            Text("Nghĩa", Modifier.weight(1.3f).padding(start = 10.dp), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.ExtraBold, color = Color.White)
                         }
+                        val stripe = MaterialTheme.colorScheme.primary.copy(alpha = 0.10f)
                         words.forEachIndexed { i, w ->
-                            if (i > 0) Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp).height(1.dp).background(MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)))
-                            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) {
-                                val posColor = MaterialTheme.colorScheme.primary
-                                Text(
-                                    buildAnnotatedString {
-                                        withStyle(SpanStyle(fontWeight = FontWeight.SemiBold)) { append(w.word) }
-                                        if (w.pos.isNotEmpty()) withStyle(SpanStyle(color = posColor, fontSize = 12.sp, fontWeight = FontWeight.Medium)) { append("  " + w.pos) }
-                                    },
-                                    Modifier.weight(1f).padding(end = 12.dp), style = MaterialTheme.typography.bodyLarge,
-                                )
-                                Text(w.meaning, Modifier.weight(1.3f), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Row(
+                                Modifier.fillMaxWidth().background(if (i % 2 == 1) stripe else Color.Transparent).padding(horizontal = 14.dp, vertical = 12.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Text(w.word, Modifier.weight(1.1f).padding(end = 6.dp), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
+                                Box(Modifier.weight(0.55f), contentAlignment = Alignment.Center) {
+                                    if (w.pos.isNotEmpty()) Pill(w.pos, posColor(w.pos))
+                                }
+                                Text(w.meaning, Modifier.weight(1.3f).padding(start = 10.dp), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                         }
                     }
@@ -140,4 +139,13 @@ fun VocabLessonScreen(lesson: Int, onMode: (mode: Int) -> Unit, onBack: () -> Un
 @Composable
 private fun Loading(modifier: Modifier = Modifier) {
     Box(modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+}
+
+/** Màu nhãn loại từ: danh từ xanh dương, động từ xanh lá, tính từ tím, trạng từ cam, còn lại xám. */
+private fun posColor(pos: String): Color = when (pos.trim().lowercase().substringBefore(' ').trimEnd('.')) {
+    "n", "noun" -> Color(0xFF3B82F6)
+    "v", "verb" -> Color(0xFF22B573)
+    "adj", "adjective" -> Color(0xFF8B5CF6)
+    "adv", "adverb" -> Color(0xFFFF8A3D)
+    else -> Color(0xFF64748B)
 }
