@@ -67,14 +67,15 @@ fun ChunkPickerScreen(
         }
         Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(20.dp)) {
             Text(
-                "Đã chọn ${selected.size}/${ChunkSelection.MAX} cụm",
+                if (selected.size < ChunkSelection.MIN) "Đã chọn ${selected.size}/${ChunkSelection.MAX} cụm · chọn ít nhất ${ChunkSelection.MIN} cụm"
+                else "Đã chọn ${selected.size}/${ChunkSelection.MAX} cụm",
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(bottom = 8.dp),
             )
             Button(
                 onClick = { onContinue(chunks.filter { it.id in selected }) },
-                enabled = selected.isNotEmpty(),
+                enabled = ChunkSelection.canStart(selected),
                 shape = RoundedCornerShape(16.dp),
                 modifier = Modifier.fillMaxWidth(),
             ) { Text("Bắt đầu luyện", Modifier.padding(vertical = 6.dp), fontWeight = FontWeight.SemiBold) }

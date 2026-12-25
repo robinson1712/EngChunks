@@ -61,6 +61,7 @@ Mỗi việc có thể làm riêng (mock dữ liệu/interface khi chưa có ph�
 | 40 | [x] Luyện nói: mỗi chủ đề 10 câu hỏi (thêm 6 câu cho mỗi chủ đề, dùng lại cụm từ sẵn có) | Mỗi chủ đề hiện 10 câu, unit test dữ liệu mẫu |
 | 41 | [x] Luyện nói: mỗi câu hỏi gợi ý 10 cụm (mỗi chủ đề tăng lên 20 cụm); kiểm tra dữ liệu cho phép 5–10 cụm | Màn chọn cụm hiện 10 cụm, unit test dữ liệu mẫu |
 | 42 | [x] Điền cụm còn thiếu: gợi ý bằng bản dịch tiếng Việt của cả câu thay vì nghĩa của cụm | Màn chơi hiện nghĩa cả câu |
+| 43 | [x] Chọn cụm muốn học: phải chọn ít nhất 3, tối đa 6 cụm mới bắt đầu luyện được | Nút "Bắt đầu luyện" chỉ bật khi đủ 3–6 cụm, unit test chọn cụm |
 
 ## Quy ước
 
