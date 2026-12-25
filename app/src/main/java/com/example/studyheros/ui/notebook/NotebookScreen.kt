@@ -14,7 +14,13 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenuAnchorType
+import androidx.compose.material3.ExposedDropdownMenuBox
+import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -31,10 +37,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.studyheros.data.CardStore
 import com.example.studyheros.data.ContentRepository
+import com.example.studyheros.data.ContentSnapshot
 import com.example.studyheros.domain.CardStatus
 import com.example.studyheros.domain.Flashcard
 import com.example.studyheros.domain.Notebook
@@ -50,6 +58,7 @@ import com.example.studyheros.ui.components.ScreenPadding
 import com.example.studyheros.ui.components.TileShape
 import com.example.studyheros.ui.theme.Teal500
 import java.time.LocalDate
+import java.time.format.DateTimeFormatter
 import java.util.UUID
 
 /** Sổ tay: danh sách thẻ, tìm kiếm, lọc chủ đề/trạng thái, tự thêm/sửa/xóa thẻ. */
@@ -63,7 +72,8 @@ fun NotebookScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
     val status = ui.filter.status
     var editing by remember { mutableStateOf<Flashcard?>(null) }
     var deleting by remember { mutableStateOf<Flashcard?>(null) }
-    val topics = ContentRepository.snapshot.collectAsState().value.topics
+    val snapshot = ContentRepository.snapshot.collectAsState().value
+    val topics = snapshot.topics
     val shown = ui.shown
 
     Column(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
@@ -78,7 +88,8 @@ fun NotebookScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                 ),
             )
             Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = ScreenPadding), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilterChip(status == null, { vm.setStatus(null) }, { Text("Tất cả") })
+                FilterChip(status == null && !ui.filter.dueOnly, { vm.setStatus(null); vm.setDueOnly(false) }, { Text("Tất cả") })
+                FilterChip(ui.filter.dueOnly, { vm.setDueOnly(!ui.filter.dueOnly) }, { Text("⏰ Đến hạn (${ui.dueCount})") })
                 CardStatus.entries.forEach { s -> FilterChip(status == s, { vm.setStatus(if (status == s) null else s) }, { Text(s.label) }) }
                 Box(Modifier.padding(horizontal = 4.dp).size(1.dp, 32.dp).background(MaterialTheme.colorScheme.outlineVariant).align(Alignment.CenterVertically))
                 FilterChip(topic == null, { vm.setTopic(null) }, { Text("Mọi chủ đề") })
@@ -89,6 +100,7 @@ fun NotebookScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
         if (shown.isEmpty()) {
             Box(Modifier.weight(1f).fillMaxWidth()) {
                 if (cards.isEmpty()) EmptyState("📒", "Sổ tay còn trống", "Học một bài để tự lưu cụm từ, bấm “Lưu vào sổ tay” khi học từ vựng, hoặc bấm “Thêm thẻ” để tự tạo.")
+                else if (ui.filter.dueOnly && ui.dueCount == 0) EmptyState("🎉", "Không có thẻ đến hạn", "Hôm nay bạn đã ôn hết. Thẻ sẽ hiện lại ở đây khi tới ngày ôn.")
                 else EmptyState("🔍", "Không có thẻ nào khớp", "Thử đổi từ khoá hoặc bộ lọc.")
             }
         } else LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(horizontal = ScreenPadding, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -99,7 +111,14 @@ fun NotebookScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                             Text(c.text, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                             Text(c.meaning, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            Pill(st.label, if (st == CardStatus.MASTERED) Teal500 else MaterialTheme.colorScheme.primary, Modifier.padding(top = 6.dp))
+                            if (c.example.isNotBlank()) Text("“${c.example}”", style = MaterialTheme.typography.bodySmall, fontStyle = FontStyle.Italic)
+                            Row(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Pill(st.label, if (st == CardStatus.MASTERED) Teal500 else MaterialTheme.colorScheme.primary)
+                                Text(
+                                    topicLabel(c.topicId, snapshot) + " · " + reviewLabel(c, ui.today),
+                                    style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
                         }
                         TextButton({ editing = c }) { Text("Sửa") }
                         TextButton({ deleting = c }) { Text("Xóa", color = MaterialTheme.colorScheme.error) }
@@ -125,25 +144,84 @@ fun NotebookScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
     }
 
     editing?.let { card ->
-        var text by remember(card) { mutableStateOf(card.text) }
-        var meaning by remember(card) { mutableStateOf(card.meaning) }
-        val valid = text.isNotBlank() && meaning.isNotBlank()
-        AlertDialog(
-            onDismissRequest = { editing = null },
-            title = { Text(if (card.id.isEmpty()) "Thêm thẻ" else "Sửa thẻ") },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(text, { text = it }, label = { Text("Cụm từ") }, isError = text.isBlank(), singleLine = true)
-                    OutlinedTextField(meaning, { meaning = it }, label = { Text("Nghĩa") }, isError = meaning.isBlank(), singleLine = true)
-                }
-            },
-            confirmButton = {
-                TextButton(enabled = valid, onClick = {
-                    vm.save(card.copy(id = card.id.ifEmpty { "own-" + UUID.randomUUID() }, text = text.trim(), meaning = meaning.trim()))
-                    editing = null
-                }) { Text("Lưu") }
-            },
-            dismissButton = { TextButton({ editing = null }) { Text("Hủy") } },
-        )
+        CardForm(card, cards, snapshot, onDismiss = { editing = null }, onSave = { vm.save(it); editing = null })
     }
+}
+
+/** Tên chủ đề của thẻ: chủ đề bài học, Từ vựng, hoặc thẻ tự thêm. */
+private fun topicLabel(topicId: String, snapshot: ContentSnapshot) = when (topicId) {
+    "" -> "✍️ Tự thêm"
+    Notebook.VOCAB_TOPIC -> "📚 Từ vựng"
+    else -> snapshot.topic(topicId)?.let { it.emoji + " " + it.name } ?: "Chủ đề khác"
+}
+
+private val DayFormat = DateTimeFormatter.ofPattern("dd/MM")
+
+private fun reviewLabel(c: Flashcard, today: LocalDate) = when {
+    c.schedule.mastered -> "đã thuộc, không cần ôn"
+    !c.schedule.nextReview.isAfter(today) -> "cần ôn hôm nay"
+    c.schedule.nextReview == today.plusDays(1) -> "ôn ngày mai"
+    else -> "ôn ngày " + c.schedule.nextReview.format(DayFormat)
+}
+
+/** Form thêm/sửa thẻ: cụm, nghĩa, câu ví dụ và chủ đề; báo lỗi ngay dưới từng ô. Sửa thẻ giữ nguyên lịch ôn. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun CardForm(card: Flashcard, cards: List<Flashcard>, snapshot: ContentSnapshot, onDismiss: () -> Unit, onSave: (Flashcard) -> Unit) {
+    var text by remember(card) { mutableStateOf(card.text) }
+    var meaning by remember(card) { mutableStateOf(card.meaning) }
+    var example by remember(card) { mutableStateOf(card.example) }
+    var topicId by remember(card) { mutableStateOf(card.topicId) }
+    var touched by remember(card) { mutableStateOf(false) }
+    var topicOpen by remember { mutableStateOf(false) }
+    val errors = Notebook.validate(text, meaning, example, card.id, cards)
+    // chỉ báo "bắt buộc" sau khi người dùng đã gõ hoặc bấm Lưu; trùng/quá dài thì báo ngay
+    fun shown(e: String?, value: String) = e?.takeIf { touched || value.isNotEmpty() }
+    // chủ đề hiện tại có thể là chủ đề đang ẩn: vẫn giữ trong danh sách để không đổi ngầm
+    val options = buildList {
+        add("" to "✍️ Tự thêm")
+        add(Notebook.VOCAB_TOPIC to "📚 Từ vựng")
+        snapshot.allTopics.filter { it.id in snapshot.topics.map { t -> t.id } || it.id == card.topicId }.forEach { add(it.id to it.emoji + " " + it.name) }
+    }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(if (card.id.isEmpty()) "Thêm thẻ" else "Sửa thẻ") },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                FormField(text, { text = it }, "Cụm từ *", shown(errors.text, text), singleLine = true)
+                FormField(meaning, { meaning = it }, "Nghĩa *", shown(errors.meaning, meaning), singleLine = true)
+                FormField(example, { example = it }, "Câu ví dụ (tuỳ chọn)", errors.example, singleLine = false)
+                ExposedDropdownMenuBox(topicOpen, { topicOpen = it }) {
+                    OutlinedTextField(
+                        options.firstOrNull { it.first == topicId }?.second ?: "Chủ đề khác", {}, readOnly = true, label = { Text("Chủ đề") },
+                        trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(topicOpen) },
+                        modifier = Modifier.fillMaxWidth().menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable),
+                    )
+                    ExposedDropdownMenu(topicOpen, { topicOpen = false }) {
+                        options.forEach { (id, label) -> DropdownMenuItem({ Text(label) }, { topicId = id; topicOpen = false }) }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = {
+                touched = true
+                if (errors.ok) onSave(
+                    card.copy(
+                        id = card.id.ifEmpty { "own-" + UUID.randomUUID() }, text = text.trim().replace(Regex("\\s+"), " "),
+                        meaning = meaning.trim(), example = example.trim(), topicId = topicId,
+                    ),
+                )
+            }) { Text("Lưu") }
+        },
+        dismissButton = { TextButton(onDismiss) { Text("Hủy") } },
+    )
+}
+
+@Composable
+private fun FormField(value: String, onChange: (String) -> Unit, label: String, error: String?, singleLine: Boolean) {
+    OutlinedTextField(
+        value, onChange, label = { Text(label) }, isError = error != null, singleLine = singleLine, minLines = if (singleLine) 1 else 2,
+        supportingText = error?.let { { Text(it) } }, modifier = Modifier.fillMaxWidth(),
+    )
 }
