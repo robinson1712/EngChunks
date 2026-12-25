@@ -2,6 +2,9 @@ package com.example.studyheros.data
 
 // shortcut: 20 chunks per topic, 10 suggested per question; in-memory seed instead of Firestore; upgrade when Firestore is wired.
 object SeedData {
+    /** Tăng khi thêm bài mẫu mới để máy đã cài nạp thêm (bài đã có không bị ghi đè). */
+    const val VERSION = 1
+
     val topics = listOf(
         Topic("work", "Học tập và công việc", "💼", 1),
         Topic("home", "Quê quán", "🏡", 2),
@@ -224,6 +227,7 @@ object SeedData {
     /** Câu hỏi gợi ý 10 cụm cùng chủ đề; [n] là số thứ tự cụm, mã cụm = [p] + số. */
     private fun q(id: String, t: String, text: String, p: String, vararg n: Int) = Question(id, t, text, n.map { "$p$it" })
 
+    // thứ tự câu hỏi theo vị trí trong danh sách
     val questions = listOf(
         q("w-1", "work", "Why are your studies or your job important to you?", "w", 1, 2, 5, 7, 9, 12, 13, 15, 16, 20),
         q("w-2", "work", "How do you handle a tight deadline?", "w", 3, 4, 8, 6, 2, 11, 14, 18, 13, 17),
@@ -325,5 +329,5 @@ object SeedData {
         q("we-8", "weather", "How does climate change affect your country?", "we", 6, 1, 2, 5, 11, 8, 16, 20, 13, 17),
         q("we-9", "weather", "Do you often use public transport?", "we", 9, 5, 8, 3, 11, 4, 18, 16, 19, 13),
         q("we-10", "weather", "How do you save energy at home?", "we", 8, 7, 11, 4, 6, 1, 18, 16, 17, 9),
-    )
+    ).mapIndexed { i, q -> q.copy(order = i) }
 }
