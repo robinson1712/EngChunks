@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
@@ -108,6 +109,7 @@ fun VocabLessonScreen(lesson: Int, onMode: (mode: Int) -> Unit, onBack: () -> Un
                             Text("Tiếng Anh", Modifier.weight(1.1f), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.ExtraBold, color = Color.White)
                             Text("Loại", Modifier.weight(0.55f), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.ExtraBold, color = Color.White, textAlign = TextAlign.Center)
                             Text("Nghĩa", Modifier.weight(1.3f).padding(start = 10.dp), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.ExtraBold, color = Color.White)
+                            Text("Lưu", Modifier.width(36.dp), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.ExtraBold, color = Color.White, textAlign = TextAlign.Center)
                         }
                         val stripe = MaterialTheme.colorScheme.primary.copy(alpha = 0.10f)
                         words.forEachIndexed { i, w ->
@@ -120,6 +122,7 @@ fun VocabLessonScreen(lesson: Int, onMode: (mode: Int) -> Unit, onBack: () -> Un
                                     if (w.pos.isNotEmpty()) Pill(w.pos, posColor(w.pos))
                                 }
                                 Text(w.meaning, Modifier.weight(1.3f).padding(start = 10.dp), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                SaveToNotebookIcon(w)
                             }
                         }
                     }

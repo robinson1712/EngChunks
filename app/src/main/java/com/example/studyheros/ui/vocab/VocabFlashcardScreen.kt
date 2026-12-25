@@ -89,6 +89,7 @@ fun VocabFlashcardScreen(lesson: Int?, onBack: () -> Unit, modifier: Modifier = 
                         }
                     }
                 }
+                SaveToNotebookButton(e, Modifier.align(Alignment.CenterHorizontally))
                 Text(
                     if (flipped) "Bạn đã nhớ từ này chưa?" else "Chạm thẻ để xem nghĩa",
                     Modifier.fillMaxWidth(), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center,

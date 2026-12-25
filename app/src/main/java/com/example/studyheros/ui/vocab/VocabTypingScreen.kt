@@ -123,6 +123,7 @@ fun VocabTypingScreen(lesson: Int?, onBack: () -> Unit, modifier: Modifier = Mod
                     gaveUp -> Feedback("Đáp án: ${e.word}", Rose500)
                     mistakes > 0 -> Feedback("Chưa đúng, thử lại (nhầm $mistakes lần)", Rose500)
                 }
+                if (solved || gaveUp) SaveToNotebookButton(e, Modifier.align(Alignment.CenterHorizontally))
                 if (!solved && !gaveUp) HintBar(Chunk(e.id.toString(), "vocab", e.word, e.meaning, e.ipa.ifEmpty { e.word }), hints, { hints = it })
             } else if (done) {
                 EmptyState("🎉", "Hoàn thành", "Bạn nhớ $remembered/${s!!.words.size} từ ngay lần đầu.")

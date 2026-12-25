@@ -73,6 +73,7 @@ Mỗi việc có thể làm riêng (mock dữ liệu/interface khi chưa có ph�
 | 52 | [x] Bảng từ của bài học: chia 3 cột Tiếng Anh / Loại / Nghĩa, hàng tiêu đề màu, dòng xen kẽ màu nền, nhãn loại từ có màu riêng | Build được, bảng hiển thị đúng |
 | 53 | [x] Thanh điều hướng dưới dạng nổi bo tròn có bóng, mỗi tab một màu, tab đang chọn có ô màu đặc biểu tượng trắng nhô lên | Build được, đúng chế độ sáng/tối |
 | 54 | [x] Chế độ sáng/tối: chọn Theo máy / Sáng / Tối trong Hồ sơ → Giao diện, lưu lại, áp dụng ngay cho cả app và icon thanh trạng thái | Build được, unit test ThemeMode |
+| 55 | [x] Lưu từ vựng vào Sổ tay: nút "Lưu vào sổ tay" ở Flashcard và Gõ chữ, cột "Lưu" trong bảng từ của bài, bấm lại để bỏ; Sổ tay có ô lọc "📚 Từ vựng" | Từ đã lưu hiện trong Sổ tay và vào lịch ôn, unit test thẻ từ vựng |
 
 ## Quy ước
 
