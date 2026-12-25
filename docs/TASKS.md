@@ -70,6 +70,7 @@ Mỗi việc có thể làm riêng (mock dữ liệu/interface khi chưa có ph�
 | 49 | [x] Hồ sơ & cài đặt phong cách vui nhiều màu: phần đầu màu có ảnh lớn, 3 ô số liệu, hành trình 21 ngày màu cam gọn hơn, cài đặt chia nhóm có biểu tượng màu | Build được, đúng chế độ sáng/tối |
 | 50 | [x] Hồ sơ: thay hành trình 21 ngày bằng lịch học theo tháng kiểu ô xanh (đậm dần theo XP trong ngày), mũi tên sang tháng trước/sau; lưu XP từng ngày | Lịch hiện tháng hiện tại, unit test lưới tháng và mức màu |
 | 51 | [x] Giao diện vui nhiều màu cho mọi màn: đầu màn khối màu bo góc chữ trắng, nút chính/phụ dạng 3D lún khi bấm, ô biểu tượng màu đặc riêng cho từng chủ đề và chế độ học | Build được, đúng chế độ sáng/tối |
+| 52 | [x] Bảng từ của bài học: chia 3 cột Tiếng Anh / Loại / Nghĩa, hàng tiêu đề màu, dòng xen kẽ màu nền, nhãn loại từ có màu riêng | Build được, bảng hiển thị đúng |
 
 ## Quy ước
 
