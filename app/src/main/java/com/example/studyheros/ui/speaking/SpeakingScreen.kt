@@ -13,15 +13,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -41,7 +36,25 @@ import com.example.studyheros.data.Chunk
 import com.example.studyheros.domain.SpeechGrade
 import com.example.studyheros.domain.SpeechScore
 import com.example.studyheros.domain.SpeechScorer
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.FilledIconButton
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import com.example.studyheros.ui.components.AppCard
+import com.example.studyheros.ui.components.AppProgress
+import com.example.studyheros.ui.components.BottomActions
 import com.example.studyheros.ui.components.GradientHeader
+import com.example.studyheros.ui.components.Pill
+import com.example.studyheros.ui.components.PrimaryButton
+import com.example.studyheros.ui.components.ScreenPadding
+import com.example.studyheros.ui.components.TileShape
+import com.example.studyheros.ui.theme.Amber500
+import com.example.studyheros.ui.theme.Rose500
+import com.example.studyheros.ui.theme.Teal500
 import com.example.studyheros.ui.components.SkipButton
 
 /**
@@ -97,34 +110,48 @@ fun SpeakingScreen(chunks: List<Chunk>, onBack: () -> Unit, onDone: (transcripts
     }
 
     Column(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
-        GradientHeader("Luyện nói", "Câu ${index + 1}/${chunks.size} · Đọc to câu bên dưới, app sẽ chấm số chữ đúng", onBack = onBack)
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp)) {
-                Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Câu ${index + 1}/${chunks.size}", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
+        GradientHeader("Luyện nói", "Câu ${index + 1}/${chunks.size} · đọc to câu bên dưới", onBack = onBack)
+        AppProgress(index / chunks.size.toFloat(), Modifier.padding(horizontal = ScreenPadding, vertical = 12.dp))
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = ScreenPadding), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            AppCard {
+                Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Pill(chunk.text, MaterialTheme.colorScheme.primary)
                     Text(chunk.example, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
-                    if (chunk.exampleVi.isNotBlank()) Text(chunk.exampleVi, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Text("Cụm: ${chunk.text}", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    if (chunk.exampleVi.isNotBlank()) Text(chunk.exampleVi, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
-            if (sttAvailable) Button(
-                onClick = {
-                    if (context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == android.content.pm.PackageManager.PERMISSION_GRANTED) listen()
-                    else permission.launch(Manifest.permission.RECORD_AUDIO)
-                },
-                enabled = !listening, shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth(),
-            ) { Text(if (listening) "Đang nghe…" else "🎙 Bắt đầu ghi âm", Modifier.padding(vertical = 6.dp)) }
-            else Text("Máy không hỗ trợ nhận dạng giọng nói, hãy gõ câu trả lời bên dưới.", color = MaterialTheme.colorScheme.onSurfaceVariant)
-            OutlinedTextField(transcript, { transcript = it; score = null }, label = { Text("Kết quả") }, modifier = Modifier.fillMaxWidth(), minLines = 3,
-                visualTransformation = redWords(score?.wrongRanges.orEmpty(), MaterialTheme.colorScheme.error))
-            score?.let { ScoreCard(it) }
-            message?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-        }
-        Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(20.dp)) {
-            Button(onClick = ::next, enabled = transcript.isNotBlank() && !listening, shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth()) {
-                Text(if (isLast) "Xong" else "Câu tiếp theo", Modifier.padding(vertical = 6.dp), fontWeight = FontWeight.SemiBold)
+            if (sttAvailable) Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                val primary = MaterialTheme.colorScheme.primary
+                FilledIconButton(
+                    onClick = {
+                        if (context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == android.content.pm.PackageManager.PERMISSION_GRANTED) listen()
+                        else permission.launch(Manifest.permission.RECORD_AUDIO)
+                    },
+                    enabled = !listening,
+                    modifier = Modifier.size(84.dp).semantics { contentDescription = "Bắt đầu ghi âm" },
+                    colors = IconButtonDefaults.filledIconButtonColors(containerColor = primary, disabledContainerColor = primary.copy(alpha = 0.45f)),
+                ) { Text("🎙", style = MaterialTheme.typography.headlineMedium) }
+                Text(
+                    if (listening) "Đang nghe…" else "Chạm để ghi âm",
+                    Modifier.padding(top = 8.dp), style = MaterialTheme.typography.labelLarge,
+                    color = if (listening) primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
-            SkipButton(onSkip, Modifier.align(Alignment.CenterHorizontally))
+            else Text("Máy không hỗ trợ nhận dạng giọng nói, hãy gõ câu trả lời bên dưới.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            OutlinedTextField(
+                transcript, { transcript = it; score = null }, label = { Text("Câu bạn đã nói") }, modifier = Modifier.fillMaxWidth(), minLines = 3,
+                shape = TileShape, visualTransformation = redWords(score?.wrongRanges.orEmpty(), MaterialTheme.colorScheme.error),
+                colors = OutlinedTextFieldDefaults.colors(
+                    unfocusedContainerColor = MaterialTheme.colorScheme.surface, focusedContainerColor = MaterialTheme.colorScheme.surface,
+                    unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
+                ),
+            )
+            score?.let { ScoreCard(it) }
+            message?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error) }
+        }
+        BottomActions {
+            PrimaryButton(if (isLast) "Xong" else "Câu tiếp theo", ::next, enabled = transcript.isNotBlank() && !listening)
+            SkipButton(onSkip)
         }
     }
 }
@@ -132,13 +159,17 @@ fun SpeakingScreen(chunks: List<Chunk>, onBack: () -> Unit, onDone: (transcripts
 @Composable
 private fun ScoreCard(s: SpeechScore) {
     val color = when (s.grade) {
-        SpeechGrade.EXCELLENT, SpeechGrade.GOOD -> MaterialTheme.colorScheme.primary
-        SpeechGrade.FAIR, SpeechGrade.PASS -> MaterialTheme.colorScheme.tertiary
-        SpeechGrade.FAIL -> MaterialTheme.colorScheme.error
+        SpeechGrade.EXCELLENT, SpeechGrade.GOOD -> Teal500
+        SpeechGrade.FAIR, SpeechGrade.PASS -> Amber500
+        SpeechGrade.FAIL -> Rose500
     }
-    Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp)) {
-        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text("${s.grade.label} · ${s.percent} điểm (${s.percent}% từ đúng)", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold, color = color)
+    AppCard(border = BorderStroke(1.dp, color.copy(alpha = 0.5f)), container = color.copy(alpha = 0.08f)) {
+        Row(Modifier.padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(s.grade.label, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = color)
+                Text("${s.percent}% từ nói đúng", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            Text("${s.percent}", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.ExtraBold, color = color)
         }
     }
 }

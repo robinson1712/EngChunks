@@ -7,8 +7,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -16,10 +14,6 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -37,7 +31,10 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.studyheros.data.ContentRepository
 import com.example.studyheros.data.Question
+import com.example.studyheros.ui.components.AppCard
+import com.example.studyheros.ui.components.BottomActions
 import com.example.studyheros.ui.components.GradientHeader
+import com.example.studyheros.ui.components.PrimaryButton
 import com.example.studyheros.ui.theme.StudyHerosTheme
 
 @Composable
@@ -77,26 +74,17 @@ fun QuestionPickerScreen(
                 QuestionCard(i + 1, q, q.id == selectedId) { selectedId = q.id }
             }
         }
-        Button(
-            onClick = { selected?.let(onContinue) },
-            enabled = selected != null,
-            shape = RoundedCornerShape(16.dp),
-            modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(20.dp),
-        ) { Text("Tiếp tục chọn cụm", Modifier.padding(vertical = 6.dp), fontWeight = FontWeight.SemiBold) }
+        BottomActions { PrimaryButton("Tiếp tục chọn cụm", { selected?.let(onContinue) }, enabled = selected != null) }
     }
 }
 
 @Composable
 private fun QuestionCard(number: Int, q: Question, selected: Boolean, onClick: () -> Unit) {
     val primary = MaterialTheme.colorScheme.primary
-    Card(
-        shape = RoundedCornerShape(20.dp),
-        border = BorderStroke(if (selected) 2.dp else 1.dp, if (selected) primary else MaterialTheme.colorScheme.outlineVariant),
-        colors = CardDefaults.cardColors(
-            containerColor = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
-        ),
-        elevation = CardDefaults.cardElevation(if (selected) 4.dp else 1.dp),
-        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).selectable(selected, onClick = onClick),
+    AppCard(
+        Modifier.selectable(selected, onClick = onClick),
+        border = BorderStroke(if (selected) 2.dp else 1.dp, if (selected) primary else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f)),
+        container = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
     ) {
         Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(

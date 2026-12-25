@@ -1,13 +1,9 @@
 package com.example.studyheros.ui.games
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -23,16 +19,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.studyheros.domain.LessonScore
+import com.example.studyheros.ui.components.PrimaryButton
 import com.example.studyheros.ui.theme.Rose500
 import com.example.studyheros.ui.theme.Teal500
 import kotlinx.coroutines.delay
 
 /** Chờ một chút sau khi làm xong/trượt để người học thấy đáp án rồi mới hiện cửa sổ điểm. */
 private const val DIALOG_DELAY_MS = 600L
-
-/** Nền và viền của ô vừa chọn sai: tô đỏ hẳn để nhấn mạnh lỗi. */
-val WrongFill = Rose500.copy(alpha = 0.22f)
-val WrongBorder = BorderStroke(2.dp, Rose500)
 
 /** Trả về true sau [DIALOG_DELAY_MS] kể từ lúc [finished] thành true; dùng để mở cửa sổ điểm. */
 @Composable
@@ -72,9 +65,7 @@ fun ScoreDialog(title: String, mistakes: Int, onContinue: () -> Unit) {
             }
         },
         confirmButton = {
-            Button(onContinue, Modifier.fillMaxWidth().padding(horizontal = 8.dp), shape = RoundedCornerShape(16.dp)) {
-                Text(if (failed) "Sang bài tiếp theo" else "Tiếp tục", fontWeight = FontWeight.SemiBold)
-            }
+            PrimaryButton(if (failed) "Sang bài tiếp theo" else "Tiếp tục", onContinue)
         },
     )
 }
