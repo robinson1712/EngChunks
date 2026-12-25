@@ -30,6 +30,8 @@ data class Progress(
     val weeklyXp: Int = 0,
     val weekId: String? = null,
     val bestStreak: Int = 0,
+    /** XP từng ngày đã học (có mặt = ngày đó có học, kể cả 0 XP). */
+    val dayXp: Map<LocalDate, Int> = emptyMap(),
 ) {
     /** Ghi một lần học/ôn được [xp] vào ngày [today]: cập nhật streak, XP tổng và XP tuần (sang tuần mới thì tính lại). */
     fun record(xp: Int, today: LocalDate): Progress {
@@ -43,6 +45,7 @@ data class Progress(
             totalXp = totalXp + gain,
             weeklyXp = (if (weekId == week) weeklyXp else 0) + gain,
             weekId = week,
+            dayXp = dayXp + (today to (dayXp[today] ?: 0) + gain),
         )
     }
 
@@ -52,4 +55,14 @@ data class Progress(
     fun bestStreakOn(today: LocalDate) = maxOf(bestStreak, streakOn(today))
 
     fun weeklyXpOn(today: LocalDate) = if (weekId == XpStreak.weekId(today)) weeklyXp else 0
+
+    companion object {
+        /** Lưu [dayXp] thành chuỗi "2026-12-24:10,2026-12-25:30". */
+        fun encodeDays(days: Map<LocalDate, Int>) = days.entries.sortedBy { it.key }.joinToString(",") { "${it.key}:${it.value}" }
+
+        fun decodeDays(s: String?): Map<LocalDate, Int> = s.orEmpty().split(',').mapNotNull { e ->
+            val parts = e.split(':')
+            if (parts.size != 2) null else runCatching { LocalDate.parse(parts[0]) to parts[1].toInt() }.getOrNull()
+        }.toMap()
+    }
 }
