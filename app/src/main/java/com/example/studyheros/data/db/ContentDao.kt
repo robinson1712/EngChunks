@@ -49,6 +49,26 @@ interface ContentDao {
 
     @Upsert suspend fun setMeta(m: MetaEntity)
 
+    @Query("UPDATE topics SET status = :status WHERE id = :id")
+    suspend fun setTopicStatus(id: String, status: LessonStatus)
+
+    @Query("UPDATE questions SET status = :status WHERE id = :id")
+    suspend fun setQuestionStatusOnly(id: String, status: LessonStatus)
+
+    /** Ghi kết quả gộp nội dung từ máy chủ trong một giao dịch (không nửa vời nếu app bị tắt giữa chừng). */
+    @Transaction
+    suspend fun applyRemote(
+        topics: List<TopicEntity>, questions: List<QuestionEntity>, chunks: List<ChunkEntity>,
+        hideTopicIds: List<String>, hideQuestionIds: List<String>, meta: List<MetaEntity>,
+    ) {
+        upsertTopics(topics)
+        upsertChunks(chunks)
+        upsertQuestions(questions)
+        hideTopicIds.forEach { setTopicStatus(it, LessonStatus.HIDDEN) }
+        hideQuestionIds.forEach { setQuestionStatusOnly(it, LessonStatus.HIDDEN) }
+        meta.forEach { setMeta(it) }
+    }
+
     /** Lưu một câu hỏi cùng các cụm của nó trong một giao dịch. */
     @Transaction
     suspend fun saveQuestion(q: QuestionEntity, chunks: List<ChunkEntity>) {
