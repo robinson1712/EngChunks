@@ -68,12 +68,19 @@ import com.example.studyheros.ui.components.AppCard
 import com.example.studyheros.ui.components.StudyCalendarView
 import com.example.studyheros.ui.theme.Appearance
 import com.example.studyheros.ui.theme.skyColors
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.rememberCoroutineScope
+import com.example.studyheros.data.ContentSync
+import kotlinx.coroutines.launch
+import java.time.Instant
 import java.time.LocalDate
+import java.time.format.DateTimeFormatter
 import java.time.YearMonth
 
 @Composable
 fun ProfileScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
 
     val vm: ProfileViewModel = viewModel()
     val today = vm.today
@@ -139,6 +146,21 @@ fun ProfileScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
             }
 
             SettingsGroup("Giao diện") { AppearanceRows() }
+
+            SettingsGroup("Bài học") {
+                val synced = ContentSync.lastSyncedAt
+                SettingRow(
+                    "☁️", Fun.Blue, "Cập nhật bài học",
+                    when {
+                        ContentSync.syncing -> "Đang tải bài học mới…"
+                        ContentSync.error != null -> ContentSync.error!!
+                        synced != null -> "Đã cập nhật lúc " + SyncTimeFormat.format(Instant.ofEpochMilli(synced).atZone(XpStreak.VN))
+                        else -> "Chưa tải từ máy chủ, đang dùng bài có sẵn trong app"
+                    },
+                ) {
+                    TextButton(enabled = !ContentSync.syncing, onClick = { scope.launch { ContentSync.pull(context, force = true) } }) { Text("Cập nhật") }
+                }
+            }
 
             SettingsGroup("Tài khoản") {
                 if (stats.isGuest) {
@@ -222,3 +244,4 @@ private fun StatTile(icon: String, value: String, label: String, color: Color, m
         }
     }
 }
+private val SyncTimeFormat: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm dd/MM")
