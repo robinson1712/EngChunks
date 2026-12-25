@@ -67,3 +67,20 @@ data class ProgressEntity(
 /** XP trong một ngày (có dòng = ngày đó có học, kể cả 0 XP), cho lịch học theo tháng. */
 @Entity(tableName = "day_xp", primaryKeys = ["owner", "date"])
 data class DayXpEntity(val owner: String, val date: String, val xp: Int)
+
+/**
+ * Lượt học đang dở (mỗi tài khoản một dòng): câu hỏi, các cụm đã chọn, bước đang làm, kết quả/điểm các bài đã xong
+ * và tiến độ trong bài đang làm ([progress], JSON). [inLesson] = app đang ở trong bài lúc bị tắt.
+ */
+@Entity(tableName = "lesson_session")
+data class LessonSessionEntity(
+    @PrimaryKey val owner: String,
+    val questionId: String,
+    val chunkIds: List<String>,
+    val step: String,
+    val inLesson: Boolean,
+    val games: String,
+    val scores: String,
+    val progress: String,
+    val updatedAt: Long,
+)

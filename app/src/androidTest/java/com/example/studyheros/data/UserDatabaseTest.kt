@@ -39,6 +39,29 @@ class UserDatabaseTest {
         v2.query("SELECT COUNT(*) FROM cards").use { c -> c.moveToFirst(); assertEquals(0, c.getInt(0)) }
     }
 
+    @Test fun migrateFrom2AddsLessonSession() {
+        helper.createDatabase("migrate-test-2", 2).use { it.execSQL("INSERT INTO progress (owner, streak, lastStudy, totalXp, weeklyXp, weekId, bestStreak, updatedAt) VALUES ('u_a', 2, '2026-12-25', 50, 10, '2026-W52', 2, 1)") }
+        val v3 = helper.runMigrationsAndValidate("migrate-test-2", 3, true)
+        v3.query("SELECT totalXp FROM progress WHERE owner = 'u_a'").use { c -> assertTrue(c.moveToFirst()); assertEquals(50, c.getInt(0)) }
+        v3.query("SELECT COUNT(*) FROM lesson_session").use { c -> c.moveToFirst(); assertEquals(0, c.getInt(0)) }
+    }
+
+    @Test fun lessonSessionRoundTripPerOwner() = runTest {
+        val dao = db.user()
+        val s = com.example.studyheros.domain.LessonSession(
+            "w-1", listOf("w1", "w2", "w3"), com.example.studyheros.domain.LessonStep.BUILD,
+            com.example.studyheros.domain.LessonRun().finishGame(0, true, 100).finishGame(1, false, 73),
+            com.example.studyheros.domain.GameProgress(index = 1, mistakes = 2, placed = listOf(0, 2)),
+        )
+        dao.upsertLessonSession(SessionStore.toEntity("u_a", s, 1))
+        assertEquals(s, dao.lessonSession("u_a")?.let(SessionStore::toModel))
+        assertEquals(null, dao.lessonSession("u_b"))
+        dao.setInLesson("u_a", false)
+        assertFalse(dao.lessonSession("u_a")!!.inLesson)
+        dao.clearLessonSession("u_a")
+        assertEquals(null, dao.observeLessonSession("u_a").first())
+    }
+
     private fun card(owner: String, id: String, next: String, mastered: Boolean = false) =
         CardEntity(owner, id, id, "nghĩa", "work", "", 0, next, mastered, 1)
 
