@@ -1,14 +1,23 @@
 package com.example.studyheros.data
 
 import android.content.Context
+import com.example.studyheros.data.db.AppDatabase
+import com.example.studyheros.data.db.VocabEntity
 import com.example.studyheros.domain.SpacedRepetition
 import com.example.studyheros.domain.Vocab
 import com.example.studyheros.domain.VocabEntry
 import org.json.JSONObject
 import java.time.LocalDate
 
-/** Đọc vocab.tsv trong assets (~7 nghìn từ, từ TDict) một lần rồi giữ trong bộ nhớ. Gọi từ luồng nền. */
+/**
+ * Bộ từ vựng (~7 nghìn từ, từ TDict) nằm trong bảng `vocab` của database. Lần đầu mở (hoặc khi vocab.tsv đổi phiên bản)
+ * thì đọc vocab.tsv trong assets và ghi vào database; sau đó đọc từ database rồi giữ trong bộ nhớ. Gọi từ luồng nền.
+ */
 object VocabRepository {
+    /** Tăng khi thay vocab.tsv để máy đã cài nạp lại bộ từ. */
+    private const val VERSION = 1
+    private const val VERSION_KEY = "vocab_version"
+
     @Volatile private var cache: List<VocabEntry>? = null
 
     @Volatile private var lessonCache: List<List<VocabEntry>>? = null
@@ -19,7 +28,18 @@ object VocabRepository {
     }
 
     fun all(context: Context): List<VocabEntry> = cache ?: synchronized(this) {
-        cache ?: context.assets.open("vocab.tsv").bufferedReader().useLines { Vocab.parse(it) }.also { cache = it }
+        cache ?: load(context).also { cache = it }
+    }
+
+    private fun load(context: Context): List<VocabEntry> {
+        val dao = AppDatabase.get(context).vocab()
+        val have = dao.meta(VERSION_KEY)?.toIntOrNull() ?: 0
+        if (have < VERSION || dao.count() == 0) {
+            val parsed = context.assets.open("vocab.tsv").bufferedReader().useLines { Vocab.parse(it) }
+            dao.replaceAll(parsed.map(VocabEntity::of), VERSION_KEY, VERSION)
+            return parsed
+        }
+        return dao.all().map { it.toModel() }
     }
 }
 

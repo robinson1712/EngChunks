@@ -18,6 +18,7 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -44,10 +45,11 @@ fun QuestionPickerScreen(
     initialTopicId: String? = null,
     onBack: (() -> Unit)? = null,
 ) {
-    val topics = remember { ContentRepository.topics() }
-    var topicId by rememberSaveable { mutableStateOf(initialTopicId ?: topics.first().id) }
+    val content by ContentRepository.snapshot.collectAsState()
+    val topics = content.topics
+    var topicId by rememberSaveable { mutableStateOf(initialTopicId?.takeIf { id -> topics.any { it.id == id } } ?: topics.firstOrNull()?.id.orEmpty()) }
     var selectedId by rememberSaveable { mutableStateOf<String?>(null) }
-    val questions = remember(topicId) { ContentRepository.questions(topicId) }
+    val questions = content.questions(topicId)
     val selected = questions.find { it.id == selectedId }
 
     Column(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
