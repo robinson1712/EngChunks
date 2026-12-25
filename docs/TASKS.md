@@ -75,6 +75,12 @@ Mỗi việc có thể làm riêng (mock dữ liệu/interface khi chưa có ph�
 | 54 | [x] Chế độ sáng/tối: chọn Theo máy / Sáng / Tối trong Hồ sơ → Giao diện, lưu lại, áp dụng ngay cho cả app và icon thanh trạng thái | Build được, unit test ThemeMode |
 | 55 | [x] Lưu từ vựng vào Sổ tay: nút "Lưu vào sổ tay" ở Flashcard và Gõ chữ, cột "Lưu" trong bảng từ của bài, bấm lại để bỏ; Sổ tay có ô lọc "📚 Từ vựng" | Từ đã lưu hiện trong Sổ tay và vào lịch ôn, unit test thẻ từ vựng |
 
+## D. Hoàn thiện theo đề cương
+
+| # | Việc | Kết quả nghiệm thu |
+|---|------|--------------------|
+| 56 | [x] Sửa cộng dư XP: kết quả và điểm mỗi bài ghi theo vị trí bài (`LessonRun`), quay lại làm lại bài chỉ ghi đè | Làm lại trò chơi không cộng thêm XP, unit test `LessonRun` |
+
 ## Quy ước
 
 - Mỗi việc 1 branch `feature/<số>-<tên-ngắn>`, xong thì tự tạo PR và tự merge vào `main` (xem [AGENTS.md](../AGENTS.md)). Không bắt buộc review chéo.

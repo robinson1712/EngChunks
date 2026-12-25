@@ -22,6 +22,7 @@ import com.example.studyheros.data.CardStore
 import com.example.studyheros.data.ProgressStore
 import com.example.studyheros.data.SessionResultStore
 import com.example.studyheros.data.SessionStore
+import com.example.studyheros.domain.LessonRun
 import com.example.studyheros.domain.LessonScore
 import com.example.studyheros.domain.SessionRules
 import com.example.studyheros.domain.XpStreak
@@ -110,10 +111,8 @@ fun AppRoot(startOnReview: Boolean = false) {
     val store = SessionStore(LocalContext.current)
     var screen by remember { mutableStateOf(if (startOnReview) Screen.Review else decodeScreen(store.saved) ?: Screen.Home) }
     val context = LocalContext.current
-    // kết quả 3 trò của lượt hiện tại: nối cụm, điền cụm, ghép câu
-    val games = remember { mutableListOf<Boolean>() }
-    // điểm 4 bài của lượt hiện tại: nối cụm, điền cụm, ghép câu, luyện nói; null = bỏ qua
-    val scores = remember { arrayOfNulls<Int>(4) }
+    // kết quả và điểm từng bài của lượt hiện tại, ghi theo vị trí bài nên làm lại không cộng dư
+    var run by remember { mutableStateOf(LessonRun()) }
     LaunchedEffect(screen) { store.saved = screen.encode() }
     // Vào học là tính streak: bỏ dở giữa chừng vẫn giữ chuỗi ngày.
     val inLesson = screen is Screen.Match || screen is Screen.FillBlank || screen is Screen.Build || screen is Screen.Speak
@@ -168,37 +167,38 @@ fun AppRoot(startOnReview: Boolean = false) {
         is Screen.Chunks -> ChunkPickerScreen(
             question = ContentRepository.question(s.questionId)!!,
             onBack = { screen = Screen.Questions() },
-            onContinue = { screen = Screen.Match(s.questionId, it.map { c -> c.id }) },
+            onContinue = { run = LessonRun(); screen = Screen.Match(s.questionId, it.map { c -> c.id }) },
         )
         is Screen.Match -> MatchGameScreen(
             chunks = ContentRepository.chunks(ContentRepository.question(s.questionId)!!).filter { it.id in s.chunkIds },
             onBack = { screen = Screen.Chunks(s.questionId) },
-            onFinish = { ok, score -> games.clear(); games += ok; scores.fill(null); scores[0] = score; screen = Screen.FillBlank(s.questionId, s.chunkIds) },
-            onSkip = { games.clear(); scores.fill(null); screen = Screen.FillBlank(s.questionId, s.chunkIds) },
+            onFinish = { ok, score -> run = run.finishGame(0, ok, score); screen = Screen.FillBlank(s.questionId, s.chunkIds) },
+            onSkip = { run = run.skip(0); screen = Screen.FillBlank(s.questionId, s.chunkIds) },
             failAfter = LessonScore.MAX_MISTAKES,
         )
         is Screen.FillBlank -> FillBlankGameScreen(
             chunks = ContentRepository.chunks(ContentRepository.question(s.questionId)!!).filter { it.id in s.chunkIds },
             onBack = { screen = Screen.Match(s.questionId, s.chunkIds) },
-            onFinish = { ok, score -> games += ok; scores[1] = score; screen = Screen.Build(s.questionId, s.chunkIds) },
-            onSkip = { scores[1] = null; screen = Screen.Build(s.questionId, s.chunkIds) },
+            onFinish = { ok, score -> run = run.finishGame(1, ok, score); screen = Screen.Build(s.questionId, s.chunkIds) },
+            onSkip = { run = run.skip(1); screen = Screen.Build(s.questionId, s.chunkIds) },
         )
         is Screen.Build -> SentenceBuildGameScreen(
             chunks = ContentRepository.chunks(ContentRepository.question(s.questionId)!!).filter { it.id in s.chunkIds },
             onBack = { screen = Screen.FillBlank(s.questionId, s.chunkIds) },
-            onFinish = { ok, score -> games += ok; scores[2] = score; screen = Screen.Speak(s.questionId, s.chunkIds) },
-            onSkip = { scores[2] = null; screen = Screen.Speak(s.questionId, s.chunkIds) },
+            onFinish = { ok, score -> run = run.finishGame(2, ok, score); screen = Screen.Speak(s.questionId, s.chunkIds) },
+            onSkip = { run = run.skip(2); screen = Screen.Speak(s.questionId, s.chunkIds) },
         )
         is Screen.Speak -> {
             val q = ContentRepository.question(s.questionId)!!
             val picked = ContentRepository.chunks(q).filter { it.id in s.chunkIds }
             fun finishSession(text: String, speakScore: Int?) {
-                scores[3] = speakScore
+                val done = run.finishSpeaking(speakScore)
+                run = done
                 CardStore(context).addChunks(picked, LocalDate.now(XpStreak.VN))
-                val result = SessionRules.result(q.id, text, picked, games.toList(), LocalDate.now(XpStreak.VN).toString(), scores.toList())
+                val result = SessionRules.result(q.id, text, picked, done.gameResults, LocalDate.now(XpStreak.VN).toString(), done.scores)
                 SessionResultStore(context).add(result)
                 ProgressStore(context).record(result.xp)
-                screen = Screen.Result(q.id, scores.toList())
+                screen = Screen.Result(q.id, done.scores)
             }
             SpeakingScreen(
                 chunks = picked,
