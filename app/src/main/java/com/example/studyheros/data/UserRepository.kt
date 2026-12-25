@@ -71,6 +71,8 @@ object UserRepository {
             if (e != null) { report(e); return@addSnapshotListener }
             if (snap == null || !snap.exists()) return@addSnapshotListener
             val r = Role.of(snap.getString("role"))
+            // thành admin (hoặc bị bỏ quyền) thì tải lại nội dung theo quyền mới
+            if (r != role) AppScope.launch { ContentSync.pull(context, force = true) }
             role = r
             prefs(context).edit().putString("role_$uid", r.id).apply()
         }

@@ -6,6 +6,8 @@ import com.example.studyheros.BuildConfig
 import com.google.android.gms.tasks.Task
 import com.google.firebase.FirebaseApp
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.FirebaseFirestoreSettings
+import com.google.firebase.firestore.PersistentCacheSettings
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
@@ -17,6 +19,7 @@ import kotlin.coroutines.resumeWithException
  */
 object Cloud {
     private const val TAG = "Cloud"
+    private const val CACHE_BYTES = 100L * 1024 * 1024
     @Volatile private var db: FirebaseFirestore? = null
 
     fun available(context: Context) = FirebaseApp.getApps(context.applicationContext).isNotEmpty()
@@ -26,6 +29,10 @@ object Cloud {
         db?.let { return it }
         return synchronized(this) {
             db ?: FirebaseFirestore.getInstance().also { f ->
+                // bộ nhớ đệm offline lưu trên đĩa (mặc định của Android), đặt rõ dung lượng 100 MB cho bài học đã tải
+                f.firestoreSettings = FirebaseFirestoreSettings.Builder()
+                    .setLocalCacheSettings(PersistentCacheSettings.newBuilder().setSizeBytes(CACHE_BYTES).build())
+                    .build()
                 val emu = BuildConfig.FIRESTORE_EMULATOR
                 if (emu.isNotBlank()) {
                     val host = emu.substringBefore(':')

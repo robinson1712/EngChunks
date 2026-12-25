@@ -25,6 +25,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.ui.Alignment
 import com.example.studyheros.data.AppStartup
+import com.example.studyheros.data.AppScope
+import com.example.studyheros.data.ContentSync
+import kotlinx.coroutines.launch
 import com.example.studyheros.ui.components.OfflineBar
 import com.example.studyheros.ui.theme.StudyHerosTheme
 import com.example.studyheros.ui.theme.Appearance
@@ -54,7 +57,8 @@ class MainActivity : ComponentActivity() {
                     val contentLoaded by AppStartup.ready.collectAsState()
                     LaunchedEffect(Unit) { AppStartup.run(applicationContext) }
                     Column {
-                        OfflineBar()
+                        // có mạng (kể cả lúc mở app) thì tải bài học mới từ máy chủ
+                        OfflineBar(onOnline = { AppScope.launch { ContentSync.pull(applicationContext) } })
                         if (!contentLoaded) Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
                         // key theo tài khoản: đổi tài khoản thì dựng lại app với dữ liệu của tài khoản đó
                         else if (AuthRepository.isEntered) key(AuthRepository.account.uid) { AppRoot(startOnReview = openReview) } else LoginScreen()
