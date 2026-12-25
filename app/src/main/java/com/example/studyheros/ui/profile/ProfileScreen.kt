@@ -1,7 +1,6 @@
 package com.example.studyheros.ui.profile
 
-import android.Manifest
-import android.content.pm.PackageManager
+import com.example.studyheros.data.NotificationPermission
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
@@ -115,7 +114,7 @@ fun ProfileScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                 SettingRow("🔔", Fun.Orange, "Nhắc ôn hằng ngày", "Thông báo khi có thẻ đến hạn") {
                     Switch(checked = enabled, onCheckedChange = {
                         enabled = it; store.reminderEnabled = it; ReminderWorker.schedule(context)
-                        if (it && context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) notifPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+                        if (it && NotificationPermission.shouldRequest(context)) notifPermission.launch(NotificationPermission.NAME)
                     })
                 }
                 RowDivider()

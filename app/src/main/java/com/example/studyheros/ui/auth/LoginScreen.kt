@@ -1,5 +1,7 @@
 package com.example.studyheros.ui.auth
 
+import androidx.compose.ui.res.stringResource
+import com.example.studyheros.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -71,7 +73,7 @@ fun LoginScreen(modifier: Modifier = Modifier) {
             Modifier.size(88.dp).clip(RoundedCornerShape(28.dp)).background(MaterialTheme.colorScheme.primary),
             contentAlignment = Alignment.Center,
         ) { Text("Aa", style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.onPrimary) }
-        Text("StudyHeros", Modifier.padding(top = 20.dp), style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.primary)
+        Text(stringResource(R.string.app_name), Modifier.padding(top = 20.dp), style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.primary)
         Text("Học cụm từ tiếng Anh để nói tự nhiên hơn", Modifier.padding(top = 8.dp, bottom = 40.dp), textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant)
         GoogleSignInButton()
         Text(

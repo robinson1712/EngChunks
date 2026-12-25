@@ -1,6 +1,5 @@
 package com.example.studyheros.data
 
-import android.Manifest
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -8,7 +7,6 @@ import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageManager
 import androidx.core.app.NotificationCompat
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.PeriodicWorkRequestBuilder
@@ -71,7 +69,7 @@ object LockScreenNotifier {
     fun showNext(context: Context) {
         val settings = SettingsStore(context)
         if (!settings.lockVocabEnabled) return
-        if (context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return
+        if (!NotificationPermission.granted(context)) return
         val today = LocalDate.now(XpStreak.VN)
         val word = LockScreenVocab.next(
             VocabRepository.all(context), VocabProgressStore(context).all(), today,
