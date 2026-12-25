@@ -30,12 +30,54 @@ object Notebook {
 
     fun due(cards: List<Flashcard>, today: LocalDate) = cards.filter { SpacedRepetition.isDue(it.schedule, today) }
 
-    /** Tìm theo cụm/nghĩa (không phân biệt hoa thường) và lọc chủ đề/trạng thái; null = không lọc. */
-    fun filter(cards: List<Flashcard>, query: String, topicId: String?, status: CardStatus?): List<Flashcard> {
+    /**
+     * Tìm theo cụm/nghĩa/ví dụ (không phân biệt hoa thường) và lọc chủ đề/trạng thái; null = không lọc.
+     * [dueOn] khác null: chỉ giữ thẻ đến hạn ôn vào ngày đó.
+     */
+    fun filter(cards: List<Flashcard>, query: String, topicId: String?, status: CardStatus?, dueOn: LocalDate? = null): List<Flashcard> {
         val q = query.trim().lowercase()
         return cards.filter {
-            (q.isEmpty() || q in it.text.lowercase() || q in it.meaning.lowercase()) &&
-                (topicId == null || it.topicId == topicId) && (status == null || status(it) == status)
+            (q.isEmpty() || q in it.text.lowercase() || q in it.meaning.lowercase() || q in it.example.lowercase()) &&
+                (topicId == null || it.topicId == topicId) && (status == null || status(it) == status) &&
+                (dueOn == null || SpacedRepetition.isDue(it.schedule, dueOn))
         }
     }
+
+    const val MAX_TEXT = 80
+    const val MAX_MEANING = 120
+    const val MAX_EXAMPLE = 200
+
+    /** Lỗi từng ô của form thêm/sửa thẻ; null = hợp lệ. */
+    data class FormErrors(val text: String? = null, val meaning: String? = null, val example: String? = null) {
+        val ok get() = text == null && meaning == null && example == null
+    }
+
+    /**
+     * Kiểm tra form thẻ: cụm và nghĩa bắt buộc, giới hạn độ dài, không trùng cụm với thẻ khác
+     * (so không phân biệt hoa thường, bỏ khoảng trắng thừa); ví dụ tuỳ chọn nhưng nếu có thì nên chứa cụm.
+     */
+    fun validate(text: String, meaning: String, example: String, editingId: String, cards: List<Flashcard>): FormErrors {
+        val t = norm(text)
+        val dup = t.isNotEmpty() && cards.any { it.id != editingId && norm(it.text) == t }
+        return FormErrors(
+            text = when {
+                t.isEmpty() -> "Nhập cụm từ"
+                text.trim().length > MAX_TEXT -> "Tối đa $MAX_TEXT ký tự"
+                dup -> "Cụm này đã có trong sổ tay"
+                else -> null
+            },
+            meaning = when {
+                meaning.isBlank() -> "Nhập nghĩa"
+                meaning.trim().length > MAX_MEANING -> "Tối đa $MAX_MEANING ký tự"
+                else -> null
+            },
+            example = when {
+                example.trim().length > MAX_EXAMPLE -> "Tối đa $MAX_EXAMPLE ký tự"
+                example.isNotBlank() && t.isNotEmpty() && t !in norm(example) -> "Câu ví dụ nên chứa cụm “${text.trim()}”"
+                else -> null
+            },
+        )
+    }
+
+    private fun norm(s: String) = s.trim().lowercase().replace(Regex("\\s+"), " ")
 }
