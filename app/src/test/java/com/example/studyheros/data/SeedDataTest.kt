@@ -5,8 +5,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class SeedDataTest {
-    @Test fun threeTopicsWithFourQuestionsEach() {
-        assertEquals(3, ContentRepository.topics().size)
+    @Test fun tenTopicsWithFourQuestionsEach() {
+        assertEquals(10, ContentRepository.topics().size)
         ContentRepository.topics().forEach { assertEquals(4, ContentRepository.questions(it.id).size) }
     }
 
