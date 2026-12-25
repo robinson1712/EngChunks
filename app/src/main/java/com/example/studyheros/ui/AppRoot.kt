@@ -204,11 +204,10 @@ fun AppRoot(startOnReview: Boolean = false) {
                 screen = Screen.Result(q.id, scores.toList())
             }
             SpeakingScreen(
-                question = q,
                 chunks = picked,
                 onBack = { screen = Screen.Build(s.questionId, s.chunkIds) },
                 onSkip = { finishSession("", null) },
-                onDone = { text, _ -> finishSession(text, LessonScore.speaking(q.text, text)) },
+                onDone = { said -> finishSession(said.joinToString(" "), LessonScore.speaking(picked.map { it.example }, said)) },
             )
         }
         is Screen.Result -> LessonResultScreen(
