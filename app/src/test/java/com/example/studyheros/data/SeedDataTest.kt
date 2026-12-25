@@ -5,9 +5,9 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class SeedDataTest {
-    @Test fun tenTopicsWithFourQuestionsEach() {
+    @Test fun tenTopicsWithTenQuestionsEach() {
         assertEquals(10, ContentRepository.topics().size)
-        ContentRepository.topics().forEach { assertEquals(4, ContentRepository.questions(it.id).size) }
+        ContentRepository.topics().forEach { assertEquals(10, ContentRepository.questions(it.id).size) }
     }
 
     @Test fun everyQuestionResolvesAllItsChunksInSameTopic() {
@@ -21,6 +21,10 @@ class SeedDataTest {
 
     @Test fun everyExampleHasVietnameseTranslation() {
         SeedData.chunks.forEach { assertTrue("missing exampleVi for ${it.id}", it.exampleVi.isNotBlank()) }
+    }
+
+    @Test fun questionIdsAreUnique() {
+        assertEquals(SeedData.questions.size, SeedData.questions.map { it.id }.toSet().size)
     }
 
     @Test fun chunkIdsAreUnique() {
