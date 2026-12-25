@@ -49,6 +49,7 @@ import com.example.studyheros.ui.components.SectionTitle
 import com.example.studyheros.ui.theme.Amber500
 import com.example.studyheros.ui.theme.Appearance
 import com.example.studyheros.ui.theme.Blue600
+import com.example.studyheros.ui.theme.FunPalette
 import com.example.studyheros.ui.theme.Teal500
 import java.time.LocalDate
 
@@ -115,10 +116,10 @@ fun HomeScreen(
             }
 
             SectionTitle("Luyện nói theo chủ đề")
-            topics.forEach { t ->
+            topics.forEachIndexed { i, t ->
                 AppCard(Modifier.clickable { onOpenTopic(t.id) }) {
                     Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                        IconBadge(t.emoji, MaterialTheme.colorScheme.primary, 56.dp)
+                        IconBadge(t.emoji, FunPalette[i % FunPalette.size], 56.dp)
                         Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
                             Text(t.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                             Text(
