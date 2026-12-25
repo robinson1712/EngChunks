@@ -19,6 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.studyheros.data.Chunk
+import com.example.studyheros.domain.GameProgress
 import com.example.studyheros.domain.LessonScore
 import com.example.studyheros.domain.MatchState
 import com.example.studyheros.domain.HintState
@@ -43,13 +44,17 @@ fun MatchGameScreen(
     onSkip: (() -> Unit)? = null,
     failAfter: Int? = null,
     modifier: Modifier = Modifier,
+    /** Tiến độ đã lưu để mở lại đúng chỗ; [onProgress] nhận tiến độ mới sau mỗi lần chạm. */
+    progress: GameProgress = GameProgress(),
+    onProgress: ((GameProgress) -> Unit)? = null,
 ) {
     val meanings = remember(chunks) { chunks.shuffled(java.util.Random(chunks.joinToString { it.id }.hashCode().toLong())) }
-    var state by remember { mutableStateOf(MatchState(chunks.size)) }
+    var state by remember { mutableStateOf(MatchState(chunks.size, progress.matched.filter { id -> chunks.any { it.id == id } }.toSet(), progress.mistakes)) }
     var picked by remember { mutableStateOf<String?>(null) }
     // cặp vừa nối sai (id cụm bên trái, id cụm của nghĩa bên phải): cả hai ô tô đỏ trong chốc lát
     var wrong by remember { mutableStateOf<Pair<String, String>?>(null) }
-    var hints by remember { mutableStateOf(HintState()) }
+    var hints by remember { mutableStateOf(HintState(progress.hints)) }
+    LaunchedEffect(state, hints) { onProgress?.invoke(GameProgress(matched = state.matched.toList(), mistakes = state.mistakes, hints = hints.levels)) }
     LaunchedEffect(wrong) { if (wrong != null) { delay(500); wrong = null } }
     val scored = failAfter != null
     val failed = scored && LessonScore.failed(state.mistakes) && !state.done

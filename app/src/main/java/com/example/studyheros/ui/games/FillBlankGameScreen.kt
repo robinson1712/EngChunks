@@ -19,6 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.studyheros.data.Chunk
+import com.example.studyheros.domain.GameProgress
 import com.example.studyheros.domain.FillBlankState
 import com.example.studyheros.domain.HintState
 import com.example.studyheros.domain.LessonScore
@@ -42,10 +43,20 @@ import kotlinx.coroutines.delay
  * Sai tổng cộng [LessonScore.MAX_MISTAKES] lần là trượt bài. Xong hoặc trượt thì hiện cửa sổ điểm.
  */
 @Composable
-fun FillBlankGameScreen(chunks: List<Chunk>, onBack: () -> Unit, onFinish: (clean: Boolean, score: Int) -> Unit, onSkip: () -> Unit, modifier: Modifier = Modifier) {
-    var state by remember { mutableStateOf(FillBlankState(chunks)) }
+fun FillBlankGameScreen(
+    chunks: List<Chunk>,
+    onBack: () -> Unit,
+    onFinish: (clean: Boolean, score: Int) -> Unit,
+    onSkip: () -> Unit,
+    modifier: Modifier = Modifier,
+    /** Tiến độ đã lưu để mở lại đúng câu đang làm; [onProgress] nhận tiến độ mới sau mỗi lần chọn. */
+    progress: GameProgress = GameProgress(),
+    onProgress: ((GameProgress) -> Unit)? = null,
+) {
+    var state by remember { mutableStateOf(FillBlankState(chunks, progress.index.coerceIn(0, chunks.lastIndex), progress.mistakes, progress.solved)) }
     var wrong by remember { mutableStateOf<String?>(null) }
-    var hints by remember { mutableStateOf(HintState()) }
+    var hints by remember { mutableStateOf(HintState(progress.hints)) }
+    LaunchedEffect(state, hints) { onProgress?.invoke(GameProgress(index = state.index, mistakes = state.mistakes, solved = state.solved, hints = hints.levels)) }
     LaunchedEffect(wrong) { if (wrong != null) { delay(500); wrong = null } }
     val failed = LessonScore.failed(state.mistakes)
     val last = state.index == chunks.lastIndex
