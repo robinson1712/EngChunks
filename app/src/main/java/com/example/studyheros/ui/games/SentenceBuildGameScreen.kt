@@ -28,7 +28,6 @@ import com.example.studyheros.ui.components.AppProgress
 import com.example.studyheros.ui.components.BottomActions
 import com.example.studyheros.ui.components.ChoiceTile
 import com.example.studyheros.ui.components.GradientHeader
-import com.example.studyheros.ui.components.Pill
 import com.example.studyheros.ui.components.PrimaryButton
 import com.example.studyheros.ui.components.ScreenPadding
 import com.example.studyheros.ui.components.SkipButton
@@ -69,7 +68,6 @@ fun SentenceBuildGameScreen(chunks: List<Chunk>, onBack: () -> Unit, onFinish: (
             AppCard {
                 Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(state.current.exampleVi.ifEmpty { "Sắp xếp các từ bên dưới thành câu hoàn chỉnh." }, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                    Pill("${state.current.text} · ${state.current.meaning}", MaterialTheme.colorScheme.primary)
                 }
             }
             // ô câu trả lời: các từ đã chọn, viền xanh khi ghép đúng
