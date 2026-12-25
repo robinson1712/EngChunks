@@ -3,11 +3,11 @@ package com.example.studyheros.ui.admin
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.studyheros.data.AdminRepository
-import com.example.studyheros.data.ContentRepository
-import com.example.studyheros.data.LessonStatus
-import com.example.studyheros.data.Question
-import com.example.studyheros.data.Topic
+import com.example.studyheros.data.repository.AdminRepository
+import com.example.studyheros.data.repository.ContentRepository
+import com.example.studyheros.domain.model.LessonStatus
+import com.example.studyheros.domain.model.Question
+import com.example.studyheros.domain.model.Topic
 import com.example.studyheros.domain.AdminFilter
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -37,6 +37,10 @@ class AdminViewModel(app: Application) : AndroidViewModel(app) {
         val s = ContentRepository.snapshot.value
         AdminUiState(s.allTopics, s.allQuestions, s.allQuestions, AdminFilter.counts(s.allQuestions), AdminFilterState())
     })
+
+    /** Trạng thái gửi bài lên máy chủ (đang gửi, đã gửi, lỗi). */
+    val serverStatus: String? get() = AdminRepository.serverStatus
+    val uploading: Boolean get() = AdminRepository.uploading
 
     fun setQuery(q: String) { filter.value = filter.value.copy(query = q) }
     fun setStatus(s: LessonStatus?) { filter.value = filter.value.copy(status = s) }

@@ -1,7 +1,8 @@
 package com.example.studyheros.ui.vocab
 
-import com.example.studyheros.data.AppScope
-import kotlinx.coroutines.launch
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -15,22 +16,15 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.example.studyheros.data.VocabProgressStore
-import com.example.studyheros.data.VocabRepository
-import com.example.studyheros.domain.Vocab
 import com.example.studyheros.domain.VocabEntry
-import com.example.studyheros.domain.XpStreak
 import com.example.studyheros.ui.common.rememberSpeaker
 import androidx.compose.material3.FilledTonalButton
 import com.example.studyheros.ui.components.AppCard
@@ -42,27 +36,17 @@ import com.example.studyheros.ui.components.Pill
 import com.example.studyheros.ui.components.PrimaryButton
 import com.example.studyheros.ui.components.RecallButtons
 import com.example.studyheros.ui.components.ScreenPadding
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
-import java.time.LocalDate
-
-const val VOCAB_SESSION_SIZE = 10
 
 /** Flashcard: thấy từ → lật xem nghĩa → tự chấm nhớ/chưa nhớ. Từ "chưa nhớ" được xếp lại cuối phiên một lần. */
 @Composable
-fun VocabFlashcardScreen(lesson: Int?, onBack: () -> Unit, modifier: Modifier = Modifier) {
-    val context = LocalContext.current
-    val today = remember { LocalDate.now(XpStreak.VN) }
+fun VocabFlashcardScreen(lesson: Int?, onBack: () -> Unit, modifier: Modifier = Modifier, vm: VocabViewModel = viewModel()) {
     var queue by remember { mutableStateOf<List<VocabEntry>?>(null) }
     var index by remember { mutableIntStateOf(0) }
     var flipped by remember { mutableStateOf(false) }
     var remembered by remember { mutableIntStateOf(0) }
     val speak = rememberSpeaker()
     LaunchedEffect(Unit) {
-        queue = withContext(Dispatchers.IO) {
-            if (lesson != null) VocabRepository.lessons(context)[lesson]
-            else Vocab.pick(VocabRepository.all(context), VocabProgressStore(context).all(), today, VOCAB_SESSION_SIZE)
-        }
+        queue = vm.sessionWords(lesson)
     }
     val q = queue
 
@@ -105,7 +89,7 @@ fun VocabFlashcardScreen(lesson: Int?, onBack: () -> Unit, modifier: Modifier = 
                 if (!flipped) PrimaryButton("Lật thẻ", { flipped = true })
                 else RecallButtons({ ok ->
                     val e = q[index]
-                    AppScope.launch { VocabProgressStore(context).review(listOf(e.id), ok, today) }
+                    vm.review(listOf(e.id), ok)
                     if (ok) remembered++ else if (e !in q.drop(index + 1)) queue = q + e
                     index++; flipped = false
                 })

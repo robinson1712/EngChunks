@@ -3,11 +3,11 @@ package com.example.studyheros.ui.leaderboard
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.studyheros.data.AuthRepository
-import com.example.studyheros.data.LeaderboardData
-import com.example.studyheros.data.LeaderboardRepository
-import com.example.studyheros.data.ProgressStore
-import com.example.studyheros.data.UserSync
+import com.example.studyheros.data.repository.AuthRepository
+import com.example.studyheros.data.repository.LeaderboardData
+import com.example.studyheros.data.repository.LeaderboardRepository
+import com.example.studyheros.data.local.ProgressStore
+import com.example.studyheros.data.sync.UserSync
 import com.example.studyheros.domain.Leaderboard
 import com.example.studyheros.domain.XpStreak
 import kotlinx.coroutines.Job

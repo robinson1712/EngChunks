@@ -23,8 +23,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.example.studyheros.data.CardStore
-import com.example.studyheros.data.ProgressStore
 import com.example.studyheros.domain.Notebook
 import com.example.studyheros.domain.SpacedRepetition
 import com.example.studyheros.domain.XpStreak

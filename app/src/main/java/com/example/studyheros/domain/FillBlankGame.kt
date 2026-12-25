@@ -1,6 +1,6 @@
 package com.example.studyheros.domain
 
-import com.example.studyheros.data.Chunk
+import com.example.studyheros.domain.model.Chunk
 
 /** Trò điền từ: câu ví dụ bị khuyết đúng cụm; người học chọn cụm đúng trong danh sách đáp án. */
 data class FillBlankState(val chunks: List<Chunk>, val index: Int = 0, val mistakes: Int = 0, val solved: Boolean = false) {

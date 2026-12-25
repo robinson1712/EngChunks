@@ -1,7 +1,7 @@
 package com.example.studyheros.domain
 
-import com.example.studyheros.data.Chunk
-import com.example.studyheros.data.Question
+import com.example.studyheros.domain.model.Chunk
+import com.example.studyheros.domain.model.Question
 
 /** Kiểm tra dữ liệu bài học; trả về danh sách lỗi (rỗng = hợp lệ). */
 object LessonValidator {

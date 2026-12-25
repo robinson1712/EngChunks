@@ -1,5 +1,7 @@
 package com.example.studyheros.ui.admin
 
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -24,10 +26,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -35,9 +35,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.example.studyheros.data.AdminRepository
-import com.example.studyheros.data.LessonStatus
-import com.example.studyheros.data.Question
+import com.example.studyheros.domain.model.LessonStatus
+import com.example.studyheros.domain.model.Question
 import com.example.studyheros.ui.components.AppCard
 import com.example.studyheros.ui.components.BottomActions
 import com.example.studyheros.ui.components.EmptyState
@@ -89,7 +88,7 @@ fun AdminScreen(onBack: () -> Unit, onEdit: (questionId: String?) -> Unit, modif
                 FilterChip(f.topicId == null, { vm.setTopic(null) }, { Text("Mọi chủ đề") })
                 ui.topics.forEach { t -> FilterChip(f.topicId == t.id, { vm.setTopic(if (f.topicId == t.id) null else t.id) }, { Text(t.emoji + " " + t.name) }) }
             }
-            AdminRepository.serverStatus?.let {
+            vm.serverStatus?.let {
                 Text(it, Modifier.padding(horizontal = ScreenPadding), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
@@ -126,7 +125,7 @@ fun AdminScreen(onBack: () -> Unit, onEdit: (questionId: String?) -> Unit, modif
         }
         BottomActions {
             PrimaryButton("＋  Thêm câu hỏi", { onEdit(null) })
-            SecondaryButton(if (AdminRepository.uploading) "Đang gửi lên máy chủ…" else "⬆  Đẩy tất cả bài lên máy chủ", { confirmUpload = true }, enabled = !AdminRepository.uploading)
+            SecondaryButton(if (vm.uploading) "Đang gửi lên máy chủ…" else "⬆  Đẩy tất cả bài lên máy chủ", { confirmUpload = true }, enabled = !vm.uploading)
         }
     }
 

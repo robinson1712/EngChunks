@@ -3,7 +3,9 @@ package com.example.studyheros.ui.notebook
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.studyheros.data.CardStore
+import com.example.studyheros.data.local.CardStore
+import com.example.studyheros.data.repository.ContentRepository
+import com.example.studyheros.domain.model.ContentSnapshot
 import com.example.studyheros.domain.CardStatus
 import com.example.studyheros.domain.Flashcard
 import com.example.studyheros.domain.Notebook
@@ -24,6 +26,9 @@ data class NotebookUiState(val cards: List<Flashcard>, val shown: List<Flashcard
 /** Sổ tay: danh sách thẻ từ database, bộ lọc (giữ khi xoay màn hình), thêm/sửa/xoá thẻ. */
 class NotebookViewModel(app: Application) : AndroidViewModel(app) {
     private val store = CardStore(app)
+
+    /** Nội dung bài học (tên chủ đề cho thẻ và form). */
+    val content: StateFlow<ContentSnapshot> = ContentRepository.snapshot
     private val filter = MutableStateFlow(NotebookFilter())
 
     val state: StateFlow<NotebookUiState?> = combine(store.observe(), filter) { cards, f ->

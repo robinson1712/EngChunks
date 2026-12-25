@@ -1,5 +1,7 @@
 package com.example.studyheros.ui.questions
 
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -19,19 +21,18 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.example.studyheros.data.ContentRepository
-import com.example.studyheros.data.Question
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.studyheros.domain.model.ContentSnapshot
+import com.example.studyheros.domain.model.Question
+import com.example.studyheros.domain.model.Topic
 import com.example.studyheros.ui.components.AppCard
 import com.example.studyheros.ui.components.BottomActions
 import com.example.studyheros.ui.components.GradientHeader
@@ -44,8 +45,20 @@ fun QuestionPickerScreen(
     modifier: Modifier = Modifier,
     initialTopicId: String? = null,
     onBack: (() -> Unit)? = null,
+    vm: QuestionPickerViewModel = viewModel(),
 ) {
-    val content by ContentRepository.snapshot.collectAsState()
+    val content by vm.content.collectAsState()
+    QuestionPickerContent(content, onContinue, modifier, initialTopicId, onBack)
+}
+
+@Composable
+private fun QuestionPickerContent(
+    content: ContentSnapshot,
+    onContinue: (Question) -> Unit,
+    modifier: Modifier = Modifier,
+    initialTopicId: String? = null,
+    onBack: (() -> Unit)? = null,
+) {
     val topics = content.topics
     var topicId by rememberSaveable { mutableStateOf(initialTopicId?.takeIf { id -> topics.any { it.id == id } } ?: topics.firstOrNull()?.id.orEmpty()) }
     var selectedId by rememberSaveable { mutableStateOf<String?>(null) }
@@ -108,4 +121,13 @@ private fun QuestionCard(number: Int, q: Question, selected: Boolean, onClick: (
 
 @Preview(showBackground = true)
 @Composable
-private fun QuestionPickerPreview() = StudyHerosTheme { QuestionPickerScreen(onContinue = {}) }
+private fun QuestionPickerPreview() = StudyHerosTheme {
+    QuestionPickerContent(
+        ContentSnapshot(
+            listOf(Topic("work", "Công việc", "💼", 0)),
+            listOf(Question("w-1", "work", "What do you usually do at work?", emptyList())),
+            emptyList(),
+        ),
+        onContinue = {},
+    )
+}

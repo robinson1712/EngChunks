@@ -1,0 +1,100 @@
+package com.example.studyheros.data.local.db
+
+import androidx.room.Room
+import androidx.room.testing.MigrationTestHelper
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import com.example.studyheros.domain.SessionResult
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.runTest
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import com.example.studyheros.data.local.ProgressStore
+import com.example.studyheros.data.local.SessionResultStore
+import com.example.studyheros.data.local.SessionStore
+
+@RunWith(AndroidJUnit4::class)
+class UserDatabaseTest {
+    @get:Rule val helper = MigrationTestHelper(InstrumentationRegistry.getInstrumentation(), AppDatabase::class.java)
+
+    private lateinit var db: AppDatabase
+
+    @Before fun open() {
+        db = Room.inMemoryDatabaseBuilder(InstrumentationRegistry.getInstrumentation().targetContext, AppDatabase::class.java).build()
+    }
+
+    @After fun close() = db.close()
+
+    @Test fun migrateFrom1KeepsContent() {
+        helper.createDatabase("migrate-test", 1).use { it.execSQL("INSERT INTO meta (`key`, value) VALUES ('seed_version', '1')") }
+        val v2 = helper.runMigrationsAndValidate("migrate-test", 2, true)
+        v2.query("SELECT value FROM meta WHERE `key` = 'seed_version'").use { c -> assertTrue(c.moveToFirst()); assertEquals("1", c.getString(0)) }
+        v2.query("SELECT COUNT(*) FROM cards").use { c -> c.moveToFirst(); assertEquals(0, c.getInt(0)) }
+    }
+
+    @Test fun migrateFrom2AddsLessonSession() {
+        helper.createDatabase("migrate-test-2", 2).use { it.execSQL("INSERT INTO progress (owner, streak, lastStudy, totalXp, weeklyXp, weekId, bestStreak, updatedAt) VALUES ('u_a', 2, '2026-12-25', 50, 10, '2026-W52', 2, 1)") }
+        val v3 = helper.runMigrationsAndValidate("migrate-test-2", 3, true)
+        v3.query("SELECT totalXp FROM progress WHERE owner = 'u_a'").use { c -> assertTrue(c.moveToFirst()); assertEquals(50, c.getInt(0)) }
+        v3.query("SELECT COUNT(*) FROM lesson_session").use { c -> c.moveToFirst(); assertEquals(0, c.getInt(0)) }
+    }
+
+    @Test fun lessonSessionRoundTripPerOwner() = runTest {
+        val dao = db.user()
+        val s = com.example.studyheros.domain.LessonSession(
+            "w-1", listOf("w1", "w2", "w3"), com.example.studyheros.domain.LessonStep.BUILD,
+            com.example.studyheros.domain.LessonRun().finishGame(0, true, 100).finishGame(1, false, 73),
+            com.example.studyheros.domain.GameProgress(index = 1, mistakes = 2, placed = listOf(0, 2)),
+        )
+        dao.upsertLessonSession(SessionStore.toEntity("u_a", s, 1))
+        assertEquals(s, dao.lessonSession("u_a")?.let(SessionStore::toModel))
+        assertEquals(null, dao.lessonSession("u_b"))
+        dao.setInLesson("u_a", false)
+        assertFalse(dao.lessonSession("u_a")!!.inLesson)
+        dao.clearLessonSession("u_a")
+        assertEquals(null, dao.observeLessonSession("u_a").first())
+    }
+
+    private fun card(owner: String, id: String, next: String, mastered: Boolean = false) =
+        CardEntity(owner, id, id, "nghĩa", "work", "", 0, next, mastered, 1)
+
+    @Test fun dueCardsAreQueriedPerOwnerAndDate() = runTest {
+        val dao = db.user()
+        dao.upsertCards(listOf(card("u_a", "c1", "2026-12-24"), card("u_a", "c2", "2026-12-26"), card("u_a", "c3", "2026-12-20", mastered = true), card("u_b", "c4", "2026-12-01")))
+        assertEquals(listOf("c1"), dao.dueCards("u_a", "2026-12-25").map { it.id })
+        assertEquals(1, dao.observeDueCount("u_a", "2026-12-25").first())
+        assertEquals(listOf("c4"), dao.dueCards("u_b", "2026-12-25").map { it.id })
+    }
+
+    @Test fun deletedCardsAreHiddenButKept() = runTest {
+        val dao = db.user()
+        dao.upsertCards(listOf(card("u_a", "c1", "2026-12-24")))
+        dao.markCardDeleted("u_a", "c1", 9)
+        assertTrue(dao.cards("u_a").isEmpty())
+        assertFalse(dao.observeHasCard("u_a", "c1").first())
+        assertTrue(dao.card("u_a", "c1")!!.deleted)
+    }
+
+    @Test fun resultsRoundTripThroughEntity() = runTest {
+        val r = SessionResult("w-1", "I take a break", listOf("w4"), listOf(true, false), 25, "2026-12-25", listOf(100, null, 87, 60))
+        db.user().insertResults(listOf(SessionResultStore.toEntity("u_a", r, "id1", 1)))
+        assertEquals(r, SessionResultStore.toResult(db.user().results("u_a").single()))
+    }
+
+    @Test fun progressCombinesDays() = runTest {
+        val dao = db.user()
+        dao.upsertProgress(ProgressEntity("u_a", 3, "2026-12-25", 120, 40, "2026-W52", 5, 1))
+        dao.upsertDayXp(listOf(DayXpEntity("u_a", "2026-12-24", 10), DayXpEntity("u_a", "2026-12-25", 30)))
+        val p = ProgressStore.toProgress(dao.progress("u_a"), dao.dayXp("u_a"))
+        assertEquals(3, p.streak)
+        assertEquals(120, p.totalXp)
+        assertEquals(2, p.dayXp.size)
+        assertEquals(30, p.dayXp[java.time.LocalDate.parse("2026-12-25")])
+    }
+}

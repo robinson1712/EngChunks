@@ -1,52 +1,39 @@
 package com.example.studyheros.ui.vocab
 
-import com.example.studyheros.data.AppScope
-import kotlinx.coroutines.launch
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
-import com.example.studyheros.data.Chunk
-import com.example.studyheros.data.VocabProgressStore
-import com.example.studyheros.data.VocabRepository
+import com.example.studyheros.domain.model.Chunk
 import com.example.studyheros.domain.Vocab
-import com.example.studyheros.domain.XpStreak
 import com.example.studyheros.ui.components.BottomActions
 import com.example.studyheros.ui.components.EmptyState
 import com.example.studyheros.ui.components.GradientHeader
 import com.example.studyheros.ui.components.PrimaryButton
 import com.example.studyheros.ui.games.MatchGameScreen
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
-import java.time.LocalDate
 
 private const val PAIRS = 5
 
 /** Nối từ với nghĩa: 2 vòng × 5 cặp, dùng lại MatchGameScreen của phần cụm. Vòng không nhầm lần nào mới tính là nhớ. */
 @Composable
-fun VocabMatchScreen(lesson: Int?, onBack: () -> Unit, modifier: Modifier = Modifier) {
-    val context = LocalContext.current
-    val today = remember { LocalDate.now(XpStreak.VN) }
+fun VocabMatchScreen(lesson: Int?, onBack: () -> Unit, modifier: Modifier = Modifier, vm: VocabViewModel = viewModel()) {
     var rounds by remember { mutableStateOf<List<List<Chunk>>?>(null) }
     var round by remember { mutableIntStateOf(0) }
     var perfect by remember { mutableIntStateOf(0) }
     LaunchedEffect(Unit) {
-        rounds = withContext(Dispatchers.IO) {
-            val picked = if (lesson != null) Vocab.rounds(VocabRepository.lessons(context)[lesson], PAIRS)
-            else Vocab.pick(VocabRepository.all(context), VocabProgressStore(context).all(), today, VOCAB_SESSION_SIZE, distinctMeanings = true).chunked(PAIRS)
-            // hint mức 3 của MatchGameScreen hiện "example", nên đưa phiên âm vào đó
-            picked.map { r -> r.map { Chunk(it.id.toString(), "vocab", it.word, it.meaning, it.ipa.ifEmpty { it.word }) } }
-        }
+        val picked = if (lesson != null) Vocab.rounds(vm.lesson(lesson), PAIRS) else vm.pick(distinctMeanings = true).chunked(PAIRS)
+        // hint mức 3 của MatchGameScreen hiện "example", nên đưa phiên âm vào đó
+        rounds = picked.map { r -> r.map { Chunk(it.id.toString(), "vocab", it.word, it.meaning, it.ipa.ifEmpty { it.word }) } }
     }
     val r = rounds
     when {
@@ -55,7 +42,7 @@ fun VocabMatchScreen(lesson: Int?, onBack: () -> Unit, modifier: Modifier = Modi
             MatchGameScreen(
                 chunks = r[round], onBack = onBack,
                 onFinish = { ok, _ ->
-                    AppScope.launch { VocabProgressStore(context).review(r[round].map { it.id.toInt() }, ok, today) }
+                    vm.review(r[round].map { it.id.toInt() }, ok)
                     if (ok) perfect++
                     round++
                 },

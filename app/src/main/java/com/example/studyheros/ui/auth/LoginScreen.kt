@@ -1,5 +1,7 @@
 package com.example.studyheros.ui.auth
 
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.res.stringResource
 import com.example.studyheros.R
 import androidx.compose.foundation.background
@@ -22,19 +24,16 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.example.studyheros.data.AuthRepository
-import kotlinx.coroutines.launch
+import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.rememberScrollState
@@ -60,33 +59,25 @@ import com.example.studyheros.domain.AuthForm
 
 /** Nút "Đăng nhập Google" + thông báo lỗi, dùng ở màn chào và ở Hồ sơ. */
 @Composable
-fun GoogleSignInButton(label: String = "Tiếp tục với Google", modifier: Modifier = Modifier) {
+fun GoogleSignInButton(label: String = "Tiếp tục với Google", modifier: Modifier = Modifier, vm: AuthViewModel = viewModel()) {
     val context = LocalContext.current
-    val scope = rememberCoroutineScope()
-    var busy by remember { mutableStateOf(false) }
-    var error by remember { mutableStateOf<String?>(null) }
+    val state by vm.state.collectAsState()
+    val busy = state.google.busy
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Button(
-            onClick = {
-                busy = true; error = null
-                scope.launch {
-                    AuthRepository.signInWithGoogle(context).onFailure { error = AuthRepository.message(it) }
-                    busy = false
-                }
-            },
+            onClick = { vm.signInWithGoogle(context) },
             enabled = !busy, shape = ButtonShape, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
         ) {
             if (busy) CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.onPrimary)
             else Text("G   $label", fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleSmall)
         }
-        error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center) }
+        state.google.error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center) }
     }
 }
 
 /** Màn chào: đăng nhập/đăng ký bằng email hoặc Google để lưu tiến độ, hoặc học ngay ở chế độ khách (không lưu lịch sử). */
 @Composable
-fun LoginScreen(modifier: Modifier = Modifier) {
-    val context = LocalContext.current
+fun LoginScreen(modifier: Modifier = Modifier, vm: AuthViewModel = viewModel()) {
     Column(
         modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding().verticalScroll(rememberScrollState()).padding(horizontal = 28.dp, vertical = 24.dp),
         verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally,
@@ -97,18 +88,18 @@ fun LoginScreen(modifier: Modifier = Modifier) {
         ) { Text("Aa", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.onPrimary) }
         Text(stringResource(R.string.app_name), Modifier.padding(top = 16.dp), style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.primary)
         Text("Học cụm từ tiếng Anh để nói tự nhiên hơn", Modifier.padding(top = 6.dp, bottom = 24.dp), textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        EmailAuthForm()
+        EmailAuthForm(vm)
         Row(Modifier.fillMaxWidth().padding(vertical = 16.dp), verticalAlignment = Alignment.CenterVertically) {
             HorizontalDivider(Modifier.weight(1f))
             Text("hoặc", Modifier.padding(horizontal = 12.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             HorizontalDivider(Modifier.weight(1f))
         }
-        GoogleSignInButton()
+        GoogleSignInButton(vm = vm)
         Text(
             "Đăng nhập để lưu lịch sử học tập, sổ tay và chuỗi streak.",
             Modifier.padding(top = 12.dp), style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        TextButton({ AuthRepository.continueAsGuest(context) }, Modifier.padding(top = 12.dp)) { Text("Học với tư cách khách") }
+        TextButton(vm::continueAsGuest, Modifier.padding(top = 12.dp)) { Text("Học với tư cách khách") }
         Text(
             "Chế độ khách dùng được mọi bài học nhưng không lưu lịch sử và streak.",
             style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -119,9 +110,9 @@ fun LoginScreen(modifier: Modifier = Modifier) {
 /** Form email: chuyển Đăng nhập ↔ Đăng ký, kiểm tra từng ô trước khi gửi, báo lỗi Firebase bằng tiếng Việt, quên mật khẩu. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun EmailAuthForm() {
-    val context = LocalContext.current
-    val scope = rememberCoroutineScope()
+private fun EmailAuthForm(vm: AuthViewModel) {
+    val state by vm.state.collectAsState()
+    val busy = state.email.busy
     val focus = LocalFocusManager.current
     var registering by rememberSaveable { mutableStateOf(false) }
     var name by rememberSaveable { mutableStateOf("") }
@@ -130,30 +121,23 @@ private fun EmailAuthForm() {
     var confirm by rememberSaveable { mutableStateOf("") }
     var showPassword by rememberSaveable { mutableStateOf(false) }
     var submitted by remember { mutableStateOf(false) }
-    var busy by remember { mutableStateOf(false) }
-    var error by remember { mutableStateOf<String?>(null) }
     var resetOpen by remember { mutableStateOf(false) }
     val errors = if (registering) AuthForm.register(name, email, password, confirm) else AuthForm.signIn(email, password)
     // lỗi từng ô chỉ hiện sau lần bấm gửi đầu tiên, rồi cập nhật ngay khi gõ
     fun shown(e: String?) = e?.takeIf { submitted }
 
     fun submit() {
-        submitted = true; error = null
+        submitted = true; vm.clearEmailError()
         if (!errors.ok) return
         focus.clearFocus()
-        busy = true
-        scope.launch {
-            val r = if (registering) AuthRepository.register(context, name, email, password) else AuthRepository.signInWithEmail(context, email, password)
-            r.onFailure { error = AuthRepository.message(it) }
-            busy = false
-        }
+        vm.submitEmail(registering, name, email, password)
     }
 
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(bottom = 6.dp)) {
             listOf("Đăng nhập", "Đăng ký").forEachIndexed { i, label ->
                 SegmentedButton(
-                    selected = registering == (i == 1), onClick = { registering = i == 1; submitted = false; error = null },
+                    selected = registering == (i == 1), onClick = { registering = i == 1; submitted = false; vm.clearEmailError() },
                     shape = SegmentedButtonDefaults.itemShape(i, 2),
                 ) { Text(label) }
             }
@@ -171,27 +155,26 @@ private fun EmailAuthForm() {
             confirm, { confirm = it }, "Nhập lại mật khẩu", shown(errors.confirm),
             KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done), password = !showPassword, onDone = ::submit,
         )
-        error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+        state.email.error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
         Button(::submit, enabled = !busy, shape = ButtonShape, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(top = 4.dp)) {
             if (busy) CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.onPrimary)
             else Text(if (registering) "Tạo tài khoản" else "Đăng nhập", fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleSmall)
         }
-        if (!registering) TextButton({ resetOpen = true }, Modifier.align(Alignment.End)) { Text("Quên mật khẩu?") }
+        if (!registering) TextButton({ vm.resetDialogOpened(); resetOpen = true }, Modifier.align(Alignment.End)) { Text("Quên mật khẩu?") }
     }
 
-    if (resetOpen) ResetPasswordDialog(email, onDismiss = { resetOpen = false })
+    if (resetOpen) ResetPasswordDialog(vm, email, onDismiss = { resetOpen = false })
 }
 
 /** Gửi email đặt lại mật khẩu; báo đã gửi hoặc lỗi ngay trong hộp thoại. */
 @Composable
-private fun ResetPasswordDialog(initialEmail: String, onDismiss: () -> Unit) {
-    val context = LocalContext.current
-    val scope = rememberCoroutineScope()
-    var email by remember { mutableStateOf(initialEmail) }
-    var submitted by remember { mutableStateOf(false) }
-    var busy by remember { mutableStateOf(false) }
-    var error by remember { mutableStateOf<String?>(null) }
-    var sentTo by remember { mutableStateOf<String?>(null) }
+private fun ResetPasswordDialog(vm: AuthViewModel, initialEmail: String, onDismiss: () -> Unit) {
+    val state by vm.state.collectAsState()
+    var email by rememberSaveable { mutableStateOf(initialEmail) }
+    var submitted by rememberSaveable { mutableStateOf(false) }
+    val busy = state.reset.busy
+    val error = state.reset.error
+    val sentTo = state.resetSentTo
     val fieldError = AuthForm.emailError(email).takeIf { submitted }
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -209,13 +192,9 @@ private fun ResetPasswordDialog(initialEmail: String, onDismiss: () -> Unit) {
         confirmButton = {
             if (sentTo != null) TextButton(onDismiss) { Text("Xong") }
             else TextButton(enabled = !busy, onClick = {
-                submitted = true; error = null
+                submitted = true
                 if (AuthForm.emailError(email) != null) return@TextButton
-                busy = true
-                scope.launch {
-                    AuthRepository.sendPasswordReset(context, email).onSuccess { sentTo = email }.onFailure { error = AuthRepository.message(it) }
-                    busy = false
-                }
+                vm.sendPasswordReset(email)
             }) { Text(if (busy) "Đang gửi…" else "Gửi") }
         },
         dismissButton = { if (sentTo == null) TextButton(onDismiss) { Text("Hủy") } },

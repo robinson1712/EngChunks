@@ -3,9 +3,9 @@ package com.example.studyheros.ui.review
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.studyheros.data.AppScope
-import com.example.studyheros.data.CardStore
-import com.example.studyheros.data.ProgressStore
+import com.example.studyheros.core.AppScope
+import com.example.studyheros.data.local.CardStore
+import com.example.studyheros.data.local.ProgressStore
 import com.example.studyheros.domain.Flashcard
 import com.example.studyheros.domain.SpacedRepetition
 import com.example.studyheros.domain.XpStreak

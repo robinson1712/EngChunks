@@ -3,13 +3,15 @@ package com.example.studyheros.ui.lesson
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.studyheros.data.AppScope
-import com.example.studyheros.data.CardStore
-import com.example.studyheros.data.Chunk
-import com.example.studyheros.data.ContentRepository
-import com.example.studyheros.data.ProgressStore
-import com.example.studyheros.data.SessionResultStore
-import com.example.studyheros.data.SessionStore
+import com.example.studyheros.core.AppScope
+import com.example.studyheros.data.local.CardStore
+import com.example.studyheros.data.local.LastAnswer
+import com.example.studyheros.data.local.LastAnswerStore
+import com.example.studyheros.domain.model.Chunk
+import com.example.studyheros.data.repository.ContentRepository
+import com.example.studyheros.data.local.ProgressStore
+import com.example.studyheros.data.local.SessionResultStore
+import com.example.studyheros.data.local.SessionStore
 import com.example.studyheros.domain.GameProgress
 import com.example.studyheros.domain.LessonSession
 import com.example.studyheros.domain.LessonStep
@@ -71,6 +73,16 @@ class LessonViewModel(app: Application) : AndroidViewModel(app) {
     fun finishGame(index: Int, clean: Boolean, score: Int, next: LessonStep) { _session.value?.let { update(it.finishGame(index, clean, score, next)) } }
 
     fun skip(index: Int, next: LessonStep) { _session.value?.let { update(it.skip(index, next)) } }
+
+    /** Vào học là tính streak: bỏ dở giữa chừng vẫn giữ chuỗi ngày. */
+    fun markStudiedToday() {
+        val app = getApplication<Application>()
+        AppScope.launch { ProgressStore(app).record(0) }
+    }
+
+    /** Lưu câu tự trả lời để màn kết quả gửi AI nhận xét. */
+    fun saveAnswer(questionId: String, text: String, chunkIds: List<String>) =
+        LastAnswerStore.save(getApplication(), LastAnswer(questionId, text, chunkIds))
 
     /** App đang ở trong bài hay đã rời ra màn khác. */
     fun setInLesson(inLesson: Boolean) {

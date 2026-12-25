@@ -1,5 +1,7 @@
 package com.example.studyheros.ui.notebook
 
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -30,19 +32,14 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.example.studyheros.data.CardStore
-import com.example.studyheros.data.ContentRepository
-import com.example.studyheros.data.ContentSnapshot
+import com.example.studyheros.domain.model.ContentSnapshot
 import com.example.studyheros.domain.CardStatus
 import com.example.studyheros.domain.Flashcard
 import com.example.studyheros.domain.Notebook
@@ -72,7 +69,7 @@ fun NotebookScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
     val status = ui.filter.status
     var editing by remember { mutableStateOf<Flashcard?>(null) }
     var deleting by remember { mutableStateOf<Flashcard?>(null) }
-    val snapshot = ContentRepository.snapshot.collectAsState().value
+    val snapshot = vm.content.collectAsState().value
     val topics = snapshot.topics
     val shown = ui.shown
 

@@ -1,7 +1,8 @@
 package com.example.studyheros.ui.vocab
 
-import com.example.studyheros.data.AppScope
-import kotlinx.coroutines.launch
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -15,23 +16,17 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
-import com.example.studyheros.data.Chunk
-import com.example.studyheros.data.VocabProgressStore
-import com.example.studyheros.data.VocabRepository
+import com.example.studyheros.domain.model.Chunk
 import com.example.studyheros.domain.HintState
 import com.example.studyheros.domain.Vocab
 import com.example.studyheros.domain.VocabEntry
-import com.example.studyheros.domain.XpStreak
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -52,17 +47,12 @@ import com.example.studyheros.ui.components.TileShape
 import com.example.studyheros.ui.components.HintBar
 import com.example.studyheros.ui.theme.Rose500
 import com.example.studyheros.ui.theme.Teal500
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
-import java.time.LocalDate
 
 private class TypingSession(val words: List<VocabEntry>, val sameMeaning: Map<Int, List<VocabEntry>>)
 
 /** Gõ chữ: thấy nghĩa tiếng Việt, gõ từ tiếng Anh. Đúng ngay lần đầu và không dùng gợi ý mới tính là nhớ. */
 @Composable
-fun VocabTypingScreen(lesson: Int?, onBack: () -> Unit, modifier: Modifier = Modifier) {
-    val context = LocalContext.current
-    val today = remember { LocalDate.now(XpStreak.VN) }
+fun VocabTypingScreen(lesson: Int?, onBack: () -> Unit, modifier: Modifier = Modifier, vm: VocabViewModel = viewModel()) {
     var session by remember { mutableStateOf<TypingSession?>(null) }
     var index by remember { mutableIntStateOf(0) }
     var input by remember { mutableStateOf("") }
@@ -72,12 +62,9 @@ fun VocabTypingScreen(lesson: Int?, onBack: () -> Unit, modifier: Modifier = Mod
     var hints by remember { mutableStateOf(HintState()) }
     var remembered by remember { mutableIntStateOf(0) }
     LaunchedEffect(Unit) {
-        session = withContext(Dispatchers.IO) {
-            val all = VocabRepository.all(context)
-            val words = if (lesson != null) VocabRepository.lessons(context)[lesson] else Vocab.pick(all, VocabProgressStore(context).all(), today, VOCAB_SESSION_SIZE)
-            val byMeaning = all.groupBy { it.meaning }
-            TypingSession(words, words.associate { w -> w.id to byMeaning[w.meaning].orEmpty().filter { it.id != w.id } })
-        }
+        val words = vm.sessionWords(lesson)
+        val byMeaning = vm.all().groupBy { it.meaning }
+        session = TypingSession(words, words.associate { w -> w.id to byMeaning[w.meaning].orEmpty().filter { it.id != w.id } })
     }
     val s = session
     val done = s != null && index >= s.words.size
@@ -90,7 +77,7 @@ fun VocabTypingScreen(lesson: Int?, onBack: () -> Unit, modifier: Modifier = Mod
     fun next() {
         val e = s!!.words[index]
         val ok = solved && mistakes == 0 && !hints.anyUsed
-        AppScope.launch { VocabProgressStore(context).review(listOf(e.id), ok, today) }
+        vm.review(listOf(e.id), ok)
         if (ok) remembered++
         index++; input = ""; mistakes = 0; solved = false; gaveUp = false; hints = HintState()
     }

@@ -1,6 +1,8 @@
 package com.example.studyheros.ui.profile
 
-import com.example.studyheros.data.NotificationPermission
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
+import com.example.studyheros.work.NotificationPermission
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
@@ -33,13 +35,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.collectAsState
 import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -55,11 +54,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.studyheros.R
-import com.example.studyheros.data.AuthRepository
-import com.example.studyheros.data.ReminderWorker
-import com.example.studyheros.data.UserRepository
-import com.example.studyheros.data.SettingsStore
-import com.example.studyheros.data.UserStatsRepository
+import com.example.studyheros.domain.Account
 import com.example.studyheros.domain.ReminderTime
 import com.example.studyheros.domain.XpStreak
 import com.example.studyheros.ui.auth.GoogleSignInButton
@@ -69,20 +64,13 @@ import com.example.studyheros.ui.components.StudyCalendarView
 import com.example.studyheros.ui.theme.Appearance
 import com.example.studyheros.ui.theme.skyColors
 import androidx.compose.material3.TextButton
-import androidx.compose.runtime.rememberCoroutineScope
-import com.example.studyheros.data.ContentSync
-import com.example.studyheros.data.UserSync
-import com.example.studyheros.data.AiCoach
-import kotlinx.coroutines.launch
 import java.time.Instant
-import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.YearMonth
 
 @Composable
 fun ProfileScreen(onBack: () -> Unit, modifier: Modifier = Modifier, onOpenAdmin: () -> Unit = {}) {
     val context = LocalContext.current
-    val scope = rememberCoroutineScope()
 
     val vm: ProfileViewModel = viewModel()
     val today = vm.today
@@ -97,7 +85,7 @@ fun ProfileScreen(onBack: () -> Unit, modifier: Modifier = Modifier, onOpenAdmin
     val scroll = rememberScrollState()
     Box(modifier.fillMaxSize()) {
     Column(Modifier.fillMaxSize().verticalScroll(scroll)) {
-        ProfileHero(stats.displayName, AuthRepository.account.email, stats.isGuest, onBack)
+        ProfileHero(vm.account, stats.displayName, stats.isGuest, onBack)
         // 3 ô số liệu nằm đè lên mép dưới phần đầu màu
         Row(
             Modifier.fillMaxWidth().offset(y = (-36).dp).padding(horizontal = 20.dp),
@@ -144,8 +132,8 @@ fun ProfileScreen(onBack: () -> Unit, modifier: Modifier = Modifier, onOpenAdmin
                     Switch(checked = settings.streakReminderEnabled, enabled = enabled, onCheckedChange = vm::setStreakReminderEnabled)
                 }
                 RowDivider()
-                LockVocabRows()
-                if (AiCoach.available(context)) {
+                LockVocabRows(settings.lockVocabEnabled, settings.lockVocabMinutes, vm)
+                if (vm.aiAvailable) {
                     RowDivider()
                     SettingRow(
                         "✨", Fun.Purple, "Nhận xét bằng AI",
@@ -160,17 +148,17 @@ fun ProfileScreen(onBack: () -> Unit, modifier: Modifier = Modifier, onOpenAdmin
             SettingsGroup("Giao diện") { AppearanceRows() }
 
             SettingsGroup("Bài học") {
-                val synced = ContentSync.lastSyncedAt
+                val synced = vm.contentSyncedAt
                 SettingRow(
                     "☁️", Fun.Blue, "Cập nhật bài học",
                     when {
-                        ContentSync.syncing -> "Đang tải bài học mới…"
-                        ContentSync.error != null -> ContentSync.error!!
+                        vm.contentSyncing -> "Đang tải bài học mới…"
+                        vm.contentSyncError != null -> vm.contentSyncError!!
                         synced != null -> "Đã cập nhật lúc " + SyncTimeFormat.format(Instant.ofEpochMilli(synced).atZone(XpStreak.VN))
                         else -> "Chưa tải từ máy chủ, đang dùng bài có sẵn trong app"
                     },
                 ) {
-                    TextButton(enabled = !ContentSync.syncing, onClick = { scope.launch { ContentSync.pull(context, force = true) } }) { Text("Cập nhật") }
+                    TextButton(enabled = !vm.contentSyncing, onClick = { vm.refreshContent() }) { Text("Cập nhật") }
                 }
             }
 
@@ -179,26 +167,26 @@ fun ProfileScreen(onBack: () -> Unit, modifier: Modifier = Modifier, onOpenAdmin
                     SettingRow("👤", Fun.Blue, "Bạn đang dùng chế độ khách", "Đăng nhập để lưu lịch sử học tập, XP và chuỗi streak")
                     GoogleSignInButton("Đăng nhập bằng Google", Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp))
                 } else {
-                    val syncedAt = UserSync.lastSyncedAt
+                    val syncedAt = vm.userSyncedAt
                     SettingRow(
                         "🔄", Fun.Green, "Đồng bộ dữ liệu",
                         when {
-                            UserSync.syncing -> "Đang đồng bộ sổ tay, lịch sử, XP…"
-                            UserSync.error != null -> UserSync.error!!
+                            vm.userSyncing -> "Đang đồng bộ sổ tay, lịch sử, XP…"
+                            vm.userSyncError != null -> vm.userSyncError!!
                             syncedAt != null -> "Đã đồng bộ lúc " + SyncTimeFormat.format(Instant.ofEpochMilli(syncedAt).atZone(XpStreak.VN))
                             else -> "Lưu trên máy này, sẽ đồng bộ khi kết nối được máy chủ"
                         },
                     ) {
-                        TextButton(enabled = !UserSync.syncing, onClick = { scope.launch { UserSync.sync(context) } }) { Text("Đồng bộ") }
+                        TextButton(enabled = !vm.userSyncing, onClick = { vm.syncNow() }) { Text("Đồng bộ") }
                     }
                     RowDivider()
                     SettingRow(
-                        if (UserRepository.isAdmin) "🛡" else "🎓", if (UserRepository.isAdmin) Fun.Purple else Fun.Blue,
-                        "Vai trò: ${UserRepository.role.label}",
-                        UserRepository.cloudError ?: if (UserRepository.profileSynced) "Hồ sơ đã lưu trên máy chủ" else "Đang kết nối máy chủ…",
+                        if (vm.isAdmin) "🛡" else "🎓", if (vm.isAdmin) Fun.Purple else Fun.Blue,
+                        "Vai trò: ${vm.role.label}",
+                        vm.profileStatus,
                     )
                     RowDivider()
-                    if (UserRepository.isAdmin) {
+                    if (vm.isAdmin) {
                         SettingRow(
                             "🛠", Fun.Purple, "Quản lý bài học", "Thêm, sửa, xuất bản hoặc ẩn câu hỏi và cụm từ",
                             modifier = Modifier.clickable(onClick = onOpenAdmin),
@@ -206,7 +194,7 @@ fun ProfileScreen(onBack: () -> Unit, modifier: Modifier = Modifier, onOpenAdmin
                         RowDivider()
                     }
                     SettingRow(
-                        "🚪", Fun.Red, "Đăng xuất", modifier = Modifier.clickable { AuthRepository.signOut(context) },
+                        "🚪", Fun.Red, "Đăng xuất", modifier = Modifier.clickable(onClick = vm::signOut),
                         titleColor = Fun.Red,
                     ) { Text("›", style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                 }
@@ -221,7 +209,7 @@ fun ProfileScreen(onBack: () -> Unit, modifier: Modifier = Modifier, onOpenAdmin
 
 /** Phần đầu màu đậm: nút quay lại, ảnh đại diện có viền trắng, tên và email. */
 @Composable
-private fun ProfileHero(name: String, email: String?, guest: Boolean, onBack: () -> Unit) {
+private fun ProfileHero(account: Account, name: String, guest: Boolean, onBack: () -> Unit) {
     val base = Appearance.palette.primary
     Box(
         Modifier.fillMaxWidth()
@@ -247,14 +235,14 @@ private fun ProfileHero(name: String, email: String?, guest: Boolean, onBack: ()
                 )
             }
             Box(Modifier.padding(top = 12.dp).border(4.dp, Color.White, CircleShape).padding(4.dp)) {
-                AccountAvatar(AuthRepository.account, 92.dp)
+                AccountAvatar(account, 92.dp)
             }
             Text(
                 name, Modifier.padding(top = 12.dp), style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.ExtraBold, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
             Text(
-                if (guest) "Chế độ khách" else email.orEmpty(),
+                if (guest) "Chế độ khách" else account.email.orEmpty(),
                 style = MaterialTheme.typography.bodyMedium, color = Color.White.copy(alpha = 0.85f),
             )
         }

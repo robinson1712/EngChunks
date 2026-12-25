@@ -1,5 +1,8 @@
 package com.example.studyheros.ui.vocab
 
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -9,7 +12,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -21,21 +23,16 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import com.example.studyheros.ui.components.Pill
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.example.studyheros.data.VocabProgressStore
-import com.example.studyheros.data.VocabRepository
 import com.example.studyheros.domain.SpacedRepetition
 import com.example.studyheros.domain.VocabEntry
 import com.example.studyheros.ui.components.AppCard
@@ -46,16 +43,13 @@ import com.example.studyheros.ui.components.PrimaryButton
 import com.example.studyheros.ui.components.ScreenPadding
 import com.example.studyheros.ui.components.SecondaryButton
 import com.example.studyheros.ui.theme.Teal500
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 
 /** Danh sách bài học từ vựng kèm tiến độ từng bài. */
 @Composable
-fun VocabLessonsScreen(onOpen: (lesson: Int) -> Unit, onBack: () -> Unit, modifier: Modifier = Modifier) {
-    val context = LocalContext.current
+fun VocabLessonsScreen(onOpen: (lesson: Int) -> Unit, onBack: () -> Unit, modifier: Modifier = Modifier, vm: VocabViewModel = viewModel()) {
     var lessons by remember { mutableStateOf<List<List<VocabEntry>>?>(null) }
     var progress by remember { mutableStateOf<Map<Int, SpacedRepetition.Schedule>>(emptyMap()) }
-    LaunchedEffect(Unit) { withContext(Dispatchers.IO) { lessons = VocabRepository.lessons(context); progress = VocabProgressStore(context).all() } }
+    LaunchedEffect(Unit) { lessons = vm.lessons(); progress = vm.progress() }
     val l = lessons
 
     Column(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
@@ -94,10 +88,9 @@ fun VocabLessonsScreen(onOpen: (lesson: Int) -> Unit, onBack: () -> Unit, modifi
 
 /** Một bài học: xem danh sách từ rồi chọn chế độ học. */
 @Composable
-fun VocabLessonScreen(lesson: Int, onMode: (mode: Int) -> Unit, onBack: () -> Unit, modifier: Modifier = Modifier) {
-    val context = LocalContext.current
+fun VocabLessonScreen(lesson: Int, onMode: (mode: Int) -> Unit, onBack: () -> Unit, modifier: Modifier = Modifier, vm: VocabViewModel = viewModel()) {
     var words by remember { mutableStateOf<List<VocabEntry>>(emptyList()) }
-    LaunchedEffect(lesson) { withContext(Dispatchers.IO) { words = VocabRepository.lessons(context)[lesson] } }
+    LaunchedEffect(lesson) { words = vm.lesson(lesson) }
 
     Column(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         GradientHeader("Bài ${lesson + 1}", "${words.size} từ · xem qua rồi chọn cách học", onBack = onBack)

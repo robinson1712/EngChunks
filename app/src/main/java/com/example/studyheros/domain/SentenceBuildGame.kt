@@ -1,6 +1,6 @@
 package com.example.studyheros.domain
 
-import com.example.studyheros.data.Chunk
+import com.example.studyheros.domain.model.Chunk
 
 /** Trò 3: ghép các mảnh (từ) của câu ví dụ theo đúng thứ tự. Chạm đúng mảnh kế tiếp thì xếp vào, sai thì tính 1 lỗi. */
 data class SentenceBuildState(

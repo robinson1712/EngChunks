@@ -2,10 +2,11 @@ package com.example.studyheros.ui.admin
 
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
-import com.example.studyheros.data.AdminRepository
-import com.example.studyheros.data.ContentRepository
-import com.example.studyheros.data.LessonStatus
-import com.example.studyheros.data.Topic
+import com.example.studyheros.data.repository.AdminRepository
+import com.example.studyheros.data.repository.ContentRepository
+import com.example.studyheros.domain.model.ContentSnapshot
+import com.example.studyheros.domain.model.LessonStatus
+import com.example.studyheros.domain.model.Topic
 import com.example.studyheros.domain.ChunkDraft
 import com.example.studyheros.domain.LessonErrors
 import com.example.studyheros.domain.LessonForm
@@ -23,6 +24,9 @@ class LessonEditViewModel(app: Application) : AndroidViewModel(app) {
     private val _draft = MutableStateFlow<QuestionDraft?>(null)
     val draft: StateFlow<QuestionDraft?> = _draft.asStateFlow()
     private var original: QuestionDraft? = null
+
+    /** Nội dung bài học hiện có (chọn chủ đề). */
+    val content: StateFlow<ContentSnapshot> = ContentRepository.snapshot
 
     private val _submitted = MutableStateFlow(false)
     val submitted: StateFlow<Boolean> = _submitted.asStateFlow()

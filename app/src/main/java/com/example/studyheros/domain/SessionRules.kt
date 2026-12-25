@@ -1,6 +1,6 @@
 package com.example.studyheros.domain
 
-import com.example.studyheros.data.Chunk
+import com.example.studyheros.domain.model.Chunk
 
 /** Kết quả một lượt học, lưu lại để tính XP/lịch ôn. */
 data class SessionResult(

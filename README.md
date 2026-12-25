@@ -26,11 +26,25 @@
 
 Kotlin, Jetpack Compose (Material 3), ViewModel, Room (SQLite, `engchunks.db`), DataStore, WorkManager, Firebase Auth, Cloud Firestore (offline persistence, Security Rules), Firebase AI Logic (Gemini) và App Check, Credential Manager. `minSdk` 26 (Android 8), `targetSdk` 37.
 
+Code chia theo lớp (MVVM): **ui** (Screen Compose → ViewModel) → **data** (repository → nguồn dữ liệu) → **domain** (model và luật nghiệp vụ thuần Kotlin). Lớp dưới không biết lớp trên: `domain` không import `data` hay Android, `data` không import `ui`, Screen chỉ gọi ViewModel của nó.
+
 ```
 app/src/main/java/com/example/studyheros/
-  data/      Room, DataStore, Firebase: ContentRepository, ContentSync, UserSync, LeaderboardRepository, AiCoach, ...
-  domain/    luật nghiệp vụ thuần Kotlin, có unit test: XpStreak, Leaderboard, LessonForm, AiFeedback, ...
-  ui/        màn hình Compose theo chức năng: home, lesson, games, speaking, notebook, review, vocab, leaderboard, admin, profile, ...
+  MainActivity.kt, AppStartup.kt   khởi động app (nạp nội dung, hẹn nhắc ôn, đồng bộ)
+  ui/                  tầng giao diện, chia theo chức năng
+    <chức năng>/         XxxScreen.kt (Compose, chỉ vẽ và gửi sự kiện) + XxxViewModel.kt (trạng thái, gọi repository)
+    AppRoot.kt           điều hướng giữa các màn; AppViewModel cho tài khoản, quyền admin, tra câu hỏi
+    components/, theme/, common/   thành phần dùng chung, màu/phông, phạm vi ViewModel cho từng màn
+  data/                tầng dữ liệu
+    repository/          điểm vào cho ViewModel: ContentRepository, AuthRepository, UserRepository, VocabRepository, ...
+    local/               lưu trên máy: CardStore, SessionStore, SettingsStore (DataStore), SeedData, ...
+    local/db/            Room: AppDatabase, Dao, Entity (schema xuất ở app/schemas/)
+    remote/              Firebase: Cloud (Firestore), ContentDocs, AiCoach (Gemini), App Check
+    sync/                đồng bộ hai chiều với Firestore: ContentSync, UserSync, UserSyncMerge
+  domain/              luật nghiệp vụ thuần Kotlin, có unit test: XpStreak, SpacedRepetition, LessonForm, AiFeedback, ...
+    model/               Topic, Question, Chunk, LessonStatus, ContentSnapshot
+  work/                WorkManager và thông báo: ReminderWorker, LockScreenWorker, NotificationPermission
+  core/                AppScope (coroutine sống cùng tiến trình app)
 firebase/    firestore.rules, firestore.indexes.json, test rules (xem firebase/README.md)
 ```
 

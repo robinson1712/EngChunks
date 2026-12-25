@@ -3,11 +3,11 @@ package com.example.studyheros.ui.result
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.studyheros.data.AiCoach
-import com.example.studyheros.data.AiReviewResult
-import com.example.studyheros.data.ContentRepository
-import com.example.studyheros.data.LastAnswerStore
-import com.example.studyheros.data.SettingsStore
+import com.example.studyheros.data.remote.AiCoach
+import com.example.studyheros.data.remote.AiReviewResult
+import com.example.studyheros.data.repository.ContentRepository
+import com.example.studyheros.data.local.LastAnswerStore
+import com.example.studyheros.data.local.SettingsStore
 import com.example.studyheros.domain.AiFeedback
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow

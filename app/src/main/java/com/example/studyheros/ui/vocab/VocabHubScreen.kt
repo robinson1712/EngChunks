@@ -1,5 +1,8 @@
 package com.example.studyheros.ui.vocab
 
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -18,21 +21,15 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.example.studyheros.data.VocabProgressStore
-import com.example.studyheros.data.VocabRepository
 import com.example.studyheros.domain.SpacedRepetition
-import com.example.studyheros.domain.XpStreak
 import com.example.studyheros.ui.components.AppCard
 import com.example.studyheros.ui.components.GradientHeader
 import com.example.studyheros.ui.components.IconBadge
@@ -42,9 +39,6 @@ import com.example.studyheros.ui.theme.Amber500
 import com.example.studyheros.ui.theme.Blue600
 import com.example.studyheros.ui.theme.Rose500
 import com.example.studyheros.ui.theme.Teal500
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
-import java.time.LocalDate
 
 /** Một chế độ học từ vựng trên màn Từ vựng. */
 class VocabMode(val icon: String, val title: String, val description: String, val onClick: () -> Unit)
@@ -53,14 +47,13 @@ private val ModeAccents = listOf(Blue600, Amber500, Teal500, Rose500)
 
 /** Chọn chế độ học từ vựng, kèm số liệu tiến độ. */
 @Composable
-fun VocabHubScreen(modes: List<VocabMode>, onBack: () -> Unit, modifier: Modifier = Modifier) {
-    val context = LocalContext.current
+fun VocabHubScreen(modes: List<VocabMode>, onBack: () -> Unit, modifier: Modifier = Modifier, vm: VocabViewModel = viewModel()) {
     var total by remember { mutableStateOf(0) }
     var progress by remember { mutableStateOf<Map<Int, SpacedRepetition.Schedule>>(emptyMap()) }
     LaunchedEffect(Unit) {
-        withContext(Dispatchers.IO) { total = VocabRepository.all(context).size; progress = VocabProgressStore(context).all() }
+        total = vm.all().size; progress = vm.progress()
     }
-    val today = remember { LocalDate.now(XpStreak.VN) }
+    val today = vm.today
     val due = progress.values.count { SpacedRepetition.isDue(it, today) }
 
     Column(modifier.fillMaxSize()) {

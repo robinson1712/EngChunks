@@ -11,8 +11,8 @@ import androidx.compose.ui.text.font.DeviceFontFamilyName
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
-import com.example.studyheros.data.AppScope
-import com.example.studyheros.data.SettingsStore
+import com.example.studyheros.core.AppScope
+import com.example.studyheros.data.local.SettingsStore
 import kotlinx.coroutines.launch
 import com.example.studyheros.domain.ThemeMode
 

@@ -1,6 +1,6 @@
 package com.example.studyheros.domain
 
-import com.example.studyheros.data.Chunk
+import com.example.studyheros.domain.model.Chunk
 
 /** Khớp cụm trong lời nói theo biến thể (stay/stayed/staying focused) và kiểm tra độ dài lời đáp. */
 object ChunkMatcher {

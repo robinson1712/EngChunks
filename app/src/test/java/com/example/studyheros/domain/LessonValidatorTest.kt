@@ -1,8 +1,8 @@
 package com.example.studyheros.domain
 
-import com.example.studyheros.data.Chunk
-import com.example.studyheros.data.Question
-import com.example.studyheros.data.SeedData
+import com.example.studyheros.domain.model.Chunk
+import com.example.studyheros.domain.model.Question
+import com.example.studyheros.data.local.SeedData
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
