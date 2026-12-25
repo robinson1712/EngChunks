@@ -14,6 +14,14 @@
       },
       "oauth_client": [
         {
+          "client_id": "1084853679769-ipfep6d6fko3pctr13232i3oqvj0jg68.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.englishstudyapp",
+            "certificate_hash": "09384e05d51fbfaaecca1ca6d30710e92a6fd15c"
+          }
+        },
+        {
           "client_id": "1084853679769-plgslmiig2u9bj4tlfkpbul2deuam0ec.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
