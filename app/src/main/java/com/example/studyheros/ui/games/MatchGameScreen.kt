@@ -55,11 +55,16 @@ fun MatchGameScreen(
     val meanings = remember(chunks) { chunks.shuffled(java.util.Random(chunks.joinToString { it.id }.hashCode().toLong())) }
     var state by remember { mutableStateOf(MatchState(chunks.size)) }
     var picked by remember { mutableStateOf<String?>(null) }
-    var wrong by remember { mutableStateOf<String?>(null) }
+    // cặp vừa nối sai (id cụm bên trái, id cụm của nghĩa bên phải): cả hai ô tô đỏ trong chốc lát
+    var wrong by remember { mutableStateOf<Pair<String, String>?>(null) }
     var hints by remember { mutableStateOf(HintState()) }
     LaunchedEffect(wrong) { if (wrong != null) { delay(500); wrong = null } }
-    val failed = failAfter != null && LessonScore.failed(state.mistakes) && !state.done
-    LaunchedEffect(failed) { if (failed) { delay(FAIL_DELAY_MS); onFinish(false, 0) } }
+    val scored = failAfter != null
+    val failed = scored && LessonScore.failed(state.mistakes) && !state.done
+    val showScore = rememberShowScore(scored && (failed || state.done))
+    if (showScore) ScoreDialog("Nối cụm với nghĩa", state.mistakes) {
+        onFinish(state.correctWithoutHint && !hints.anyUsed, LessonScore.game(state.mistakes))
+    }
 
     Column(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         GradientHeader("Nối cụm với nghĩa", "Chạm cụm bên trái, rồi chạm nghĩa đúng bên phải", onBack = onBack)
@@ -70,42 +75,40 @@ fun MatchGameScreen(
         Row(Modifier.weight(1f).padding(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 chunks.forEach { c ->
-                    Tile(c.text, matched = c.id in state.matched, selected = picked == c.id, wrong = false) {
-                        if (c.id !in state.matched) picked = c.id
+                    Tile(c.text, matched = c.id in state.matched, selected = picked == c.id, wrong = wrong?.first == c.id) {
+                        if (c.id !in state.matched && !failed) picked = c.id
                     }
                 }
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 meanings.forEach { m ->
-                    Tile(m.meaning, matched = m.id in state.matched, selected = false, wrong = wrong == m.id) {
+                    Tile(m.meaning, matched = m.id in state.matched, selected = false, wrong = wrong?.second == m.id) {
                         if (failed) return@Tile
                         val p = picked ?: return@Tile
                         if (m.id in state.matched) return@Tile
                         state = state.answer(p, m.id)
-                        if (p != m.id) wrong = m.id
+                        if (p != m.id) wrong = p to m.id
                         picked = null
                     }
                 }
             }
         }
         Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            if (failed) {
-                FailedNotice(failAfter!!)
-            } else if (state.done) {
+            if (state.done && !scored) {
+                // không chấm điểm (nối từ vựng): giữ lời khen và nút tiếp tục như cũ
                 Text(
                     if (state.correctWithoutHint) "🎉 Tuyệt vời, không nhầm lần nào!" else "✅ Xong rồi, nhầm ${state.mistakes} lần",
                     style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold,
                     modifier = Modifier.padding(bottom = 12.dp),
                 )
-                if (failAfter != null) ScoreLine(LessonScore.game(state.mistakes))
                 Button(
                     onClick = { onFinish(state.correctWithoutHint && !hints.anyUsed, LessonScore.game(state.mistakes)) },
                     shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth(),
                 ) { Text("Tiếp tục", Modifier.padding(vertical = 6.dp), fontWeight = FontWeight.SemiBold) }
-            } else {
+            } else if (!state.done && !failed) {
                 // gợi ý cho cụm đang chọn, nếu chưa chọn thì cho cụm đầu tiên chưa nối
                 chunks.firstOrNull { it.id == picked || (picked == null && it.id !in state.matched) }?.let { HintBar(it, hints, { h -> hints = h }) }
-                MistakeLine(state.mistakes, failAfter)
+                if (!scored) Text("Nhầm: ${state.mistakes}", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 onSkip?.let { com.example.studyheros.ui.components.SkipButton(it) }
             }
         }
@@ -121,6 +124,7 @@ private fun Tile(text: String, matched: Boolean, selected: Boolean, wrong: Boole
         border = BorderStroke(if (selected || wrong || matched) 2.dp else 1.dp, border),
         colors = CardDefaults.cardColors(
             containerColor = when {
+                wrong -> WrongFill
                 matched -> Teal500.copy(alpha = 0.15f)
                 selected -> MaterialTheme.colorScheme.primaryContainer
                 else -> MaterialTheme.colorScheme.surface
@@ -131,7 +135,7 @@ private fun Tile(text: String, matched: Boolean, selected: Boolean, wrong: Boole
         Text(
             text, Modifier.fillMaxWidth().padding(vertical = 14.dp, horizontal = 8.dp),
             textAlign = TextAlign.Center, fontWeight = FontWeight.SemiBold,
-            style = MaterialTheme.typography.bodyMedium,
+            style = MaterialTheme.typography.bodyMedium, color = if (wrong) Rose500 else androidx.compose.ui.graphics.Color.Unspecified,
         )
     }
 }
