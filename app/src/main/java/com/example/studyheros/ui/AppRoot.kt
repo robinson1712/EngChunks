@@ -47,6 +47,7 @@ import com.example.studyheros.ui.vocab.VocabFlashcardScreen
 import com.example.studyheros.ui.vocab.VocabLessonScreen
 import com.example.studyheros.ui.vocab.VocabLessonsScreen
 import com.example.studyheros.ui.vocab.VocabHubScreen
+import com.example.studyheros.ui.vocab.VocabMode
 import com.example.studyheros.ui.vocab.VocabMatchScreen
 import com.example.studyheros.ui.vocab.VocabTypingScreen
 import com.example.studyheros.ui.speaking.SpeakingScreen
@@ -124,7 +125,7 @@ fun AppRoot(startOnReview: Boolean = false) {
     BackHandler(enabled = screen !is Screen.Home) { screen = backTarget(screen) }
     val tabs = listOf(
         Tab(Screen.Home, "Trang chủ", R.drawable.ic_home),
-        Tab(Screen.Vocab, "Vocabulary", R.drawable.ic_book),
+        Tab(Screen.Vocab, "Từ vựng", R.drawable.ic_book),
         Tab(Screen.Review, "Ôn tập", R.drawable.ic_review),
         Tab(Screen.Notebook, "Sổ tay", R.drawable.ic_bookmark),
         Tab(Screen.Profile, "Hồ sơ", R.drawable.ic_person),
@@ -147,10 +148,10 @@ fun AppRoot(startOnReview: Boolean = false) {
         Screen.Review -> ReviewScreen(onBack = { screen = Screen.Home })
         Screen.Vocab -> VocabHubScreen(
             modes = listOf(
-                Triple("📖 Học theo bài", "355 bài, mỗi bài ~20 từ rải đều chữ cái đầu") { screen = Screen.VocabLessons },
-                Triple("🃏 Flashcard", "Xem từ, lật xem nghĩa, tự chấm nhớ/chưa nhớ") { screen = Screen.VocabFlash() },
-                Triple("🔗 Nối từ", "Nối từ tiếng Anh với nghĩa, 5 cặp mỗi vòng") { screen = Screen.VocabMatch() },
-                Triple("⌨️ Gõ chữ", "Thấy nghĩa tiếng Việt, gõ từ tiếng Anh") { screen = Screen.VocabTyping() },
+                VocabMode("📖", "Học theo bài", "Mỗi bài ~20 từ, rải đều chữ cái đầu") { screen = Screen.VocabLessons },
+                VocabMode("🃏", "Flashcard", "Xem từ, lật xem nghĩa, tự chấm nhớ/chưa nhớ") { screen = Screen.VocabFlash() },
+                VocabMode("🔗", "Nối từ", "Nối từ tiếng Anh với nghĩa, 5 cặp mỗi vòng") { screen = Screen.VocabMatch() },
+                VocabMode("⌨️", "Gõ chữ", "Thấy nghĩa tiếng Việt, gõ từ tiếng Anh") { screen = Screen.VocabTyping() },
             ),
             onBack = { screen = Screen.Home },
         )

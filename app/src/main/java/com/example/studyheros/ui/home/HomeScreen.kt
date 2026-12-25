@@ -1,12 +1,10 @@
 package com.example.studyheros.ui.home
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -15,7 +13,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -24,8 +21,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -48,13 +43,15 @@ import com.example.studyheros.data.UserStatsRepository
 import com.example.studyheros.domain.Notebook
 import com.example.studyheros.domain.XpStreak
 import com.example.studyheros.ui.components.AccountAvatar
+import com.example.studyheros.ui.components.AppCard
+import com.example.studyheros.ui.components.IconBadge
+import com.example.studyheros.ui.components.SectionTitle
 import com.example.studyheros.ui.theme.Amber500
 import com.example.studyheros.ui.theme.Appearance
 import com.example.studyheros.ui.theme.Blue600
 import com.example.studyheros.ui.theme.Teal500
 import java.time.LocalDate
 
-private val CardShape = RoundedCornerShape(20.dp)
 
 @Composable
 fun HomeScreen(
@@ -90,7 +87,7 @@ fun HomeScreen(
                 AccountAvatar(AuthRepository.account, 44.dp, Modifier.clip(CircleShape).clickable(onClickLabel = "Hồ sơ & cài đặt", onClick = onOpenProfile))
             }
 
-            if (stats.isGuest) SurfaceCard {
+            if (stats.isGuest) AppCard {
                 Row(Modifier.padding(start = 16.dp, end = 4.dp, top = 4.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text("Bạn đang dùng chế độ khách, tiến độ sẽ không được lưu.", Modifier.weight(1f), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     TextButton(onOpenProfile) { Text("Đăng nhập") }
@@ -99,9 +96,9 @@ fun HomeScreen(
 
             ProgressHero(stats.streak, XpStreak.atRisk(stats.lastStudy, today), stats.weeklyXp, due, onOpenReview)
 
-            if (current != null) SurfaceCard(Modifier.clickable { onContinue(current.id) }) {
+            if (current != null) AppCard(Modifier.clickable { onContinue(current.id) }) {
                 Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                    IconBox("▶", MaterialTheme.colorScheme.primary, 44.dp)
+                    IconBadge("▶", MaterialTheme.colorScheme.primary, 44.dp)
                     Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
                         Text("Tiếp tục bài đang học", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
                         Text(current.text, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -119,9 +116,9 @@ fun HomeScreen(
 
             SectionTitle("Luyện nói theo chủ đề")
             topics.forEach { t ->
-                SurfaceCard(Modifier.clickable { onOpenTopic(t.id) }) {
+                AppCard(Modifier.clickable { onOpenTopic(t.id) }) {
                     Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                        IconBox(t.emoji, MaterialTheme.colorScheme.primary, 56.dp)
+                        IconBadge(t.emoji, MaterialTheme.colorScheme.primary, 56.dp)
                         Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
                             Text(t.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                             Text(
@@ -185,39 +182,12 @@ private fun HeroStat(value: String, label: String, modifier: Modifier = Modifier
 
 @Composable
 private fun QuickAction(icon: String, title: String, subtitle: String, accent: Color, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    SurfaceCard(modifier.clickable(onClick = onClick)) {
+    AppCard(modifier.clickable(onClick = onClick)) {
         Column(Modifier.padding(14.dp)) {
-            IconBox(icon, accent, 44.dp)
+            IconBadge(icon, accent, 44.dp)
             Text(title, Modifier.padding(top = 12.dp), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
             Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2)
         }
     }
 }
 
-/** Ô vuông bo góc nền nhạt theo [tint], chứa biểu tượng (emoji hoặc chữ). */
-@Composable
-private fun IconBox(icon: String, tint: Color, size: androidx.compose.ui.unit.Dp) {
-    Box(
-        Modifier.size(size).clip(RoundedCornerShape(size / 3.5f)).background(tint.copy(alpha = 0.12f)),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(icon, style = if (size > 48.dp) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = tint)
-    }
-}
-
-@Composable
-private fun SectionTitle(text: String) {
-    Text(text, Modifier.padding(top = 4.dp), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-}
-
-/** Thẻ trắng phẳng, viền mảnh, bo 20dp: nền chung cho mọi khối trên Trang chủ. */
-@Composable
-private fun SurfaceCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
-    Card(
-        Modifier.fillMaxWidth().clip(CardShape).then(modifier),
-        shape = CardShape,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f)),
-        elevation = CardDefaults.cardElevation(0.dp),
-        content = content,
-    )
-}

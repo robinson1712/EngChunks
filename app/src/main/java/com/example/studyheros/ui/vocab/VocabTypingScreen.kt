@@ -5,16 +5,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -36,7 +30,23 @@ import com.example.studyheros.domain.HintState
 import com.example.studyheros.domain.Vocab
 import com.example.studyheros.domain.VocabEntry
 import com.example.studyheros.domain.XpStreak
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.style.TextAlign
+import com.example.studyheros.ui.components.AppCard
+import com.example.studyheros.ui.components.AppProgress
+import com.example.studyheros.ui.components.BottomActions
+import com.example.studyheros.ui.components.EmptyState
 import com.example.studyheros.ui.components.GradientHeader
+import com.example.studyheros.ui.components.Pill
+import com.example.studyheros.ui.components.PrimaryButton
+import com.example.studyheros.ui.components.ScreenPadding
+import com.example.studyheros.ui.components.SecondaryButton
+import com.example.studyheros.ui.components.TileShape
 import com.example.studyheros.ui.components.HintBar
 import com.example.studyheros.ui.theme.Rose500
 import com.example.studyheros.ui.theme.Teal500
@@ -84,43 +94,59 @@ fun VocabTypingScreen(lesson: Int?, onBack: () -> Unit, modifier: Modifier = Mod
     }
 
     Column(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
-        GradientHeader("Gõ chữ", if (s == null) "Đang tải…" else "Từ ${minOf(index + 1, s.words.size)}/${s.words.size}", onBack = onBack)
-        Column(Modifier.weight(1f).padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        GradientHeader("Gõ chữ", if (s == null) "Đang tải…" else "Từ ${minOf(index + 1, s.words.size)}/${s.words.size} · gõ từ tiếng Anh theo nghĩa", onBack = onBack)
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = ScreenPadding, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             if (s != null && !done) {
                 val e = s.words[index]
-                LinearProgressIndicator({ index / s.words.size.toFloat() }, Modifier.fillMaxWidth())
-                Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp)) {
-                    Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text(e.meaning, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
-                        if (e.pos.isNotEmpty()) Text("Loại từ: ${e.pos}", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        if (e.ipa.isNotEmpty()) Text(e.ipa, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                AppProgress(index / s.words.size.toFloat())
+                AppCard {
+                    Column(Modifier.fillMaxWidth().padding(28.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Text(e.meaning, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                            if (e.pos.isNotEmpty()) Pill(e.pos, MaterialTheme.colorScheme.primary)
+                            if (e.ipa.isNotEmpty()) Text(e.ipa, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
                     }
                 }
                 OutlinedTextField(
-                    input, { input = it }, Modifier.fillMaxWidth(), label = { Text("Gõ từ tiếng Anh") }, singleLine = true,
-                    enabled = !solved && !gaveUp, isError = mistakes > 0 && !solved,
-                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done), keyboardActions = KeyboardActions(onDone = { check() }),
+                    input, { input = it }, Modifier.fillMaxWidth(), placeholder = { Text("Gõ từ tiếng Anh…") }, singleLine = true,
+                    enabled = !solved && !gaveUp, isError = mistakes > 0 && !solved, shape = TileShape,
+                    textStyle = MaterialTheme.typography.titleMedium,
+                    colors = OutlinedTextFieldDefaults.colors(
+                        unfocusedContainerColor = MaterialTheme.colorScheme.surface, focusedContainerColor = MaterialTheme.colorScheme.surface,
+                        disabledContainerColor = MaterialTheme.colorScheme.surface, unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
+                    ),
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done), keyboardActions = KeyboardActions(onDone = { if (input.isNotBlank()) check() }),
                 )
                 when {
-                    solved -> Text("✅ Chính xác: ${e.word}", color = Teal500, fontWeight = FontWeight.Bold)
-                    gaveUp -> Text("Đáp án: ${e.word}", color = Rose500, fontWeight = FontWeight.Bold)
-                    mistakes > 0 -> Text("Chưa đúng, thử lại (nhầm $mistakes lần)", color = Rose500)
+                    solved -> Feedback("✅  Chính xác: ${e.word}", Teal500)
+                    gaveUp -> Feedback("Đáp án: ${e.word}", Rose500)
+                    mistakes > 0 -> Feedback("Chưa đúng, thử lại (nhầm $mistakes lần)", Rose500)
                 }
                 if (!solved && !gaveUp) HintBar(Chunk(e.id.toString(), "vocab", e.word, e.meaning, e.ipa.ifEmpty { e.word }), hints, { hints = it })
             } else if (done) {
-                Text("🎉 Nhớ $remembered/${s!!.words.size} từ ngay lần đầu", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                EmptyState("🎉", "Hoàn thành", "Bạn nhớ $remembered/${s!!.words.size} từ ngay lần đầu.")
             }
         }
-        Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        BottomActions {
             when {
                 s == null -> {}
-                done -> Button(onBack, Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp)) { Text("Xong") }
-                solved || gaveUp -> Button(::next, Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp)) { Text(if (index == s.words.lastIndex) "Hoàn thành" else "Từ tiếp theo") }
+                done -> PrimaryButton("Xong", onBack)
+                solved || gaveUp -> PrimaryButton(if (index == s.words.lastIndex) "Hoàn thành" else "Từ tiếp theo", ::next)
                 else -> {
-                    Button(::check, Modifier.fillMaxWidth(), enabled = input.isNotBlank(), shape = RoundedCornerShape(16.dp)) { Text("Kiểm tra") }
-                    OutlinedButton({ gaveUp = true; mistakes++ }, Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp)) { Text("Hiện đáp án") }
+                    PrimaryButton("Kiểm tra", ::check, enabled = input.isNotBlank())
+                    SecondaryButton("Hiện đáp án", { gaveUp = true; mistakes++ })
                 }
             }
         }
     }
+}
+
+/** Dòng báo đúng/sai nền nhạt theo [color]. */
+@Composable
+private fun Feedback(text: String, color: androidx.compose.ui.graphics.Color) {
+    Text(
+        text, Modifier.fillMaxWidth().clip(TileShape).background(color.copy(alpha = 0.12f)).padding(horizontal = 16.dp, vertical = 12.dp),
+        color = color, fontWeight = FontWeight.Bold,
+    )
 }
