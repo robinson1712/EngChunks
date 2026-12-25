@@ -1,6 +1,6 @@
 package com.example.studyheros.domain
 
-import com.example.studyheros.data.Chunk
+import com.example.studyheros.domain.model.Chunk
 import java.time.LocalDate
 
 /** Thẻ trong sổ tay: lấy từ cụm đã học, từ vựng được lưu ([topicId] = [Notebook.VOCAB_TOPIC]) hoặc người học tự thêm ([topicId] = ""). */

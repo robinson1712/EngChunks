@@ -1,6 +1,6 @@
 package com.example.studyheros.domain
 
-import com.example.studyheros.data.Chunk
+import com.example.studyheros.domain.model.Chunk
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

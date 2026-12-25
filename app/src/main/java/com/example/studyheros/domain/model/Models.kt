@@ -1,4 +1,4 @@
-package com.example.studyheros.data
+package com.example.studyheros.domain.model
 
 /** Trạng thái bài học do admin đặt; người học chỉ thấy bài [PUBLISHED]. */
 enum class LessonStatus(val label: String) { DRAFT("Nháp"), PUBLISHED("Đã xuất bản"), HIDDEN("Ẩn") }

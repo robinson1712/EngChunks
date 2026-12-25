@@ -1,6 +1,6 @@
 package com.example.studyheros.domain
 
-import com.example.studyheros.data.Chunk
+import com.example.studyheros.domain.model.Chunk
 
 /** Gợi ý 3 mức: 1 nghĩa, 2 chữ cái đầu mỗi từ, 3 câu mẫu. Ghi nhận mức cao nhất đã dùng cho từng cụm. */
 data class HintState(val levels: Map<String, Int> = emptyMap()) {

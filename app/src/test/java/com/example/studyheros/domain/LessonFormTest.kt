@@ -1,6 +1,6 @@
 package com.example.studyheros.domain
 
-import com.example.studyheros.data.LessonStatus
+import com.example.studyheros.domain.model.LessonStatus
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull

@@ -6,7 +6,7 @@ import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Transaction
 import androidx.room.Upsert
-import com.example.studyheros.data.LessonStatus
+import com.example.studyheros.domain.model.LessonStatus
 
 @Dao
 interface ContentDao {

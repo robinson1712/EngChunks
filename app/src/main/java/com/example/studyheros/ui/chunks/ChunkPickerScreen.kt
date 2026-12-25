@@ -29,9 +29,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.example.studyheros.data.Chunk
+import com.example.studyheros.domain.model.Chunk
 import com.example.studyheros.data.ContentRepository
-import com.example.studyheros.data.Question
+import com.example.studyheros.domain.model.Question
 import com.example.studyheros.domain.ChunkSelection
 import com.example.studyheros.ui.common.rememberSpeaker
 import com.example.studyheros.ui.components.AppCard

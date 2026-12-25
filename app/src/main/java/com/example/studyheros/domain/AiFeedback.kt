@@ -1,6 +1,6 @@
 package com.example.studyheros.domain
 
-import com.example.studyheros.data.Chunk
+import com.example.studyheros.domain.model.Chunk
 import org.json.JSONObject
 
 data class AiFix(val wrong: String, val right: String, val why: String)

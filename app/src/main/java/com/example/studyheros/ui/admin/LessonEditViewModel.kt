@@ -4,8 +4,8 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import com.example.studyheros.data.AdminRepository
 import com.example.studyheros.data.ContentRepository
-import com.example.studyheros.data.LessonStatus
-import com.example.studyheros.data.Topic
+import com.example.studyheros.domain.model.LessonStatus
+import com.example.studyheros.domain.model.Topic
 import com.example.studyheros.domain.ChunkDraft
 import com.example.studyheros.domain.LessonErrors
 import com.example.studyheros.domain.LessonForm

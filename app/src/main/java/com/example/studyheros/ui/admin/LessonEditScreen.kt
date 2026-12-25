@@ -38,7 +38,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.studyheros.data.ContentRepository
-import com.example.studyheros.data.LessonStatus
+import com.example.studyheros.domain.model.LessonStatus
 import com.example.studyheros.domain.ChunkErrors
 import com.example.studyheros.domain.LessonForm
 import com.example.studyheros.ui.components.AppCard

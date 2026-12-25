@@ -12,6 +12,10 @@ import com.example.studyheros.data.db.TopicEntity
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.WriteBatch
 import kotlinx.coroutines.launch
+import com.example.studyheros.domain.model.Chunk
+import com.example.studyheros.domain.model.LessonStatus
+import com.example.studyheros.domain.model.Question
+import com.example.studyheros.domain.model.Topic
 
 /**
  * Việc của admin: thêm/sửa/xoá câu hỏi, đổi Nháp ↔ Xuất bản ↔ Ẩn, thêm chủ đề.

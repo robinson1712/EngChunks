@@ -3,10 +3,10 @@ package com.example.studyheros.data.db
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
-import com.example.studyheros.data.Chunk
-import com.example.studyheros.data.LessonStatus
-import com.example.studyheros.data.Question
-import com.example.studyheros.data.Topic
+import com.example.studyheros.domain.model.Chunk
+import com.example.studyheros.domain.model.LessonStatus
+import com.example.studyheros.domain.model.Question
+import com.example.studyheros.domain.model.Topic
 import com.example.studyheros.domain.VocabEntry
 
 @Entity(tableName = "topics")

@@ -1,8 +1,8 @@
 package com.example.studyheros.domain
 
-import com.example.studyheros.data.Chunk
-import com.example.studyheros.data.LessonStatus
-import com.example.studyheros.data.Question
+import com.example.studyheros.domain.model.Chunk
+import com.example.studyheros.domain.model.LessonStatus
+import com.example.studyheros.domain.model.Question
 
 /** Một cụm trong form soạn bài; [variants] gõ cách nhau bởi dấu phẩy (vd "stayed, staying"). */
 data class ChunkDraft(

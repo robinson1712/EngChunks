@@ -13,6 +13,8 @@ import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
+import com.example.studyheros.domain.model.LessonStatus
+import com.example.studyheros.domain.model.Question
 
 @RunWith(AndroidJUnit4::class)
 class ContentDatabaseTest {

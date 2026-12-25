@@ -16,7 +16,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import com.example.studyheros.data.Chunk
+import com.example.studyheros.domain.model.Chunk
 import com.example.studyheros.data.VocabProgressStore
 import com.example.studyheros.data.VocabRepository
 import com.example.studyheros.domain.Vocab

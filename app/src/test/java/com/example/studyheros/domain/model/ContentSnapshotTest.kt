@@ -1,4 +1,4 @@
-package com.example.studyheros.data
+package com.example.studyheros.domain.model
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull

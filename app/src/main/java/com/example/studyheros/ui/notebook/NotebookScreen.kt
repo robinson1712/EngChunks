@@ -42,7 +42,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.studyheros.data.CardStore
 import com.example.studyheros.data.ContentRepository
-import com.example.studyheros.data.ContentSnapshot
+import com.example.studyheros.domain.model.ContentSnapshot
 import com.example.studyheros.domain.CardStatus
 import com.example.studyheros.domain.Flashcard
 import com.example.studyheros.domain.Notebook

@@ -12,6 +12,7 @@ import com.google.firebase.ai.type.content
 import com.google.firebase.ai.type.generationConfig
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.withTimeoutOrNull
+import com.example.studyheros.domain.model.Chunk
 
 /** Kết quả nhận xét; [notice] giải thích vì sao đang dùng phần chấm trên máy (null nếu là của AI hoặc không cần nói). */
 data class AiReviewResult(val feedback: AiFeedback, val notice: String?)

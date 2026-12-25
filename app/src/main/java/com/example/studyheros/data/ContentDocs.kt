@@ -1,5 +1,11 @@
 package com.example.studyheros.data
 
+import com.example.studyheros.domain.model.Chunk
+import com.example.studyheros.domain.model.ContentSnapshot
+import com.example.studyheros.domain.model.LessonStatus
+import com.example.studyheros.domain.model.Question
+import com.example.studyheros.domain.model.Topic
+
 /**
  * Đổi tài liệu Firestore (`topics`, `questions`, `chunks`) sang model và ngược lại.
  * Tên trường khớp với firebase/firestore.rules. Tài liệu thiếu trường bắt buộc thì bỏ qua (trả về null) thay vì làm hỏng app.

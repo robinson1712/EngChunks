@@ -1,5 +1,9 @@
 package com.example.studyheros.data
 
+import com.example.studyheros.domain.model.Chunk
+import com.example.studyheros.domain.model.Question
+import com.example.studyheros.domain.model.Topic
+
 // shortcut: 20 chunks per topic, 10 suggested per question; in-memory seed instead of Firestore; upgrade when Firestore is wired.
 object SeedData {
     /** Tăng khi thêm bài mẫu mới để máy đã cài nạp thêm (bài đã có không bị ghi đè). */

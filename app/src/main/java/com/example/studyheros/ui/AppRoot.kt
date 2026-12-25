@@ -45,7 +45,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import com.example.studyheros.data.ContentRepository
-import com.example.studyheros.data.Question
+import com.example.studyheros.domain.model.Question
 import com.example.studyheros.data.UserRepository
 import com.example.studyheros.data.LastAnswer
 import com.example.studyheros.data.LastAnswerStore

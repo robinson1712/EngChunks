@@ -1,7 +1,7 @@
 package com.example.studyheros.data.db
 
 import androidx.room.TypeConverter
-import com.example.studyheros.data.LessonStatus
+import com.example.studyheros.domain.model.LessonStatus
 import org.json.JSONArray
 
 /** Kiểu Room không lưu trực tiếp: danh sách chuỗi lưu thành JSON, trạng thái bài lưu theo tên. */

@@ -4,6 +4,11 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import com.example.studyheros.domain.model.Chunk
+import com.example.studyheros.domain.model.ContentSnapshot
+import com.example.studyheros.domain.model.LessonStatus
+import com.example.studyheros.domain.model.Question
+import com.example.studyheros.domain.model.Topic
 
 class ContentMergeTest {
     private val t1 = Topic("free", "Thời gian rảnh", "🎧", 1, updatedAt = 10)

@@ -12,6 +12,10 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import com.example.studyheros.domain.model.Chunk
+import com.example.studyheros.domain.model.ContentSnapshot
+import com.example.studyheros.domain.model.Question
+import com.example.studyheros.domain.model.Topic
 
 /**
  * Nội dung bài học. Nguồn gốc là database Room (bảng topics/questions/chunks); lần đầu mở app thì nạp dữ liệu mẫu

@@ -5,7 +5,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.studyheros.data.AppScope
 import com.example.studyheros.data.CardStore
-import com.example.studyheros.data.Chunk
+import com.example.studyheros.domain.model.Chunk
 import com.example.studyheros.data.ContentRepository
 import com.example.studyheros.data.ProgressStore
 import com.example.studyheros.data.SessionResultStore

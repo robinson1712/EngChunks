@@ -13,6 +13,7 @@ import com.example.studyheros.data.db.TopicEntity
 import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import com.example.studyheros.domain.model.LessonStatus
 
 /**
  * Tải nội dung bài học từ Firestore về database Room trên máy.

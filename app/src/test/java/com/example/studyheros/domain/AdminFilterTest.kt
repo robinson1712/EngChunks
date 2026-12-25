@@ -1,8 +1,8 @@
 package com.example.studyheros.domain
 
-import com.example.studyheros.data.LessonStatus
-import com.example.studyheros.data.Question
-import com.example.studyheros.data.Topic
+import com.example.studyheros.domain.model.LessonStatus
+import com.example.studyheros.domain.model.Question
+import com.example.studyheros.domain.model.Topic
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

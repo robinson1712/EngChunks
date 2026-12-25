@@ -11,6 +11,7 @@ import com.example.studyheros.domain.VocabEntry
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import java.time.LocalDate
+import com.example.studyheros.domain.model.Chunk
 
 /** Thẻ sổ tay của tài khoản hiện tại (bảng cards). Xoá là đánh dấu [CardEntity.deleted] để đồng bộ được việc xoá. */
 class CardStore(context: Context) {

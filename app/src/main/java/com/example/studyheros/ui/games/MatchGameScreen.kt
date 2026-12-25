@@ -18,7 +18,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.example.studyheros.data.Chunk
+import com.example.studyheros.domain.model.Chunk
 import com.example.studyheros.domain.GameProgress
 import com.example.studyheros.domain.LessonScore
 import com.example.studyheros.domain.MatchState

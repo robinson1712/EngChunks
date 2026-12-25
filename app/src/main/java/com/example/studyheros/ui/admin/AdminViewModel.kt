@@ -5,9 +5,9 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.studyheros.data.AdminRepository
 import com.example.studyheros.data.ContentRepository
-import com.example.studyheros.data.LessonStatus
-import com.example.studyheros.data.Question
-import com.example.studyheros.data.Topic
+import com.example.studyheros.domain.model.LessonStatus
+import com.example.studyheros.domain.model.Question
+import com.example.studyheros.domain.model.Topic
 import com.example.studyheros.domain.AdminFilter
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted

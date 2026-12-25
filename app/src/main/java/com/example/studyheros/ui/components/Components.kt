@@ -57,7 +57,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.example.studyheros.R
-import com.example.studyheros.data.Chunk
+import com.example.studyheros.domain.model.Chunk
 import com.example.studyheros.domain.HintState
 
 /** Bo góc chung: thẻ lớn, thẻ/ô nhỏ và nút. */

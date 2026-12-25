@@ -1,4 +1,6 @@
-package com.example.studyheros.data
+package com.example.studyheros.domain.model
+
+import com.example.studyheros.data.SeedData
 
 /**
  * Toàn bộ nội dung bài học tại một thời điểm (đọc từ database). Người học chỉ thấy câu hỏi [LessonStatus.PUBLISHED]

@@ -48,8 +48,8 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.example.studyheros.data.Chunk
-import com.example.studyheros.data.Question
+import com.example.studyheros.domain.model.Chunk
+import com.example.studyheros.domain.model.Question
 import com.example.studyheros.domain.ChunkMatcher
 import com.example.studyheros.domain.GameProgress
 import com.example.studyheros.domain.SessionRules

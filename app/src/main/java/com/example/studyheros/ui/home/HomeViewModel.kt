@@ -5,8 +5,8 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.studyheros.data.CardStore
 import com.example.studyheros.data.ContentRepository
-import com.example.studyheros.data.Question
-import com.example.studyheros.data.Topic
+import com.example.studyheros.domain.model.Question
+import com.example.studyheros.domain.model.Topic
 import com.example.studyheros.data.UserStats
 import com.example.studyheros.data.UserStatsRepository
 import com.example.studyheros.domain.XpStreak
