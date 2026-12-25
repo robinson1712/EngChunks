@@ -23,6 +23,7 @@ object UserStatsRepository {
     fun stats(context: Context, today: LocalDate = LocalDate.now(XpStreak.VN)): UserStats {
         val account = AuthRepository.account
         val p = ProgressStore(context).progress()
-        return UserStats(account.displayName, account.isGuest, p.streakOn(today), p.bestStreakOn(today), p.lastStudy, p.weeklyXpOn(today), p.totalXp, currentQuestionId = null, studyDays = StudyCalendar.studyDays(p))
+        val current = SessionStore.questionId(SessionStore(context).saved)?.takeIf { ContentRepository.question(it) != null }
+        return UserStats(account.displayName, account.isGuest, p.streakOn(today), p.bestStreakOn(today), p.lastStudy, p.weeklyXpOn(today), p.totalXp, currentQuestionId = current, studyDays = StudyCalendar.studyDays(p))
     }
 }

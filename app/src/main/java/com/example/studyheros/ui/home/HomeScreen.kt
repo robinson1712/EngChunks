@@ -57,7 +57,7 @@ import java.time.LocalDate
 @Composable
 fun HomeScreen(
     onOpenTopic: (topicId: String) -> Unit,
-    onContinue: (questionId: String) -> Unit,
+    onContinue: () -> Unit,
     onOpenProfile: () -> Unit,
     onOpenNotebook: () -> Unit,
     onOpenReview: () -> Unit,
@@ -97,7 +97,7 @@ fun HomeScreen(
 
             ProgressHero(stats.streak, XpStreak.atRisk(stats.lastStudy, today), stats.weeklyXp, due, onOpenReview)
 
-            if (current != null) AppCard(Modifier.clickable { onContinue(current.id) }) {
+            if (current != null) AppCard(Modifier.clickable(onClick = onContinue)) {
                 Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                     IconBadge("▶", MaterialTheme.colorScheme.primary, 44.dp)
                     Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {

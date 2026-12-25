@@ -12,7 +12,7 @@ import java.time.LocalDate
  * mỗi lần mở app, nên thẻ/từ vựng của khách chỉ sống trong phiên; lịch sử bài nói, XP và streak của khách không ghi.
  */
 object AccountStorage {
-    private val bases = listOf("cards", "session_results", "vocab_progress", "progress")
+    private val bases = listOf("cards", "session_results", "vocab_progress", "progress", "session")
 
     fun prefs(context: Context, base: String): SharedPreferences {
         AuthRepository.ensureInit(context)
