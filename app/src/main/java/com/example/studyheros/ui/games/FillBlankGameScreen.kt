@@ -39,7 +39,7 @@ import kotlinx.coroutines.delay
 
 /**
  * Trò 2: điền cụm còn thiếu vào câu ví dụ. [onFinish] nhận (cả lượt không nhầm lần nào, điểm bài).
- * Sai tổng cộng [LessonScore.MAX_MISTAKES] lần là trượt bài: báo 0 điểm rồi tự chuyển tiếp.
+ * Sai tổng cộng [LessonScore.MAX_MISTAKES] lần là trượt bài. Xong hoặc trượt thì hiện cửa sổ điểm.
  */
 @Composable
 fun FillBlankGameScreen(chunks: List<Chunk>, onBack: () -> Unit, onFinish: (clean: Boolean, score: Int) -> Unit, onSkip: () -> Unit, modifier: Modifier = Modifier) {
@@ -48,7 +48,11 @@ fun FillBlankGameScreen(chunks: List<Chunk>, onBack: () -> Unit, onFinish: (clea
     var hints by remember { mutableStateOf(HintState()) }
     LaunchedEffect(wrong) { if (wrong != null) { delay(500); wrong = null } }
     val failed = LessonScore.failed(state.mistakes)
-    LaunchedEffect(failed) { if (failed) { delay(FAIL_DELAY_MS); onFinish(false, 0) } }
+    val last = state.index == chunks.lastIndex
+    val showScore = rememberShowScore(failed || (state.solved && last))
+    if (showScore) ScoreDialog("Điền cụm còn thiếu", state.mistakes) {
+        onFinish(state.correctWithoutHint && !hints.anyUsed, LessonScore.game(state.mistakes))
+    }
     val options = remember(state.index) { chunks.shuffled(java.util.Random(state.index.toLong() + 7)) }
 
     Column(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
@@ -70,31 +74,28 @@ fun FillBlankGameScreen(chunks: List<Chunk>, onBack: () -> Unit, onFinish: (clea
             }
             options.forEach { o ->
                 val isRight = state.solved && o.id == state.current.id
+                val isWrong = wrong == o.id
                 Card(
                     shape = RoundedCornerShape(16.dp),
-                    border = BorderStroke(2.dp, when { isRight -> Teal500; wrong == o.id -> Rose500; else -> MaterialTheme.colorScheme.outlineVariant }),
+                    border = if (isWrong) WrongBorder else BorderStroke(2.dp, if (isRight) Teal500 else MaterialTheme.colorScheme.outlineVariant),
+                    colors = if (isWrong) CardDefaults.cardColors(containerColor = WrongFill) else CardDefaults.cardColors(),
                     modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).clickable(enabled = !state.solved && !failed) {
                         if (o.id != state.current.id) wrong = o.id
                         state = state.pick(o.id)
                     },
                 ) {
-                    Text(o.text, Modifier.fillMaxWidth().padding(16.dp), textAlign = TextAlign.Center, fontWeight = FontWeight.SemiBold)
+                    Text(o.text, Modifier.fillMaxWidth().padding(16.dp), textAlign = TextAlign.Center, fontWeight = FontWeight.SemiBold, color = if (isWrong) Rose500 else androidx.compose.ui.graphics.Color.Unspecified)
                 }
             }
         }
         Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(20.dp)) {
-            if (failed) {
-                FailedNotice(LessonScore.MAX_MISTAKES)
-            } else if (state.solved) {
-                val last = state.index == chunks.lastIndex
-                if (last) ScoreLine(LessonScore.game(state.mistakes))
+            if (state.solved && !last) {
                 Button(
-                    onClick = { if (last) onFinish(state.correctWithoutHint && !hints.anyUsed, LessonScore.game(state.mistakes)) else state = state.next() },
+                    onClick = { state = state.next() },
                     shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth(),
-                ) { Text(if (last) "Hoàn thành" else "Câu tiếp theo", Modifier.padding(vertical = 6.dp), fontWeight = FontWeight.SemiBold) }
-            } else {
+                ) { Text("Câu tiếp theo", Modifier.padding(vertical = 6.dp), fontWeight = FontWeight.SemiBold) }
+            } else if (!state.solved && !failed) {
                 HintBar(state.current, hints, { hints = it })
-                MistakeLine(state.mistakes, LessonScore.MAX_MISTAKES)
                 com.example.studyheros.ui.components.SkipButton(onSkip)
             }
         }

@@ -15,6 +15,9 @@ data class SentenceBuildState(
     val solved get() = placed.size == words.size
     val correctWithoutHint get() = mistakes == 0
 
+    /** Số lỗi dùng để chấm điểm: cứ [LessonScore.BUILD_TAPS_PER_MISTAKE] lần chạm sai mới tính 1 lỗi. */
+    val scoredMistakes get() = mistakes / LessonScore.BUILD_TAPS_PER_MISTAKE
+
     /** Thứ tự xáo trộn cố định theo câu để xoay màn hình không đổi bố cục. */
     val pool: List<Int> get() = words.indices.shuffled(java.util.Random(seed + index))
 
