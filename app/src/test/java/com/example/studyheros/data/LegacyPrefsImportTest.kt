@@ -32,6 +32,17 @@ class LegacyPrefsImportTest {
         assertNull(m[1])
     }
 
+    @Test fun parsesOldSavedLesson() {
+        val s = LegacyPrefsImport.parseSession("Build|w-1|w1,w2,w3", true)!!
+        assertEquals(com.example.studyheros.domain.LessonStep.BUILD, s.step)
+        assertEquals(listOf("w1", "w2", "w3"), s.chunkIds)
+        assertTrue(s.inLesson)
+        assertEquals(com.example.studyheros.domain.LessonStep.CHUNKS, LegacyPrefsImport.parseSession("Chunks|w-1|", false)!!.step)
+        assertNull(LegacyPrefsImport.parseSession("Match|w-1|", true))
+        assertNull(LegacyPrefsImport.parseSession("junk", true))
+        assertNull(LegacyPrefsImport.parseSession(null, true))
+    }
+
     @Test fun emptyOrMissingIsEmpty() {
         assertTrue(LegacyPrefsImport.parseCards(null).isEmpty())
         assertTrue(LegacyPrefsImport.parseResults("[]").isEmpty())

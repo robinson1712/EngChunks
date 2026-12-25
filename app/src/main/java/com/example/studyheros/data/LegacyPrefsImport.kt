@@ -21,9 +21,11 @@ import java.io.File
  */
 object LegacyPrefsImport {
     private const val KEY = "legacy_prefs_imported"
+    private const val SESSION_KEY = "legacy_session_imported"
     private val bases = listOf("cards", "session_results", "vocab_progress", "progress")
 
     suspend fun runOnce(context: Context) {
+        importSessions(context)
         val db = AppDatabase.get(context)
         if (db.content().meta(KEY) == "1") return
         val dir = File(context.applicationInfo.dataDir, "shared_prefs")
@@ -34,6 +36,39 @@ object LegacyPrefsImport {
             db.content().setMeta(MetaEntity(KEY, "1"))
         }
         names.filter { n -> bases.any { n.startsWith("${it}_") } }.forEach(context::deleteSharedPreferences)
+    }
+
+    /** Bài đang học dở của bản cũ: tệp "session_u_<uid>" gồm "screen" = "Kind|questionId|id,id" và "in_lesson". */
+    private suspend fun importSessions(context: Context) {
+        val db = AppDatabase.get(context)
+        if (db.content().meta(SESSION_KEY) == "1") return
+        val names = File(context.applicationInfo.dataDir, "shared_prefs").listFiles().orEmpty().map { it.name.removeSuffix(".xml") }
+            .filter { it == "session" || it.startsWith("session_") }
+        db.withTransaction {
+            names.filter { it.startsWith("session_u_") }.forEach { n ->
+                val p = context.getSharedPreferences(n, Context.MODE_PRIVATE)
+                parseSession(p.getString("screen", null), p.getBoolean("in_lesson", false))?.let {
+                    db.user().upsertLessonSession(SessionStore.toEntity(n.removePrefix("session_"), it, System.currentTimeMillis()))
+                }
+            }
+            db.content().setMeta(MetaEntity(SESSION_KEY, "1"))
+        }
+        names.forEach(context::deleteSharedPreferences)
+    }
+
+    fun parseSession(screen: String?, inLesson: Boolean): com.example.studyheros.domain.LessonSession? {
+        val p = screen?.split('|')?.takeIf { it.size == 3 } ?: return null
+        val step = when (p[0]) {
+            "Chunks" -> com.example.studyheros.domain.LessonStep.CHUNKS
+            "Match" -> com.example.studyheros.domain.LessonStep.MATCH
+            "FillBlank" -> com.example.studyheros.domain.LessonStep.FILL_BLANK
+            "Build" -> com.example.studyheros.domain.LessonStep.BUILD
+            "Speak" -> com.example.studyheros.domain.LessonStep.SPEAK
+            else -> return null
+        }
+        val ids = p[2].split(',').filter { it.isNotEmpty() }
+        if (p[1].isEmpty() || (step != com.example.studyheros.domain.LessonStep.CHUNKS && ids.isEmpty())) return null
+        return com.example.studyheros.domain.LessonSession(p[1], ids, step, inLesson = inLesson)
     }
 
     private suspend fun import(context: Context, db: AppDatabase, owner: String) {
