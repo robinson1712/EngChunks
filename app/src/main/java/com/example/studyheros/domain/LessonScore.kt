@@ -20,6 +20,10 @@ object LessonScore {
     fun speaking(reference: String, spoken: String): Int =
         if (spoken.isBlank()) 0 else SpeechScorer.score(reference, spoken).percent
 
+    /** Luyện nói nhiều câu (mỗi cụm đã chọn 1 câu): trung bình điểm từng câu, câu chưa nói tính 0. */
+    fun speaking(references: List<String>, spoken: List<String>): Int =
+        average(references.mapIndexed { i, ref -> speaking(ref, spoken.getOrElse(i) { "" }) })
+
     /** Điểm trung bình cả lượt; bài bỏ qua (null) tính 0 điểm. */
     fun average(scores: List<Int?>): Int =
         if (scores.isEmpty()) 0 else Math.round(scores.sumOf { it ?: 0 } / scores.size.toDouble()).toInt()

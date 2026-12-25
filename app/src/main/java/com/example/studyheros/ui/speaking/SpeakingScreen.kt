@@ -27,6 +27,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -36,17 +38,23 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.studyheros.data.Chunk
-import com.example.studyheros.data.Question
 import com.example.studyheros.domain.SpeechGrade
 import com.example.studyheros.domain.SpeechScore
 import com.example.studyheros.domain.SpeechScorer
 import com.example.studyheros.ui.components.GradientHeader
 import com.example.studyheros.ui.components.SkipButton
 
-/** Luyện nói: ghi âm, chuyển thành chữ và chấm theo số chữ sai so với câu hỏi. */
+/**
+ * Luyện nói: mỗi cụm đã chọn có 1 câu (câu ví dụ của cụm), đọc lần lượt từng câu.
+ * Mỗi câu ghi âm, chuyển thành chữ và chấm theo số chữ sai; xong câu cuối thì trả về lời nói của từng câu.
+ */
 @Composable
-fun SpeakingScreen(question: Question, chunks: List<Chunk>, onBack: () -> Unit, onDone: (transcript: String, selfConfirmed: Boolean) -> Unit, onSkip: () -> Unit, modifier: Modifier = Modifier) {
+fun SpeakingScreen(chunks: List<Chunk>, onBack: () -> Unit, onDone: (transcripts: List<String>) -> Unit, onSkip: () -> Unit, modifier: Modifier = Modifier) {
     val context = LocalContext.current
+    var index by remember { mutableIntStateOf(0) }
+    val spoken = remember { mutableStateListOf<String>() }
+    val chunk = chunks[index]
+    val isLast = index == chunks.lastIndex
     var message by remember { mutableStateOf<String?>(null) }
     var transcript by remember { mutableStateOf("") }
     var score by remember { mutableStateOf<SpeechScore?>(null) }
@@ -62,7 +70,7 @@ fun SpeakingScreen(question: Question, chunks: List<Chunk>, onBack: () -> Unit, 
                 val text = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull()
                 if (text == null) { message = "Không nghe rõ, hãy thử lại."; return }
                 transcript = text.replaceFirstChar(Char::uppercase) + "."
-                score = SpeechScorer.score(question.text, text)
+                score = SpeechScorer.score(chunks[index].example, text)
             }
             override fun onError(error: Int) { listening = false; message = "Không nhận dạng được giọng nói, hãy thử lại hoặc gõ câu trả lời." }
             override fun onReadyForSpeech(params: Bundle?) {}
@@ -82,13 +90,21 @@ fun SpeakingScreen(question: Question, chunks: List<Chunk>, onBack: () -> Unit, 
     }
     DisposableEffect(Unit) { onDispose { recognizer?.destroy() } }
 
+    fun next() {
+        spoken += transcript
+        if (isLast) { onDone(spoken.toList()); return }
+        index++; transcript = ""; score = null; message = null
+    }
+
     Column(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
-        GradientHeader("Luyện nói", "Đọc to câu hỏi bên dưới, app sẽ chấm số chữ đúng", onBack = onBack)
+        GradientHeader("Luyện nói", "Câu ${index + 1}/${chunks.size} · Đọc to câu bên dưới, app sẽ chấm số chữ đúng", onBack = onBack)
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp)) {
                 Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(question.text, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
-                    Text("Cụm gợi ý: " + chunks.joinToString(", ") { it.text }, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("Câu ${index + 1}/${chunks.size}", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
+                    Text(chunk.example, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+                    if (chunk.exampleVi.isNotBlank()) Text(chunk.exampleVi, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("Cụm: ${chunk.text}", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
             if (sttAvailable) Button(
@@ -105,8 +121,8 @@ fun SpeakingScreen(question: Question, chunks: List<Chunk>, onBack: () -> Unit, 
             message?.let { Text(it, color = MaterialTheme.colorScheme.error) }
         }
         Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(20.dp)) {
-            Button(onClick = { onDone(transcript, true) }, enabled = transcript.isNotBlank() && !listening, shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth()) {
-                Text("Xong", Modifier.padding(vertical = 6.dp), fontWeight = FontWeight.SemiBold)
+            Button(onClick = ::next, enabled = transcript.isNotBlank() && !listening, shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth()) {
+                Text(if (isLast) "Xong" else "Câu tiếp theo", Modifier.padding(vertical = 6.dp), fontWeight = FontWeight.SemiBold)
             }
             SkipButton(onSkip, Modifier.align(Alignment.CenterHorizontally))
         }

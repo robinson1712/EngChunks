@@ -64,6 +64,7 @@ Mỗi việc có thể làm riêng (mock dữ liệu/interface khi chưa có ph�
 | 43 | [x] Chọn cụm muốn học: phải chọn ít nhất 3, tối đa 6 cụm mới bắt đầu luyện được | Nút "Bắt đầu luyện" chỉ bật khi đủ 3–6 cụm, unit test chọn cụm |
 | 44 | [x] Chấm điểm bài học: bài chơi đúng hết 100, sai 1 lần 87, 2 lần 73, 3 lần 50, sai 4 lần trượt và tự chuyển bài; luyện nói tính theo % từ đúng; màn tổng kết điểm và lưu điểm vào lịch sử | Unit test cách tính điểm, màn kết quả sau bài nói |
 | 45 | [x] Điểm bài học: ghép câu 2 lần chạm sai tính 1 lỗi; ô chọn sai tô nền đỏ ở cả 3 bài; bỏ dòng "Sai x/4 · Điểm"; xong mỗi bài hiện cửa sổ báo điểm | Cửa sổ điểm sau mỗi bài, unit test quy đổi lỗi ghép câu |
+| 46 | [x] Luyện nói: chọn bao nhiêu cụm thì nói bấy nhiêu câu (mỗi cụm 1 câu ví dụ, nói lần lượt); điểm luyện nói là trung bình các câu | Màn nói hiện "Câu x/n", unit test điểm nhiều câu |
 
 ## Quy ước
 
