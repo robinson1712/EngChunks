@@ -18,6 +18,8 @@ class SessionResultStore(private val context: Context) {
                 o.getJSONArray("u").let { a -> (0 until a.length()).map(a::getString) },
                 o.getJSONArray("g").let { a -> (0 until a.length()).map(a::getBoolean) },
                 o.getInt("xp"), o.getString("d"),
+                // lượt cũ chưa có điểm; -1 = bài bị bỏ qua
+                o.optJSONArray("s")?.let { a -> (0 until a.length()).map { j -> a.getInt(j).takeIf { it >= 0 } } }.orEmpty(),
             )
         }
     }
@@ -26,7 +28,8 @@ class SessionResultStore(private val context: Context) {
         if (!AccountStorage.canSaveHistory(context)) return // khách không lưu lịch sử
         val arr = JSONArray(prefs.getString("list", "[]"))
         arr.put(JSONObject().put("q", r.questionId).put("t", r.transcript).put("u", JSONArray(r.usedChunkIds))
-            .put("g", JSONArray(r.gameResults)).put("xp", r.xp).put("d", r.date))
+            .put("g", JSONArray(r.gameResults)).put("xp", r.xp).put("d", r.date)
+            .put("s", JSONArray(r.scores.map { it ?: -1 })))
         prefs.edit().putString("list", arr.toString()).apply()
     }
 }

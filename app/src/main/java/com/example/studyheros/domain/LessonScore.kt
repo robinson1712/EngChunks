@@ -1,0 +1,23 @@
+package com.example.studyheros.domain
+
+/**
+ * Điểm từng bài trong một lượt học.
+ * Bài chơi (nối cụm, điền cụm, ghép câu): không sai = 100, sai 1 lần = 87, 2 lần = 73, 3 lần = 50;
+ * sai đến lần thứ [MAX_MISTAKES] thì trượt bài (0 điểm) và chuyển sang bài kế tiếp.
+ * Bài luyện nói: điểm là phần trăm số từ nói đúng.
+ */
+object LessonScore {
+    const val MAX_MISTAKES = 4
+    private val BY_MISTAKES = listOf(100, 87, 73, 50)
+
+    fun game(mistakes: Int): Int = BY_MISTAKES.getOrElse(mistakes) { 0 }
+
+    fun failed(mistakes: Int) = mistakes >= MAX_MISTAKES
+
+    fun speaking(reference: String, spoken: String): Int =
+        if (spoken.isBlank()) 0 else SpeechScorer.score(reference, spoken).percent
+
+    /** Điểm trung bình cả lượt; bài bỏ qua (null) tính 0 điểm. */
+    fun average(scores: List<Int?>): Int =
+        if (scores.isEmpty()) 0 else Math.round(scores.sumOf { it ?: 0 } / scores.size.toDouble()).toInt()
+}
