@@ -18,7 +18,10 @@ import com.google.firebase.firestore.DocumentReference
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.SetOptions
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.TimeoutCancellationException
+import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -36,6 +39,8 @@ object UserSync {
     private const val TAG = "UserSync"
     private const val BATCH = 400
     private const val DEBOUNCE_MS = 8_000L
+    private const val SYNC_TIMEOUT_MS = 30_000L
+    private const val OFFLINE = "Chưa kết nối được máy chủ, dữ liệu vẫn lưu trên máy."
 
     var syncing by mutableStateOf(false)
         private set
@@ -76,8 +81,11 @@ object UserSync {
         val account = AuthRepository.account
         val uid = account.uid ?: return@withLock Result.success(Unit)
         val db = Cloud.firestore(app) ?: return@withLock Result.success(Unit)
+        if (!Cloud.online(app)) { error = OFFLINE; return@withLock Result.failure(IllegalStateException(OFFLINE)) }
         syncing = true
-        runCatching {
+        // mất mạng giữa chừng thì lệnh ghi Firestore chờ mãi: giới hạn thời gian để nhả khoá, phần đã ghi vẫn nằm
+        // trong hàng đợi của Firestore và tự gửi khi có mạng
+        runCatching { withTimeout(SYNC_TIMEOUT_MS) {
             // hồ sơ phải có trước (rules chỉ cho tạo hồ sơ đủ trường)
             if (!UserRepository.profileSynced) UserRepository.ensureProfile(app, account).getOrThrow()
             val user = db.collection("users").document(uid)
@@ -120,12 +128,16 @@ object UserSync {
             Log.i(TAG, "Đồng bộ xong: về máy ${cards.toLocal.size + results.toLocal.size + vocab.toLocal.size + days.toLocal.size}, lên máy chủ ${ops.size}")
             lastSyncedAt = now
             error = null
-        }.onFailure {
-            if (it.message == "offline") error = "Chưa kết nối được máy chủ, dữ liệu vẫn lưu trên máy."
-            else { Log.w(TAG, "Đồng bộ lỗi", it); error = UserRepository.message(it) }
+        } }.onFailure {
+            when {
+                it.message == "offline" || it is TimeoutCancellationException -> error = OFFLINE
+                it is CancellationException -> {}
+                else -> { Log.w(TAG, "Đồng bộ lỗi", it); error = UserRepository.message(it) }
+            }
         }.also {
             syncing = false
             quietUntil = System.currentTimeMillis() + 2_000
+            it.exceptionOrNull()?.let { e -> if (e is CancellationException && e !is TimeoutCancellationException) throw e }
         }
     }
 

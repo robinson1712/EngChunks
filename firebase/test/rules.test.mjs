@@ -2,7 +2,7 @@
 import { after, before, beforeEach, describe, test } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { assertFails, assertSucceeds, initializeTestEnvironment } from '@firebase/rules-unit-testing';
-import { collection, doc, getDoc, getDocs, limit, orderBy, query, setDoc, updateDoc, deleteDoc, where } from 'firebase/firestore';
+import { collection, doc, getCountFromServer, getDoc, getDocs, limit, orderBy, query, setDoc, updateDoc, deleteDoc, where } from 'firebase/firestore';
 
 let env;
 const WEEK = '2026-W52';
@@ -157,6 +157,14 @@ describe('leaderboard/{weekId}/entries/{uid}', () => {
     await seed((f) => setDoc(doc(f, `leaderboard/${WEEK}/entries/u1`), entry(50)));
     await assertSucceeds(getDocs(query(collection(db('u2'), `leaderboard/${WEEK}/entries`), orderBy('xp', 'desc'), limit(20))));
     await assertFails(getDocs(query(collection(db(null), `leaderboard/${WEEK}/entries`), orderBy('xp', 'desc'), limit(20))));
+  });
+  test('đếm số người hơn điểm để tính hạng ngoài top', async () => {
+    await seed(async (f) => {
+      for (const [u, xp] of [['u1', 90], ['u3', 70], ['u4', 20]]) await setDoc(doc(f, `leaderboard/${WEEK}/entries/${u}`), entry(xp));
+    });
+    const snap = await assertSucceeds(getCountFromServer(query(collection(db('u2'), `leaderboard/${WEEK}/entries`), where('xp', '>', 40))));
+    if (snap.data().count !== 2) throw new Error(`count = ${snap.data().count}`);
+    await assertFails(getCountFromServer(query(collection(db(null), `leaderboard/${WEEK}/entries`), where('xp', '>', 40))));
   });
 });
 
