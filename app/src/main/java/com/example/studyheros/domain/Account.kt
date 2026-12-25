@@ -19,7 +19,10 @@ data class Account(val uid: String?, val displayName: String, val email: String?
 object AccountScope {
     const val GUEST_SUFFIX = "guest"
 
-    fun storageName(base: String, account: Account) = "${base}_${account.uid?.let { "u_$it" } ?: GUEST_SUFFIX}"
+    fun storageName(base: String, account: Account) = "${base}_${owner(account)}"
+
+    /** Chủ sở hữu dữ liệu trong database: "u_<uid>" hoặc "guest". */
+    fun owner(account: Account) = account.uid?.let { "u_$it" } ?: GUEST_SUFFIX
 }
 
 /** Chuỗi streak và XP của một tài khoản. */

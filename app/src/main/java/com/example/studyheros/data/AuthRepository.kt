@@ -50,7 +50,7 @@ object AuthRepository {
         if (initialized) return
         initialized = true
         val app = context.applicationContext
-        AccountStorage.wipeGuest(app)
+        AccountStorage.wipeGuestPrefs(app)
         guestChosen = app.getSharedPreferences("auth", Context.MODE_PRIVATE).getBoolean("guest", false)
         if (isConfigured(app)) {
             val auth = FirebaseAuth.getInstance()

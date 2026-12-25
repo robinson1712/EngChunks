@@ -1,5 +1,7 @@
 package com.example.studyheros.ui.vocab
 
+import com.example.studyheros.data.AppScope
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -88,7 +90,7 @@ fun VocabTypingScreen(lesson: Int?, onBack: () -> Unit, modifier: Modifier = Mod
     fun next() {
         val e = s!!.words[index]
         val ok = solved && mistakes == 0 && !hints.anyUsed
-        VocabProgressStore(context).review(listOf(e.id), ok, today)
+        AppScope.launch { VocabProgressStore(context).review(listOf(e.id), ok, today) }
         if (ok) remembered++
         index++; input = ""; mistakes = 0; solved = false; gaveUp = false; hints = HintState()
     }

@@ -1,5 +1,7 @@
 package com.example.studyheros.ui.vocab
 
+import com.example.studyheros.data.AppScope
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -103,7 +105,7 @@ fun VocabFlashcardScreen(lesson: Int?, onBack: () -> Unit, modifier: Modifier = 
                 if (!flipped) PrimaryButton("Lật thẻ", { flipped = true })
                 else RecallButtons({ ok ->
                     val e = q[index]
-                    VocabProgressStore(context).review(listOf(e.id), ok, today)
+                    AppScope.launch { VocabProgressStore(context).review(listOf(e.id), ok, today) }
                     if (ok) remembered++ else if (e !in q.drop(index + 1)) queue = q + e
                     index++; flipped = false
                 })
