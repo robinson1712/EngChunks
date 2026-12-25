@@ -24,7 +24,13 @@ android {
     }
 
     buildTypes {
+        debug {
+            // Bản debug có thể nối Firestore Emulator trên máy tính (xem firebase/README.md):
+            //   adb reverse tcp:8080 tcp:8080 && ./gradlew installDebug -PfirestoreEmulator=127.0.0.1:8080
+            buildConfigField("String", "FIRESTORE_EMULATOR", "\"${providers.gradleProperty("firestoreEmulator").getOrElse("")}\"")
+        }
         release {
+            buildConfigField("String", "FIRESTORE_EMULATOR", "\"\"")
             optimization {
                 enable = false
             }
@@ -36,6 +42,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
     sourceSets {
         // schema Room đã xuất, dùng cho test migration
@@ -64,6 +71,7 @@ dependencies {
     ksp(libs.androidx.room.compiler)
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.auth)
+    implementation(libs.firebase.firestore)
     implementation(libs.androidx.credentials)
     implementation(libs.androidx.credentials.play)
     implementation(libs.googleid)
