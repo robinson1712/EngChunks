@@ -21,8 +21,8 @@ Mỗi việc có thể làm riêng (mock dữ liệu/interface khi chưa có ph�
 | 9 | [x] Gợi ý 3 mức (nghĩa, chữ cái đầu, câu mẫu) dùng chung cho 3 trò chơi | Ghi nhận mức gợi ý đã dùng |
 | 10 | [x] Lưu/khôi phục phiên đang dở bằng Room (xoay màn hình, tắt app): bảng `lesson_session` (database v3) giữ bước đang làm, kết quả/điểm các bài đã xong và tiến độ trong bài (câu thứ mấy, cặp đã nối, từ đã xếp, lời đã nói); `LessonViewModel` ghi mỗi thay đổi | Mở lại đúng câu đang làm, unit test `LessonSession`/codec, instrumented test migration 2→3 |
 | 11 | [ ] Màn **Xếp hạng tuần**: top 20 XP + hạng của mình, truy vấn Firestore có index | Hiện dữ liệu gần nhất khi offline |
-| 12 | [ ] Màn **Quản lý bài học** (admin): danh sách chủ đề/câu hỏi, tìm theo tên, lọc Nháp/Đã xuất bản/Ẩn | Chỉ admin vào được |
-| 13 | [ ] Màn **Thêm/sửa bài học**: form câu hỏi, cụm, nghĩa, ví dụ, đáp án, gợi ý; validate tại trường; Nháp ↔ Xuất bản | Bài xuất bản hiện ở người học |
+| 12 | [x] Màn **Quản lý bài học** (admin): danh sách chủ đề/câu hỏi, tìm theo tên, lọc Nháp/Đã xuất bản/Ẩn và chủ đề, đổi trạng thái/xoá nhanh, đẩy toàn bộ bài lên Firestore; vào từ Hồ sơ khi có vai trò admin, bị bỏ quyền thì tự thoát | Chỉ admin vào được (thử đổi role trên Firestore Emulator); unit test `AdminFilter` |
+| 13 | [x] Màn **Thêm/sửa bài học**: form câu hỏi, cụm (5–10, thêm/xoá/đổi thứ tự), nghĩa, ví dụ, nghĩa ví dụ, biến thể, đáp án, gợi ý, tạo chủ đề mới; validate tại trường (`LessonForm`, khớp Security Rules); Nháp ↔ Xuất bản ↔ Ẩn; hỏi trước khi bỏ thay đổi; lưu Room rồi gửi Firestore | Bài xuất bản hiện ở người học (thử trên máy ảo + Firestore Emulator); unit test `LessonForm` |
 | 14 | [ ] Nhận xét chunk bằng Gemini qua Firebase AI Logic (prompt, JSON schema, App Check, timeout 8s, dự phòng chấm cụm trên máy) | Mất mạng vẫn có kết quả chấm máy |
 | 15 | [x] Thanh báo ngoại tuyến + sync khi có mạng; unit test chấm điểm trò chơi và validate dữ liệu bài học | Test pass |
 

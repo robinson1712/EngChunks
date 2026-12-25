@@ -1,0 +1,90 @@
+package com.example.studyheros.ui.admin
+
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
+import com.example.studyheros.data.AdminRepository
+import com.example.studyheros.data.ContentRepository
+import com.example.studyheros.data.LessonStatus
+import com.example.studyheros.data.Topic
+import com.example.studyheros.domain.ChunkDraft
+import com.example.studyheros.domain.LessonErrors
+import com.example.studyheros.domain.LessonForm
+import com.example.studyheros.domain.QuestionDraft
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import java.util.UUID
+
+/**
+ * Form Thêm/sửa câu hỏi. Bản nháp nằm trong ViewModel nên xoay màn hình không mất chữ đang gõ.
+ * Lỗi từng ô chỉ hiện sau lần bấm Lưu đầu tiên ([submitted]), rồi cập nhật ngay khi sửa.
+ */
+class LessonEditViewModel(app: Application) : AndroidViewModel(app) {
+    private val _draft = MutableStateFlow<QuestionDraft?>(null)
+    val draft: StateFlow<QuestionDraft?> = _draft.asStateFlow()
+    private var original: QuestionDraft? = null
+
+    private val _submitted = MutableStateFlow(false)
+    val submitted: StateFlow<Boolean> = _submitted.asStateFlow()
+
+    /** Nạp câu hỏi cần sửa (hoặc tạo bản nháp mới) một lần cho mỗi màn. */
+    fun start(questionId: String?) {
+        if (_draft.value != null) return
+        val s = ContentRepository.snapshot.value
+        val d = questionId?.let { s.anyQuestion(it) }?.let { LessonForm.fromModel(it, s.chunks(it)) }
+            ?: QuestionDraft(
+                id = "q-" + shortId(), topicId = s.allTopics.firstOrNull()?.id.orEmpty(),
+                order = s.allQuestions.maxOfOrNull { it.order }?.plus(1) ?: 0,
+                chunks = List(LessonForm.MIN_CHUNKS) { ChunkDraft("c-" + shortId()) },
+            )
+        original = d
+        _draft.value = d
+    }
+
+    val changed get() = _draft.value != original
+
+    fun errors(): LessonErrors {
+        val d = _draft.value ?: return LessonErrors()
+        return LessonForm.validate(d, ContentRepository.snapshot.value.topic(d.topicId) != null)
+    }
+
+    fun update(f: (QuestionDraft) -> QuestionDraft) { _draft.value = _draft.value?.let(f) }
+
+    fun updateChunk(i: Int, f: (ChunkDraft) -> ChunkDraft) = update { d -> d.copy(chunks = d.chunks.mapIndexed { j, c -> if (j == i) f(c) else c }) }
+
+    fun addChunk() = update { d -> if (d.chunks.size >= LessonForm.MAX_CHUNKS) d else d.copy(chunks = d.chunks + ChunkDraft("c-" + shortId())) }
+
+    fun removeChunk(i: Int) = update { d -> d.copy(chunks = d.chunks.filterIndexed { j, _ -> j != i }) }
+
+    fun moveChunk(i: Int, by: Int) = update { d ->
+        val j = i + by
+        if (j !in d.chunks.indices) d else d.copy(chunks = d.chunks.toMutableList().also { it.add(j, it.removeAt(i)) })
+    }
+
+    /** Thêm chủ đề mới (đã xuất bản; chỉ hiện với người học khi có câu hỏi đã xuất bản) và chọn nó cho câu hỏi. */
+    suspend fun addTopic(name: String, emoji: String) {
+        val s = ContentRepository.snapshot.value
+        val t = Topic("t-" + shortId(), name.trim(), emoji.trim().ifEmpty { "📘" }, (s.allTopics.maxOfOrNull { it.order } ?: 0) + 1, LessonStatus.PUBLISHED, System.currentTimeMillis())
+        AdminRepository.saveTopic(getApplication(), t)
+        update { it.copy(topicId = t.id) }
+    }
+
+    /** Lưu nếu hợp lệ; trả về true khi đã lưu. */
+    suspend fun save(): Boolean {
+        _submitted.value = true
+        val d = _draft.value ?: return false
+        if (!errors().ok) return false
+        val (q, chunks) = LessonForm.toModels(d, System.currentTimeMillis())
+        AdminRepository.saveQuestion(getApplication(), q, chunks)
+        original = d.copy(isNew = false)
+        _draft.value = original
+        return true
+    }
+
+    suspend fun delete() {
+        val d = _draft.value ?: return
+        ContentRepository.snapshot.value.anyQuestion(d.id)?.let { AdminRepository.deleteQuestion(getApplication(), it) }
+    }
+
+    private fun shortId() = UUID.randomUUID().toString().take(8)
+}
