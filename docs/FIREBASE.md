@@ -4,7 +4,7 @@ App chạy được khi chưa cấu hình: chỉ học ở chế độ khách, n
 
 1. Firebase Console → tạo project → thêm app Android `com.example.englishstudyapp` (kèm SHA-1 của khoá debug: `./gradlew signingReport`).
 2. Authentication → Sign-in method → bật **Google**.
-3. Tải `google-services.json` đặt vào `app/` (đã nằm trong `.gitignore`, không commit).
+3. Tải `google-services.json` đặt vào `app/` (repo đã có sẵn tệp của project `studyheros-2a758`; chỉ tải lại khi đổi project hoặc thêm SHA-1).
 4. Build lại; plugin tự sinh `default_web_client_id` cho nút đăng nhập.
 
 ## Quy tắc dữ liệu
