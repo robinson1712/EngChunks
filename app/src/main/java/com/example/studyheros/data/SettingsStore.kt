@@ -20,6 +20,11 @@ class SettingsStore(context: Context) {
         get() = prefs.getString("font_id", "default") ?: "default"
         set(v) = prefs.edit().putString("font_id", v).apply()
 
+    // "system" | "light" | "dark", xem ThemeMode
+    var themeModeId: String
+        get() = prefs.getString("theme_mode", "system") ?: "system"
+        set(v) = prefs.edit().putString("theme_mode", v).apply()
+
     var reminderMinutes: Int
         get() = prefs.getInt("reminder_minutes", ReminderTime.DEFAULT)
         set(v) = prefs.edit().putInt("reminder_minutes", v).apply()
