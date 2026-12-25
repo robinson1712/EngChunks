@@ -1,7 +1,6 @@
 package com.example.studyheros.ui.profile
 
-import android.Manifest
-import android.content.pm.PackageManager
+import com.example.studyheros.data.NotificationPermission
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.horizontalScroll
@@ -39,9 +38,7 @@ fun LockVocabRows() {
     SettingRow("🔒", Fun.Purple, "Từ vựng trên màn hình khoá", "Mỗi lần mở máy thấy một từ kèm nghĩa") {
         Switch(checked = enabled, onCheckedChange = {
             enabled = it; store.lockVocabEnabled = it; LockScreenNotifier.apply(context)
-            if (it && context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
-                permission.launch(Manifest.permission.POST_NOTIFICATIONS)
-            }
+            if (it && NotificationPermission.shouldRequest(context)) permission.launch(NotificationPermission.NAME)
         })
     }
     Row(

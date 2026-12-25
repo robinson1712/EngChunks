@@ -1,12 +1,10 @@
 package com.example.studyheros.data
 
-import android.Manifest
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageManager
 import androidx.core.app.NotificationCompat
 import androidx.work.ExistingWorkPolicy
 import androidx.work.OneTimeWorkRequestBuilder
@@ -28,7 +26,7 @@ class ReminderWorker(private val context: Context, params: WorkerParameters) : W
         val settings = SettingsStore(context)
         if (!settings.reminderEnabled) return Result.success()
         val due = Notebook.due(CardStore(context).all(), LocalDate.now(XpStreak.VN)).size
-        val granted = context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+        val granted = NotificationPermission.granted(context)
         if (due > 0 && granted) notify(due)
         schedule(context)
         return Result.success()
