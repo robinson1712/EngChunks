@@ -109,11 +109,17 @@ private fun backTarget(s: Screen): Screen = when (s) {
 @Composable
 fun AppRoot(startOnReview: Boolean = false) {
     val store = SessionStore(LocalContext.current)
-    var screen by remember { mutableStateOf(if (startOnReview) Screen.Review else decodeScreen(store.saved) ?: Screen.Home) }
+    // tắt app giữa bài thì mở lại đúng bài; đã rời bài về Trang chủ thì mở Trang chủ (có thẻ tiếp tục)
+    var screen by remember { mutableStateOf(if (startOnReview) Screen.Review else store.inLesson.takeIf { it }?.let { decodeScreen(store.saved) } ?: Screen.Home) }
     val context = LocalContext.current
     // kết quả và điểm từng bài của lượt hiện tại, ghi theo vị trí bài nên làm lại không cộng dư
     var run by remember { mutableStateOf(LessonRun()) }
-    LaunchedEffect(screen) { store.saved = screen.encode() }
+    LaunchedEffect(screen) {
+        val code = screen.encode()
+        if (code != null) store.saved = code
+        else if (screen is Screen.Result) store.saved = null // học xong thì không còn bài dở
+        store.inLesson = code != null
+    }
     // Vào học là tính streak: bỏ dở giữa chừng vẫn giữ chuỗi ngày.
     val inLesson = screen is Screen.Match || screen is Screen.FillBlank || screen is Screen.Build || screen is Screen.Speak
     LaunchedEffect(inLesson) { if (inLesson) ProgressStore(context).record(0) }
@@ -132,7 +138,7 @@ fun AppRoot(startOnReview: Boolean = false) {
     when (val s = screen) {
         Screen.Home -> HomeScreen(
             onOpenTopic = { screen = Screen.Questions(it) },
-            onContinue = { screen = Screen.Chunks(it) },
+            onContinue = { decodeScreen(store.saved)?.let { screen = it } },
             onOpenProfile = { screen = Screen.Profile },
             onOpenNotebook = { screen = Screen.Notebook },
             onOpenReview = { screen = Screen.Review },
