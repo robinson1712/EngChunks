@@ -67,6 +67,20 @@ interface UserDao {
 
     @Upsert suspend fun upsertDayXp(items: List<DayXpEntity>)
 
+    // ---- lượt học đang dở
+    @Query("SELECT * FROM lesson_session WHERE owner = :owner")
+    suspend fun lessonSession(owner: String): LessonSessionEntity?
+
+    @Query("SELECT * FROM lesson_session WHERE owner = :owner")
+    fun observeLessonSession(owner: String): Flow<LessonSessionEntity?>
+
+    @Upsert suspend fun upsertLessonSession(s: LessonSessionEntity)
+
+    @Query("UPDATE lesson_session SET inLesson = :inLesson WHERE owner = :owner")
+    suspend fun setInLesson(owner: String, inLesson: Boolean)
+
+    @Query("DELETE FROM lesson_session WHERE owner = :owner") suspend fun clearLessonSession(owner: String)
+
     // ---- khách: xoá mỗi lần mở app
     @Query("DELETE FROM cards WHERE owner = :owner") suspend fun clearCards(owner: String)
     @Query("DELETE FROM session_results WHERE owner = :owner") suspend fun clearResults(owner: String)

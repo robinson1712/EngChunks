@@ -25,7 +25,16 @@ import com.example.studyheros.ui.common.ScreenScope
 import kotlinx.coroutines.launch
 import com.example.studyheros.data.ProgressStore
 import com.example.studyheros.data.SessionResultStore
-import com.example.studyheros.data.SessionStore
+import com.example.studyheros.data.AuthRepository
+import com.example.studyheros.domain.AccountScope
+import com.example.studyheros.domain.GameProgress
+import com.example.studyheros.domain.LessonSession
+import com.example.studyheros.domain.LessonStep
+import com.example.studyheros.ui.lesson.LessonViewModel
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.compose.runtime.collectAsState
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.ui.Alignment
 import com.example.studyheros.domain.LessonRun
 import com.example.studyheros.domain.LessonScore
 import com.example.studyheros.domain.SessionRules
@@ -151,27 +160,44 @@ private fun backTarget(s: Screen): Screen = when (s) {
     else -> Screen.Home
 }
 
-// shortcut: state-based navigation (no back stack, not saved on process death); move to navigation-compose when screens > ~8.
+/** Màn ứng với bước của lượt học dở; null nếu câu hỏi không còn mở được. */
+fun LessonSession.toScreen(): Screen? {
+    if (ContentRepository.question(questionId) == null) return null
+    return when (step) {
+        LessonStep.CHUNKS -> Screen.Chunks(questionId)
+        LessonStep.MATCH -> Screen.Match(questionId, chunkIds)
+        LessonStep.FILL_BLANK -> Screen.FillBlank(questionId, chunkIds)
+        LessonStep.BUILD -> Screen.Build(questionId, chunkIds)
+        LessonStep.SPEAK -> Screen.Speak(questionId, chunkIds)
+    }
+}
+
+/** Màn điều hướng chính. Lượt học đang dở do [LessonViewModel] giữ và ghi vào database (bảng lesson_session). */
 @Composable
 fun AppRoot(startOnReview: Boolean = false) {
-    val store = SessionStore(LocalContext.current)
+    // mỗi tài khoản một LessonViewModel (AppRoot được dựng lại khi đổi tài khoản)
+    val lesson: LessonViewModel = viewModel(key = "lesson-" + AccountScope.owner(AuthRepository.account))
+    val loaded by lesson.loaded.collectAsState()
+    if (!loaded) {
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+        return
+    }
+    AppContent(lesson, startOnReview)
+}
+
+@Composable
+private fun AppContent(lesson: LessonViewModel, startOnReview: Boolean) {
+    val session by lesson.session.collectAsState()
     // tắt app giữa bài thì mở lại đúng bài; đã rời bài về Trang chủ thì mở Trang chủ (có thẻ tiếp tục)
     // rememberSaveable: xoay màn hình vẫn ở đúng màn đang mở
     var screen by androidx.compose.runtime.saveable.rememberSaveable(saver = ScreenSaver) {
-        mutableStateOf(if (startOnReview) Screen.Review else store.inLesson.takeIf { it }?.let { decodeScreen(store.saved) } ?: Screen.Home)
+        mutableStateOf(if (startOnReview) Screen.Review else session?.takeIf { it.inLesson }?.toScreen() ?: Screen.Home)
     }
     val context = LocalContext.current
-    // kết quả và điểm từng bài của lượt hiện tại, ghi theo vị trí bài nên làm lại không cộng dư
-    var run by remember { mutableStateOf(LessonRun()) }
-    LaunchedEffect(screen) {
-        val code = screen.encode()
-        if (code != null) store.saved = code
-        else if (screen is Screen.Result) store.saved = null // học xong thì không còn bài dở
-        store.inLesson = code != null
-    }
     // Vào học là tính streak: bỏ dở giữa chừng vẫn giữ chuỗi ngày.
     val inLesson = screen is Screen.Match || screen is Screen.FillBlank || screen is Screen.Build || screen is Screen.Speak
     LaunchedEffect(inLesson) { if (inLesson) AppScope.launch { ProgressStore(context).record(0) } }
+    LaunchedEffect(screen) { lesson.setInLesson(screen.encode() != null) }
     BackHandler(enabled = screen !is Screen.Home) { screen = backTarget(screen) }
     val tabs = listOf(
         Tab(Screen.Home, "Trang chủ", R.drawable.ic_home, Color(0xFF3B82F6)),
@@ -181,6 +207,20 @@ fun AppRoot(startOnReview: Boolean = false) {
         Tab(Screen.Profile, "Hồ sơ", R.drawable.ic_person, Color(0xFFF0508C)),
     )
     val showBar = tabs.any { it.screen == screen }
+    // câu hỏi và cụm của màn học hiện tại; câu bị ẩn giữa chừng thì về Trang chủ
+    val lessonQuestion = when (val s = screen) {
+        is Screen.Chunks -> s.questionId
+        is Screen.Match -> s.questionId
+        is Screen.FillBlank -> s.questionId
+        is Screen.Build -> s.questionId
+        is Screen.Speak -> s.questionId
+        else -> null
+    }?.let(ContentRepository::question)
+    if (screen.encode() != null && lessonQuestion == null) { LaunchedEffect(Unit) { screen = Screen.Home }; return }
+    fun picked(ids: List<String>) = ContentRepository.chunks(lessonQuestion!!).filter { it.id in ids }
+    // tiến độ trong bài: chỉ dùng khi lượt dở đúng là bài đang mở
+    fun progressFor(step: LessonStep) = session?.takeIf { it.step == step && it.questionId == lessonQuestion?.id }?.progress ?: GameProgress()
+
     Column(Modifier.fillMaxSize()) {
     // Thanh điều hướng đã chừa vùng hệ thống nên màn bên trong không chừa lần nữa.
     Box(Modifier.weight(1f).then(if (showBar) Modifier.consumeWindowInsets(WindowInsets.navigationBars) else Modifier)) {
@@ -189,7 +229,7 @@ fun AppRoot(startOnReview: Boolean = false) {
     when (val s = screen) {
         Screen.Home -> HomeScreen(
             onOpenTopic = { screen = Screen.Questions(it) },
-            onContinue = { decodeScreen(store.saved)?.let { screen = it } },
+            onContinue = { session?.toScreen()?.let { screen = it } },
             onOpenProfile = { screen = Screen.Profile },
             onOpenNotebook = { screen = Screen.Notebook },
             onOpenReview = { screen = Screen.Review },
@@ -219,52 +259,50 @@ fun AppRoot(startOnReview: Boolean = false) {
         is Screen.Questions -> QuestionPickerScreen(
             initialTopicId = s.topicId,
             onBack = { screen = Screen.Home },
-            onContinue = { screen = Screen.Chunks(it.id) },
+            onContinue = { lesson.openQuestion(it.id); screen = Screen.Chunks(it.id) },
         )
         is Screen.Chunks -> ChunkPickerScreen(
-            question = ContentRepository.question(s.questionId)!!,
-            onBack = { screen = Screen.Questions() },
-            onContinue = { run = LessonRun(); screen = Screen.Match(s.questionId, it.map { c -> c.id }) },
+            question = lessonQuestion!!,
+            onBack = { screen = Screen.Questions(lessonQuestion.topicId) },
+            onContinue = { val ids = it.map { c -> c.id }; lesson.startGames(s.questionId, ids); screen = Screen.Match(s.questionId, ids) },
         )
         is Screen.Match -> MatchGameScreen(
-            chunks = ContentRepository.chunks(ContentRepository.question(s.questionId)!!).filter { it.id in s.chunkIds },
-            onBack = { screen = Screen.Chunks(s.questionId) },
-            onFinish = { ok, score -> run = run.finishGame(0, ok, score); screen = Screen.FillBlank(s.questionId, s.chunkIds) },
-            onSkip = { run = run.skip(0); screen = Screen.FillBlank(s.questionId, s.chunkIds) },
+            chunks = picked(s.chunkIds),
+            onBack = { lesson.goTo(LessonStep.CHUNKS); screen = Screen.Chunks(s.questionId) },
+            onFinish = { ok, score -> lesson.finishGame(0, ok, score, LessonStep.FILL_BLANK); screen = Screen.FillBlank(s.questionId, s.chunkIds) },
+            onSkip = { lesson.skip(0, LessonStep.FILL_BLANK); screen = Screen.FillBlank(s.questionId, s.chunkIds) },
             failAfter = LessonScore.MAX_MISTAKES,
+            progress = progressFor(LessonStep.MATCH),
+            onProgress = { lesson.saveProgress(LessonStep.MATCH, it) },
         )
         is Screen.FillBlank -> FillBlankGameScreen(
-            chunks = ContentRepository.chunks(ContentRepository.question(s.questionId)!!).filter { it.id in s.chunkIds },
-            onBack = { screen = Screen.Match(s.questionId, s.chunkIds) },
-            onFinish = { ok, score -> run = run.finishGame(1, ok, score); screen = Screen.Build(s.questionId, s.chunkIds) },
-            onSkip = { run = run.skip(1); screen = Screen.Build(s.questionId, s.chunkIds) },
+            chunks = picked(s.chunkIds),
+            onBack = { lesson.goTo(LessonStep.MATCH); screen = Screen.Match(s.questionId, s.chunkIds) },
+            onFinish = { ok, score -> lesson.finishGame(1, ok, score, LessonStep.BUILD); screen = Screen.Build(s.questionId, s.chunkIds) },
+            onSkip = { lesson.skip(1, LessonStep.BUILD); screen = Screen.Build(s.questionId, s.chunkIds) },
+            progress = progressFor(LessonStep.FILL_BLANK),
+            onProgress = { lesson.saveProgress(LessonStep.FILL_BLANK, it) },
         )
         is Screen.Build -> SentenceBuildGameScreen(
-            chunks = ContentRepository.chunks(ContentRepository.question(s.questionId)!!).filter { it.id in s.chunkIds },
-            onBack = { screen = Screen.FillBlank(s.questionId, s.chunkIds) },
-            onFinish = { ok, score -> run = run.finishGame(2, ok, score); screen = Screen.Speak(s.questionId, s.chunkIds) },
-            onSkip = { run = run.skip(2); screen = Screen.Speak(s.questionId, s.chunkIds) },
+            chunks = picked(s.chunkIds),
+            onBack = { lesson.goTo(LessonStep.FILL_BLANK); screen = Screen.FillBlank(s.questionId, s.chunkIds) },
+            onFinish = { ok, score -> lesson.finishGame(2, ok, score, LessonStep.SPEAK); screen = Screen.Speak(s.questionId, s.chunkIds) },
+            onSkip = { lesson.skip(2, LessonStep.SPEAK); screen = Screen.Speak(s.questionId, s.chunkIds) },
+            progress = progressFor(LessonStep.BUILD),
+            onProgress = { lesson.saveProgress(LessonStep.BUILD, it) },
         )
         is Screen.Speak -> {
-            val q = ContentRepository.question(s.questionId)!!
-            val picked = ContentRepository.chunks(q).filter { it.id in s.chunkIds }
+            val chunks = picked(s.chunkIds)
             fun finishSession(text: String, speakScore: Int?) {
-                val done = run.finishSpeaking(speakScore)
-                run = done
-                val result = SessionRules.result(q.id, text, picked, done.gameResults, LocalDate.now(XpStreak.VN).toString(), done.scores)
-                // ghi ở phạm vi app: rời màn kết quả ngay vẫn lưu đủ
-                AppScope.launch {
-                    CardStore(context).addChunks(picked, LocalDate.now(XpStreak.VN))
-                    SessionResultStore(context).add(result)
-                    ProgressStore(context).record(result.xp)
-                }
-                screen = Screen.Result(q.id, done.scores)
+                screen = Screen.Result(s.questionId, lesson.finish(text, speakScore, chunks))
             }
             SpeakingScreen(
-                chunks = picked,
-                onBack = { screen = Screen.Build(s.questionId, s.chunkIds) },
+                chunks = chunks,
+                onBack = { lesson.goTo(LessonStep.BUILD); screen = Screen.Build(s.questionId, s.chunkIds) },
                 onSkip = { finishSession("", null) },
-                onDone = { said -> finishSession(said.joinToString(" "), LessonScore.speaking(picked.map { it.example }, said)) },
+                onDone = { said -> finishSession(said.joinToString(" "), LessonScore.speaking(chunks.map { it.example }, said)) },
+                progress = progressFor(LessonStep.SPEAK),
+                onProgress = { lesson.saveProgress(LessonStep.SPEAK, it) },
             )
         }
         is Screen.Result -> LessonResultScreen(

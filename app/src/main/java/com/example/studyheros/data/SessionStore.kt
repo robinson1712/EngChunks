@@ -1,25 +1,42 @@
 package com.example.studyheros.data
 
 import android.content.Context
+import com.example.studyheros.data.db.AppDatabase
+import com.example.studyheros.data.db.LessonSessionEntity
+import com.example.studyheros.domain.LessonSession
+import com.example.studyheros.domain.LessonStep
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 
 /**
- * Bài đang học dở của tài khoản hiện tại: màn học gần nhất ([saved], dạng "Kind|questionId|id,id")
- * và app có đang ở trong bài khi bị tắt hay không ([inLesson]). Rời bài về Trang chủ thì vẫn giữ [saved]
+ * Lượt học đang dở của tài khoản hiện tại (bảng lesson_session, mỗi tài khoản một dòng). Rời bài về Trang chủ thì vẫn giữ
  * để hiện thẻ "Tiếp tục bài đang học"; học xong (màn kết quả) thì xoá.
  */
 class SessionStore(context: Context) {
-    private val prefs = AccountStorage.prefs(context, "session")
+    private val dao = AppDatabase.get(context).user()
+    private val owner = AccountStorage.owner(context)
 
-    var saved: String?
-        get() = prefs.getString("screen", null)
-        set(v) = prefs.edit().apply { if (v == null) remove("screen") else putString("screen", v) }.apply()
+    suspend fun load(): LessonSession? = dao.lessonSession(owner)?.let(::toModel)
 
-    var inLesson: Boolean
-        get() = prefs.getBoolean("in_lesson", false)
-        set(v) = prefs.edit().putBoolean("in_lesson", v).apply()
+    fun observe(): Flow<LessonSession?> = dao.observeLessonSession(owner).map { it?.let(::toModel) }
+
+    suspend fun save(s: LessonSession) = dao.upsertLessonSession(toEntity(owner, s, System.currentTimeMillis()))
+
+    suspend fun setInLesson(inLesson: Boolean) = dao.setInLesson(owner, inLesson)
+
+    suspend fun clear() = dao.clearLessonSession(owner)
 
     companion object {
-        /** Mã câu hỏi của bài đã lưu, null nếu không có bài nào. */
-        fun questionId(saved: String?): String? = saved?.split('|')?.takeIf { it.size == 3 }?.get(1)?.takeIf { it.isNotEmpty() }
+        fun toEntity(owner: String, s: LessonSession, at: Long): LessonSessionEntity {
+            val (games, scores) = LessonSessionCodec.encodeRun(s.run)
+            return LessonSessionEntity(owner, s.questionId, s.chunkIds, s.step.name, s.inLesson, games, scores, LessonSessionCodec.encodeProgress(s.progress), at)
+        }
+
+        /** null nếu dòng hỏng (bước không còn tồn tại). */
+        fun toModel(e: LessonSessionEntity): LessonSession? {
+            val step = LessonStep.entries.firstOrNull { it.name == e.step } ?: return null
+            return LessonSession(e.questionId, e.chunkIds, step, LessonSessionCodec.decodeRun(e.games, e.scores), LessonSessionCodec.decodeProgress(e.progress), e.inLesson)
+                .takeIf { it.step == LessonStep.CHUNKS || it.chunkIds.isNotEmpty() }
+        }
     }
 }

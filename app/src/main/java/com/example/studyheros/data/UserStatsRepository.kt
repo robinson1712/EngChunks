@@ -5,7 +5,7 @@ import com.example.studyheros.domain.Progress
 import com.example.studyheros.domain.StudyCalendar
 import com.example.studyheros.domain.XpStreak
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.combine
 import java.time.LocalDate
 
 data class UserStats(
@@ -24,11 +24,12 @@ data class UserStats(
 /** Số liệu của tài khoản hiện tại; khách luôn là 0 vì không được lưu streak/XP. */
 object UserStatsRepository {
     fun observe(context: Context, today: LocalDate = LocalDate.now(XpStreak.VN)): Flow<UserStats> =
-        ProgressStore(context).observe().map { stats(context, it, today) }
+        combine(ProgressStore(context).observe(), SessionStore(context).observe()) { p, s -> stats(p, today, s?.questionId) }
 
-    fun stats(context: Context, p: Progress, today: LocalDate): UserStats {
+    /** [lessonQuestionId]: câu hỏi của lượt học đang dở (bỏ qua nếu câu đã bị ẩn/xoá). */
+    fun stats(p: Progress, today: LocalDate, lessonQuestionId: String? = null): UserStats {
         val account = AuthRepository.account
-        val current = SessionStore.questionId(SessionStore(context).saved)?.takeIf { ContentRepository.question(it) != null }
+        val current = lessonQuestionId?.takeIf { ContentRepository.question(it) != null }
         return UserStats(account.displayName, account.isGuest, p.streakOn(today), p.bestStreakOn(today), p.lastStudy, p.weeklyXpOn(today), p.totalXp, currentQuestionId = current, studyDays = StudyCalendar.studyDays(p))
     }
 }
