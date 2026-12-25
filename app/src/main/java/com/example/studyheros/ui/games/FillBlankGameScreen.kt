@@ -59,7 +59,7 @@ fun FillBlankGameScreen(chunks: List<Chunk>, onBack: () -> Unit, onFinish: (Bool
                         style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold,
                         color = if (state.solved) Teal500 else MaterialTheme.colorScheme.onSurface,
                     )
-                    Text(state.current.meaning, Modifier.padding(top = 8.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(state.current.exampleVi.ifBlank { state.current.meaning }, Modifier.padding(top = 8.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
             options.forEach { o ->
