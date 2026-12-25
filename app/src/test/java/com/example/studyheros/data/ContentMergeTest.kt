@@ -44,6 +44,12 @@ class ContentMergeTest {
         assertEquals(emptyList<String>(), p.hideTopicIds)
     }
 
+    @Test fun emptyServerNeverHides() {
+        val p = ContentMerge.plan(local, RemoteContent(emptyList(), emptyList(), emptyList(), fromCache = false), setOf("free"), setOf("q1", "q2"))
+        assertEquals(emptyList<String>(), p.hideQuestionIds)
+        assertEquals(emptyList<String>(), p.hideTopicIds)
+    }
+
     @Test fun docsRoundTrip() {
         val q = q1.copy(status = LessonStatus.DRAFT, hint = "Nói về sở thích", sampleAnswer = "I chill out.", order = 3)
         assertEquals(q, ContentDocs.question(q.id, ContentDocs.toMap(q)))

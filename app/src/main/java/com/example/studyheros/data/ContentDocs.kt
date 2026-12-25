@@ -83,9 +83,11 @@ object ContentMerge {
 
         val remoteTopicIds = remote.topics.map { it.id }.toSet()
         val remoteQuestionIds = remote.questions.map { it.id }.toSet()
-        val hideTopics = if (remote.fromCache) emptyList()
+        // máy chủ trống hẳn (dự án mới, emulator vừa khởi động, chưa đẩy bài lên) thì không coi là admin đã xoá hết bài
+        val keepAll = remote.fromCache || (remote.topics.isEmpty() && remote.questions.isEmpty())
+        val hideTopics = if (keepAll) emptyList()
         else (knownTopicIds - remoteTopicIds).filter { local.topic(it)?.let { t -> t.status != LessonStatus.HIDDEN } == true }
-        val hideQuestions = if (remote.fromCache) emptyList()
+        val hideQuestions = if (keepAll) emptyList()
         else (knownQuestionIds - remoteQuestionIds).filter { local.anyQuestion(it)?.let { q -> q.status != LessonStatus.HIDDEN } == true }
         return MergePlan(
             topics, questions, chunks, hideTopics, hideQuestions,
