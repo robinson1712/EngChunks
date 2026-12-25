@@ -48,6 +48,7 @@ import com.example.studyheros.data.ContentRepository
 import com.example.studyheros.data.Question
 import com.example.studyheros.data.UserRepository
 import com.example.studyheros.ui.admin.AdminScreen
+import com.example.studyheros.ui.leaderboard.LeaderboardScreen
 import com.example.studyheros.ui.admin.LessonEditScreen
 import com.example.studyheros.ui.chunks.ChunkPickerScreen
 import com.example.studyheros.ui.home.HomeScreen
@@ -88,6 +89,7 @@ sealed interface Screen {
     data class Speak(val questionId: String, val chunkIds: List<String>) : Screen
     data class Result(val questionId: String, val scores: List<Int?>) : Screen
     /** Quản lý bài học (chỉ admin). */
+    data object Leaderboard : Screen
     data object Admin : Screen
     /** Thêm ([questionId] = null) hoặc sửa câu hỏi (chỉ admin). */
     data class AdminEdit(val questionId: String? = null) : Screen
@@ -131,6 +133,7 @@ fun Screen.route(): String = encode() ?: when (this) {
     is Screen.VocabTyping -> "VocabTyping|${lesson ?: ""}"
     is Screen.Questions -> "Questions|${topicId ?: ""}"
     is Screen.Result -> "Result|$questionId|${scores.joinToString(",") { (it ?: -1).toString() }}"
+    Screen.Leaderboard -> "Leaderboard"
     Screen.Admin -> "Admin"
     is Screen.AdminEdit -> "AdminEdit|${questionId ?: ""}"
     else -> "Home"
@@ -152,6 +155,7 @@ fun screenFromRoute(r: String): Screen {
         "VocabTyping" -> Screen.VocabTyping(arg.toIntOrNull())
         "Questions" -> Screen.Questions(arg.ifEmpty { null })
         "Result" -> Screen.Result(arg, p.getOrNull(2).orEmpty().split(',').filter { it.isNotEmpty() }.map { s -> s.toInt().takeIf { it >= 0 } })
+        "Leaderboard" -> Screen.Leaderboard
         "Admin" -> Screen.Admin
         "AdminEdit" -> Screen.AdminEdit(arg.ifEmpty { null })
         else -> Screen.Home
@@ -169,6 +173,7 @@ private fun backTarget(s: Screen): Screen = when (s) {
     is Screen.VocabTyping -> s.lesson?.let { Screen.VocabLesson(it) } ?: Screen.Vocab
     is Screen.VocabLesson -> Screen.VocabLessons
     Screen.VocabLessons -> Screen.Vocab
+    Screen.Leaderboard -> Screen.Home
     Screen.Admin -> Screen.Profile
     is Screen.AdminEdit -> Screen.Admin
     else -> Screen.Home
@@ -250,7 +255,9 @@ private fun AppContent(lesson: LessonViewModel, startOnReview: Boolean) {
             onOpenNotebook = { screen = Screen.Notebook },
             onOpenReview = { screen = Screen.Review },
             onOpenVocab = { screen = Screen.Vocab },
+            onOpenLeaderboard = { screen = Screen.Leaderboard },
         )
+        Screen.Leaderboard -> LeaderboardScreen(onBack = { screen = Screen.Home }, onLogin = { screen = Screen.Profile })
         Screen.Profile -> ProfileScreen(onBack = { screen = Screen.Home }, onOpenAdmin = { screen = Screen.Admin })
         Screen.Admin -> AdminScreen(onBack = { screen = Screen.Profile }, onEdit = { screen = Screen.AdminEdit(it) })
         is Screen.AdminEdit -> LessonEditScreen(s.questionId, onDone = { screen = Screen.Admin })

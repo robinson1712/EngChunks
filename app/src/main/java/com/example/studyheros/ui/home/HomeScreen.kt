@@ -61,6 +61,7 @@ fun HomeScreen(
     onOpenNotebook: () -> Unit,
     onOpenReview: () -> Unit,
     onOpenVocab: () -> Unit,
+    onOpenLeaderboard: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val vm: HomeViewModel = viewModel()
@@ -114,6 +115,20 @@ fun HomeScreen(
                 QuickAction("Aa", "Từ vựng", "Học & chơi từ", Blue600, onOpenVocab, Modifier.weight(1f).fillMaxHeight())
                 QuickAction("🔁", "Ôn tập", if (due > 0) "$due thẻ đến hạn" else "Đã ôn xong", Teal500, onOpenReview, Modifier.weight(1f).fillMaxHeight())
                 QuickAction("📒", "Sổ tay", "Cụm đã lưu", Amber500, onOpenNotebook, Modifier.weight(1f).fillMaxHeight())
+            }
+
+            AppCard(Modifier.clickable(onClick = onOpenLeaderboard)) {
+                Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                    IconBadge("🏆", Amber500, 44.dp)
+                    Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
+                        Text("Xếp hạng tuần", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                        Text(
+                            if (stats.isGuest) "Đăng nhập để thi đua XP cùng bạn học" else "Bạn có ${stats.weeklyXp} XP tuần này, xem mình đứng thứ mấy",
+                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    Text("›", style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
             }
 
             SectionTitle("Luyện nói theo chủ đề")
