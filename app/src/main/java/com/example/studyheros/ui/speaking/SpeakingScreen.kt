@@ -122,7 +122,7 @@ private fun ScoreCard(s: SpeechScore) {
     }
     Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp)) {
         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text("${s.grade.label} · ${s.percent}%", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold, color = color)
+            Text("${s.grade.label} · ${s.percent} điểm (${s.percent}% từ đúng)", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold, color = color)
         }
     }
 }

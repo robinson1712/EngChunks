@@ -58,7 +58,7 @@ fun VocabMatchScreen(lesson: Int?, onBack: () -> Unit, modifier: Modifier = Modi
         round < r.size -> key(round) {
             MatchGameScreen(
                 chunks = r[round], onBack = onBack,
-                onFinish = { ok ->
+                onFinish = { ok, _ ->
                     VocabProgressStore(context).review(r[round].map { it.id.toInt() }, ok, today)
                     if (ok) perfect++
                     round++
