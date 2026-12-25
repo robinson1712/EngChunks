@@ -17,7 +17,11 @@ import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import com.google.firebase.FirebaseApp
 import com.google.firebase.FirebaseNetworkException
+import com.google.firebase.FirebaseTooManyRequestsException
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.auth.FirebaseAuthException
+import com.google.firebase.auth.UserProfileChangeRequest
+import com.example.studyheros.domain.AuthForm
 import com.google.firebase.auth.FirebaseUser
 import com.google.firebase.auth.GoogleAuthProvider
 import kotlin.coroutines.resume
@@ -28,7 +32,7 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 class AuthNotConfigured : Exception()
 
 /**
- * Đăng nhập Google qua Firebase. Đăng nhập là tuỳ chọn: người dùng có thể học ở chế độ khách;
+ * Đăng nhập Google hoặc email/mật khẩu qua Firebase Authentication. Đăng nhập là tuỳ chọn: người dùng có thể học ở chế độ khách;
  * chỉ tài khoản đã đăng nhập mới được lưu lịch sử học tập và streak (xem [AccountStorage]).
  */
 object AuthRepository {
@@ -77,6 +81,37 @@ object AuthRepository {
         guestChosen = false
     }
 
+    /** Đăng nhập bằng email + mật khẩu đã đăng ký. */
+    suspend fun signInWithEmail(context: Context, email: String, password: String): Result<Unit> = runCatching {
+        requireConfigured(context)
+        FirebaseAuth.getInstance().signInWithEmailAndPassword(email.trim(), password).await()
+        guestChosen = false
+    }
+
+    /** Tạo tài khoản email, đặt tên hiển thị và gửi email xác minh (không bắt buộc xác minh mới được học). */
+    suspend fun register(context: Context, name: String, email: String, password: String): Result<Unit> = runCatching {
+        requireConfigured(context)
+        val auth = FirebaseAuth.getInstance()
+        val user = auth.createUserWithEmailAndPassword(email.trim(), password).await().user ?: error("Không tạo được tài khoản")
+        user.updateProfile(UserProfileChangeRequest.Builder().setDisplayName(name.trim()).build()).await()
+        // đổi tên không làm AuthStateListener chạy lại, nên cập nhật tài khoản bằng tay
+        account = user.toAccount().copy(displayName = name.trim())
+        runCatching { user.sendEmailVerification().await() }
+        guestChosen = false
+    }
+
+    /** Gửi email đặt lại mật khẩu (tiếng Việt). */
+    suspend fun sendPasswordReset(context: Context, email: String): Result<Unit> = runCatching {
+        requireConfigured(context)
+        FirebaseAuth.getInstance().sendPasswordResetEmail(email.trim()).await()
+    }
+
+    private fun requireConfigured(context: Context) {
+        ensureInit(context)
+        if (!isConfigured(context.applicationContext)) throw AuthNotConfigured()
+        FirebaseAuth.getInstance().setLanguageCode("vi")
+    }
+
     /** Đăng xuất rồi quay về màn đăng nhập; dữ liệu của tài khoản vẫn nằm trên máy cho lần đăng nhập sau. */
     fun signOut(context: Context) {
         context.applicationContext.getSharedPreferences("auth", Context.MODE_PRIVATE).edit().putBoolean("guest", false).apply()
@@ -91,6 +126,8 @@ object AuthRepository {
         is AuthNotConfigured -> "Chưa cấu hình Firebase (thiếu google-services.json). Bạn vẫn có thể học ở chế độ khách."
         is NoCredentialException -> "Máy chưa có tài khoản Google nào. Hãy thêm tài khoản trong Cài đặt rồi thử lại."
         is FirebaseNetworkException -> "Không có kết nối mạng, hãy kiểm tra rồi thử lại."
+        is FirebaseAuthException -> AuthForm.message(e.errorCode)
+        is FirebaseTooManyRequestsException -> AuthForm.message("ERROR_TOO_MANY_REQUESTS")
         is GetCredentialException -> "Không đăng nhập được bằng Google, hãy thử lại."
         else -> "Đăng nhập thất bại: ${e.message ?: "lỗi không xác định"}"
     }
