@@ -26,4 +26,14 @@ class NotebookTest {
         assertEquals(emptyList<Flashcard>(), Notebook.due(all, d))
         assertEquals(listOf(a), Notebook.due(all, d.plusDays(1)))
     }
+
+    @Test fun fromVocabUsesStableIdAndVocabTopic() {
+        val c = Notebook.fromVocab(VocabEntry(7, "abandon", "v", "/əˈbændən/", "từ bỏ"), d)
+        assertEquals("vocab-7", c.id)
+        assertEquals("abandon", c.text)
+        assertEquals("từ bỏ", c.meaning)
+        assertEquals(listOf(c), Notebook.filter(all + c, "", Notebook.VOCAB_TOPIC, null))
+        assertEquals(emptyList<Flashcard>(), Notebook.due(listOf(c), d))
+        assertEquals(listOf(c), Notebook.due(listOf(c), d.plusDays(1)))
+    }
 }

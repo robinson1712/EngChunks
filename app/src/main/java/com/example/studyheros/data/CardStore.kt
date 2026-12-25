@@ -4,6 +4,7 @@ import android.content.Context
 import com.example.studyheros.domain.Flashcard
 import com.example.studyheros.domain.Notebook
 import com.example.studyheros.domain.SpacedRepetition
+import com.example.studyheros.domain.VocabEntry
 import org.json.JSONArray
 import org.json.JSONObject
 import java.time.LocalDate
@@ -43,5 +44,13 @@ class CardStore(context: Context) {
     fun addChunks(chunks: List<Chunk>, today: LocalDate) {
         val have = all().map { it.id }.toSet()
         saveAll(all() + chunks.map { Notebook.fromChunk(it, today) }.filter { it.id !in have })
+    }
+
+    fun has(id: String) = all().any { it.id == id }
+
+    /** Lưu từ vựng vào sổ tay nếu chưa có, có rồi thì bỏ ra; trả về true nếu sau đó từ đang có trong sổ tay. */
+    fun toggleVocab(e: VocabEntry, today: LocalDate): Boolean {
+        val id = Notebook.vocabId(e)
+        return if (has(id)) { delete(id); false } else { upsert(Notebook.fromVocab(e, today)); true }
     }
 }
