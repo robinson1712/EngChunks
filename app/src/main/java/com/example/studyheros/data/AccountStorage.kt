@@ -35,6 +35,7 @@ class ProgressStore(private val context: Context) {
         return Progress(
             p.getInt("streak", 0), p.getString("last", null)?.let(LocalDate::parse),
             p.getInt("total", 0), p.getInt("weekly", 0), p.getString("week", null), p.getInt("best", 0),
+            Progress.decodeDays(p.getString("days", null)),
         )
     }
 
@@ -43,6 +44,7 @@ class ProgressStore(private val context: Context) {
         if (!AccountStorage.canSaveHistory(context)) return
         val n = progress().record(xp, today)
         AccountStorage.prefs(context, "progress").edit().putInt("streak", n.streak).putString("last", n.lastStudy.toString())
-            .putInt("total", n.totalXp).putInt("weekly", n.weeklyXp).putString("week", n.weekId).putInt("best", n.bestStreak).apply()
+            .putInt("total", n.totalXp).putInt("weekly", n.weeklyXp).putString("week", n.weekId).putInt("best", n.bestStreak)
+            .putString("days", Progress.encodeDays(n.dayXp)).apply()
     }
 }
