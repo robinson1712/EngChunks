@@ -8,7 +8,6 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.statusBars
@@ -81,7 +80,7 @@ fun ProfileScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
     var calendarMonth by remember { mutableStateOf(YearMonth.from(today)) }
     val notifPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
 
-    val dark = isSystemInDarkTheme()
+    val dark = Appearance.isDark()
     val scroll = rememberScrollState()
     Box(modifier.fillMaxSize()) {
     Column(Modifier.fillMaxSize().verticalScroll(scroll)) {

@@ -3,9 +3,10 @@ package com.example.studyheros
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
-import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
@@ -32,8 +33,15 @@ class MainActivity : ComponentActivity() {
         ReminderWorker.schedule(this)
         val openReview = intent.getBooleanExtra(ReminderWorker.EXTRA_REVIEW, false)
         setContent {
-            StudyHerosTheme {
-                val sky = skyColors(Appearance.palette, isSystemInDarkTheme())
+            val dark = Appearance.isDark()
+            // icon thanh trạng thái/điều hướng đổi theo chế độ sáng/tối của app, không theo máy
+            LaunchedEffect(dark) {
+                val bar = if (dark) SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
+                else SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT)
+                enableEdgeToEdge(statusBarStyle = bar, navigationBarStyle = bar)
+            }
+            StudyHerosTheme(darkTheme = dark) {
+                val sky = skyColors(Appearance.palette, dark)
                 Surface(
                     Modifier.fillMaxSize().background(Brush.verticalGradient(sky)),
                     color = Color.Transparent, contentColor = MaterialTheme.colorScheme.onBackground,
