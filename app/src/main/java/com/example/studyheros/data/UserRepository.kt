@@ -48,7 +48,8 @@ object UserRepository {
         profileSynced = false
         if (account.uid == null) { role = Role.LEARNER; cloudError = null; return }
         role = cachedRole(app, account.uid)
-        AppScope.launch { ensureProfile(app, account) }
+        // có hồ sơ rồi thì đồng bộ dữ liệu học tập ngay (đăng nhập trên máy mới sẽ nhận lại sổ tay, XP...)
+        AppScope.launch { if (ensureProfile(app, account).isSuccess) UserSync.request(app, 0) }
         listen(app, account.uid)
     }
 
