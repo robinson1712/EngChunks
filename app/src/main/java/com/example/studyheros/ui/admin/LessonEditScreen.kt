@@ -1,5 +1,7 @@
 package com.example.studyheros.ui.admin
 
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -27,17 +29,14 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.example.studyheros.data.repository.ContentRepository
 import com.example.studyheros.domain.model.LessonStatus
 import com.example.studyheros.domain.ChunkErrors
 import com.example.studyheros.domain.LessonForm
@@ -60,7 +59,7 @@ fun LessonEditScreen(questionId: String?, onDone: () -> Unit, modifier: Modifier
     LaunchedEffect(questionId) { vm.start(questionId) }
     val d = vm.draft.collectAsState().value ?: return
     val submitted by vm.submitted.collectAsState()
-    val snapshot by ContentRepository.snapshot.collectAsState()
+    val snapshot by vm.content.collectAsState()
     val scope = rememberCoroutineScope()
     val errors = vm.errors()
     fun shown(e: String?) = e?.takeIf { submitted }

@@ -1,5 +1,7 @@
 package com.example.studyheros.ui
 
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
 import androidx.activity.compose.BackHandler
 import com.example.studyheros.R
 import androidx.compose.foundation.layout.Box
@@ -8,24 +10,14 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBars
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import com.example.studyheros.ui.components.FunNavBar
 import com.example.studyheros.ui.components.NavItem
-import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.key
-import androidx.compose.ui.platform.LocalContext
-import com.example.studyheros.core.AppScope
-import com.example.studyheros.data.local.CardStore
 import com.example.studyheros.ui.common.ScreenScope
-import kotlinx.coroutines.launch
-import com.example.studyheros.data.local.ProgressStore
-import com.example.studyheros.data.local.SessionResultStore
-import com.example.studyheros.data.repository.AuthRepository
 import com.example.studyheros.domain.AccountScope
 import com.example.studyheros.domain.GameProgress
 import com.example.studyheros.domain.LessonSession
@@ -35,20 +27,9 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.compose.runtime.collectAsState
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.ui.Alignment
-import com.example.studyheros.domain.LessonRun
 import com.example.studyheros.domain.LessonScore
-import com.example.studyheros.domain.SessionRules
-import com.example.studyheros.domain.XpStreak
-import java.time.LocalDate
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import com.example.studyheros.data.repository.ContentRepository
 import com.example.studyheros.domain.model.Question
-import com.example.studyheros.data.repository.UserRepository
-import com.example.studyheros.data.local.LastAnswer
-import com.example.studyheros.data.local.LastAnswerStore
 import com.example.studyheros.ui.admin.AdminScreen
 import com.example.studyheros.ui.leaderboard.LeaderboardScreen
 import com.example.studyheros.ui.admin.LessonEditScreen
@@ -107,9 +88,10 @@ fun Screen.encode(): String? = when (this) {
     else -> null
 }
 
-fun decodeScreen(s: String?): Screen? {
+/** [hasQuestion]: câu hỏi còn mở được không (bài bị ẩn/xoá thì không khôi phục). */
+fun decodeScreen(s: String?, hasQuestion: (String) -> Boolean): Screen? {
     val p = s?.split('|') ?: return null
-    if (p.size != 3 || ContentRepository.question(p[1]) == null) return null
+    if (p.size != 3 || !hasQuestion(p[1])) return null
     val ids = p[2].split(',').filter { it.isNotEmpty() }
     return when (p[0]) {
         "Chunks" -> Screen.Chunks(p[1])
@@ -141,8 +123,8 @@ fun Screen.route(): String = encode() ?: when (this) {
     else -> "Home"
 }
 
-fun screenFromRoute(r: String): Screen {
-    decodeScreen(r)?.let { return it }
+fun screenFromRoute(r: String, hasQuestion: (String) -> Boolean): Screen {
+    decodeScreen(r, hasQuestion)?.let { return it }
     val p = r.split('|')
     val arg = p.getOrNull(1).orEmpty()
     return when (p[0]) {
@@ -164,9 +146,9 @@ fun screenFromRoute(r: String): Screen {
     }
 }
 
-private val ScreenSaver = androidx.compose.runtime.saveable.Saver<androidx.compose.runtime.MutableState<Screen>, String>(
+private fun screenSaver(hasQuestion: (String) -> Boolean) = androidx.compose.runtime.saveable.Saver<androidx.compose.runtime.MutableState<Screen>, String>(
     save = { it.value.route() },
-    restore = { mutableStateOf(screenFromRoute(it)) },
+    restore = { mutableStateOf(screenFromRoute(it, hasQuestion)) },
 )
 
 private fun backTarget(s: Screen): Screen = when (s) {
@@ -182,8 +164,8 @@ private fun backTarget(s: Screen): Screen = when (s) {
 }
 
 /** Màn ứng với bước của lượt học dở; null nếu câu hỏi không còn mở được. */
-fun LessonSession.toScreen(): Screen? {
-    if (ContentRepository.question(questionId) == null) return null
+fun LessonSession.toScreen(hasQuestion: (String) -> Boolean): Screen? {
+    if (!hasQuestion(questionId)) return null
     return when (step) {
         LessonStep.CHUNKS -> Screen.Chunks(questionId)
         LessonStep.MATCH -> Screen.Match(questionId, chunkIds)
@@ -196,28 +178,29 @@ fun LessonSession.toScreen(): Screen? {
 /** Màn điều hướng chính. Lượt học đang dở do [LessonViewModel] giữ và ghi vào database (bảng lesson_session). */
 @Composable
 fun AppRoot(startOnReview: Boolean = false) {
+    val app: AppViewModel = viewModel()
     // mỗi tài khoản một LessonViewModel (AppRoot được dựng lại khi đổi tài khoản)
-    val lesson: LessonViewModel = viewModel(key = "lesson-" + AccountScope.owner(AuthRepository.account))
+    val lesson: LessonViewModel = viewModel(key = "lesson-" + AccountScope.owner(app.account))
     val loaded by lesson.loaded.collectAsState()
     if (!loaded) {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
         return
     }
-    AppContent(lesson, startOnReview)
+    AppContent(app, lesson, startOnReview)
 }
 
 @Composable
-private fun AppContent(lesson: LessonViewModel, startOnReview: Boolean) {
+private fun AppContent(app: AppViewModel, lesson: LessonViewModel, startOnReview: Boolean) {
     val session by lesson.session.collectAsState()
+    val hasQuestion = app::hasQuestion
     // tắt app giữa bài thì mở lại đúng bài; đã rời bài về Trang chủ thì mở Trang chủ (có thẻ tiếp tục)
     // rememberSaveable: xoay màn hình vẫn ở đúng màn đang mở
-    var screen by androidx.compose.runtime.saveable.rememberSaveable(saver = ScreenSaver) {
-        mutableStateOf(if (startOnReview) Screen.Review else session?.takeIf { it.inLesson }?.toScreen() ?: Screen.Home)
+    var screen by androidx.compose.runtime.saveable.rememberSaveable(saver = screenSaver(hasQuestion)) {
+        mutableStateOf(if (startOnReview) Screen.Review else session?.takeIf { it.inLesson }?.toScreen(hasQuestion) ?: Screen.Home)
     }
-    val context = LocalContext.current
     // Vào học là tính streak: bỏ dở giữa chừng vẫn giữ chuỗi ngày.
     val inLesson = screen is Screen.Match || screen is Screen.FillBlank || screen is Screen.Build || screen is Screen.Speak
-    LaunchedEffect(inLesson) { if (inLesson) AppScope.launch { ProgressStore(context).record(0) } }
+    LaunchedEffect(inLesson) { if (inLesson) lesson.markStudiedToday() }
     LaunchedEffect(screen) { lesson.setInLesson(screen.encode() != null) }
     BackHandler(enabled = screen !is Screen.Home) { screen = backTarget(screen) }
     val tabs = listOf(
@@ -236,11 +219,11 @@ private fun AppContent(lesson: LessonViewModel, startOnReview: Boolean) {
         is Screen.Build -> s.questionId
         is Screen.Speak -> s.questionId
         else -> null
-    }?.let(ContentRepository::question)
+    }?.let(app::question)
     if (screen.encode() != null && lessonQuestion == null) { LaunchedEffect(Unit) { screen = Screen.Home }; return }
     // màn quản lý chỉ dành cho admin (bị bỏ quyền khi đang mở thì về Hồ sơ)
-    if ((screen is Screen.Admin || screen is Screen.AdminEdit) && !UserRepository.isAdmin) { LaunchedEffect(Unit) { screen = Screen.Profile }; return }
-    fun picked(ids: List<String>) = ContentRepository.chunks(lessonQuestion!!).filter { it.id in ids }
+    if ((screen is Screen.Admin || screen is Screen.AdminEdit) && !app.isAdmin) { LaunchedEffect(Unit) { screen = Screen.Profile }; return }
+    fun picked(ids: List<String>) = app.chunks(lessonQuestion!!, ids)
     // tiến độ trong bài: chỉ dùng khi lượt dở đúng là bài đang mở
     fun progressFor(step: LessonStep) = session?.takeIf { it.step == step && it.questionId == lessonQuestion?.id }?.progress ?: GameProgress()
 
@@ -252,7 +235,7 @@ private fun AppContent(lesson: LessonViewModel, startOnReview: Boolean) {
     when (val s = screen) {
         Screen.Home -> HomeScreen(
             onOpenTopic = { screen = Screen.Questions(it) },
-            onContinue = { session?.toScreen()?.let { screen = it } },
+            onContinue = { session?.toScreen(hasQuestion)?.let { screen = it } },
             onOpenProfile = { screen = Screen.Profile },
             onOpenNotebook = { screen = Screen.Notebook },
             onOpenReview = { screen = Screen.Review },
@@ -290,6 +273,7 @@ private fun AppContent(lesson: LessonViewModel, startOnReview: Boolean) {
         )
         is Screen.Chunks -> ChunkPickerScreen(
             question = lessonQuestion!!,
+            chunks = app.chunks(lessonQuestion),
             onBack = { screen = Screen.Questions(lessonQuestion.topicId) },
             onContinue = { val ids = it.map { c -> c.id }; lesson.startGames(s.questionId, ids); screen = Screen.Match(s.questionId, ids) },
         )
@@ -321,9 +305,9 @@ private fun AppContent(lesson: LessonViewModel, startOnReview: Boolean) {
         is Screen.Speak -> {
             val chunks = picked(s.chunkIds)
             // AppContent đã đưa về Home nếu câu hỏi bị xoá/ẩn; dự phòng bằng câu hỏi rỗng
-            val question = ContentRepository.question(s.questionId) ?: Question(s.questionId, "", "", s.chunkIds)
+            val question = lessonQuestion ?: Question(s.questionId, "", "", s.chunkIds)
             fun finishSession(text: String, speakScore: Int?) {
-                LastAnswerStore.save(context, LastAnswer(s.questionId, text, s.chunkIds))
+                lesson.saveAnswer(s.questionId, text, s.chunkIds)
                 screen = Screen.Result(s.questionId, lesson.finish(text, speakScore, chunks))
             }
             SpeakingScreen(
@@ -339,10 +323,10 @@ private fun AppContent(lesson: LessonViewModel, startOnReview: Boolean) {
         }
         is Screen.Result -> LessonResultScreen(
             questionId = s.questionId,
-            question = ContentRepository.question(s.questionId)?.text.orEmpty(),
+            question = app.question(s.questionId)?.text.orEmpty(),
             scores = s.scores,
             onHome = { screen = Screen.Home },
-            onNextQuestion = { screen = Screen.Questions(ContentRepository.question(s.questionId)?.topicId) },
+            onNextQuestion = { screen = Screen.Questions(app.question(s.questionId)?.topicId) },
         )
     }
     }

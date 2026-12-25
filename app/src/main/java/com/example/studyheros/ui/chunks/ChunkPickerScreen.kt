@@ -1,5 +1,7 @@
 package com.example.studyheros.ui.chunks
 
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -18,11 +20,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -30,7 +29,6 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.studyheros.domain.model.Chunk
-import com.example.studyheros.data.repository.ContentRepository
 import com.example.studyheros.domain.model.Question
 import com.example.studyheros.domain.ChunkSelection
 import com.example.studyheros.ui.common.rememberSpeaker
@@ -42,11 +40,11 @@ import com.example.studyheros.ui.components.PrimaryButton
 @Composable
 fun ChunkPickerScreen(
     question: Question,
+    chunks: List<Chunk>,
     onBack: () -> Unit,
     onContinue: (List<Chunk>) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val chunks = remember(question.id) { ContentRepository.chunks(question) }
     var selected by rememberSaveable { mutableStateOf(emptyList<String>()) }
     val speak = rememberSpeaker()
 

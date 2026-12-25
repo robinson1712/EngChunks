@@ -38,6 +38,10 @@ class AdminViewModel(app: Application) : AndroidViewModel(app) {
         AdminUiState(s.allTopics, s.allQuestions, s.allQuestions, AdminFilter.counts(s.allQuestions), AdminFilterState())
     })
 
+    /** Trạng thái gửi bài lên máy chủ (đang gửi, đã gửi, lỗi). */
+    val serverStatus: String? get() = AdminRepository.serverStatus
+    val uploading: Boolean get() = AdminRepository.uploading
+
     fun setQuery(q: String) { filter.value = filter.value.copy(query = q) }
     fun setStatus(s: LessonStatus?) { filter.value = filter.value.copy(status = s) }
     fun setTopic(id: String?) { filter.value = filter.value.copy(topicId = id) }
