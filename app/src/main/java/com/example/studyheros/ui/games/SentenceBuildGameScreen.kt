@@ -20,6 +20,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.studyheros.data.Chunk
+import com.example.studyheros.domain.GameProgress
 import com.example.studyheros.domain.SentenceBuildState
 import com.example.studyheros.domain.HintState
 import com.example.studyheros.domain.LessonScore
@@ -49,9 +50,23 @@ import kotlinx.coroutines.delay
  * 2 lần chạm sai tính 1 lỗi; đủ [LessonScore.MAX_MISTAKES] lỗi là trượt bài. Xong hoặc trượt thì hiện cửa sổ điểm.
  */
 @Composable
-fun SentenceBuildGameScreen(chunks: List<Chunk>, onBack: () -> Unit, onFinish: (clean: Boolean, score: Int) -> Unit, onSkip: () -> Unit, modifier: Modifier = Modifier) {
-    var state by remember { mutableStateOf(SentenceBuildState(chunks)) }
-    var hints by remember { mutableStateOf(HintState()) }
+fun SentenceBuildGameScreen(
+    chunks: List<Chunk>,
+    onBack: () -> Unit,
+    onFinish: (clean: Boolean, score: Int) -> Unit,
+    onSkip: () -> Unit,
+    modifier: Modifier = Modifier,
+    /** Tiến độ đã lưu để mở lại đúng câu và các từ đã xếp; [onProgress] nhận tiến độ mới sau mỗi lần chạm. */
+    progress: GameProgress = GameProgress(),
+    onProgress: ((GameProgress) -> Unit)? = null,
+) {
+    var state by remember {
+        val start = SentenceBuildState(chunks, progress.index.coerceIn(0, chunks.lastIndex), mistakes = progress.mistakes)
+        // chỉ giữ các từ đã xếp nếu vẫn hợp lệ với câu hiện tại
+        mutableStateOf(start.copy(placed = progress.placed.filter { it in start.words.indices }.distinct().take(start.words.size)))
+    }
+    var hints by remember { mutableStateOf(HintState(progress.hints)) }
+    LaunchedEffect(state, hints) { onProgress?.invoke(GameProgress(index = state.index, mistakes = state.mistakes, placed = state.placed, hints = hints.levels)) }
     var wrong by remember { mutableStateOf<Int?>(null) }
     LaunchedEffect(wrong) { if (wrong != null) { delay(500); wrong = null } }
     val words = state.words

@@ -21,6 +21,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
@@ -33,6 +34,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.studyheros.data.Chunk
+import com.example.studyheros.domain.GameProgress
 import com.example.studyheros.domain.SpeechGrade
 import com.example.studyheros.domain.SpeechScore
 import com.example.studyheros.domain.SpeechScorer
@@ -62,14 +64,25 @@ import com.example.studyheros.ui.components.SkipButton
  * Mỗi câu ghi âm, chuyển thành chữ và chấm theo số chữ sai; xong câu cuối thì trả về lời nói của từng câu.
  */
 @Composable
-fun SpeakingScreen(chunks: List<Chunk>, onBack: () -> Unit, onDone: (transcripts: List<String>) -> Unit, onSkip: () -> Unit, modifier: Modifier = Modifier) {
+fun SpeakingScreen(
+    chunks: List<Chunk>,
+    onBack: () -> Unit,
+    onDone: (transcripts: List<String>) -> Unit,
+    onSkip: () -> Unit,
+    modifier: Modifier = Modifier,
+    /** Tiến độ đã lưu (câu thứ mấy, lời đã nói, chữ đang gõ) để mở lại đúng câu; [onProgress] nhận tiến độ mới. */
+    progress: GameProgress = GameProgress(),
+    onProgress: ((GameProgress) -> Unit)? = null,
+) {
     val context = LocalContext.current
-    var index by remember { mutableIntStateOf(0) }
-    val spoken = remember { mutableStateListOf<String>() }
+    val start = remember { progress.spoken.take(chunks.lastIndex).let { it to it.size } }
+    var index by remember { mutableIntStateOf(start.second) }
+    val spoken = remember { mutableStateListOf<String>().apply { addAll(start.first) } }
     val chunk = chunks[index]
     val isLast = index == chunks.lastIndex
     var message by remember { mutableStateOf<String?>(null) }
-    var transcript by remember { mutableStateOf("") }
+    var transcript by remember { mutableStateOf(progress.draft) }
+    LaunchedEffect(index, transcript) { onProgress?.invoke(GameProgress(index = index, spoken = spoken.toList(), draft = transcript)) }
     var score by remember { mutableStateOf<SpeechScore?>(null) }
     var listening by remember { mutableStateOf(false) }
     val sttAvailable = remember { SpeechRecognizer.isRecognitionAvailable(context) }
