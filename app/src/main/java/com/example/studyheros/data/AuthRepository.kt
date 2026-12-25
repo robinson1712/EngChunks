@@ -12,7 +12,8 @@ import androidx.credentials.exceptions.GetCredentialCancellationException
 import androidx.credentials.exceptions.GetCredentialException
 import androidx.credentials.exceptions.NoCredentialException
 import com.example.studyheros.domain.Account
-import com.google.android.gms.tasks.Task
+import kotlinx.coroutines.launch
+
 import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import com.google.firebase.FirebaseApp
@@ -24,9 +25,7 @@ import com.google.firebase.auth.UserProfileChangeRequest
 import com.example.studyheros.domain.AuthForm
 import com.google.firebase.auth.FirebaseUser
 import com.google.firebase.auth.GoogleAuthProvider
-import kotlin.coroutines.resume
-import kotlin.coroutines.resumeWithException
-import kotlinx.coroutines.suspendCancellableCoroutine
+
 
 /** Chưa có google-services.json hoặc chưa bật Google trong Firebase Authentication. */
 class AuthNotConfigured : Exception()
@@ -58,7 +57,11 @@ object AuthRepository {
         if (isConfigured(app)) {
             val auth = FirebaseAuth.getInstance()
             account = auth.currentUser.toAccount()
-            auth.addAuthStateListener { account = it.currentUser.toAccount() }
+            UserRepository.onAccountChanged(app, account)
+            auth.addAuthStateListener {
+                account = it.currentUser.toAccount()
+                UserRepository.onAccountChanged(app, account)
+            }
         }
     }
 
@@ -96,6 +99,11 @@ object AuthRepository {
         user.updateProfile(UserProfileChangeRequest.Builder().setDisplayName(name.trim()).build()).await()
         // đổi tên không làm AuthStateListener chạy lại, nên cập nhật tài khoản bằng tay
         account = user.toAccount().copy(displayName = name.trim())
+        // hồ sơ Firestore có thể đã tạo với tên tạm (phần trước @ của email) trước khi đổi tên: ghi lại tên thật
+        // chạy nền: lệnh ghi Firestore chỉ xong khi máy chủ xác nhận, không bắt màn đăng ký phải chờ
+        val app = context.applicationContext
+        val acc = account
+        AppScope.launch { UserRepository.ensureProfile(app, acc) }
         runCatching { user.sendEmailVerification().await() }
         guestChosen = false
     }
@@ -118,6 +126,7 @@ object AuthRepository {
         guestChosen = false
         if (isConfigured(context)) FirebaseAuth.getInstance().signOut()
         account = Account.GUEST
+        UserRepository.onAccountChanged(context, account)
     }
 
     /** Câu báo lỗi tiếng Việt cho người học; null nếu chỉ là họ tự huỷ. */
@@ -146,9 +155,4 @@ object AuthRepository {
         return null
     }
 
-    private suspend fun <T> Task<T>.await(): T = suspendCancellableCoroutine { cont ->
-        addOnSuccessListener { cont.resume(it) }
-        addOnFailureListener { cont.resumeWithException(it) }
-        addOnCanceledListener { cont.cancel() }
-    }
 }

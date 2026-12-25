@@ -31,3 +31,18 @@ npm run deploy:rules
 ## Cấp quyền admin
 
 Người dùng tự tạo hồ sơ `users/{uid}` với `role: "learner"` khi đăng nhập lần đầu. Để cấp quyền admin, vào Firebase Console → Firestore → `users/{uid}` và đổi `role` thành `admin` (hoặc nhờ một admin khác đổi). Rules chặn người học tự nâng quyền.
+
+## Chạy app với Firestore Emulator
+
+Để thử app mà không đụng dữ liệu thật (hoặc khi project chưa bật Firestore):
+
+```
+cd firebase && npx firebase emulators:start --only firestore --project studyheros-2a758
+# cửa sổ khác, ở thư mục gốc repo:
+adb reverse tcp:8080 tcp:8080
+./gradlew :app:installDebug -PfirestoreEmulator=127.0.0.1:8080
+```
+
+Bản debug cho phép kết nối không mã hoá tới `127.0.0.1`/`10.0.2.2` (`app/src/debug/res/xml/network_security_config.xml`); bản release luôn dùng project thật. Đăng nhập Google bình thường: emulator nhận token của Firebase Auth thật nên rules vẫn kiểm tra đúng `request.auth.uid`. Xem dữ liệu: `curl -H "Authorization: Bearer owner" http://127.0.0.1:8080/v1/projects/studyheros-2a758/databases/(default)/documents/users`.
+
+Cài lại bản debug thường (không có `-PfirestoreEmulator`) để về project thật.
