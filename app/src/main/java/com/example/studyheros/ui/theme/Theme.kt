@@ -1,6 +1,5 @@
 package com.example.studyheros.ui.theme
 
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
@@ -53,7 +52,7 @@ fun skyColors(palette: AppPalette, darkTheme: Boolean): List<Color> =
 
 @Composable
 fun StudyHerosTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = Appearance.isDark(),
     palette: AppPalette = Appearance.palette,
     font: AppFont = Appearance.font,
     content: @Composable () -> Unit

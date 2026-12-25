@@ -23,16 +23,46 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.studyheros.domain.ThemeMode
 import com.example.studyheros.ui.theme.AppFonts
 import com.example.studyheros.ui.theme.AppPalettes
 import com.example.studyheros.ui.theme.Appearance
 
-/** Các dòng chọn màu chủ đạo và phông chữ; đổi là áp dụng ngay cho cả app và được lưu lại. */
+private fun ThemeMode.icon() = when (this) {
+    ThemeMode.SYSTEM -> "📱"
+    ThemeMode.LIGHT -> "☀️"
+    ThemeMode.DARK -> "🌙"
+}
+
+/** Các dòng chọn chế độ sáng/tối, màu chủ đạo và phông chữ; đổi là áp dụng ngay cho cả app và được lưu lại. */
 @Composable
 fun AppearanceRows() {
     val context = LocalContext.current
     val palette = Appearance.palette
     val font = Appearance.font
+    val mode = Appearance.themeMode
+
+    SettingRow(mode.icon(), Fun.Purple, "Chế độ hiển thị", mode.label)
+    Row(Modifier.fillMaxWidth().padding(start = 70.dp, end = 16.dp, bottom = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        ThemeMode.entries.forEach { m ->
+            val selected = m == mode
+            Column(
+                Modifier.weight(1f).clip(RoundedCornerShape(14.dp))
+                    .background(if (selected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent)
+                    .border(BorderStroke(if (selected) 2.dp else 1.dp, if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant), RoundedCornerShape(14.dp))
+                    .clickable(onClickLabel = m.label) { Appearance.select(context, m) }.padding(vertical = 10.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Text(m.icon(), style = MaterialTheme.typography.titleMedium)
+                Text(
+                    m.label, style = MaterialTheme.typography.labelMedium,
+                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                    color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+    }
+    RowDivider()
 
     SettingRow("🎨", Fun.Pink, "Màu chủ đạo", palette.name)
     Row(Modifier.fillMaxWidth().padding(start = 70.dp, end = 16.dp, bottom = 16.dp), horizontalArrangement = Arrangement.SpaceBetween) {

@@ -1,6 +1,8 @@
 package com.example.studyheros.ui.theme
 
 import android.content.Context
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -10,6 +12,7 @@ import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import com.example.studyheros.data.SettingsStore
+import com.example.studyheros.domain.ThemeMode
 
 /** Bảng màu người dùng chọn: màu chủ đạo, nền chuyển sắc sáng/tối và các sắc phụ đi kèm. */
 class AppPalette(
@@ -57,13 +60,21 @@ object Appearance {
         private set
     var font by mutableStateOf(AppFonts.first())
         private set
+    var themeMode by mutableStateOf(ThemeMode.SYSTEM)
+        private set
+
+    /** App đang ở giao diện tối không (theo lựa chọn sáng/tối, hoặc theo máy). */
+    @Composable
+    fun isDark(): Boolean = themeMode.isDark(isSystemInDarkTheme())
 
     fun load(context: Context) {
         val store = SettingsStore(context)
         palette = AppPalettes.firstOrNull { it.id == store.paletteId } ?: AppPalettes.first()
         font = AppFonts.firstOrNull { it.id == store.fontId } ?: AppFonts.first()
+        themeMode = ThemeMode.fromId(store.themeModeId)
     }
 
     fun select(context: Context, p: AppPalette) { palette = p; SettingsStore(context).paletteId = p.id }
     fun select(context: Context, f: AppFont) { font = f; SettingsStore(context).fontId = f.id }
+    fun select(context: Context, m: ThemeMode) { themeMode = m; SettingsStore(context).themeModeId = m.id }
 }
