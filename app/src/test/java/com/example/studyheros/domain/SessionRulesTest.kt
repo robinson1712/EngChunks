@@ -33,4 +33,17 @@ class SessionRulesTest {
         assertEquals(listOf("a"), r.usedChunkIds)
         assertEquals(10 + 5 + 10 + 5, r.xp)
     }
+
+    @Test fun spokenTurnsAreAppendedAsSentences() {
+        val a = SessionRules.appendSpoken("", "i usually take a break")
+        assertEquals("I usually take a break.", a)
+        assertEquals("I usually take a break. Then I go home!", SessionRules.appendSpoken(a, " then I go home! "))
+        assertEquals(a, SessionRules.appendSpoken(a, "  "))
+    }
+
+    @Test fun answerBuiltFromSeveralTurnsCanReachTheRule() {
+        var a = ""
+        listOf("after work I usually take a break", "I drink some tea and read a book", "then I cook dinner for my family").forEach { a = SessionRules.appendSpoken(a, it) }
+        assertNull(SessionRules.retryHint(a, chunks))
+    }
 }

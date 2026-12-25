@@ -45,6 +45,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import com.example.studyheros.data.ContentRepository
+import com.example.studyheros.data.Question
 import com.example.studyheros.ui.chunks.ChunkPickerScreen
 import com.example.studyheros.ui.home.HomeScreen
 import com.example.studyheros.ui.games.FillBlankGameScreen
@@ -293,14 +294,18 @@ private fun AppContent(lesson: LessonViewModel, startOnReview: Boolean) {
         )
         is Screen.Speak -> {
             val chunks = picked(s.chunkIds)
+            // AppContent đã đưa về Home nếu câu hỏi bị xoá/ẩn; dự phòng bằng câu hỏi rỗng
+            val question = ContentRepository.question(s.questionId) ?: Question(s.questionId, "", "", s.chunkIds)
             fun finishSession(text: String, speakScore: Int?) {
                 screen = Screen.Result(s.questionId, lesson.finish(text, speakScore, chunks))
             }
             SpeakingScreen(
+                question = question,
                 chunks = chunks,
                 onBack = { lesson.goTo(LessonStep.BUILD); screen = Screen.Build(s.questionId, s.chunkIds) },
                 onSkip = { finishSession("", null) },
-                onDone = { said -> finishSession(said.joinToString(" "), LessonScore.speaking(chunks.map { it.example }, said)) },
+                // lịch sử lưu câu tự trả lời (để đếm cụm đã dùng); điểm nói chấm theo phần đọc mẫu
+                onDone = { r -> finishSession(r.answer, LessonScore.speaking(chunks.map { it.example }, r.readings)) },
                 progress = progressFor(LessonStep.SPEAK),
                 onProgress = { lesson.saveProgress(LessonStep.SPEAK, it) },
             )
