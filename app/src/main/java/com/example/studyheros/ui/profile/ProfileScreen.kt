@@ -137,7 +137,7 @@ fun ProfileScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                     SettingRow("👤", Fun.Blue, "Bạn đang dùng chế độ khách", "Đăng nhập để lưu lịch sử học tập, XP và chuỗi streak")
                     GoogleSignInButton("Đăng nhập bằng Google", Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp))
                 } else {
-                    SettingRow("☁️", Fun.Green, "Đang đồng bộ", "Lịch sử học tập và streak được lưu cho tài khoản này")
+                    SettingRow("💾", Fun.Green, "Lưu trên máy này", "Lịch sử học tập, XP và streak được lưu riêng cho tài khoản này trên điện thoại")
                     RowDivider()
                     SettingRow(
                         "🚪", Fun.Red, "Đăng xuất", modifier = Modifier.clickable { AuthRepository.signOut(context) },
