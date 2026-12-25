@@ -72,6 +72,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.rememberCoroutineScope
 import com.example.studyheros.data.ContentSync
 import com.example.studyheros.data.UserSync
+import com.example.studyheros.data.AiCoach
 import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.LocalDate
@@ -144,6 +145,16 @@ fun ProfileScreen(onBack: () -> Unit, modifier: Modifier = Modifier, onOpenAdmin
                 }
                 RowDivider()
                 LockVocabRows()
+                if (AiCoach.available(context)) {
+                    RowDivider()
+                    SettingRow(
+                        "✨", Fun.Purple, "Nhận xét bằng AI",
+                        if (settings.aiConsent) "Gửi chữ câu trả lời tới Google Gemini để nhận xét (không gửi âm thanh)"
+                        else "Đang tắt: chỉ chấm cụm trên máy",
+                    ) {
+                        Switch(checked = settings.aiConsent, onCheckedChange = vm::setAiConsent)
+                    }
+                }
             }
 
             SettingsGroup("Giao diện") { AppearanceRows() }

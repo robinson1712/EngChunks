@@ -47,6 +47,8 @@ import androidx.compose.runtime.setValue
 import com.example.studyheros.data.ContentRepository
 import com.example.studyheros.data.Question
 import com.example.studyheros.data.UserRepository
+import com.example.studyheros.data.LastAnswer
+import com.example.studyheros.data.LastAnswerStore
 import com.example.studyheros.ui.admin.AdminScreen
 import com.example.studyheros.ui.leaderboard.LeaderboardScreen
 import com.example.studyheros.ui.admin.LessonEditScreen
@@ -321,6 +323,7 @@ private fun AppContent(lesson: LessonViewModel, startOnReview: Boolean) {
             // AppContent đã đưa về Home nếu câu hỏi bị xoá/ẩn; dự phòng bằng câu hỏi rỗng
             val question = ContentRepository.question(s.questionId) ?: Question(s.questionId, "", "", s.chunkIds)
             fun finishSession(text: String, speakScore: Int?) {
+                LastAnswerStore.save(context, LastAnswer(s.questionId, text, s.chunkIds))
                 screen = Screen.Result(s.questionId, lesson.finish(text, speakScore, chunks))
             }
             SpeakingScreen(
@@ -335,6 +338,7 @@ private fun AppContent(lesson: LessonViewModel, startOnReview: Boolean) {
             )
         }
         is Screen.Result -> LessonResultScreen(
+            questionId = s.questionId,
             question = ContentRepository.question(s.questionId)?.text.orEmpty(),
             scores = s.scores,
             onHome = { screen = Screen.Home },

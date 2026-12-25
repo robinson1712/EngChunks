@@ -27,6 +27,7 @@ object AppStartup {
         if (_ready.value) return@withLock
         val app = context.applicationContext
         AuthRepository.ensureInit(app)
+        AiCoach.installAppCheckOnce(app)
         Appearance.load(app)
         ReminderWorker.schedule(app)
         AccountStorage.wipeGuestData(app)
