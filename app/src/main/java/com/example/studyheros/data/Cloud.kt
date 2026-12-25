@@ -18,6 +18,10 @@ import kotlin.coroutines.resumeWithException
  * Bản debug build với `-PfirestoreEmulator=host:port` thì nối Firestore Emulator thay vì project thật.
  */
 object Cloud {
+    /** Máy có mạng không (chưa chắc tới được máy chủ). */
+    fun online(context: Context): Boolean =
+        (context.getSystemService(Context.CONNECTIVITY_SERVICE) as android.net.ConnectivityManager).activeNetwork != null
+
     private const val TAG = "Cloud"
     private const val CACHE_BYTES = 100L * 1024 * 1024
     @Volatile private var db: FirebaseFirestore? = null
