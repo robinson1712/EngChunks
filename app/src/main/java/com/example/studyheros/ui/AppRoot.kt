@@ -22,6 +22,7 @@ import com.example.studyheros.domain.AccountScope
 import com.example.studyheros.domain.GameProgress
 import com.example.studyheros.domain.LessonSession
 import com.example.studyheros.domain.LessonStep
+import com.example.studyheros.domain.ReviewMode
 import com.example.studyheros.ui.lesson.LessonViewModel
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.compose.runtime.collectAsState
@@ -40,7 +41,9 @@ import com.example.studyheros.ui.games.MatchGameScreen
 import com.example.studyheros.ui.games.SentenceBuildGameScreen
 import com.example.studyheros.ui.notebook.NotebookScreen
 import com.example.studyheros.ui.profile.ProfileScreen
+import com.example.studyheros.ui.review.ReviewHubScreen
 import com.example.studyheros.ui.review.ReviewScreen
+import com.example.studyheros.ui.review.VocabPickScreen
 import com.example.studyheros.ui.vocab.VocabFlashcardScreen
 import com.example.studyheros.ui.vocab.VocabLessonScreen
 import com.example.studyheros.ui.vocab.VocabLessonsScreen
@@ -56,7 +59,11 @@ sealed interface Screen {
     data object Home : Screen
     data object Profile : Screen
     data object Notebook : Screen
+    /** Ôn tập: chọn nhánh app gợi ý hoặc từ tự chọn. */
     data object Review : Screen
+    data class ReviewSession(val mode: ReviewMode) : Screen
+    /** Chọn từ vựng muốn ôn. */
+    data object VocabPick : Screen
     data object Vocab : Screen
     data object VocabLessons : Screen
     data class VocabLesson(val lesson: Int) : Screen
@@ -109,6 +116,8 @@ fun Screen.route(): String = encode() ?: when (this) {
     Screen.Profile -> "Profile"
     Screen.Notebook -> "Notebook"
     Screen.Review -> "Review"
+    is Screen.ReviewSession -> "ReviewSession|${mode.name}"
+    Screen.VocabPick -> "VocabPick"
     Screen.Vocab -> "Vocab"
     Screen.VocabLessons -> "VocabLessons"
     is Screen.VocabLesson -> "VocabLesson|$lesson"
@@ -131,6 +140,8 @@ fun screenFromRoute(r: String, hasQuestion: (String) -> Boolean): Screen {
         "Profile" -> Screen.Profile
         "Notebook" -> Screen.Notebook
         "Review" -> Screen.Review
+        "ReviewSession" -> Screen.ReviewSession(ReviewMode.of(arg))
+        "VocabPick" -> Screen.VocabPick
         "Vocab" -> Screen.Vocab
         "VocabLessons" -> Screen.VocabLessons
         "VocabLesson" -> arg.toIntOrNull()?.let { Screen.VocabLesson(it) } ?: Screen.VocabLessons
@@ -157,6 +168,7 @@ private fun backTarget(s: Screen): Screen = when (s) {
     is Screen.VocabTyping -> s.lesson?.let { Screen.VocabLesson(it) } ?: Screen.Vocab
     is Screen.VocabLesson -> Screen.VocabLessons
     Screen.VocabLessons -> Screen.Vocab
+    is Screen.ReviewSession, Screen.VocabPick -> Screen.Review
     Screen.Leaderboard -> Screen.Home
     Screen.Admin -> Screen.Profile
     is Screen.AdminEdit -> Screen.Admin
@@ -196,7 +208,7 @@ private fun AppContent(app: AppViewModel, lesson: LessonViewModel, startOnReview
     // tắt app giữa bài thì mở lại đúng bài; đã rời bài về Trang chủ thì mở Trang chủ (có thẻ tiếp tục)
     // rememberSaveable: xoay màn hình vẫn ở đúng màn đang mở
     var screen by androidx.compose.runtime.saveable.rememberSaveable(saver = screenSaver(hasQuestion)) {
-        mutableStateOf(if (startOnReview) Screen.Review else session?.takeIf { it.inLesson }?.toScreen(hasQuestion) ?: Screen.Home)
+        mutableStateOf(if (startOnReview) Screen.ReviewSession(ReviewMode.SMART) else session?.takeIf { it.inLesson }?.toScreen(hasQuestion) ?: Screen.Home)
     }
     // Vào học là tính streak: bỏ dở giữa chừng vẫn giữ chuỗi ngày.
     val inLesson = screen is Screen.Match || screen is Screen.FillBlank || screen is Screen.Build || screen is Screen.Speak
@@ -247,7 +259,14 @@ private fun AppContent(app: AppViewModel, lesson: LessonViewModel, startOnReview
         Screen.Admin -> AdminScreen(onBack = { screen = Screen.Profile }, onEdit = { screen = Screen.AdminEdit(it) })
         is Screen.AdminEdit -> LessonEditScreen(s.questionId, onDone = { screen = Screen.Admin })
         Screen.Notebook -> NotebookScreen(onBack = { screen = Screen.Home })
-        Screen.Review -> ReviewScreen(onBack = { screen = Screen.Home })
+        Screen.Review -> ReviewHubScreen(
+            onStart = { screen = Screen.ReviewSession(it) },
+            onPick = { screen = Screen.VocabPick },
+            onLockScreen = { screen = Screen.Profile },
+            onBack = { screen = Screen.Home },
+        )
+        is Screen.ReviewSession -> ReviewScreen(s.mode, onBack = { screen = backTarget(s) })
+        Screen.VocabPick -> VocabPickScreen(onStart = { screen = Screen.ReviewSession(ReviewMode.PICKED) }, onBack = { screen = backTarget(s) })
         Screen.Vocab -> VocabHubScreen(
             modes = listOf(
                 VocabMode("📖", "Học theo bài", "Mỗi bài ~20 từ, rải đều chữ cái đầu") { screen = Screen.VocabLessons },

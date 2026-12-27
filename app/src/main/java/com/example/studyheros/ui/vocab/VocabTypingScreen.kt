@@ -19,6 +19,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -54,15 +55,19 @@ private class TypingSession(val words: List<VocabEntry>, val sameMeaning: Map<In
 @Composable
 fun VocabTypingScreen(lesson: Int?, onBack: () -> Unit, modifier: Modifier = Modifier, vm: VocabViewModel = viewModel()) {
     var session by remember { mutableStateOf<TypingSession?>(null) }
-    var index by remember { mutableIntStateOf(0) }
-    var input by remember { mutableStateOf("") }
-    var mistakes by remember { mutableIntStateOf(0) }
-    var solved by remember { mutableStateOf(false) }
-    var gaveUp by remember { mutableStateOf(false) }
-    var hints by remember { mutableStateOf(HintState()) }
-    var remembered by remember { mutableIntStateOf(0) }
+    // giữ khi xoay màn hình: id các từ của phiên, từ đang làm, chữ đang gõ và số lần nhầm/gợi ý của từ đó
+    var ids by rememberSaveable { mutableStateOf<List<Int>?>(null) }
+    var index by rememberSaveable { mutableIntStateOf(0) }
+    var input by rememberSaveable { mutableStateOf("") }
+    var mistakes by rememberSaveable { mutableIntStateOf(0) }
+    var solved by rememberSaveable { mutableStateOf(false) }
+    var gaveUp by rememberSaveable { mutableStateOf(false) }
+    var hintLevels by rememberSaveable { mutableStateOf(emptyMap<String, Int>()) }
+    val hints = HintState(hintLevels)
+    var remembered by rememberSaveable { mutableIntStateOf(0) }
     LaunchedEffect(Unit) {
-        val words = vm.sessionWords(lesson)
+        val words = ids?.let { vm.words(it) } ?: vm.sessionWords(lesson)
+        ids = words.map { it.id }
         val byMeaning = vm.all().groupBy { it.meaning }
         session = TypingSession(words, words.associate { w -> w.id to byMeaning[w.meaning].orEmpty().filter { it.id != w.id } })
     }
@@ -79,7 +84,7 @@ fun VocabTypingScreen(lesson: Int?, onBack: () -> Unit, modifier: Modifier = Mod
         val ok = solved && mistakes == 0 && !hints.anyUsed
         vm.review(listOf(e.id), ok)
         if (ok) remembered++
-        index++; input = ""; mistakes = 0; solved = false; gaveUp = false; hints = HintState()
+        index++; input = ""; mistakes = 0; solved = false; gaveUp = false; hintLevels = emptyMap()
     }
 
     Column(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
@@ -113,7 +118,7 @@ fun VocabTypingScreen(lesson: Int?, onBack: () -> Unit, modifier: Modifier = Mod
                     mistakes > 0 -> Feedback("Chưa đúng, thử lại (nhầm $mistakes lần)", Rose500)
                 }
                 if (solved || gaveUp) SaveToNotebookButton(e, Modifier.align(Alignment.CenterHorizontally))
-                if (!solved && !gaveUp) HintBar(Chunk(e.id.toString(), "vocab", e.word, e.meaning, e.ipa.ifEmpty { e.word }), hints, { hints = it })
+                if (!solved && !gaveUp) HintBar(Chunk(e.id.toString(), "vocab", e.word, e.meaning, e.ipa.ifEmpty { e.word }), hints, { hintLevels = it.levels })
             } else if (done) {
                 EmptyState("🎉", "Hoàn thành", "Bạn nhớ $remembered/${s!!.words.size} từ ngay lần đầu.")
             }

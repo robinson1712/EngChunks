@@ -56,6 +56,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.platform.LocalConfiguration
 import com.example.studyheros.R
 import com.example.studyheros.domain.model.Chunk
 import com.example.studyheros.domain.HintState
@@ -105,6 +106,10 @@ fun GradientHeader(title: String, subtitle: String, modifier: Modifier = Modifie
     }
     Spacer(Modifier.height(12.dp))
 }
+
+/** Chiều cao tối thiểu của thẻ ghi nhớ: [normal] ở màn dọc, thấp hơn khi điện thoại xoay ngang để thấy trọn thẻ. */
+@Composable
+fun flipCardMinHeight(normal: Dp): Dp = if (LocalConfiguration.current.screenHeightDp < 480) 112.dp else normal
 
 /** Thẻ phẳng, viền mảnh, bo 20dp: nền chung cho mọi khối nội dung. */
 @Composable

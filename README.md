@@ -12,8 +12,9 @@
 - Học theo chủ đề: chọn câu hỏi, chọn cụm (nghe ví dụ bằng TextToSpeech), 3 trò chơi (nối nghĩa, điền cụm, ghép câu).
 - Luyện nói 2 phần: đọc to câu mẫu (nhận dạng giọng nói, chấm % từ đúng), rồi tự trả lời câu hỏi (≥ 20 từ, ≥ 1 cụm), ghi âm và nghe lại.
 - Màn Kết quả có nhận xét câu trả lời: luôn có phần chấm cụm trên máy; nếu đồng ý thì xin thêm nhận xét của Gemini.
-- Sổ tay cụm (thêm/sửa/xoá, câu ví dụ, chủ đề, lọc thẻ đến hạn), Ôn tập theo lịch lặp lại ngắt quãng.
-- Từ vựng: 7.101 từ chia bài, flashcard, nối từ, gõ từ, từ vựng trên màn hình khoá.
+- Sổ tay cụm (thêm/sửa/xoá, câu ví dụ, chủ đề, lọc thẻ đến hạn).
+- Ôn tập 2 nhánh: **App gợi ý** (từ và cụm đến hạn, xếp theo đường cong lãng quên) và **Từ mình chọn** (từ đã học muốn ôn kỹ hơn, hoặc từ mới app gợi ý; danh sách chọn chỉ lưu trên máy).
+- Từ vựng: 7.101 từ chia bài, flashcard, nối từ, gõ từ; học từ trên màn hình khoá bằng trang toàn màn hình (bấm nút nguồn là thấy, vuốt sang phải để về màn hình khoá), thông báo hoặc widget (Hiện nghĩa, Đã nhớ, Chưa nhớ, Từ khác).
 - XP, chuỗi ngày học, **Xếp hạng tuần** (top 20 và hạng của mình).
 - Nhắc ôn/nhắc giữ chuỗi mỗi ngày (WorkManager), giao diện sáng/tối, bảng màu và phông chữ.
 - Học offline: nội dung nằm trong Room, dữ liệu học tập lưu trên máy và tự **đồng bộ** lên Firestore khi có mạng (đổi máy vẫn giữ sổ tay, XP, lịch sử).

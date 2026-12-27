@@ -31,6 +31,24 @@ object Vocab {
         return n.isNotEmpty() && (listOf(entry) + alternatives).any { normalize(it.word) == n }
     }
 
+    /** Tìm theo từ tiếng Anh (không phân biệt dấu/hoa thường) hoặc nghĩa; từ bắt đầu bằng [query] xếp trước. */
+    fun search(all: List<VocabEntry>, query: String, limit: Int): List<VocabEntry> {
+        val word = normalize(query)
+        val meaning = query.trim().lowercase()
+        if (meaning.isEmpty()) return emptyList()
+        return all.mapNotNull { e ->
+            val w = e.word.lowercase()
+            val rank = when {
+                word.isNotEmpty() && w == word -> 0
+                word.isNotEmpty() && w.startsWith(word) -> 1
+                word.isNotEmpty() && word in normalize(w) -> 2
+                meaning in e.meaning.lowercase() -> 3
+                else -> return@mapNotNull null
+            }
+            rank to e
+        }.sortedBy { it.first }.take(limit).map { it.second }
+    }
+
     const val LESSON_SIZE = 20
 
     /** Chữ cái đầu (A–Z, có bỏ dấu) của từ; ký tự khác chữ cái gom vào '#'. */

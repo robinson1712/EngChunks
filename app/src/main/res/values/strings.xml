@@ -1,3 +1,12 @@
 <resources>
     <string name="app_name">EngChunks</string>
+    <string name="widget_name">Học từ vựng</string>
+    <string name="widget_description">Ôn từ vựng ngay trên màn hình khoá hoặc màn hình chính</string>
+    <string name="widget_question">Bạn còn nhớ nghĩa của từ này không?</string>
+    <string name="widget_next">Từ khác ›</string>
+    <string name="widget_reveal">Hiện nghĩa</string>
+    <string name="widget_forgot">Chưa nhớ</string>
+    <string name="widget_known">Đã nhớ</string>
+    <string name="widget_sample_note">App gợi ý · nhớ ~80%</string>
+    <string name="widget_sample_word">curriculum /kəˈrɪkjələm/ (n)</string>
 </resources>

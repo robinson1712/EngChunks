@@ -12,6 +12,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -19,6 +21,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -36,32 +39,38 @@ import com.example.studyheros.ui.components.Pill
 import com.example.studyheros.ui.components.PrimaryButton
 import com.example.studyheros.ui.components.RecallButtons
 import com.example.studyheros.ui.components.ScreenPadding
+import com.example.studyheros.ui.components.flipCardMinHeight
 
 /** Flashcard: thấy từ → lật xem nghĩa → tự chấm nhớ/chưa nhớ. Từ "chưa nhớ" được xếp lại cuối phiên một lần. */
 @Composable
 fun VocabFlashcardScreen(lesson: Int?, onBack: () -> Unit, modifier: Modifier = Modifier, vm: VocabViewModel = viewModel()) {
     var queue by remember { mutableStateOf<List<VocabEntry>?>(null) }
-    var index by remember { mutableIntStateOf(0) }
-    var flipped by remember { mutableStateOf(false) }
-    var remembered by remember { mutableIntStateOf(0) }
+    // giữ khi xoay màn hình: id các thẻ của phiên (kể cả thẻ xếp lại cuối), thẻ đang xem và số thẻ đã nhớ
+    var ids by rememberSaveable { mutableStateOf<List<Int>?>(null) }
+    var index by rememberSaveable { mutableIntStateOf(0) }
+    var flipped by rememberSaveable { mutableStateOf(false) }
+    var remembered by rememberSaveable { mutableIntStateOf(0) }
     val speak = rememberSpeaker()
     LaunchedEffect(Unit) {
-        queue = vm.sessionWords(lesson)
+        val words = ids?.let { vm.words(it) } ?: vm.sessionWords(lesson)
+        ids = words.map { it.id }
+        queue = words
     }
     val q = queue
 
+    val minHeight = flipCardMinHeight(280.dp)
     Column(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         GradientHeader("Flashcard", if (q == null) "Đang tải…" else "Thẻ ${minOf(index + 1, q.size)}/${q.size}", onBack = onBack)
-        Column(Modifier.weight(1f).padding(horizontal = ScreenPadding, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = ScreenPadding, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
             if (q != null && index < q.size) {
                 val e = q[index]
                 AppProgress(index / q.size.toFloat())
                 AppCard(
-                    Modifier.weight(1f, fill = false).heightIn(min = 280.dp).clickable(onClickLabel = "Lật thẻ") { flipped = !flipped },
+                    Modifier.heightIn(min = minHeight).clickable(onClickLabel = "Lật thẻ") { flipped = !flipped },
                     border = if (flipped) BorderStroke(2.dp, MaterialTheme.colorScheme.primary) else null,
                 ) {
                     Column(
-                        Modifier.fillMaxWidth().heightIn(min = 280.dp).padding(28.dp),
+                        Modifier.fillMaxWidth().heightIn(min = minHeight).padding(horizontal = 28.dp, vertical = if (minHeight < 280.dp) 12.dp else 28.dp),
                         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterVertically),
                     ) {
                         if (!flipped) {
@@ -90,7 +99,7 @@ fun VocabFlashcardScreen(lesson: Int?, onBack: () -> Unit, modifier: Modifier = 
                 else RecallButtons({ ok ->
                     val e = q[index]
                     vm.review(listOf(e.id), ok)
-                    if (ok) remembered++ else if (e !in q.drop(index + 1)) queue = q + e
+                    if (ok) remembered++ else if (e !in q.drop(index + 1)) { queue = q + e; ids = (q + e).map { it.id } }
                     index++; flipped = false
                 })
             } else if (q != null) PrimaryButton("Xong", onBack)

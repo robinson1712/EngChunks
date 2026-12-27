@@ -121,7 +121,7 @@ private fun EmailAuthForm(vm: AuthViewModel) {
     var confirm by rememberSaveable { mutableStateOf("") }
     var showPassword by rememberSaveable { mutableStateOf(false) }
     var submitted by remember { mutableStateOf(false) }
-    var resetOpen by remember { mutableStateOf(false) }
+    var resetOpen by rememberSaveable { mutableStateOf(false) }
     val errors = if (registering) AuthForm.register(name, email, password, confirm) else AuthForm.signIn(email, password)
     // lỗi từng ô chỉ hiện sau lần bấm gửi đầu tiên, rồi cập nhật ngay khi gõ
     fun shown(e: String?) = e?.takeIf { submitted }

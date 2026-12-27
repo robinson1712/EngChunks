@@ -51,6 +51,10 @@ data class VocabProgressEntity(
     val updatedAt: Long,
 )
 
+/** Từ vựng người học tự chọn để ôn (nhánh "Từ bạn chọn" và màn hình khoá). Chỉ lưu trên máy này, không đồng bộ. */
+@Entity(tableName = "vocab_picks", primaryKeys = ["owner", "vocabId"])
+data class VocabPickEntity(val owner: String, val vocabId: Int, val addedAt: Long)
+
 /** Streak và XP của một tài khoản. */
 @Entity(tableName = "progress")
 data class ProgressEntity(

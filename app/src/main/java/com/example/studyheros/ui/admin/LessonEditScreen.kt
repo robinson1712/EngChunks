@@ -31,6 +31,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -65,7 +66,7 @@ fun LessonEditScreen(questionId: String?, onDone: () -> Unit, modifier: Modifier
     fun shown(e: String?) = e?.takeIf { submitted }
     var confirmLeave by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf(false) }
-    var newTopic by remember { mutableStateOf(false) }
+    var newTopic by rememberSaveable { mutableStateOf(false) }
     var topicOpen by remember { mutableStateOf(false) }
 
     fun leave() { if (vm.changed) confirmLeave = true else onDone() }
@@ -161,9 +162,9 @@ fun LessonEditScreen(questionId: String?, onDone: () -> Unit, modifier: Modifier
 
 @Composable
 private fun NewTopicDialog(onDismiss: () -> Unit, onCreate: (String, String) -> Unit) {
-    var name by remember { mutableStateOf("") }
-    var emoji by remember { mutableStateOf("📘") }
-    var tried by remember { mutableStateOf(false) }
+    var name by rememberSaveable { mutableStateOf("") }
+    var emoji by rememberSaveable { mutableStateOf("📘") }
+    var tried by rememberSaveable { mutableStateOf(false) }
     val nameError = when {
         name.isBlank() -> "Nhập tên chủ đề"
         name.trim().length > 60 -> "Tối đa 60 ký tự"

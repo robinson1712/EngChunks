@@ -13,8 +13,10 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import com.example.studyheros.domain.model.Chunk
+import com.example.studyheros.domain.GameProgress
 import com.example.studyheros.domain.Vocab
 import com.example.studyheros.ui.components.BottomActions
 import com.example.studyheros.ui.components.EmptyState
@@ -28,10 +30,17 @@ private const val PAIRS = 5
 @Composable
 fun VocabMatchScreen(lesson: Int?, onBack: () -> Unit, modifier: Modifier = Modifier, vm: VocabViewModel = viewModel()) {
     var rounds by remember { mutableStateOf<List<List<Chunk>>?>(null) }
-    var round by remember { mutableIntStateOf(0) }
-    var perfect by remember { mutableIntStateOf(0) }
+    // giữ khi xoay màn hình: id các từ theo từng vòng, vòng đang chơi và tiến độ trong vòng
+    var roundIds by rememberSaveable { mutableStateOf<List<List<Int>>?>(null) }
+    var round by rememberSaveable { mutableIntStateOf(0) }
+    var perfect by rememberSaveable { mutableIntStateOf(0) }
+    var matched by rememberSaveable { mutableStateOf(emptyList<String>()) }
+    var mistakes by rememberSaveable { mutableIntStateOf(0) }
+    var hints by rememberSaveable { mutableStateOf(emptyMap<String, Int>()) }
     LaunchedEffect(Unit) {
-        val picked = if (lesson != null) Vocab.rounds(vm.lesson(lesson), PAIRS) else vm.pick(distinctMeanings = true).chunked(PAIRS)
+        val picked = roundIds?.map { vm.words(it) }
+            ?: if (lesson != null) Vocab.rounds(vm.lesson(lesson), PAIRS) else vm.pick(distinctMeanings = true).chunked(PAIRS)
+        roundIds = picked.map { r -> r.map { it.id } }
         // hint mức 3 của MatchGameScreen hiện "example", nên đưa phiên âm vào đó
         rounds = picked.map { r -> r.map { Chunk(it.id.toString(), "vocab", it.word, it.meaning, it.ipa.ifEmpty { it.word }) } }
     }
@@ -45,8 +54,11 @@ fun VocabMatchScreen(lesson: Int?, onBack: () -> Unit, modifier: Modifier = Modi
                     vm.review(r[round].map { it.id.toInt() }, ok)
                     if (ok) perfect++
                     round++
+                    matched = emptyList(); mistakes = 0; hints = emptyMap()
                 },
                 modifier = modifier,
+                progress = GameProgress(matched = matched, mistakes = mistakes, hints = hints),
+                onProgress = { matched = it.matched; mistakes = it.mistakes; hints = it.hints },
             )
         }
         else -> Column(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {

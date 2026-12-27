@@ -26,7 +26,7 @@ class CardStore(context: Context) {
     /** Thẻ đến hạn ôn hôm nay, truy vấn thẳng trong database. */
     suspend fun due(today: LocalDate): List<Flashcard> = dao.dueCards(owner, today.toString()).map(::toCard)
 
-    fun observeDueCount(today: LocalDate): Flow<Int> = dao.observeDueCount(owner, today.toString())
+    fun observeDueIds(today: LocalDate): Flow<Set<String>> = dao.observeDueIds(owner, today.toString()).map { it.toSet() }
 
     fun observeHas(id: String): Flow<Boolean> = dao.observeHasCard(owner, id)
 

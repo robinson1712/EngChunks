@@ -179,7 +179,7 @@ private fun ProgressHero(streak: Int, atRisk: Boolean, weeklyXp: Int, due: Int, 
         Row(Modifier.height(IntrinsicSize.Min)) {
             HeroStat("$weeklyXp XP", "Tuần này", Modifier.weight(1f))
             Box(Modifier.width(1.dp).fillMaxHeight().background(onHero.copy(alpha = 0.2f)))
-            HeroStat("$due cụm", "Cần ôn hôm nay", Modifier.weight(1f).padding(start = 16.dp))
+            HeroStat("$due thẻ", "Cần ôn hôm nay", Modifier.weight(1f).padding(start = 16.dp))
         }
     }
 }

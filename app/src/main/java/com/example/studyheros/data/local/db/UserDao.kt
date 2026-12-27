@@ -20,8 +20,8 @@ interface UserDao {
     @Query("SELECT * FROM cards WHERE owner = :owner AND deleted = 0 AND mastered = 0 AND nextReview <= :today ORDER BY nextReview, id")
     suspend fun dueCards(owner: String, today: String): List<CardEntity>
 
-    @Query("SELECT COUNT(*) FROM cards WHERE owner = :owner AND deleted = 0 AND mastered = 0 AND nextReview <= :today")
-    fun observeDueCount(owner: String, today: String): Flow<Int>
+    @Query("SELECT id FROM cards WHERE owner = :owner AND deleted = 0 AND mastered = 0 AND nextReview <= :today ORDER BY nextReview, id")
+    fun observeDueIds(owner: String, today: String): Flow<List<String>>
 
     @Query("SELECT EXISTS(SELECT 1 FROM cards WHERE owner = :owner AND id = :id AND deleted = 0)")
     fun observeHasCard(owner: String, id: String): Flow<Boolean>
@@ -53,6 +53,17 @@ interface UserDao {
     fun observeVocabProgress(owner: String): Flow<List<VocabProgressEntity>>
 
     @Upsert suspend fun upsertVocabProgress(items: List<VocabProgressEntity>)
+
+    // ---- từ tự chọn để ôn
+    @Query("SELECT vocabId FROM vocab_picks WHERE owner = :owner ORDER BY addedAt, vocabId")
+    suspend fun vocabPicks(owner: String): List<Int>
+
+    @Query("SELECT vocabId FROM vocab_picks WHERE owner = :owner ORDER BY addedAt, vocabId")
+    fun observeVocabPicks(owner: String): Flow<List<Int>>
+
+    @Upsert suspend fun upsertVocabPick(p: VocabPickEntity)
+
+    @Query("DELETE FROM vocab_picks WHERE owner = :owner AND vocabId = :id") suspend fun deleteVocabPick(owner: String, id: Int)
 
     // ---- streak, XP
     @Query("SELECT * FROM progress WHERE owner = :owner")
@@ -89,6 +100,7 @@ interface UserDao {
     @Query("DELETE FROM cards WHERE owner = :owner") suspend fun clearCards(owner: String)
     @Query("DELETE FROM session_results WHERE owner = :owner") suspend fun clearResults(owner: String)
     @Query("DELETE FROM vocab_progress WHERE owner = :owner") suspend fun clearVocabProgress(owner: String)
+    @Query("DELETE FROM vocab_picks WHERE owner = :owner") suspend fun clearVocabPicks(owner: String)
     @Query("DELETE FROM progress WHERE owner = :owner") suspend fun clearProgress(owner: String)
     @Query("DELETE FROM day_xp WHERE owner = :owner") suspend fun clearDayXp(owner: String)
 }

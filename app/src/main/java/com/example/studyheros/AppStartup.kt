@@ -13,6 +13,7 @@ import com.example.studyheros.data.remote.AiCoach
 import com.example.studyheros.data.repository.AuthRepository
 import com.example.studyheros.data.repository.ContentRepository
 import com.example.studyheros.data.sync.UserSync
+import com.example.studyheros.work.LockPageService
 import com.example.studyheros.work.ReminderWorker
 
 /**
@@ -31,6 +32,7 @@ object AppStartup {
         AiCoach.installAppCheckOnce(app)
         Appearance.load(app)
         ReminderWorker.schedule(app)
+        LockPageService.sync(app)
         AccountStorage.wipeGuestData(app)
         LegacyPrefsImport.runOnce(app)
         ContentRepository.load(app)
