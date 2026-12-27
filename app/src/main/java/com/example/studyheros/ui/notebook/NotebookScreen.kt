@@ -34,6 +34,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontStyle
@@ -44,7 +45,6 @@ import com.example.studyheros.domain.CardStatus
 import com.example.studyheros.domain.Flashcard
 import com.example.studyheros.domain.Notebook
 import com.example.studyheros.domain.SpacedRepetition
-import com.example.studyheros.domain.XpStreak
 import com.example.studyheros.ui.components.AppCard
 import com.example.studyheros.ui.components.BottomActions
 import com.example.studyheros.ui.components.EmptyState
@@ -67,8 +67,9 @@ fun NotebookScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
     val query = ui.filter.query
     val topic = ui.filter.topicId
     val status = ui.filter.status
-    var editing by remember { mutableStateOf<Flashcard?>(null) }
-    var deleting by remember { mutableStateOf<Flashcard?>(null) }
+    // id thẻ đang sửa ("" = thẻ mới) / đang hỏi xoá; giữ khi xoay màn hình để form không bị đóng
+    var editingId by rememberSaveable { mutableStateOf<String?>(null) }
+    var deletingId by rememberSaveable { mutableStateOf<String?>(null) }
     val snapshot = vm.content.collectAsState().value
     val topics = snapshot.topics
     val shown = ui.shown
@@ -117,31 +118,32 @@ fun NotebookScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                                 )
                             }
                         }
-                        TextButton({ editing = c }) { Text("Sửa") }
-                        TextButton({ deleting = c }) { Text("Xóa", color = MaterialTheme.colorScheme.error) }
+                        TextButton({ editingId = c.id }) { Text("Sửa") }
+                        TextButton({ deletingId = c.id }) { Text("Xóa", color = MaterialTheme.colorScheme.error) }
                     }
                 }
             }
         }
         BottomActions {
-            PrimaryButton("＋  Thêm thẻ", { editing = Flashcard("", "", "", "", SpacedRepetition.initial(LocalDate.now(XpStreak.VN))) })
+            PrimaryButton("＋  Thêm thẻ", { editingId = "" })
         }
     }
 
-    deleting?.let { card ->
+    cards.firstOrNull { it.id == deletingId }?.let { card ->
         AlertDialog(
-            onDismissRequest = { deleting = null },
+            onDismissRequest = { deletingId = null },
             title = { Text("Xóa thẻ?") },
             text = { Text("“${card.text}” sẽ bị xóa khỏi sổ tay cùng lịch ôn của nó.") },
             confirmButton = {
-                TextButton({ vm.delete(card.id); deleting = null }) { Text("Xóa", color = MaterialTheme.colorScheme.error) }
+                TextButton({ vm.delete(card.id); deletingId = null }) { Text("Xóa", color = MaterialTheme.colorScheme.error) }
             },
-            dismissButton = { TextButton({ deleting = null }) { Text("Hủy") } },
+            dismissButton = { TextButton({ deletingId = null }) { Text("Hủy") } },
         )
     }
 
-    editing?.let { card ->
-        CardForm(card, cards, snapshot, onDismiss = { editing = null }, onSave = { vm.save(it); editing = null })
+    editingId?.let { id ->
+        val card = if (id.isEmpty()) Flashcard("", "", "", "", SpacedRepetition.initial(ui.today)) else cards.firstOrNull { it.id == id }
+        if (card != null) CardForm(card, cards, snapshot, onDismiss = { editingId = null }, onSave = { vm.save(it); editingId = null })
     }
 }
 
@@ -165,11 +167,11 @@ private fun reviewLabel(c: Flashcard, today: LocalDate) = when {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun CardForm(card: Flashcard, cards: List<Flashcard>, snapshot: ContentSnapshot, onDismiss: () -> Unit, onSave: (Flashcard) -> Unit) {
-    var text by remember(card) { mutableStateOf(card.text) }
-    var meaning by remember(card) { mutableStateOf(card.meaning) }
-    var example by remember(card) { mutableStateOf(card.example) }
-    var topicId by remember(card) { mutableStateOf(card.topicId) }
-    var touched by remember(card) { mutableStateOf(false) }
+    var text by rememberSaveable(card.id) { mutableStateOf(card.text) }
+    var meaning by rememberSaveable(card.id) { mutableStateOf(card.meaning) }
+    var example by rememberSaveable(card.id) { mutableStateOf(card.example) }
+    var topicId by rememberSaveable(card.id) { mutableStateOf(card.topicId) }
+    var touched by rememberSaveable(card.id) { mutableStateOf(false) }
     var topicOpen by remember { mutableStateOf(false) }
     val errors = Notebook.validate(text, meaning, example, card.id, cards)
     // chỉ báo "bắt buộc" sau khi người dùng đã gõ hoặc bấm Lưu; trùng/quá dài thì báo ngay

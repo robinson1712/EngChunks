@@ -44,6 +44,12 @@ class VocabViewModel(app: Application) : AndroidViewModel(app) {
     /** Từ của bài [lesson], hoặc một phiên học nhanh khi [lesson] = null. */
     suspend fun sessionWords(lesson: Int?): List<VocabEntry> = if (lesson != null) lesson(lesson) else pick()
 
+    /** Lấy lại các từ theo [ids] (đúng thứ tự, có thể lặp) để mở lại phiên đang học dở. */
+    suspend fun words(ids: List<Int>): List<VocabEntry> {
+        val byId = all().associateBy { it.id }
+        return ids.mapNotNull { byId[it] }
+    }
+
     /** Ghi kết quả ôn; chạy ở phạm vi app để rời màn ngay vẫn kịp lưu. */
     fun review(ids: Collection<Int>, correct: Boolean) {
         AppScope.launch { progressStore.review(ids, correct, today) }

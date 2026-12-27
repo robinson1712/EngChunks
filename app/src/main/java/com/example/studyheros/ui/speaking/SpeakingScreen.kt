@@ -35,11 +35,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -48,6 +48,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.studyheros.domain.model.Chunk
 import com.example.studyheros.domain.model.Question
 import com.example.studyheros.domain.ChunkMatcher
@@ -122,6 +123,7 @@ fun SpeakingScreen(
     modifier: Modifier = Modifier,
     progress: GameProgress = GameProgress(),
     onProgress: ((GameProgress) -> Unit)? = null,
+    recording: RecordingViewModel = viewModel(),
 ) {
     val context = LocalContext.current
     // index = chunks.size nghĩa là đã đọc xong, đang ở phần tự trả lời
@@ -132,13 +134,13 @@ fun SpeakingScreen(
     var message by remember { mutableStateOf<String?>(null) }
     var transcript by remember { mutableStateOf(if (answering) "" else progress.draft) }
     var answer by remember { mutableStateOf(if (answering) progress.draft else "") }
-    var score by remember { mutableStateOf<SpeechScore?>(null) }
+    // lời vừa nhận dạng của câu đang đọc: giữ khi xoay màn hình để chấm lại đúng điểm đó
+    var heard by rememberSaveable { mutableStateOf<String?>(null) }
+    val score = remember(heard, index) { heard?.let { h -> chunks.getOrNull(index)?.let { SpeechScorer.score(it.example, h) } } }
     var listening by remember { mutableStateOf(false) }
-    var retry by remember { mutableStateOf<String?>(null) }
+    var retry by rememberSaveable { mutableStateOf<String?>(null) }
     val listener = remember { Listener(context, { listening = it }, { message = it }) }
-    val recorder = remember { AnswerRecorder(context) }
-    // rời màn (xong bài, bỏ qua, quay lại) thì xoá bản ghi; app bị tắt giữa chừng thì bản ghi còn để nghe tiếp
-    DisposableEffect(Unit) { onDispose { listener.destroy(); recorder.clear() } }
+    DisposableEffect(Unit) { onDispose { listener.destroy() } }
     LaunchedEffect(index, transcript, answer) {
         onProgress?.invoke(GameProgress(index = index, spoken = spoken.toList(), draft = if (answering) answer else transcript))
     }
@@ -155,10 +157,10 @@ fun SpeakingScreen(
     }
 
     fun listenReading() = withMic {
-        message = null; score = null
+        message = null; heard = null
         listener.listen { text ->
             transcript = text.replaceFirstChar(Char::uppercase) + "."
-            score = SpeechScorer.score(chunks[index].example, text)
+            heard = text
         }
     }
 
@@ -170,8 +172,8 @@ fun SpeakingScreen(
 
     fun nextReading() {
         spoken += transcript
-        recorder.clear()
-        index++; transcript = ""; score = null; message = null
+        recording.clear()
+        index++; transcript = ""; heard = null; message = null
     }
 
     fun submit(confirmed: Boolean) {
@@ -196,7 +198,7 @@ fun SpeakingScreen(
                 }
                 MicButton(listener.available, listening, "Chạm để đọc", ::listenReading)
                 OutlinedTextField(
-                    transcript, { transcript = it; score = null }, label = { Text("Câu bạn đã đọc") }, modifier = Modifier.fillMaxWidth(), minLines = 3,
+                    transcript, { transcript = it; heard = null }, label = { Text("Câu bạn đã đọc") }, modifier = Modifier.fillMaxWidth(), minLines = 3,
                     shape = TileShape, visualTransformation = redWords(score?.wrongRanges.orEmpty(), MaterialTheme.colorScheme.error),
                     colors = fieldColors(),
                 )
@@ -210,7 +212,7 @@ fun SpeakingScreen(
                     supportingText = { Text("${ChunkMatcher.wordCount(answer)}/${SessionRules.MIN_WORDS} từ · có thể nói nhiều lần hoặc gõ thêm") },
                 )
             }
-            key(index) { RecorderBar(recorder, ::withMic, enabled = !listening, onError = { message = it }) }
+            RecorderBar(recording, ::withMic, enabled = !listening, onError = { message = it })
             message?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error) }
         }
         BottomActions {
@@ -235,7 +237,7 @@ fun SpeakingScreen(
 @Composable
 private fun AnswerPanel(question: Question, chunks: List<Chunk>, answer: String) {
     val used = ChunkMatcher.usedChunks(answer, chunks).map { it.id }.toSet()
-    var showSample by remember { mutableStateOf(false) }
+    var showSample by rememberSaveable { mutableStateOf(false) }
     AppCard {
         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(question.text, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
@@ -277,20 +279,17 @@ private fun MicButton(available: Boolean, listening: Boolean, label: String, onC
 
 /** Ghi âm giọng mình rồi nghe lại để tự sửa phát âm. */
 @Composable
-private fun RecorderBar(recorder: AnswerRecorder, withMic: (() -> Unit) -> Unit, enabled: Boolean, onError: (String) -> Unit) {
-    var recording by remember { mutableStateOf(false) }
-    var playing by remember { mutableStateOf(false) }
-    var has by remember { mutableStateOf(recorder.hasRecording) }
+private fun RecorderBar(vm: RecordingViewModel, withMic: (() -> Unit) -> Unit, enabled: Boolean, onError: (String) -> Unit) {
     AppCard {
         Row(Modifier.padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(if (recording) "⏺ Đang ghi âm…" else if (has) "Đã có bản ghi" else "Ghi âm để nghe lại", Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
-            if (recording) FilledTonalButton({ has = recorder.stop(); recording = false; if (!has) onError("Bản ghi quá ngắn, hãy ghi lại.") }) { Text("⏹ Dừng") }
-            else OutlinedButton(enabled = enabled && !playing, onClick = {
-                withMic { if (recorder.start()) { recording = true; has = false } else onError("Không ghi âm được, micro có thể đang bận.") }
+            Text(if (vm.recording) "⏺ Đang ghi âm…" else if (vm.has) "Đã có bản ghi" else "Ghi âm để nghe lại", Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+            if (vm.recording) FilledTonalButton({ if (!vm.stop()) onError("Bản ghi quá ngắn, hãy ghi lại.") }) { Text("⏹ Dừng") }
+            else OutlinedButton(enabled = enabled && !vm.playing, onClick = {
+                withMic { if (!vm.start()) onError("Không ghi âm được, micro có thể đang bận.") }
             }) { Text("⏺ Ghi") }
-            if (has && !recording) {
-                if (playing) FilledTonalButton({ recorder.stopPlaying(); playing = false }) { Text("⏸ Dừng") }
-                else FilledTonalButton({ playing = recorder.play { playing = false } }) { Text("▶ Nghe lại") }
+            if (vm.has && !vm.recording) {
+                if (vm.playing) FilledTonalButton(vm::stopPlaying) { Text("⏸ Dừng") }
+                else FilledTonalButton(vm::play) { Text("▶ Nghe lại") }
             }
         }
     }
