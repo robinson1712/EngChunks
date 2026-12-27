@@ -10,13 +10,16 @@ import com.example.studyheros.data.sync.ContentSync
 import com.example.studyheros.data.sync.UserSync
 import com.example.studyheros.domain.Account
 import com.example.studyheros.domain.Role
+import com.example.studyheros.work.LockPageService
 import com.example.studyheros.work.LockScreenNotifier
 import com.example.studyheros.work.ReminderWorker
+import com.example.studyheros.work.VocabWidget
 import com.example.studyheros.data.local.Settings
 import com.example.studyheros.data.local.SettingsStore
 import com.example.studyheros.data.repository.UserStats
 import com.example.studyheros.data.repository.UserStatsRepository
 import com.example.studyheros.domain.ReminderTime
+import com.example.studyheros.domain.ReviewMode
 import com.example.studyheros.domain.XpStreak
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -51,6 +54,12 @@ class ProfileViewModel(app: Application) : AndroidViewModel(app) {
     /** Bật/tắt từ vựng trên màn hình khoá rồi hiện/ẩn thông báo theo cài đặt mới. */
     fun setLockVocabEnabled(v: Boolean) = viewModelScope.launch { settingsStore.setLockVocabEnabled(v); applyLockScreen() }
     fun setLockVocabMinutes(m: Int) = viewModelScope.launch { settingsStore.setLockVocabMinutes(m); applyLockScreen() }
+    fun setLockVocabSource(s: ReviewMode) = viewModelScope.launch { settingsStore.setLockVocabSource(s); applyLockScreen() }
+    fun setLockPageEnabled(v: Boolean) = viewModelScope.launch { settingsStore.setLockPageEnabled(v); applyLockScreen() }
+    /** Đã có quyền hiển thị trên ứng dụng khác chưa (trang từ vựng cần quyền này). */
+    fun lockPageAllowed(): Boolean = LockPageService.allowed(getApplication())
+    val canPinWidget: Boolean get() = VocabWidget.canPin(getApplication())
+    fun pinWidget() = VocabWidget.requestPin(getApplication())
     /** Vừa được cấp quyền thông báo: hiện từ ngay. */
     fun applyLockScreen() = viewModelScope.launch { LockScreenNotifier.apply(getApplication()) }
 

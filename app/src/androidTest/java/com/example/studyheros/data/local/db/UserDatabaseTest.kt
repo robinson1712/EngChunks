@@ -45,6 +45,26 @@ class UserDatabaseTest {
         v3.query("SELECT COUNT(*) FROM lesson_session").use { c -> c.moveToFirst(); assertEquals(0, c.getInt(0)) }
     }
 
+    @Test fun migrateFrom3AddsVocabPicks() {
+        helper.createDatabase("migrate-test-3", 3).use { it.execSQL("INSERT INTO vocab_progress (owner, vocabId, level, nextReview, mastered, updatedAt) VALUES ('u_a', 7, 2, '2026-12-25', 0, 1)") }
+        val v4 = helper.runMigrationsAndValidate("migrate-test-3", 4, true)
+        v4.query("SELECT level FROM vocab_progress WHERE vocabId = 7").use { c -> assertTrue(c.moveToFirst()); assertEquals(2, c.getInt(0)) }
+        v4.query("SELECT COUNT(*) FROM vocab_picks").use { c -> c.moveToFirst(); assertEquals(0, c.getInt(0)) }
+    }
+
+    @Test fun vocabPicksPerOwnerInOrder() = runTest {
+        val dao = db.user()
+        dao.upsertVocabPick(VocabPickEntity("u_a", 9, 1))
+        dao.upsertVocabPick(VocabPickEntity("u_a", 3, 2))
+        dao.upsertVocabPick(VocabPickEntity("u_b", 5, 3))
+        assertEquals(listOf(9, 3), dao.vocabPicks("u_a"))
+        dao.deleteVocabPick("u_a", 9)
+        assertEquals(listOf(3), dao.observeVocabPicks("u_a").first())
+        dao.clearVocabPicks("u_a")
+        assertTrue(dao.vocabPicks("u_a").isEmpty())
+        assertEquals(listOf(5), dao.vocabPicks("u_b"))
+    }
+
     @Test fun lessonSessionRoundTripPerOwner() = runTest {
         val dao = db.user()
         val s = com.example.studyheros.domain.LessonSession(
@@ -68,7 +88,7 @@ class UserDatabaseTest {
         val dao = db.user()
         dao.upsertCards(listOf(card("u_a", "c1", "2026-12-24"), card("u_a", "c2", "2026-12-26"), card("u_a", "c3", "2026-12-20", mastered = true), card("u_b", "c4", "2026-12-01")))
         assertEquals(listOf("c1"), dao.dueCards("u_a", "2026-12-25").map { it.id })
-        assertEquals(1, dao.observeDueCount("u_a", "2026-12-25").first())
+        assertEquals(listOf("c1"), dao.observeDueIds("u_a", "2026-12-25").first())
         assertEquals(listOf("c4"), dao.dueCards("u_b", "2026-12-25").map { it.id })
     }
 

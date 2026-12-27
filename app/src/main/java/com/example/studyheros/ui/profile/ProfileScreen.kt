@@ -36,7 +36,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.collectAsState
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.compose.ui.Alignment
@@ -78,7 +78,7 @@ fun ProfileScreen(onBack: () -> Unit, modifier: Modifier = Modifier, onOpenAdmin
     val settings = vm.settings.collectAsState().value ?: return
     val enabled = settings.reminderEnabled
     val minutes = settings.reminderMinutes
-    var calendarMonth by remember { mutableStateOf(YearMonth.from(today)) }
+    var calendarMonth by rememberSaveable { mutableStateOf(YearMonth.from(today)) }
     val notifPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
 
     val dark = Appearance.isDark()
@@ -132,7 +132,7 @@ fun ProfileScreen(onBack: () -> Unit, modifier: Modifier = Modifier, onOpenAdmin
                     Switch(checked = settings.streakReminderEnabled, enabled = enabled, onCheckedChange = vm::setStreakReminderEnabled)
                 }
                 RowDivider()
-                LockVocabRows(settings.lockVocabEnabled, settings.lockVocabMinutes, vm)
+                LockVocabRows(settings.lockVocabEnabled, settings.lockPageEnabled, settings.lockVocabMinutes, settings.lockVocabSource, vm)
                 if (vm.aiAvailable) {
                     RowDivider()
                     SettingRow(

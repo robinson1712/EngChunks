@@ -1,5 +1,6 @@
 package com.example.studyheros.ui
 
+import com.example.studyheros.domain.ReviewMode
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -20,7 +21,7 @@ class SessionCodecTest {
 
     @Test fun everyScreenSurvivesRoute() {
         val all = listOf(
-            Screen.Home, Screen.Profile, Screen.Notebook, Screen.Review, Screen.Vocab, Screen.VocabLessons, Screen.VocabLesson(3),
+            Screen.Home, Screen.Profile, Screen.Notebook, Screen.Review, Screen.ReviewSession(ReviewMode.SMART), Screen.ReviewSession(ReviewMode.PICKED), Screen.VocabPick, Screen.Vocab, Screen.VocabLessons, Screen.VocabLesson(3),
             Screen.VocabFlash(), Screen.VocabFlash(2), Screen.VocabMatch(), Screen.VocabTyping(7), Screen.Questions(), Screen.Questions("home"),
             Screen.Chunks("w-1"), Screen.Build("w-1", listOf("w1")), Screen.Result("w-1", listOf(100, null, 87, 50)),
             Screen.Admin, Screen.AdminEdit(), Screen.AdminEdit("q-1"),

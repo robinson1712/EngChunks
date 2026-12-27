@@ -3,10 +3,10 @@ package com.example.studyheros.ui.home
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.studyheros.data.local.CardStore
 import com.example.studyheros.data.repository.AuthRepository
 import com.example.studyheros.domain.Account
 import com.example.studyheros.data.repository.ContentRepository
+import com.example.studyheros.data.repository.ReviewRepository
 import com.example.studyheros.domain.model.Question
 import com.example.studyheros.domain.model.Topic
 import com.example.studyheros.data.repository.UserStats
@@ -33,7 +33,7 @@ class HomeViewModel(app: Application) : AndroidViewModel(app) {
     val account: Account get() = AuthRepository.account
 
     val state: StateFlow<HomeUiState?> = combine(
-        UserStatsRepository.observe(app, today), CardStore(app).observeDueCount(today), ContentRepository.snapshot,
+        UserStatsRepository.observe(app, today), ReviewRepository(app).observeDueCount(today), ContentRepository.snapshot,
     ) { stats, due, content ->
         HomeUiState(stats, due, stats.currentQuestionId?.let(content::question), content.topics, content.topics.associate { it.id to content.questions(it.id).size })
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)

@@ -21,9 +21,9 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 import java.util.concurrent.TimeUnit
 import com.example.studyheros.data.local.AccountStorage
-import com.example.studyheros.data.local.CardStore
 import com.example.studyheros.data.local.ProgressStore
 import com.example.studyheros.data.local.SettingsStore
+import com.example.studyheros.data.repository.ReviewRepository
 
 /**
  * Nhắc học mỗi ngày vào giờ đã chọn: có thẻ đến hạn thì nhắc ôn (bấm mở thẳng "Ôn hôm nay"); hôm nay chưa học thì nhắc
@@ -35,7 +35,7 @@ class ReminderWorker(private val context: Context, params: WorkerParameters) : C
         if (!settings.reminderEnabled) return Result.success()
         val today = LocalDate.now(XpStreak.VN)
         val note = DailyReminder.note(
-            due = CardStore(context).due(today).size, progress = ProgressStore(context).progress(), today = today,
+            due = ReviewRepository(context).dueCount(today), progress = ProgressStore(context).progress(), today = today,
             remindNotStudied = settings.streakReminderEnabled, canTrack = AccountStorage.canSaveHistory(context),
         )
         if (note != null && NotificationPermission.granted(context)) notify(context, note)
