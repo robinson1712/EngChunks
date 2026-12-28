@@ -59,10 +59,10 @@ interface UserDao {
     @Query("UPDATE cards SET deleted = 1, updatedAt = :at WHERE owner = :owner AND topicId = :deckId AND deleted = 0")
     suspend fun markDeckCardsDeleted(owner: String, deckId: String, at: Long)
 
-    @Query("SELECT * FROM cards WHERE owner = :owner AND topicId = :topicId AND deleted = 0 ORDER BY updatedAt DESC")
+    @Query("SELECT * FROM cards WHERE owner = :owner AND topicId = :topicId AND deleted = 0 ORDER BY rowid")
     suspend fun cardsIn(owner: String, topicId: String): List<CardEntity>
 
-    @Query("SELECT * FROM cards WHERE owner = :owner AND topicId = :topicId AND deleted = 0 ORDER BY updatedAt DESC")
+    @Query("SELECT * FROM cards WHERE owner = :owner AND topicId = :topicId AND deleted = 0 ORDER BY rowid")
     fun observeCardsIn(owner: String, topicId: String): Flow<List<CardEntity>>
 
     // ---- lịch sử lượt học
