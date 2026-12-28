@@ -67,4 +67,10 @@ Gradle mặc định chọn JDK của VS Code (thiếu `jlink`) nên build lỗi
 JAVA_HOME="$HOME/.gradle/jdks/eclipse_adoptium-25-amd64-windows.2" ./gradlew :app:testDebugUnitTest :app:assembleDebug --no-configuration-cache -Dorg.gradle.java.home="$JAVA_HOME"
 ```
 
+Nếu VS Code đang mở, lệnh trên có thể bắt vào Gradle daemon của VS Code và vẫn báo thiếu `jlink`. Khi đó giữ daemon ấy, bỏ `-Dorg.gradle.java.home` và thêm 3 cờ sau để dùng daemon riêng đúng JDK:
+
+```
+-Dorg.gradle.daemon.registry.base="$HOME/.gradle/daemon-cli" -Porg.gradle.java.installations.auto-detect=false -Porg.gradle.java.installations.paths="$JAVA_HOME"
+```
+
 Chỉ push/merge khi lệnh trên thành công; không nối lệnh build với push bằng `| tail` (mất mã lỗi).

@@ -14,6 +14,7 @@
 - Màn Kết quả có nhận xét câu trả lời: luôn có phần chấm cụm trên máy; nếu đồng ý thì xin thêm nhận xét của Gemini.
 - Sổ tay cụm (thêm/sửa/xoá, câu ví dụ, chủ đề, lọc thẻ đến hạn).
 - Ôn tập 2 nhánh: **App gợi ý** (từ và cụm đến hạn, xếp theo đường cong lãng quên) và **Từ mình chọn** (từ đã học muốn ôn kỹ hơn, hoặc từ mới app gợi ý; danh sách chọn chỉ lưu trên máy).
+- **Bộ thẻ tự tạo** (kiểu Quizlet/Anki): tạo bộ, thêm từng thẻ hoặc dán cả danh sách (`từ - nghĩa` mỗi dòng), học bằng flashcard, nối từ, gõ chữ; lịch ôn 1 → 3 → 7 → 14 ngày, thẻ sắp quên tự vào "Ôn hôm nay".
 - Từ vựng: 7.101 từ chia bài, flashcard, nối từ, gõ từ; học từ trên màn hình khoá bằng trang toàn màn hình (bấm nút nguồn là thấy, vuốt sang phải để về màn hình khoá), thông báo hoặc widget (Hiện nghĩa, Đã nhớ, Chưa nhớ, Từ khác).
 - XP, chuỗi ngày học, **Xếp hạng tuần** (top 20 và hạng của mình).
 - Nhắc ôn/nhắc giữ chuỗi mỗi ngày (WorkManager), giao diện sáng/tối, bảng màu và phông chữ.
@@ -37,7 +38,7 @@ app/src/main/java/com/example/studyheros/
     AppRoot.kt           điều hướng giữa các màn; AppViewModel cho tài khoản, quyền admin, tra câu hỏi
     components/, theme/, common/   thành phần dùng chung, màu/phông, phạm vi ViewModel cho từng màn
   data/                tầng dữ liệu
-    repository/          điểm vào cho ViewModel: ContentRepository, AuthRepository, UserRepository, VocabRepository, ...
+    repository/          điểm vào cho ViewModel: ContentRepository, AuthRepository, UserRepository, VocabRepository, DeckRepository, ...
     local/               lưu trên máy: CardStore, SessionStore, SettingsStore (DataStore), SeedData, ...
     local/db/            Room: AppDatabase, Dao, Entity (schema xuất ở app/schemas/)
     remote/              Firebase: Cloud (Firestore), ContentDocs, AiCoach (Gemini), App Check
@@ -96,7 +97,7 @@ Thử với **Firestore Emulator** (không đụng dữ liệu thật): xem mụ
 4. Luyện nói: đọc to 3 câu mẫu, tự trả lời (thử câu ngắn để thấy nhắc nói thêm), ghi âm và nghe lại, nộp.
 5. Màn Kết quả: điểm 4 bài, nhận xét cụm trên máy, bấm "Nhận xét bằng AI" (hộp đồng ý).
 6. Sổ tay: thêm thẻ có câu ví dụ và chủ đề, thử thêm trùng, lọc Đến hạn; Ôn tập một lượt.
-7. Từ vựng: một bài flashcard/nối từ.
+7. Từ vựng: một bài flashcard/nối từ. Bộ thẻ của tôi: tạo bộ, dán vài dòng `apple - quả táo` (thử một dòng sai để thấy báo lỗi), học bằng gõ chữ.
 8. Xếp hạng tuần: hạng của mình, đổi Tuần này/Tuần trước; tắt mạng rồi mở lại vẫn thấy dữ liệu gần nhất.
 9. Hồ sơ: giờ nhắc, nhắc giữ chuỗi, nhận xét AI, giao diện tối, Đồng bộ dữ liệu.
 10. Tài khoản admin: Quản lý bài học → sửa một câu hỏi, chuyển Ẩn; tài khoản người học bấm Cập nhật bài học thì câu đó biến mất.
