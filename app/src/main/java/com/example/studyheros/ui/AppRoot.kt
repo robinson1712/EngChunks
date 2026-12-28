@@ -51,6 +51,10 @@ import com.example.studyheros.ui.vocab.VocabHubScreen
 import com.example.studyheros.ui.vocab.VocabMode
 import com.example.studyheros.ui.vocab.VocabMatchScreen
 import com.example.studyheros.ui.vocab.VocabTypingScreen
+import com.example.studyheros.ui.vocab.StudySource
+import com.example.studyheros.domain.StudyMode
+import com.example.studyheros.ui.deck.DeckListScreen
+import com.example.studyheros.ui.deck.DeckScreen
 import com.example.studyheros.ui.speaking.SpeakingScreen
 import com.example.studyheros.ui.questions.QuestionPickerScreen
 import com.example.studyheros.ui.result.LessonResultScreen
@@ -71,6 +75,10 @@ sealed interface Screen {
     data class VocabFlash(val lesson: Int? = null) : Screen
     data class VocabMatch(val lesson: Int? = null) : Screen
     data class VocabTyping(val lesson: Int? = null) : Screen
+    /** Bộ thẻ tự tạo: danh sách bộ, một bộ, và một phiên học của bộ. */
+    data object Decks : Screen
+    data class DeckDetail(val deckId: String) : Screen
+    data class DeckStudy(val deckId: String, val mode: StudyMode) : Screen
     data class Questions(val topicId: String? = null) : Screen
     data class Chunks(val questionId: String) : Screen
     data class Match(val questionId: String, val chunkIds: List<String>) : Screen
@@ -124,6 +132,9 @@ fun Screen.route(): String = encode() ?: when (this) {
     is Screen.VocabFlash -> "VocabFlash|${lesson ?: ""}"
     is Screen.VocabMatch -> "VocabMatch|${lesson ?: ""}"
     is Screen.VocabTyping -> "VocabTyping|${lesson ?: ""}"
+    Screen.Decks -> "Decks"
+    is Screen.DeckDetail -> "DeckDetail|$deckId"
+    is Screen.DeckStudy -> "DeckStudy|$deckId|${mode.name}"
     is Screen.Questions -> "Questions|${topicId ?: ""}"
     is Screen.Result -> "Result|$questionId|${scores.joinToString(",") { (it ?: -1).toString() }}"
     Screen.Leaderboard -> "Leaderboard"
@@ -148,6 +159,9 @@ fun screenFromRoute(r: String, hasQuestion: (String) -> Boolean): Screen {
         "VocabFlash" -> Screen.VocabFlash(arg.toIntOrNull())
         "VocabMatch" -> Screen.VocabMatch(arg.toIntOrNull())
         "VocabTyping" -> Screen.VocabTyping(arg.toIntOrNull())
+        "Decks" -> Screen.Decks
+        "DeckDetail" -> Screen.DeckDetail(arg)
+        "DeckStudy" -> Screen.DeckStudy(arg, StudyMode.of(p.getOrNull(2).orEmpty()))
         "Questions" -> Screen.Questions(arg.ifEmpty { null })
         "Result" -> Screen.Result(arg, p.getOrNull(2).orEmpty().split(',').filter { it.isNotEmpty() }.map { s -> s.toInt().takeIf { it >= 0 } })
         "Leaderboard" -> Screen.Leaderboard
@@ -168,6 +182,9 @@ private fun backTarget(s: Screen): Screen = when (s) {
     is Screen.VocabTyping -> s.lesson?.let { Screen.VocabLesson(it) } ?: Screen.Vocab
     is Screen.VocabLesson -> Screen.VocabLessons
     Screen.VocabLessons -> Screen.Vocab
+    Screen.Decks -> Screen.Vocab
+    is Screen.DeckDetail -> Screen.Decks
+    is Screen.DeckStudy -> Screen.DeckDetail(s.deckId)
     is Screen.ReviewSession, Screen.VocabPick -> Screen.Review
     Screen.Leaderboard -> Screen.Home
     Screen.Admin -> Screen.Profile
@@ -222,7 +239,9 @@ private fun AppContent(app: AppViewModel, lesson: LessonViewModel, startOnReview
         Tab(Screen.Notebook, "Sổ tay", R.drawable.ic_bookmark, Color(0xFFFF8A3D)),
         Tab(Screen.Profile, "Hồ sơ", R.drawable.ic_person, Color(0xFFF0508C)),
     )
-    val showBar = tabs.any { it.screen == screen }
+    // màn bộ thẻ thuộc tab Từ vựng
+    val tabScreen = if (screen == Screen.Decks || screen is Screen.DeckDetail) Screen.Vocab else screen
+    val showBar = tabs.any { it.screen == tabScreen }
     // câu hỏi và cụm của màn học hiện tại; câu bị ẩn giữa chừng thì về Trang chủ
     val lessonQuestion = when (val s = screen) {
         is Screen.Chunks -> s.questionId
@@ -269,6 +288,7 @@ private fun AppContent(app: AppViewModel, lesson: LessonViewModel, startOnReview
         Screen.VocabPick -> VocabPickScreen(onStart = { screen = Screen.ReviewSession(ReviewMode.PICKED) }, onBack = { screen = backTarget(s) })
         Screen.Vocab -> VocabHubScreen(
             modes = listOf(
+                VocabMode("🗂️", "Bộ thẻ của tôi", "Tự tạo thẻ hoặc dán danh sách, ôn theo lịch") { screen = Screen.Decks },
                 VocabMode("📖", "Học theo bài", "Mỗi bài ~20 từ, rải đều chữ cái đầu") { screen = Screen.VocabLessons },
                 VocabMode("🃏", "Flashcard", "Xem từ, lật xem nghĩa, tự chấm nhớ/chưa nhớ") { screen = Screen.VocabFlash() },
                 VocabMode("🔗", "Nối từ", "Nối từ tiếng Anh với nghĩa, 5 cặp mỗi vòng") { screen = Screen.VocabMatch() },
@@ -282,9 +302,20 @@ private fun AppContent(app: AppViewModel, lesson: LessonViewModel, startOnReview
             onMode = { screen = when (it) { 0 -> Screen.VocabFlash(s.lesson); 1 -> Screen.VocabMatch(s.lesson); else -> Screen.VocabTyping(s.lesson) } },
             onBack = { screen = backTarget(s) },
         )
-        is Screen.VocabFlash -> VocabFlashcardScreen(s.lesson, onBack = { screen = backTarget(s) })
-        is Screen.VocabMatch -> VocabMatchScreen(s.lesson, onBack = { screen = backTarget(s) })
-        is Screen.VocabTyping -> VocabTypingScreen(s.lesson, onBack = { screen = backTarget(s) })
+        is Screen.VocabFlash -> VocabFlashcardScreen(StudySource.Vocab(s.lesson), onBack = { screen = backTarget(s) })
+        is Screen.VocabMatch -> VocabMatchScreen(StudySource.Vocab(s.lesson), onBack = { screen = backTarget(s) })
+        is Screen.VocabTyping -> VocabTypingScreen(StudySource.Vocab(s.lesson), onBack = { screen = backTarget(s) })
+        Screen.Decks -> DeckListScreen(onOpen = { screen = Screen.DeckDetail(it) }, onBack = { screen = backTarget(s) })
+        is Screen.DeckDetail -> DeckScreen(s.deckId, onStudy = { screen = Screen.DeckStudy(s.deckId, it) }, onBack = { screen = backTarget(s) })
+        is Screen.DeckStudy -> {
+            val source = StudySource.Deck(s.deckId)
+            val back = { screen = backTarget(s) }
+            when (s.mode) {
+                StudyMode.FLASHCARD -> VocabFlashcardScreen(source, back)
+                StudyMode.MATCH -> VocabMatchScreen(source, back)
+                StudyMode.TYPING -> VocabTypingScreen(source, back)
+            }
+        }
         is Screen.Questions -> QuestionPickerScreen(
             initialTopicId = s.topicId,
             onBack = { screen = Screen.Home },
@@ -350,7 +381,7 @@ private fun AppContent(app: AppViewModel, lesson: LessonViewModel, startOnReview
     }
     }
     } }
-    if (showBar) FunNavBar(tabs.map { t -> NavItem(t.label, t.icon, t.color, t.screen == screen) { screen = t.screen } })
+    if (showBar) FunNavBar(tabs.map { t -> NavItem(t.label, t.icon, t.color, t.screen == tabScreen) { screen = t.screen } })
     }
 }
 

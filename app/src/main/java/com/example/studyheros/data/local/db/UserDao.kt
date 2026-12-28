@@ -38,6 +38,33 @@ interface UserDao {
     @Query("UPDATE cards SET deleted = 1, updatedAt = :at WHERE owner = :owner AND id = :id")
     suspend fun markCardDeleted(owner: String, id: String, at: Long)
 
+    // ---- bộ thẻ tự tạo
+    @Query("SELECT * FROM decks WHERE owner = :owner AND deleted = 0 ORDER BY name COLLATE NOCASE, id")
+    fun observeDecks(owner: String): Flow<List<DeckEntity>>
+
+    @Query("SELECT * FROM decks WHERE owner = :owner AND id = :id AND deleted = 0")
+    fun observeDeck(owner: String, id: String): Flow<DeckEntity?>
+
+    @Query("SELECT * FROM decks WHERE owner = :owner")
+    suspend fun decksWithDeleted(owner: String): List<DeckEntity>
+
+    @Upsert suspend fun upsertDecks(items: List<DeckEntity>)
+
+    @Query("UPDATE decks SET name = :name, updatedAt = :at WHERE owner = :owner AND id = :id AND deleted = 0")
+    suspend fun renameDeck(owner: String, id: String, name: String, at: Long)
+
+    @Query("UPDATE decks SET deleted = 1, updatedAt = :at WHERE owner = :owner AND id = :id")
+    suspend fun markDeckDeleted(owner: String, id: String, at: Long)
+
+    @Query("UPDATE cards SET deleted = 1, updatedAt = :at WHERE owner = :owner AND topicId = :deckId AND deleted = 0")
+    suspend fun markDeckCardsDeleted(owner: String, deckId: String, at: Long)
+
+    @Query("SELECT * FROM cards WHERE owner = :owner AND topicId = :topicId AND deleted = 0 ORDER BY rowid")
+    suspend fun cardsIn(owner: String, topicId: String): List<CardEntity>
+
+    @Query("SELECT * FROM cards WHERE owner = :owner AND topicId = :topicId AND deleted = 0 ORDER BY rowid")
+    fun observeCardsIn(owner: String, topicId: String): Flow<List<CardEntity>>
+
     // ---- lịch sử lượt học
     @Query("SELECT * FROM session_results WHERE owner = :owner ORDER BY createdAt")
     suspend fun results(owner: String): List<SessionResultEntity>
@@ -103,4 +130,5 @@ interface UserDao {
     @Query("DELETE FROM vocab_picks WHERE owner = :owner") suspend fun clearVocabPicks(owner: String)
     @Query("DELETE FROM progress WHERE owner = :owner") suspend fun clearProgress(owner: String)
     @Query("DELETE FROM day_xp WHERE owner = :owner") suspend fun clearDayXp(owner: String)
+    @Query("DELETE FROM decks WHERE owner = :owner") suspend fun clearDecks(owner: String)
 }

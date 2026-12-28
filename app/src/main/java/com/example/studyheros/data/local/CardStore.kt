@@ -34,6 +34,21 @@ class CardStore(context: Context) {
 
     suspend fun delete(id: String) = dao.markCardDeleted(owner, id, System.currentTimeMillis())
 
+    /** Ghi nhiều thẻ một lần (nhập danh sách). */
+    suspend fun upsertAll(cards: List<Flashcard>) = dao.upsertCards(cards.map(::toEntity))
+
+    /**
+     * Chấm một thẻ theo lịch đang lưu (không theo bản chụp của phiên học), trả về lịch trước khi chấm;
+     * null = thẻ không còn, không ghi để thẻ đã xoá không sống lại.
+     */
+    suspend fun review(id: String, remembered: Boolean, today: LocalDate): SpacedRepetition.Schedule? = db.withTransaction {
+        val card = dao.card(owner, id)?.takeUnless { it.deleted }?.let(::toCard) ?: return@withTransaction null
+        val next = SpacedRepetition.practice(card.schedule, remembered, today)
+        // lịch không đổi thì không tăng updatedAt, tránh đè bản sửa mới hơn từ máy khác khi đồng bộ
+        if (next != card.schedule) upsert(card.copy(schedule = next))
+        card.schedule
+    }
+
     /** Thêm cụm vừa học vào sổ tay nếu chưa có (thẻ đã xoá thì thêm lại). */
     suspend fun addChunks(chunks: List<Chunk>, today: LocalDate) = db.withTransaction {
         val fresh = chunks.map { Notebook.fromChunk(it, today) }.filter { c -> dao.card(owner, c.id)?.deleted != false }

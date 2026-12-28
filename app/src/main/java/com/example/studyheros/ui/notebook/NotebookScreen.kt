@@ -156,7 +156,8 @@ private fun topicLabel(topicId: String, snapshot: ContentSnapshot) = when (topic
 
 private val DayFormat = DateTimeFormatter.ofPattern("dd/MM")
 
-private fun reviewLabel(c: Flashcard, today: LocalDate) = when {
+internal fun reviewLabel(c: Flashcard, today: LocalDate) = when {
+    c.schedule.isNew -> "chưa học"
     c.schedule.mastered -> "đã thuộc, không cần ôn"
     !c.schedule.nextReview.isAfter(today) -> "cần ôn hôm nay"
     c.schedule.nextReview == today.plusDays(1) -> "ôn ngày mai"
@@ -218,7 +219,7 @@ private fun CardForm(card: Flashcard, cards: List<Flashcard>, snapshot: ContentS
 }
 
 @Composable
-private fun FormField(value: String, onChange: (String) -> Unit, label: String, error: String?, singleLine: Boolean) {
+internal fun FormField(value: String, onChange: (String) -> Unit, label: String, error: String?, singleLine: Boolean) {
     OutlinedTextField(
         value, onChange, label = { Text(label) }, isError = error != null, singleLine = singleLine, minLines = if (singleLine) 1 else 2,
         supportingText = error?.let { { Text(it) } }, modifier = Modifier.fillMaxWidth(),

@@ -210,3 +210,73 @@ describe('nội dung bài học', () => {
     await assertFails(setDoc(doc(db('admin1'), 'topics/t'), topic({ name: '' })));
   });
 });
+
+describe('bộ thẻ tự tạo (AC-38)', () => {
+  const deck = (extra = {}) => ({ name: 'Du lịch', updatedAt: 1, deleted: false, ...extra });
+  const path = 'users/u1/decks/deck-1';
+  const mine = () => doc(db('u1'), path);
+
+  // AC-38
+  test('chủ tài khoản tạo và đọc được bộ', async () => {
+    await assertSucceeds(setDoc(mine(), deck()));
+    await assertSucceeds(getDoc(mine()));
+    await assertSucceeds(getDocs(collection(db('u1'), 'users/u1/decks')));
+  });
+
+  // AC-38
+  test('người khác, kể cả admin, không đọc/ghi được', async () => {
+    await seed((f) => setDoc(doc(f, path), deck()));
+    for (const uid of ['u2', 'admin1']) {
+      await assertFails(getDoc(doc(db(uid), path)));
+      await assertFails(getDocs(collection(db(uid), 'users/u1/decks')));
+      await assertFails(setDoc(doc(db(uid), path), deck({ updatedAt: 2 })));
+      await assertFails(deleteDoc(doc(db(uid), path)));
+    }
+  });
+
+  // AC-38
+  test('chưa đăng nhập không đọc/ghi được', async () => {
+    await seed((f) => setDoc(doc(f, path), deck()));
+    await assertFails(getDoc(doc(db(), path)));
+    await assertFails(setDoc(doc(db(), path), deck({ updatedAt: 2 })));
+  });
+
+  // AC-38
+  test('tên 1 và 60 ký tự được nhận', async () => {
+    await assertSucceeds(setDoc(mine(), deck({ name: 'a' })));
+    await assertSucceeds(setDoc(mine(), deck({ name: 'a'.repeat(60) })));
+  });
+
+  // AC-38
+  test('tên rỗng hoặc 61 ký tự bị từ chối', async () => {
+    await assertFails(setDoc(mine(), deck({ name: '' })));
+    await assertFails(setDoc(mine(), deck({ name: 'a'.repeat(61) })));
+  });
+
+  // AC-38
+  test('thừa trường bị từ chối', async () => {
+    await assertFails(setDoc(mine(), deck({ owner: 'u1' })));
+  });
+
+  // AC-38
+  test('thiếu từng trường bị từ chối', async () => {
+    for (const field of ['name', 'updatedAt', 'deleted']) {
+      const data = deck();
+      delete data[field];
+      await assertFails(setDoc(mine(), data));
+    }
+  });
+
+  // AC-38
+  test('sai kiểu bị từ chối', async () => {
+    for (const bad of [{ name: 5 }, { updatedAt: '1' }, { updatedAt: 1.5 }, { deleted: 'false' }]) {
+      await assertFails(setDoc(mine(), deck(bad)));
+    }
+  });
+
+  // AC-36, AC-38
+  test('đánh dấu xoá bộ để đồng bộ', async () => {
+    await seed((f) => setDoc(doc(f, path), deck()));
+    await assertSucceeds(updateDoc(mine(), { deleted: true, updatedAt: 2 }));
+  });
+});
