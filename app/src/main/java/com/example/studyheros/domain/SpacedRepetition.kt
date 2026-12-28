@@ -33,8 +33,10 @@ object SpacedRepetition {
     /**
      * Ôn thêm (từ tự chọn, màn hình khoá): trả lời đúng khi chưa đến hạn thì giữ nguyên lịch, vì ôn dồn trong một ngày
      * không có nghĩa là đã nhớ lâu; đến hạn hoặc trả lời sai thì tính như [review].
+     * Thẻ Mới ([NEW]) chưa bao giờ đến hạn nhưng lần chấm đầu vẫn phải tính, nếu không sẽ kẹt ở trạng thái Mới mãi.
      */
-    fun practice(s: Schedule, correct: Boolean, today: LocalDate): Schedule = if (correct && !isDue(s, today)) s else review(s, correct, today)
+    fun practice(s: Schedule, correct: Boolean, today: LocalDate): Schedule =
+        if (correct && !s.isNew && !isDue(s, today)) s else review(s, correct, today)
 
     fun isDue(s: Schedule, today: LocalDate) = !s.mastered && !today.isBefore(s.nextReview)
 }

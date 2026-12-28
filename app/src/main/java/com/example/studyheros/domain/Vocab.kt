@@ -27,8 +27,14 @@ object Vocab {
 
     /** Đúng nếu khớp từ đích hoặc một từ khác cùng nghĩa ([alternatives]). */
     fun isCorrect(input: String, entry: VocabEntry, alternatives: List<VocabEntry> = emptyList()): Boolean {
-        val n = normalize(input)
-        return n.isNotEmpty() && (listOf(entry) + alternatives).any { normalize(it.word) == n }
+        val typed = input.trim()
+        if (typed.isEmpty()) return false
+        val n = normalize(typed)
+        return (listOf(entry) + alternatives).any {
+            val w = normalize(it.word)
+            // từ chỉ gồm ký hiệu ("?!", "+") chuẩn hoá ra rỗng nên phải so y nguyên
+            if (w.isEmpty()) typed == it.word.trim() else w == n
+        }
     }
 
     /** Tìm theo từ tiếng Anh (không phân biệt dấu/hoa thường) hoặc nghĩa; từ bắt đầu bằng [query] xếp trước. */
@@ -69,10 +75,13 @@ object Vocab {
     }
 
     /** Chia [words] thành các vòng nối ≤ [size] cặp, không có hai từ trùng nghĩa trong cùng vòng. */
-    fun rounds(words: List<VocabEntry>, size: Int = 5): List<List<VocabEntry>> {
-        val rounds = ArrayList<ArrayList<VocabEntry>>()
+    fun rounds(words: List<VocabEntry>, size: Int = 5): List<List<VocabEntry>> = rounds(words, size) { it.meaning }
+
+    /** Như trên cho mọi loại mục; [meaning] = khoá nghĩa dùng để tách các mục trùng nghĩa. */
+    fun <T> rounds(words: List<T>, size: Int, meaning: (T) -> String): List<List<T>> {
+        val rounds = ArrayList<ArrayList<T>>()
         for (w in words) {
-            val r = rounds.firstOrNull { it.size < size && it.none { o -> o.meaning == w.meaning } }
+            val r = rounds.firstOrNull { it.size < size && it.none { o -> meaning(o) == meaning(w) } }
             if (r != null) r += w else rounds += arrayListOf(w)
         }
         return rounds
