@@ -6,7 +6,18 @@ import java.time.LocalDate
 object SpacedRepetition {
     val INTERVALS = listOf(1, 3, 7, 14)
 
-    data class Schedule(val level: Int, val nextReview: LocalDate, val mastered: Boolean = false)
+    data class Schedule(val level: Int, val nextReview: LocalDate, val mastered: Boolean = false) {
+        /** Thẻ của bộ tự tạo chưa được chấm lần nào (xem [NEW]). */
+        val isNew get() = nextReview == NEVER
+    }
+
+    private val NEVER: LocalDate = LocalDate.of(9999, 12, 31)
+
+    /**
+     * Lịch của thẻ mới chưa học. Ngày ôn đặt ở xa thay vì thêm cột riêng: truy vấn thẻ đến hạn tự bỏ qua, còn bảng cards,
+     * Security Rules và bản app cũ vẫn đọc được. Lần chấm đầu tiên mới đưa thẻ vào lịch 1 → 3 → 7 → 14.
+     */
+    val NEW = Schedule(0, NEVER)
 
     fun initial(today: LocalDate) = Schedule(0, today.plusDays(INTERVALS[0].toLong()))
 
