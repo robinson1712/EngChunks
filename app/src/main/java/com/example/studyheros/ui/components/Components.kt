@@ -253,11 +253,30 @@ fun EmptyState(icon: String, title: String, body: String? = null, modifier: Modi
     }
 }
 
+/** Nút loa tròn: bấm để nghe (lại) tiếng Anh. */
+@Composable
+fun SpeakButton(onClick: () -> Unit, modifier: Modifier = Modifier, size: Dp = 44.dp) {
+    Box(
+        modifier.size(size).clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer)
+            .clickable(role = Role.Button, onClickLabel = "Nghe", onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) { Text("🔊") }
+}
+
 /** Ô lựa chọn trong các trò chơi: viền/nền đổi theo trạng thái đúng, sai, đang chọn. */
 enum class TileState { Idle, Selected, Correct, Wrong }
 
+/** [onSpeak] khác null thì ô có thêm nút loa ở mép phải (ô phải rộng hết hàng). */
 @Composable
-fun ChoiceTile(text: String, state: TileState, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, shape: RoundedCornerShape = TileShape) {
+fun ChoiceTile(
+    text: String,
+    state: TileState,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    shape: RoundedCornerShape = TileShape,
+    onSpeak: (() -> Unit)? = null,
+) {
     val primary = MaterialTheme.colorScheme.primary
     val (border, fill, ink) = when (state) {
         TileState.Wrong -> Triple(Wrong, Wrong.copy(alpha = 0.16f), Wrong)
@@ -272,11 +291,18 @@ fun ChoiceTile(text: String, state: TileState, onClick: () -> Unit, modifier: Mo
         colors = CardDefaults.cardColors(containerColor = fill, contentColor = ink, disabledContainerColor = fill, disabledContentColor = ink),
         elevation = CardDefaults.cardElevation(0.dp),
     ) {
-        Text(
+        if (onSpeak == null) Text(
             // căn giữa thay vì fillMaxWidth: ô tự co theo chữ khi nằm trong FlowRow
             text, Modifier.align(Alignment.CenterHorizontally).padding(vertical = 14.dp, horizontal = 12.dp),
             textAlign = TextAlign.Center, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyLarge,
-        )
+        ) else Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Spacer(Modifier.size(40.dp)) // cân với nút loa để chữ vẫn nằm giữa ô
+            Text(
+                text, Modifier.weight(1f).padding(vertical = 14.dp, horizontal = 4.dp),
+                textAlign = TextAlign.Center, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyLarge,
+            )
+            SpeakButton(onSpeak, size = 40.dp)
+        }
     }
 }
 

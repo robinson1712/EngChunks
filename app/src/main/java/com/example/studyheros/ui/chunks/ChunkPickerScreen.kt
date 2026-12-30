@@ -36,6 +36,7 @@ import com.example.studyheros.ui.components.AppCard
 import com.example.studyheros.ui.components.BottomActions
 import com.example.studyheros.ui.components.GradientHeader
 import com.example.studyheros.ui.components.PrimaryButton
+import com.example.studyheros.ui.components.SpeakButton
 
 @Composable
 fun ChunkPickerScreen(
@@ -93,10 +94,7 @@ private fun ChunkCard(c: Chunk, selected: Boolean, onToggle: () -> Unit, onSpeak
                 Text(c.meaning, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text("“${c.example}”", style = MaterialTheme.typography.bodySmall, fontStyle = FontStyle.Italic, modifier = Modifier.padding(top = 6.dp))
             }
-            Box(
-                Modifier.size(44.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer).clickable(onClick = onSpeak),
-                contentAlignment = Alignment.Center,
-            ) { Text("🔊") }
+            SpeakButton(onSpeak)
         }
     }
 }
