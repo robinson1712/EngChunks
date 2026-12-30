@@ -49,7 +49,7 @@ class VocabPickViewModel(app: Application) : AndroidViewModel(app) {
                 f.tab == PickTab.NEW -> ReviewPlan.suggestNew(all, progress.keys, f.seed).map { ReviewItem(null, it, null) }
                 else -> picked.mapNotNull { words[it] }.map { ReviewItem(null, it, progress[it.id]) }
             }
-            VocabPickUiState(shown, picked.toSet(), progress.size)
+            VocabPickUiState(shown, picked.toSet(), progress.keys.count { it in words })
         }.flowOn(Dispatchers.IO).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     fun setTab(t: PickTab) { _filter.value = _filter.value.copy(tab = t, query = "") }

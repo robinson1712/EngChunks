@@ -14,13 +14,6 @@ object LockScreenVocab {
     /** Chu kỳ hợp lệ gần nhất với [minutes] (giá trị cũ/lạ trong cài đặt vẫn dùng được). */
     fun normalize(minutes: Int): Int = INTERVALS.minBy { kotlin.math.abs(it - minutes) }
 
-    /** Dòng tiêu đề: từ, phiên âm và từ loại nếu có, ví dụ "abandon /əˈbændən/ (v)". */
-    fun title(e: VocabEntry): String = buildString {
-        append(e.word)
-        if (e.ipa.isNotBlank()) append(" /").append(e.ipa.trim('/', ' ')).append('/')
-        if (e.pos.isNotBlank()) append(" (").append(e.pos).append(')')
-    }
-
     /** Đủ từng này từ đang học thì chỉ xoay vòng từ đã học; ít hơn thì xen từ mới. */
     private const val MIN_LEARNING = 5
 

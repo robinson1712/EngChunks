@@ -32,6 +32,13 @@ interface ContentDao {
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertChunksIfMissing(items: List<ChunkEntity>)
 
+    @Query("UPDATE questions SET text = :text WHERE id = :id AND (text LIKE '%?' OR text LIKE 'Tell me about%')")
+    suspend fun renameAskedQuestion(id: String, text: String)
+
+    /** Đổi tên bài mẫu còn ở dạng câu hỏi (bản cũ) sang câu khẳng định; bài admin đã đặt tên khẳng định khác thì giữ. */
+    @Transaction
+    suspend fun renameAskedQuestions(items: List<QuestionEntity>) = items.forEach { renameAskedQuestion(it.id, it.text) }
+
     @Upsert suspend fun upsertTopics(items: List<TopicEntity>)
 
     @Upsert suspend fun upsertQuestions(items: List<QuestionEntity>)
@@ -74,33 +81,5 @@ interface ContentDao {
     suspend fun saveQuestion(q: QuestionEntity, chunks: List<ChunkEntity>) {
         upsertChunks(chunks)
         upsertQuestions(listOf(q))
-    }
-}
-
-@Dao
-interface VocabDao {
-    @Query("SELECT COUNT(*) FROM vocab")
-    fun count(): Int
-
-    @Query("SELECT * FROM vocab ORDER BY id")
-    fun all(): List<VocabEntity>
-
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
-    fun insertAll(items: List<VocabEntity>)
-
-    @Query("DELETE FROM vocab")
-    fun clear()
-
-    @Query("SELECT value FROM meta WHERE `key` = :key")
-    fun meta(key: String): String?
-
-    @Upsert fun setMeta(m: MetaEntity)
-
-    /** Thay cả bộ từ và ghi phiên bản trong một giao dịch: hỏng giữa chừng thì không mất bộ cũ. */
-    @Transaction
-    fun replaceAll(items: List<VocabEntity>, versionKey: String, version: Int) {
-        clear()
-        insertAll(items)
-        setMeta(MetaEntity(versionKey, version.toString()))
     }
 }

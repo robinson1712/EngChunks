@@ -31,11 +31,13 @@ import com.example.studyheros.ui.components.ChoiceTile
 import com.example.studyheros.ui.components.GradientHeader
 import com.example.studyheros.ui.components.PrimaryButton
 import com.example.studyheros.ui.components.ScreenPadding
+import com.example.studyheros.ui.common.rememberSpeaker
 import com.example.studyheros.ui.components.SkipButton
+import com.example.studyheros.ui.components.SpeakButton
 import com.example.studyheros.ui.components.TileShape
 import com.example.studyheros.ui.components.TileState
 import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -66,6 +68,7 @@ fun SentenceBuildGameScreen(
         mutableStateOf(start.copy(placed = progress.placed.filter { it in start.words.indices }.distinct().take(start.words.size)))
     }
     var hints by remember { mutableStateOf(HintState(progress.hints)) }
+    val speak = rememberSpeaker()
     LaunchedEffect(state, hints) { onProgress?.invoke(GameProgress(index = state.index, mistakes = state.mistakes, placed = state.placed, hints = hints.levels)) }
     var wrong by remember { mutableStateOf<Int?>(null) }
     LaunchedEffect(wrong) { if (wrong != null) { delay(500); wrong = null } }
@@ -86,15 +89,16 @@ fun SentenceBuildGameScreen(
                 }
             }
             // ô câu trả lời: các từ đã chọn, viền xanh khi ghép đúng
-            Box(
+            Row(
                 Modifier.fillMaxWidth().heightIn(min = 72.dp).clip(TileShape)
                     .background(if (state.solved) Teal500.copy(alpha = 0.10f) else MaterialTheme.colorScheme.surface)
                     .border(if (state.solved) 2.dp else 1.dp, if (state.solved) Teal500 else MaterialTheme.colorScheme.outlineVariant, TileShape)
                     .padding(16.dp),
-                contentAlignment = Alignment.CenterStart,
+                horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
                     state.placed.joinToString(" ") { words[it] }.ifEmpty { "Câu của bạn sẽ hiện ở đây…" },
+                    Modifier.weight(1f),
                     style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold,
                     color = when {
                         state.solved -> Teal500
@@ -102,6 +106,7 @@ fun SentenceBuildGameScreen(
                         else -> MaterialTheme.colorScheme.onSurface
                     },
                 )
+                if (state.solved) SpeakButton({ speak(state.current.example) })
             }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 state.pool.filter { it !in state.placed }.forEach { i ->
@@ -110,6 +115,7 @@ fun SentenceBuildGameScreen(
                         onClick = {
                             val next = state.tap(i)
                             if (next.mistakes > state.mistakes) wrong = i
+                            if (next.solved) speak(next.current.example) // ghép xong thì đọc to cả câu
                             state = next
                         },
                         enabled = !failed, shape = RoundedCornerShape(12.dp),

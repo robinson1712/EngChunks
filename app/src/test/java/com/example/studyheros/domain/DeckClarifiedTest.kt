@@ -71,7 +71,7 @@ class DeckClarifiedTest {
 
     // AC-23
     @Test fun chu_d_gach_khong_coi_la_d() {
-        val entry = VocabEntry(0, "đi", "", "", "go")
+        val entry = VocabEntry(0, "đi", "go")
         assertFalse(Vocab.isCorrect("di", entry))
         assertTrue(Vocab.isCorrect("ĐI", entry))
     }

@@ -47,9 +47,9 @@ object ReviewPlan {
             .sortedBy { ForgettingCurve.retention(it.schedule!!, today) }
     }
 
-    /** Số mục của [smart] (không cần nạp bộ từ). */
-    fun smartCount(dueCardIds: Set<String>, progress: Map<Int, SpacedRepetition.Schedule>, today: LocalDate): Int {
-        val vocab = progress.filterValues { SpacedRepetition.isDue(it, today) }.keys.map { "vocab-$it" }
+    /** Số mục của [smart]; tiến độ của từ không còn trong [words] thì không tính. */
+    fun smartCount(dueCardIds: Set<String>, words: List<VocabEntry>, progress: Map<Int, SpacedRepetition.Schedule>, today: LocalDate): Int {
+        val vocab = words.filter { w -> progress[w.id]?.let { SpacedRepetition.isDue(it, today) } == true }.map(Notebook::vocabId)
         return (dueCardIds + vocab).size
     }
 

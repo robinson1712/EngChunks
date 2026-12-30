@@ -3,7 +3,6 @@ package com.example.studyheros.ui.profile
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.studyheros.data.remote.AiCoach
 import com.example.studyheros.data.repository.AuthRepository
 import com.example.studyheros.data.repository.UserRepository
 import com.example.studyheros.data.sync.ContentSync
@@ -44,7 +43,6 @@ class ProfileViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Lùi/tiến giờ nhắc một nấc rồi hẹn lại. */
     fun setStreakReminderEnabled(v: Boolean) = viewModelScope.launch { settingsStore.setStreakReminderEnabled(v) }
-    fun setAiConsent(v: Boolean) = viewModelScope.launch { settingsStore.setAiConsent(v) }
 
     fun stepReminder(delta: Int) = viewModelScope.launch {
         settingsStore.setReminderMinutes(ReminderTime.step(settingsStore.current().reminderMinutes, delta))
@@ -71,8 +69,6 @@ class ProfileViewModel(app: Application) : AndroidViewModel(app) {
     /** Lỗi máy chủ hoặc trạng thái lưu hồ sơ, để hiện dưới dòng vai trò. */
     val profileStatus: String get() = UserRepository.cloudError ?: if (UserRepository.profileSynced) "Hồ sơ đã lưu trên máy chủ" else "Đang kết nối máy chủ…"
     fun signOut() = AuthRepository.signOut(getApplication())
-
-    val aiAvailable: Boolean get() = AiCoach.available(getApplication())
 
     // Tải bài học mới từ Firestore
     val contentSyncing: Boolean get() = ContentSync.syncing

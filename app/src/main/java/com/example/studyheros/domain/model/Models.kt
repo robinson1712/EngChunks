@@ -12,6 +12,7 @@ data class Topic(
     val updatedAt: Long = 0,
 )
 
+/** Một bài học; [text] là tên bài, viết bằng câu khẳng định tiếng Anh (vd "I can handle a tight deadline."). */
 data class Question(
     val id: String,
     val topicId: String,
@@ -20,9 +21,9 @@ data class Question(
     val status: LessonStatus = LessonStatus.PUBLISHED,
     /** Thứ tự trong chủ đề (nhỏ đứng trước). */
     val order: Int = 0,
-    /** Gợi ý ý trả lời cho phần tự nói, do admin nhập. */
+    /** Gợi ý cho phần tự trả lời của bản cũ; không còn hiện ở đâu, giữ để không mất dữ liệu đã nhập. */
     val hint: String = "",
-    /** Câu trả lời mẫu (đáp án tham khảo) cho phần tự nói. */
+    /** Câu trả lời mẫu của bản cũ, giữ như [hint]. */
     val sampleAnswer: String = "",
     val updatedAt: Long = 0,
 )

@@ -39,10 +39,10 @@ private val LESSONS = listOf("🔗" to "Nối cụm với nghĩa", "✏️" to "
 
 /** Tổng kết điểm 4 bài của một lượt học. [scores] theo thứ tự [LESSONS]; null = bỏ qua. */
 @Composable
-fun LessonResultScreen(questionId: String, question: String, scores: List<Int?>, onHome: () -> Unit, onNextQuestion: () -> Unit, modifier: Modifier = Modifier) {
+fun LessonResultScreen(lesson: String, scores: List<Int?>, onHome: () -> Unit, onNextQuestion: () -> Unit, modifier: Modifier = Modifier) {
     val average = LessonScore.average(scores)
     Column(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
-        GradientHeader("Kết quả bài học", question)
+        GradientHeader("Kết quả bài học", lesson)
         Column(
             Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = ScreenPadding, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -74,14 +74,13 @@ fun LessonResultScreen(questionId: String, question: String, scores: List<Int?>,
                 }
             }
             Text(
-                "Bài chơi: đúng hết 100, sai 1 lần 87, 2 lần 73, 3 lần 50, sai 4 lần là trượt. Luyện nói: điểm là % từ nói đúng. Bài bỏ qua tính 0 điểm vào điểm trung bình.",
+                "Bài chơi: đúng hết 100, sai 1 lần 87, 2 lần 73, 3 lần 50, sai 4 lần là trượt. Luyện nói: điểm là % từ đọc đúng, tính trung bình các câu. Bài bỏ qua tính 0 điểm vào điểm trung bình.",
                 Modifier.padding(horizontal = 4.dp, vertical = 4.dp),
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            AiReviewCard(questionId)
         }
         BottomActions {
-            PrimaryButton("Học câu khác", onNextQuestion)
+            PrimaryButton("Học bài khác", onNextQuestion)
             SecondaryButton("Về trang chủ", onHome)
         }
     }

@@ -47,7 +47,7 @@ object AdminRepository {
         AppDatabase.get(context).content().saveQuestion(QuestionEntity.of(q), chunks.map(ChunkEntity::of))
         ContentRepository.refresh(context)
         val topic = ContentRepository.snapshot.value.topic(q.topicId)
-        send(context, "câu hỏi") { db, b ->
+        send(context, "bài học") { db, b ->
             topic?.let { b.set(db.collection("topics").document(it.id), ContentDocs.toMap(it)) }
             chunks.forEach { b.set(db.collection("chunks").document(it.id), ContentDocs.toMap(it)) }
             b.set(db.collection("questions").document(q.id), ContentDocs.toMap(q))
@@ -73,7 +73,7 @@ object AdminRepository {
     suspend fun deleteQuestion(context: Context, q: Question) {
         AppDatabase.get(context).content().deleteQuestion(q.id)
         ContentRepository.refresh(context)
-        send(context, "xoá câu hỏi") { db, b -> b.delete(db.collection("questions").document(q.id)) }
+        send(context, "xoá bài học") { db, b -> b.delete(db.collection("questions").document(q.id)) }
     }
 
     /**

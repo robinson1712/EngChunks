@@ -109,14 +109,14 @@ class DeckScheduleTest {
     // AC-30
     @Test fun app_goi_y_tron_the_cua_bo_voi_tu_vung_theo_muc_nho_tang_dan() {
         fun card(id: String, x: SpacedRepetition.Schedule) = Flashcard(id, id, "nghĩa $id", "deck-1", x)
-        val words = (1..2).associateWith { VocabEntry(it, "w$it", "n", "", "nghĩa $it") }
+        val words = (1..2).associateWith { VocabEntry(it, "w$it", "nghĩa $it") }
         val progress = mapOf(1 to s(3, -1), 2 to s(0, -5))           // 0,79 và 0,26
         val due = listOf(card("card-80", s(0, 0)), card("card-41", s(0, -3)))
         val q = ReviewPlan.smart(due, words, progress, today)
         assertEquals(listOf("w2", "card-41", "w1", "card-80"), q.map { it.text })
     }
 
-    private fun entry(word: String, meaning: String = "nghĩa", id: Int = 0) = VocabEntry(id, word, "", "", meaning)
+    private fun entry(word: String, meaning: String = "nghĩa", id: Int = 0) = VocabEntry(id, word, meaning)
 
     // AC-23
     @Test fun go_chu_bo_qua_hoa_thuong_dau_phu_va_dau_cau() {

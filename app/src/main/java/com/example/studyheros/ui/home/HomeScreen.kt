@@ -107,7 +107,7 @@ fun HomeScreen(
 
             SectionTitle("Luyện tập")
             Row(Modifier.height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                QuickAction("Aa", "Từ vựng", "Học & chơi từ", Blue600, onOpenVocab, Modifier.weight(1f).fillMaxHeight())
+                QuickAction("Aa", "Flash card", "Học theo chủ đề", Blue600, onOpenVocab, Modifier.weight(1f).fillMaxHeight())
                 QuickAction("🔁", "Ôn tập", if (due > 0) "$due thẻ đến hạn" else "Đã ôn xong", Teal500, onOpenReview, Modifier.weight(1f).fillMaxHeight())
                 QuickAction("📒", "Sổ tay", "Cụm đã lưu", Amber500, onOpenNotebook, Modifier.weight(1f).fillMaxHeight())
             }
@@ -134,7 +134,7 @@ fun HomeScreen(
                         Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
                             Text(t.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                             Text(
-                                "${ui.questionCount[t.id] ?: 0} câu hỏi · Luyện nói",
+                                "${ui.questionCount[t.id] ?: 0} bài học · Luyện nói",
                                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }

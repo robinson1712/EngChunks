@@ -32,7 +32,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.studyheros.domain.FlashRun
 import com.example.studyheros.domain.ReviewItem
-import com.example.studyheros.domain.StudyMode
 import androidx.compose.ui.text.font.FontStyle
 import com.example.studyheros.ui.common.rememberSpeaker
 import androidx.compose.material3.FilledTonalButton
@@ -41,7 +40,6 @@ import com.example.studyheros.ui.components.AppProgress
 import com.example.studyheros.ui.components.BottomActions
 import com.example.studyheros.ui.components.EmptyState
 import com.example.studyheros.ui.components.GradientHeader
-import com.example.studyheros.ui.components.Pill
 import com.example.studyheros.ui.components.PrimaryButton
 import com.example.studyheros.ui.components.RecallButtons
 import com.example.studyheros.ui.components.ScreenPadding
@@ -49,7 +47,7 @@ import com.example.studyheros.ui.components.flipCardMinHeight
 import kotlinx.coroutines.launch
 
 /**
- * Flashcard: thấy mặt trước → lật xem mặt sau → tự chấm nhớ/chưa nhớ. Mục "chưa nhớ" được xếp lại cuối phiên.
+ * Lật thẻ: thấy mặt trước → lật xem mặt sau → tự chấm nhớ/chưa nhớ. Mục "chưa nhớ" được xếp lại cuối phiên.
  * Mỗi thẻ là một trang: vuốt sang trái để tới, sang phải để lùi, kể cả thẻ đã chấm hay chưa. Trang cuối là tổng kết.
  */
 @Composable
@@ -64,7 +62,7 @@ fun VocabFlashcardScreen(source: StudySource, onBack: () -> Unit, modifier: Modi
     val deck = source is StudySource.Deck
     LaunchedEffect(Unit) {
         val saved = run
-        val loaded = if (saved == null) vm.session(source, StudyMode.FLASHCARD) else vm.items(source, saved.ids)
+        val loaded = if (saved == null) vm.session(source) else vm.items(source, saved.ids)
         val byId = loaded.associateBy { it.id }
         // thẻ đã mất thì lùi vị trí theo số thẻ còn lại đứng trước, không nhảy qua thẻ khác
         if (saved != null && loaded.size != saved.ids.size) {
@@ -89,7 +87,7 @@ fun VocabFlashcardScreen(source: StudySource, onBack: () -> Unit, modifier: Modi
 
     val minHeight = flipCardMinHeight(280.dp)
     Column(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
-        GradientHeader("Flashcard", if (!ready) "Đang tải…" else "Thẻ ${minOf(index + 1, size)}/$size", onBack = onBack)
+        GradientHeader("Lật thẻ", if (!ready) "Đang tải…" else "Thẻ ${minOf(index + 1, size)}/$size", onBack = onBack)
         if (cards != null && r != null) {
             if (size > 0) AppProgress(r.graded / size.toFloat(), Modifier.padding(horizontal = ScreenPadding, vertical = 8.dp))
             HorizontalPager(pager, Modifier.weight(1f), verticalAlignment = Alignment.Top) { page ->
@@ -109,16 +107,12 @@ fun VocabFlashcardScreen(source: StudySource, onBack: () -> Unit, modifier: Modi
                             ) {
                                 if (!back) {
                                     Text(e.text, style = frontStyle, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
-                                    e.vocab?.let { v ->
-                                        if (v.ipa.isNotEmpty()) Text(v.ipa, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                        if (v.pos.isNotEmpty()) Pill(v.pos, MaterialTheme.colorScheme.primary)
-                                    }
                                     FilledTonalButton({ speak(e.text) }, Modifier.padding(top = 8.dp)) { Text("🔊  Nghe") }
                                 } else {
                                     val backStyle = if (e.meaning.length > 100) MaterialTheme.typography.bodyLarge else MaterialTheme.typography.headlineSmall
                                     Text(e.meaning, style = backStyle, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
                                     Text(e.text, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary, textAlign = TextAlign.Center)
-                                    e.card?.example?.takeIf { it.isNotBlank() }?.let {
+                                    (e.card?.example ?: e.vocab?.example)?.takeIf { it.isNotBlank() }?.let {
                                         Text("“$it”", style = MaterialTheme.typography.bodyMedium, fontStyle = FontStyle.Italic, textAlign = TextAlign.Center)
                                     }
                                 }

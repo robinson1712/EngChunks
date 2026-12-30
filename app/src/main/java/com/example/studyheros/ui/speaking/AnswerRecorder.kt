@@ -1,54 +1,45 @@
 package com.example.studyheros.ui.speaking
 
+import android.annotation.SuppressLint
 import android.content.Context
+import android.media.AudioFormat
+import android.media.AudioRecord
 import android.media.MediaPlayer
 import android.media.MediaRecorder
-import android.os.Build
+import android.os.ParcelFileDescriptor
 import java.io.File
+import java.io.IOException
+import java.io.RandomAccessFile
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
+import java.util.concurrent.LinkedBlockingQueue
+import kotlin.concurrent.thread
 
 /**
- * Ghi âm câu trả lời ra tệp (AAC trong bộ nhớ tạm của app) và phát lại để người học tự nghe phát âm của mình.
- * Mỗi lần ghi mới thì ghi đè bản trước.
+ * Thu micro một lần cho cả hai việc: lưu tệp WAV trong bộ nhớ tạm để người học nghe lại,
+ * và đưa cùng luồng âm thanh đó cho bộ nhận dạng giọng nói (Android không cho hai bên cùng mở micro ổn định).
+ * Mỗi lần thu mới thì ghi đè bản trước.
  */
-class AnswerRecorder(private val context: Context, name: String = "answer.m4a") {
-    val file = File(context.cacheDir, name)
-    private var recorder: MediaRecorder? = null
+class AnswerRecorder(context: Context, name: String = "answer.wav") {
+    private val file = File(context.cacheDir, name)
+    private var take: Take? = null
     private var player: MediaPlayer? = null
 
-    val hasRecording get() = recorder == null && file.exists() && file.length() > 0
+    val hasRecording get() = take?.capturing != true && file.length() > WAV_HEADER_SIZE
 
-    /** Bắt đầu ghi; trả về false nếu micro đang bận hoặc không ghi được. */
-    fun start(): Boolean {
-        stopPlaying()
-        release()
-        file.delete()
-        val r = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) MediaRecorder(context) else @Suppress("DEPRECATION") MediaRecorder()
-        return try {
-            r.setAudioSource(MediaRecorder.AudioSource.MIC)
-            r.setOutputFormat(MediaRecorder.OutputFormat.MPEG_4)
-            r.setAudioEncoder(MediaRecorder.AudioEncoder.AAC)
-            r.setAudioSamplingRate(44_100)
-            r.setAudioEncodingBitRate(96_000)
-            r.setOutputFile(file.absolutePath)
-            r.prepare()
-            r.start()
-            recorder = r
-            true
-        } catch (e: Exception) {
-            r.release()
-            file.delete()
-            false
-        }
+    /** Âm thanh thu được không ai đọc: bộ nhận dạng không hỗ trợ nhận luồng từ app. */
+    val unread get() = take?.unread == true
+
+    /** Bắt đầu thu; trả về đầu đọc âm thanh (PCM 16 bit, mono, [SAMPLE_RATE]) cho bộ nhận dạng, null nếu không mở được micro. */
+    fun start(): ParcelFileDescriptor? {
+        clear()
+        return try { Take(file).also { take = it }.source } catch (e: Exception) { null }
     }
 
-    /** Dừng ghi; trả về true nếu có bản ghi dùng được. */
+    /** Ngừng thu và lưu tệp; bộ nhận dạng đọc nốt phần còn lại rồi trả kết quả. Trả về true nếu có bản ghi để nghe lại. */
     fun stop(): Boolean {
-        val r = recorder ?: return hasRecording
-        recorder = null
-        val ok = try { r.stop(); true } catch (e: RuntimeException) { false } // dừng quá sớm: chưa có dữ liệu
-        r.release()
-        if (!ok) file.delete()
-        return ok && hasRecording
+        take?.stop()
+        return hasRecording
     }
 
     /** Phát bản ghi; [onEnd] được gọi khi phát xong hoặc lỗi. */
@@ -76,21 +67,113 @@ class AnswerRecorder(private val context: Context, name: String = "answer.m4a") 
         player = null
     }
 
-    private fun release() {
-        recorder?.runCatching { stop() }
-        recorder?.release()
-        recorder = null
+    /** Kết thúc lượt nói: ngừng thu và đóng luồng đã đưa cho bộ nhận dạng, giữ lại tệp để nghe. */
+    fun finish(): Boolean {
+        take?.close()
+        take = null
+        return hasRecording
     }
 
-    /** Bỏ bản ghi hiện tại (khi sang câu mới). */
+    /** Bỏ bản ghi hiện tại (khi thu lại, sang câu mới hoặc rời màn hình), giải phóng micro/loa. */
     fun clear() {
-        close()
+        stopPlaying()
+        finish()
         file.delete()
     }
 
-    /** Giải phóng micro/loa khi rời màn hình. */
-    fun close() {
-        stopPlaying()
-        release()
+    /** Một lượt thu: một luồng đọc micro và ghi tệp, một luồng chuyển âm thanh sang bộ nhận dạng (đọc chậm cũng không làm hụt bản ghi). */
+    private class Take(file: File) {
+        val source: ParcelFileDescriptor
+        private val queue = LinkedBlockingQueue<ByteArray>()
+        private val capture: Thread
+        @Volatile var capturing = true
+            private set
+
+        val unread get() = queue.size > UNREAD_CHUNKS
+
+        init {
+            val mic = openMic()
+            val (read, write) = ParcelFileDescriptor.createPipe()
+            source = read
+            capture = thread(name = "answer-capture") {
+                try {
+                    RandomAccessFile(file, "rw").use { out -> record(mic, out) }
+                } catch (_: IOException) { // hết bộ nhớ: bỏ bản ghi
+                    file.delete()
+                } finally {
+                    mic.release()
+                    queue.put(END)
+                }
+            }
+            thread(name = "answer-feed") {
+                try {
+                    ParcelFileDescriptor.AutoCloseOutputStream(write).use { out ->
+                        while (true) { val chunk = queue.take(); if (chunk === END) break; out.write(chunk) }
+                    }
+                } catch (_: IOException) { // bộ nhận dạng đã đóng luồng
+                }
+            }
+        }
+
+        private fun record(mic: AudioRecord, out: RandomAccessFile) {
+            out.setLength(0)
+            out.write(ByteArray(WAV_HEADER_SIZE)) // chừa chỗ, điền khi biết độ dài
+            val buffer = ByteArray(CHUNK_BYTES)
+            var size = 0
+            while (capturing) {
+                val n = mic.read(buffer, 0, buffer.size)
+                if (n <= 0) break
+                out.write(buffer, 0, n)
+                size += n
+                queue.put(buffer.copyOf(n))
+            }
+            out.seek(0)
+            out.write(wavHeader(size, SAMPLE_RATE))
+        }
+
+        fun stop() {
+            capturing = false
+            capture.join() // chờ tối đa một khối 50 ms
+        }
+
+        fun close() {
+            stop()
+            source.close()
+        }
+    }
+
+    companion object {
+        const val SAMPLE_RATE = 16_000
+        private const val CHUNK_BYTES = SAMPLE_RATE * 2 / 20 // 50 ms
+        private const val UNREAD_CHUNKS = 20 // tồn hơn 1 giây
+        private val END = ByteArray(0)
+
+        @SuppressLint("MissingPermission") // màn hình đã xin quyền; thiếu quyền thì mở micro lỗi và start() trả về null
+        private fun openMic(): AudioRecord {
+            val min = AudioRecord.getMinBufferSize(SAMPLE_RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
+            val mic = AudioRecord(
+                MediaRecorder.AudioSource.VOICE_RECOGNITION, SAMPLE_RATE,
+                AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, maxOf(min, CHUNK_BYTES * 10),
+            )
+            try {
+                mic.startRecording()
+                check(mic.recordingState == AudioRecord.RECORDSTATE_RECORDING)
+            } catch (e: IllegalStateException) {
+                mic.release()
+                throw e
+            }
+            return mic
+        }
     }
 }
+
+internal const val WAV_HEADER_SIZE = 44
+
+/** Phần đầu tệp WAV cho [dataSize] byte PCM 16 bit, mono. */
+internal fun wavHeader(dataSize: Int, sampleRate: Int): ByteArray =
+    ByteBuffer.allocate(WAV_HEADER_SIZE).order(ByteOrder.LITTLE_ENDIAN)
+        .put("RIFF".toByteArray()).putInt(WAV_HEADER_SIZE - 8 + dataSize).put("WAVE".toByteArray())
+        .put("fmt ".toByteArray()).putInt(16).putShort(1).putShort(1)
+        .putInt(sampleRate).putInt(sampleRate * 2).putShort(2).putShort(16)
+        .put("data".toByteArray()).putInt(dataSize)
+        .array()

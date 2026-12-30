@@ -33,7 +33,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.studyheros.domain.ForgettingCurve
-import com.example.studyheros.domain.LockScreenVocab
 import com.example.studyheros.domain.ReviewPlan
 import com.example.studyheros.ui.components.AppCard
 import com.example.studyheros.ui.components.BottomActions
@@ -89,7 +88,7 @@ fun VocabPickScreen(onStart: () -> Unit, onBack: () -> Unit, modifier: Modifier 
                 AppCard(Modifier.clickable(onClick = toggle), border = if (on) BorderStroke(2.dp, MaterialTheme.colorScheme.primary) else null) {
                     Row(Modifier.padding(start = 16.dp, end = 4.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
-                            Text(LockScreenVocab.title(w), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                            Text(w.word, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                             Text(w.meaning, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             Text(
                                 item.schedule?.let { (if (it.mastered) "Đã thuộc · " else "") + "còn nhớ khoảng ${ForgettingCurve.percent(it, vm.today)}%" } ?: "Từ mới",

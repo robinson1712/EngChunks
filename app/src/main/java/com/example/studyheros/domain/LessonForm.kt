@@ -15,7 +15,7 @@ data class ChunkDraft(
     val updatedAt: Long = 0,
 )
 
-/** Bản nháp câu hỏi đang soạn trong màn Thêm/sửa bài học. */
+/** Bản nháp bài học đang soạn trong màn Thêm/sửa bài học. [hint], [sampleAnswer]: xem [Question], form không hiện nhưng giữ lại khi lưu. */
 data class QuestionDraft(
     val id: String,
     val topicId: String,
@@ -71,8 +71,8 @@ object LessonForm {
         return LessonErrors(
             topic = if (!topicExists) "Chọn chủ đề" else null,
             text = when {
-                d.text.isBlank() -> "Nhập câu hỏi"
-                d.text.trim().length < MIN_TEXT -> "Câu hỏi quá ngắn (ít nhất $MIN_TEXT ký tự)"
+                d.text.isBlank() -> "Nhập tên bài học"
+                d.text.trim().length < MIN_TEXT -> "Tên bài quá ngắn (ít nhất $MIN_TEXT ký tự)"
                 d.text.trim().length > MAX_TEXT -> "Tối đa $MAX_TEXT ký tự"
                 else -> null
             },
@@ -93,7 +93,7 @@ object LessonForm {
             text = when {
                 c.text.isBlank() -> "Nhập cụm từ"
                 c.text.trim().length > MAX_CHUNK -> "Tối đa $MAX_CHUNK ký tự"
-                duplicate -> "Cụm bị trùng trong câu hỏi này"
+                duplicate -> "Cụm bị trùng trong bài này"
                 else -> null
             },
             meaning = when {

@@ -1,5 +1,6 @@
 package com.example.studyheros.ui
 
+import com.example.studyheros.domain.FlashDeck
 import com.example.studyheros.domain.ReviewMode
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -20,14 +21,18 @@ class SessionCodecTest {
     }
 
     @Test fun everyScreenSurvivesRoute() {
+        val topic = FlashDeck.OfTopic("work")
+        val mine = FlashDeck.Mine("a-1")
         val all = listOf(
-            Screen.Home, Screen.Profile, Screen.Notebook, Screen.Review, Screen.ReviewSession(ReviewMode.SMART), Screen.ReviewSession(ReviewMode.PICKED), Screen.VocabPick, Screen.Vocab, Screen.VocabLessons, Screen.VocabLesson(3),
-            Screen.VocabFlash(), Screen.VocabFlash(2), Screen.VocabMatch(), Screen.VocabTyping(7), Screen.Questions(), Screen.Questions("home"),
+            Screen.Home, Screen.Profile, Screen.Notebook, Screen.Review, Screen.ReviewSession(ReviewMode.SMART), Screen.ReviewSession(ReviewMode.PICKED), Screen.VocabPick, Screen.Vocab,
+            Screen.FlashTopics, Screen.MyLessons, Screen.MyLessonEdit(), Screen.MyLessonEdit("a-1"), Screen.Deck(topic), Screen.Deck(mine),
+            Screen.VocabFlash(topic), Screen.VocabMatch(mine), Screen.VocabTyping(topic), Screen.Questions(), Screen.Questions("home"),
             Screen.Chunks("w-1"), Screen.Build("w-1", listOf("w1")), Screen.Result("w-1", listOf(100, null, 87, 50)),
             Screen.Admin, Screen.AdminEdit(), Screen.AdminEdit("q-1"),
         )
         all.forEach { assertEquals(it, screenFromRoute(it.route(), known)) }
         assertEquals(Screen.Home, screenFromRoute("junk", known))
+        assertEquals(Screen.Vocab, screenFromRoute("VocabMatch|3", known)) // dạng cũ: số bài của bộ từ vựng đã bỏ
     }
 
     @Test fun badInputFallsBackToNull() {

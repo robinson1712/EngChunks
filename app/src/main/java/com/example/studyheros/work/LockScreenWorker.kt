@@ -151,7 +151,8 @@ object LockScreenNotifier {
     private suspend fun move(context: Context, forward: Boolean) {
         val settings = SettingsStore(context).current()
         if (!active(context, settings)) return
-        val seen = trail.turn(settings.lockVocabLastId.takeIf { it >= 0 }, forward)
+        // từ trong bài học tự tạo có thể đã bị xoá sau khi hiện
+        val seen = trail.turn(settings.lockVocabLastId.takeIf { it >= 0 }, forward)?.takeIf { id -> VocabRepository.all(context).any { it.id == id } }
         if (seen == null) pickNext(context) else show(context, seen, VocabProgressStore(context).all().keys)
     }
 
@@ -219,7 +220,7 @@ object LockScreenNotifier {
             },
         )
         val id = word.entry.id
-        val title = LockScreenVocab.title(word.entry)
+        val title = word.entry.word
         val text = if (word.revealed) word.entry.meaning else "Bạn còn nhớ nghĩa của từ này không?"
         val b = NotificationCompat.Builder(context, CHANNEL)
             .setSmallIcon(R.mipmap.ic_launcher)

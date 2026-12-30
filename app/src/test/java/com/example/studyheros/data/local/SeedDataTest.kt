@@ -28,6 +28,13 @@ class SeedDataTest {
         assertEquals(SeedData.questions.size, SeedData.questions.map { it.id }.toSet().size)
     }
 
+    @Test fun lessonTitlesAreStatements() {
+        SeedData.questions.forEach {
+            assertTrue("${it.id}: ${it.text}", it.text.endsWith(".") && !it.text.startsWith("Tell me"))
+        }
+        assertEquals(SeedData.questions.size, SeedData.questions.map { it.text }.toSet().size)
+    }
+
     @Test fun chunkIdsAreUnique() {
         assertEquals(SeedData.chunks.size, SeedData.chunks.map { it.id }.toSet().size)
     }

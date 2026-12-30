@@ -30,5 +30,11 @@ class ContentSnapshot(topics: List<Topic>, questions: List<Question>, chunks: Li
 
     fun chunk(id: String): Chunk? = chunkById[id]
 
+    /** Các cụm khác nhau dùng trong những câu hỏi đang xuất bản của chủ đề (nhiều câu hỏi dùng chung cụm). */
+    fun topicChunks(topicId: String): List<Chunk> = questions(topicId).flatMap(::chunks).distinctBy { it.id }
+
+    /** Cụm của mọi chủ đề người học thấy, cho phần Flash card. */
+    fun flashcardChunks(): List<Chunk> = topics.flatMap { topicChunks(it.id) }.distinctBy { it.id }
+
     fun chunks(question: Question): List<Chunk> = question.chunkIds.mapNotNull { chunkById[it] }
 }

@@ -25,11 +25,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import com.example.studyheros.domain.ReviewItem
-import com.example.studyheros.domain.StudyMode
 import com.example.studyheros.domain.HintState
 import com.example.studyheros.domain.Vocab
 import com.example.studyheros.domain.VocabEntry
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -41,7 +39,6 @@ import com.example.studyheros.ui.components.AppProgress
 import com.example.studyheros.ui.components.BottomActions
 import com.example.studyheros.ui.components.EmptyState
 import com.example.studyheros.ui.components.GradientHeader
-import com.example.studyheros.ui.components.Pill
 import com.example.studyheros.ui.components.PrimaryButton
 import com.example.studyheros.ui.components.ScreenPadding
 import com.example.studyheros.ui.components.SecondaryButton
@@ -70,7 +67,7 @@ fun VocabTypingScreen(source: StudySource, onBack: () -> Unit, modifier: Modifie
     val noun = if (deck) "Thẻ" else "Từ"
     LaunchedEffect(Unit) {
         val saved = ids
-        val words = if (saved == null) vm.session(source, StudyMode.TYPING) else vm.items(source, saved)
+        val words = if (saved == null) vm.session(source) else vm.items(source, saved)
         if (saved != null && words.size != saved.size) {
             val left = words.mapTo(HashSet()) { it.id }
             // thẻ đang làm đã mất: bỏ chữ đã gõ và trạng thái của nó
@@ -85,7 +82,7 @@ fun VocabTypingScreen(source: StudySource, onBack: () -> Unit, modifier: Modifie
 
     fun check() {
         val e = s!!.words[index]
-        val answer = e.vocab ?: VocabEntry(0, e.text, "", "", e.meaning)
+        val answer = e.vocab ?: VocabEntry(0, e.text, e.meaning)
         if (Vocab.isCorrect(input, answer, s.sameMeaning[e.id].orEmpty())) solved = true else mistakes++
     }
 
@@ -106,10 +103,6 @@ fun VocabTypingScreen(source: StudySource, onBack: () -> Unit, modifier: Modifie
                 AppCard {
                     Column(Modifier.fillMaxWidth().padding(28.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Text(e.meaning, style = if (e.meaning.length > 100) MaterialTheme.typography.bodyLarge else MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                            e.vocab?.pos?.takeIf { it.isNotEmpty() }?.let { Pill(it, MaterialTheme.colorScheme.primary) }
-                            e.vocab?.ipa?.takeIf { it.isNotEmpty() }?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
-                        }
                     }
                 }
                 OutlinedTextField(

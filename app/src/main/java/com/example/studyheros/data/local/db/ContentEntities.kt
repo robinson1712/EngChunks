@@ -7,7 +7,6 @@ import com.example.studyheros.domain.model.Chunk
 import com.example.studyheros.domain.model.LessonStatus
 import com.example.studyheros.domain.model.Question
 import com.example.studyheros.domain.model.Topic
-import com.example.studyheros.domain.VocabEntry
 
 @Entity(tableName = "topics")
 data class TopicEntity(
@@ -59,22 +58,6 @@ data class ChunkEntity(
 
     companion object {
         fun of(c: Chunk) = ChunkEntity(c.id, c.topicId, c.text, c.meaning, c.example, c.variants, c.exampleVi, c.updatedAt)
-    }
-}
-
-/** Một từ trong bộ từ vựng TDict; [id] là số dòng trong vocab.tsv. */
-@Entity(tableName = "vocab", indices = [Index("word")])
-data class VocabEntity(
-    @PrimaryKey val id: Int,
-    val word: String,
-    val pos: String,
-    val ipa: String,
-    val meaning: String,
-) {
-    fun toModel() = VocabEntry(id, word, pos, ipa, meaning)
-
-    companion object {
-        fun of(e: VocabEntry) = VocabEntity(e.id, e.word, e.pos, e.ipa, e.meaning)
     }
 }
 
