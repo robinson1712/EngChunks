@@ -32,6 +32,13 @@ interface ContentDao {
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertChunksIfMissing(items: List<ChunkEntity>)
 
+    @Query("UPDATE questions SET text = :text WHERE id = :id AND (text LIKE '%?' OR text LIKE 'Tell me about%')")
+    suspend fun renameAskedQuestion(id: String, text: String)
+
+    /** Đổi tên bài mẫu còn ở dạng câu hỏi (bản cũ) sang câu khẳng định; bài admin đã đặt tên khẳng định khác thì giữ. */
+    @Transaction
+    suspend fun renameAskedQuestions(items: List<QuestionEntity>) = items.forEach { renameAskedQuestion(it.id, it.text) }
+
     @Upsert suspend fun upsertTopics(items: List<TopicEntity>)
 
     @Upsert suspend fun upsertQuestions(items: List<QuestionEntity>)

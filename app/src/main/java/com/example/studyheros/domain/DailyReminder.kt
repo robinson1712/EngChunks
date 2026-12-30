@@ -23,7 +23,7 @@ object DailyReminder {
             due > 0 -> ReminderNote("Đến giờ ôn rồi!", "Bạn có $due thẻ cần ôn hôm nay", openReview = true)
             notStudied && streak > 0 ->
                 ReminderNote("🔥 Chuỗi $streak ngày sắp mất!", "Hôm nay bạn chưa học. Học 1 bài khoảng 5 phút để giữ chuỗi nhé.", openReview = false)
-            notStudied -> ReminderNote("Hôm nay bạn chưa học", "Dành 5 phút luyện nói một câu hỏi để bắt đầu chuỗi ngày học nhé.", openReview = false)
+            notStudied -> ReminderNote("Hôm nay bạn chưa học", "Dành 5 phút luyện nói một bài để bắt đầu chuỗi ngày học nhé.", openReview = false)
             else -> null
         }
     }

@@ -60,7 +60,9 @@ object ContentRepository {
         if (have >= SeedData.VERSION) return
         dao.insertTopicsIfMissing(SeedData.topics.map(TopicEntity::of))
         dao.insertChunksIfMissing(SeedData.chunks.map(ChunkEntity::of))
-        dao.insertQuestionsIfMissing(SeedData.questions.map(QuestionEntity::of))
+        val questions = SeedData.questions.map(QuestionEntity::of)
+        dao.insertQuestionsIfMissing(questions)
+        dao.renameAskedQuestions(questions)
         dao.setMeta(MetaEntity(SEED_KEY, SeedData.VERSION.toString()))
     }
 

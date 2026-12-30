@@ -66,7 +66,7 @@ private fun QuestionPickerContent(
     val selected = questions.find { it.id == selectedId }
 
     Column(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
-        GradientHeader("Chọn câu hỏi", "Chọn một câu bạn muốn trả lời hôm nay", onBack = onBack)
+        GradientHeader("Chọn bài học", "Chọn một bài bạn muốn luyện hôm nay", onBack = onBack)
         LazyRow(
             contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 20.dp, vertical = 16.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),

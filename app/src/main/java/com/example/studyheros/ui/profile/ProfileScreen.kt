@@ -178,7 +178,7 @@ fun ProfileScreen(onBack: () -> Unit, modifier: Modifier = Modifier, onOpenAdmin
                     RowDivider()
                     if (vm.isAdmin) {
                         SettingRow(
-                            "🛠", Fun.Purple, "Quản lý bài học", "Thêm, sửa, xuất bản hoặc ẩn câu hỏi và cụm từ",
+                            "🛠", Fun.Purple, "Quản lý bài học", "Thêm, sửa, xuất bản hoặc ẩn bài học và cụm từ",
                             modifier = Modifier.clickable(onClick = onOpenAdmin),
                         ) { Text("›", style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                         RowDivider()

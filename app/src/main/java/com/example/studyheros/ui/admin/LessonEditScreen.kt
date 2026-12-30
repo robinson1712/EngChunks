@@ -50,7 +50,7 @@ import com.example.studyheros.ui.components.SectionTitle
 import kotlinx.coroutines.launch
 
 /**
- * Thêm/sửa câu hỏi (chỉ admin): chủ đề, câu hỏi, gợi ý, câu trả lời mẫu, trạng thái Nháp/Xuất bản/Ẩn
+ * Thêm/sửa bài học (chỉ admin): chủ đề, tên bài, trạng thái Nháp/Xuất bản/Ẩn
  * và 5–10 cụm (cụm, nghĩa, câu ví dụ, nghĩa câu ví dụ, biến thể). Báo lỗi ngay tại từng ô.
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -73,13 +73,13 @@ fun LessonEditScreen(questionId: String?, onDone: () -> Unit, modifier: Modifier
     BackHandler { leave() }
 
     Column(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).imePadding()) {
-        GradientHeader(if (d.isNew) "Thêm câu hỏi" else "Sửa câu hỏi", "Trạng thái: ${d.status.label}", onBack = ::leave)
+        GradientHeader(if (d.isNew) "Thêm bài học" else "Sửa bài học", "Trạng thái: ${d.status.label}", onBack = ::leave)
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = ScreenPadding, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             if (submitted && !errors.ok) Text(
                 "Còn ${errors.count} lỗi, xem các ô tô đỏ bên dưới.",
                 color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold,
             )
-            SectionTitle("Câu hỏi")
+            SectionTitle("Bài học")
             ExposedDropdownMenuBox(topicOpen, { topicOpen = it }) {
                 val t = snapshot.topic(d.topicId)
                 OutlinedTextField(
@@ -95,9 +95,7 @@ fun LessonEditScreen(questionId: String?, onDone: () -> Unit, modifier: Modifier
                     DropdownMenuItem({ Text("＋ Chủ đề mới…", color = MaterialTheme.colorScheme.primary) }, { topicOpen = false; newTopic = true })
                 }
             }
-            Field(d.text, { v -> vm.update { it.copy(text = v) } }, "Câu hỏi (tiếng Anh) *", shown(errors.text), counter = "${d.text.trim().length}/${LessonForm.MAX_TEXT}")
-            Field(d.hint, { v -> vm.update { it.copy(hint = v) } }, "Gợi ý ý trả lời", shown(errors.hint), single = false, hint = "Hiện ở phần tự trả lời khi luyện nói")
-            Field(d.sampleAnswer, { v -> vm.update { it.copy(sampleAnswer = v) } }, "Câu trả lời mẫu (đáp án tham khảo)", shown(errors.sampleAnswer), single = false)
+            Field(d.text, { v -> vm.update { it.copy(text = v) } }, "Tên bài (câu khẳng định tiếng Anh) *", shown(errors.text), counter = "${d.text.trim().length}/${LessonForm.MAX_TEXT}")
             Text("Trạng thái", style = MaterialTheme.typography.labelLarge)
             SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
                 LessonStatus.entries.forEachIndexed { i, s ->
@@ -136,10 +134,10 @@ fun LessonEditScreen(questionId: String?, onDone: () -> Unit, modifier: Modifier
                     }
                 }
             }
-            if (!d.isNew) TextButton({ confirmDelete = true }) { Text("Xoá câu hỏi này", color = MaterialTheme.colorScheme.error) }
+            if (!d.isNew) TextButton({ confirmDelete = true }) { Text("Xoá bài học này", color = MaterialTheme.colorScheme.error) }
         }
         BottomActions {
-            PrimaryButton(if (d.isNew) "Lưu câu hỏi" else "Lưu thay đổi", { scope.launch { if (vm.save()) onDone() } })
+            PrimaryButton(if (d.isNew) "Lưu bài học" else "Lưu thay đổi", { scope.launch { if (vm.save()) onDone() } })
         }
     }
 
@@ -152,8 +150,8 @@ fun LessonEditScreen(questionId: String?, onDone: () -> Unit, modifier: Modifier
     )
     if (confirmDelete) AlertDialog(
         onDismissRequest = { confirmDelete = false },
-        title = { Text("Xoá câu hỏi?") },
-        text = { Text("Câu hỏi sẽ bị xoá trên máy và trên máy chủ. Nếu chỉ muốn tạm gỡ khỏi người học, hãy chọn trạng thái Ẩn.") },
+        title = { Text("Xoá bài học?") },
+        text = { Text("Bài học sẽ bị xoá trên máy và trên máy chủ. Nếu chỉ muốn tạm gỡ khỏi người học, hãy chọn trạng thái Ẩn.") },
         confirmButton = { TextButton({ confirmDelete = false; scope.launch { vm.delete(); onDone() } }) { Text("Xoá", color = MaterialTheme.colorScheme.error) } },
         dismissButton = { TextButton({ confirmDelete = false }) { Text("Hủy") } },
     )

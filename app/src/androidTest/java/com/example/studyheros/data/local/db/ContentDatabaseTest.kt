@@ -45,6 +45,20 @@ class ContentDatabaseTest {
         assertEquals(LessonStatus.HIDDEN, after.status)
     }
 
+    @Test fun upgradeRenamesOldQuestionsToStatements() = runTest {
+        val dao = db.content()
+        ContentRepository.seedIfNeeded(dao)
+        val old = mapOf("w-2" to "How do you handle a tight deadline?", "w-8" to "Tell me about a mistake you made at school or work.", "w-3" to "My own title.")
+        dao.upsertQuestions(dao.questions().mapNotNull { q -> old[q.id]?.let { q.copy(text = it, status = LessonStatus.HIDDEN) } })
+        dao.setMeta(MetaEntity("seed_version", "1"))
+        ContentRepository.seedIfNeeded(dao)
+        val after = dao.questions().associateBy { it.id }
+        assertEquals(SeedData.questions.first { it.id == "w-2" }.text, after["w-2"]!!.text)
+        assertEquals(SeedData.questions.first { it.id == "w-8" }.text, after["w-8"]!!.text)
+        assertEquals("My own title.", after["w-3"]!!.text)
+        assertEquals(LessonStatus.HIDDEN, after["w-2"]!!.status)
+    }
+
     @Test fun statusUpdateAndDelete() = runTest {
         val dao = db.content()
         dao.upsertQuestions(listOf(QuestionEntity.of(Question("n-1", "work", "New?", listOf("w1"), LessonStatus.DRAFT))))

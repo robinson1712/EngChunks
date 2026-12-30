@@ -55,7 +55,7 @@ fun statusColor(s: LessonStatus): Color = when (s) {
     LessonStatus.HIDDEN -> Color(0xFF94A3B8)
 }
 
-/** Quản lý bài học (chỉ admin): danh sách mọi câu hỏi, tìm theo tên, lọc Nháp/Đã xuất bản/Ẩn và chủ đề, đổi trạng thái nhanh. */
+/** Quản lý bài học (chỉ admin): danh sách mọi bài học, tìm theo tên, lọc Nháp/Đã xuất bản/Ẩn và chủ đề, đổi trạng thái nhanh. */
 @Composable
 fun AdminScreen(onBack: () -> Unit, onEdit: (questionId: String?) -> Unit, modifier: Modifier = Modifier) {
     val vm: AdminViewModel = viewModel()
@@ -68,12 +68,12 @@ fun AdminScreen(onBack: () -> Unit, onEdit: (questionId: String?) -> Unit, modif
     Column(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         GradientHeader(
             "Quản lý bài học",
-            "${ui.all.size} câu hỏi · ${ui.counts[LessonStatus.PUBLISHED]} đã xuất bản · ${ui.counts[LessonStatus.DRAFT]} nháp · ${ui.counts[LessonStatus.HIDDEN]} ẩn",
+            "${ui.all.size} bài học · ${ui.counts[LessonStatus.PUBLISHED]} đã xuất bản · ${ui.counts[LessonStatus.DRAFT]} nháp · ${ui.counts[LessonStatus.HIDDEN]} ẩn",
             onBack = onBack,
         )
         Column(Modifier.padding(top = 8.dp, bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedTextField(
-                f.query, vm::setQuery, placeholder = { Text("Tìm theo câu hỏi hoặc chủ đề") }, leadingIcon = { Text("🔍") }, singleLine = true,
+                f.query, vm::setQuery, placeholder = { Text("Tìm theo tên bài hoặc chủ đề") }, leadingIcon = { Text("🔍") }, singleLine = true,
                 shape = TileShape, modifier = Modifier.fillMaxWidth().padding(horizontal = ScreenPadding),
                 colors = OutlinedTextFieldDefaults.colors(
                     unfocusedContainerColor = MaterialTheme.colorScheme.surface, focusedContainerColor = MaterialTheme.colorScheme.surface,
@@ -93,7 +93,7 @@ fun AdminScreen(onBack: () -> Unit, onEdit: (questionId: String?) -> Unit, modif
             }
         }
         if (ui.shown.isEmpty()) Box(Modifier.weight(1f).fillMaxWidth()) {
-            EmptyState("🔍", "Không có câu hỏi nào khớp", "Thử đổi từ khoá hoặc bộ lọc, hoặc bấm “Thêm câu hỏi”.")
+            EmptyState("🔍", "Không có bài học nào khớp", "Thử đổi từ khoá hoặc bộ lọc, hoặc bấm “Thêm bài học”.")
         } else LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(horizontal = ScreenPadding, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             items(ui.shown, key = { it.id }) { q ->
                 val t = topicsById[q.topicId]
@@ -124,7 +124,7 @@ fun AdminScreen(onBack: () -> Unit, onEdit: (questionId: String?) -> Unit, modif
             }
         }
         BottomActions {
-            PrimaryButton("＋  Thêm câu hỏi", { onEdit(null) })
+            PrimaryButton("＋  Thêm bài học", { onEdit(null) })
             SecondaryButton(if (vm.uploading) "Đang gửi lên máy chủ…" else "⬆  Đẩy tất cả bài lên máy chủ", { confirmUpload = true }, enabled = !vm.uploading)
         }
     }
@@ -132,7 +132,7 @@ fun AdminScreen(onBack: () -> Unit, onEdit: (questionId: String?) -> Unit, modif
     deleting?.let { q ->
         AlertDialog(
             onDismissRequest = { deleting = null },
-            title = { Text("Xoá câu hỏi?") },
+            title = { Text("Xoá bài học?") },
             text = { Text("“${q.text}” sẽ bị xoá trên máy và trên máy chủ. Nếu chỉ muốn tạm gỡ khỏi người học, hãy chọn Ẩn.") },
             confirmButton = { TextButton({ vm.delete(q); deleting = null }) { Text("Xoá", color = MaterialTheme.colorScheme.error) } },
             dismissButton = { TextButton({ deleting = null }) { Text("Hủy") } },
@@ -141,7 +141,7 @@ fun AdminScreen(onBack: () -> Unit, onEdit: (questionId: String?) -> Unit, modif
     if (confirmUpload) AlertDialog(
         onDismissRequest = { confirmUpload = false },
         title = { Text("Đẩy tất cả bài lên máy chủ?") },
-        text = { Text("Ghi toàn bộ ${ui.all.size} câu hỏi cùng chủ đề và cụm trên máy này lên Firestore (ghi đè bản trên máy chủ). Dùng lần đầu khi máy chủ còn trống.") },
+        text = { Text("Ghi toàn bộ ${ui.all.size} bài học cùng chủ đề và cụm trên máy này lên Firestore (ghi đè bản trên máy chủ). Dùng lần đầu khi máy chủ còn trống.") },
         confirmButton = { TextButton({ confirmUpload = false; vm.uploadAll() }) { Text("Đẩy lên") } },
         dismissButton = { TextButton({ confirmUpload = false }) { Text("Hủy") } },
     )

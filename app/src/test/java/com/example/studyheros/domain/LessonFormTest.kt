@@ -19,7 +19,7 @@ class LessonFormTest {
     @Test fun questionFieldsAreChecked() {
         val e = LessonForm.validate(good.copy(text = "Hi", hint = "x".repeat(301)), topicExists = false)
         assertEquals("Chọn chủ đề", e.topic)
-        assertEquals("Câu hỏi quá ngắn (ít nhất 5 ký tự)", e.text)
+        assertEquals("Tên bài quá ngắn (ít nhất 5 ký tự)", e.text)
         assertEquals("Tối đa 300 ký tự", e.hint)
         assertEquals(3, e.count)
     }
@@ -51,7 +51,7 @@ class LessonFormTest {
 
     @Test fun duplicateChunkInSameQuestion() {
         val d = good.copy(chunks = good.chunks + c(1).copy(id = "c9", text = "  Chunk  1 "))
-        assertEquals("Cụm bị trùng trong câu hỏi này", LessonForm.validate(d, true).chunks[5]!!.text)
+        assertEquals("Cụm bị trùng trong bài này", LessonForm.validate(d, true).chunks[5]!!.text)
     }
 
     @Test fun roundTripKeepsDataAndTrims() {

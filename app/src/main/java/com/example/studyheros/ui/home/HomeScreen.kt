@@ -134,7 +134,7 @@ fun HomeScreen(
                         Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
                             Text(t.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                             Text(
-                                "${ui.questionCount[t.id] ?: 0} câu hỏi · Luyện nói",
+                                "${ui.questionCount[t.id] ?: 0} bài học · Luyện nói",
                                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
