@@ -24,8 +24,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /**
- * Trang từ vựng nằm trên màn hình khoá. Vuốt sang phải thì trang trượt đi, lộ hình nền rồi màn hình khoá của điện thoại.
- * Không mở khoá máy: mã PIN/vân tay vẫn như cũ.
+ * Trang từ vựng nằm trên màn hình khoá. Vuốt ngang để đổi từ, vuốt lên thì trang trượt đi và điện thoại hỏi mật khẩu.
+ * Không tự mở khoá máy: mã PIN/vân tay vẫn như cũ.
  */
 class LockPageActivity : ComponentActivity() {
     private val vm: LockPageViewModel by viewModels()
@@ -43,7 +43,7 @@ class LockPageActivity : ComponentActivity() {
         vm.load()
         setContent {
             // key: tắt rồi bật lại màn hình khi đang vuốt dở thì trang về vị trí đầu
-            StudyHerosTheme(darkTheme = true) { key(shown) { LockPageScreen(vm, onClosed = ::close) } }
+            StudyHerosTheme(darkTheme = true) { key(shown) { LockPageScreen(vm, onSwipedUp = ::askPassword) } }
         }
     }
 
@@ -68,6 +68,21 @@ class LockPageActivity : ComponentActivity() {
                 delay(300)
             }
         }
+    }
+
+    /**
+     * Mở thẳng màn nhập mật khẩu của máy. Trang đã trượt đi nên kết quả nào cũng đóng: nhập đúng thì vào máy, bỏ ngang thì còn
+     * lại màn hình khoá, máy không khoá thì báo lỗi ngay. Phải chờ kết quả vì đóng sớm thì Android bỏ luôn yêu cầu.
+     */
+    private fun askPassword() {
+        val at = shown
+        // tắt màn hình lúc đang hỏi mật khẩu cũng là bỏ ngang, nhưng khi đó trang đã được đặt lại cho lần bật sau
+        fun done() { if (at == shown) close() }
+        getSystemService(KeyguardManager::class.java).requestDismissKeyguard(this, object : KeyguardManager.KeyguardDismissCallback() {
+            override fun onDismissSucceeded() = done()
+            override fun onDismissCancelled() = done()
+            override fun onDismissError() = done()
+        })
     }
 
     private fun close() {
