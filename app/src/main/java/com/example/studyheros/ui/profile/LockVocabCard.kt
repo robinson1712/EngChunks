@@ -49,7 +49,7 @@ fun LockVocabRows(enabled: Boolean, pageEnabled: Boolean, lockVocabMinutes: Int,
         runCatching { context.startActivity(Intent(action, "package:${context.packageName}".toUri())) }
     }
 
-    SettingRow("📱", Fun.Purple, "Trang từ vựng khi bật màn hình", "Bấm nút nguồn là thấy từ vựng, vuốt sang phải để về màn hình khoá") {
+    SettingRow("📱", Fun.Purple, "Trang từ vựng khi bật màn hình", "Bấm nút nguồn là thấy từ vựng, vuốt ngang để đổi từ, vuốt lên để mở khoá") {
         Switch(checked = pageEnabled, onCheckedChange = {
             vm.setLockPageEnabled(it)
             if (it && !pageAllowed) openSettings(Settings.ACTION_MANAGE_OVERLAY_PERMISSION)

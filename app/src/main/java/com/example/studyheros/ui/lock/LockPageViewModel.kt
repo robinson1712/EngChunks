@@ -18,7 +18,7 @@ class LockPageViewModel(app: Application) : AndroidViewModel(app) {
         LockScreenNotifier.refresh(getApplication())
     }
 
-    fun next() = viewModelScope.launch { LockScreenNotifier.showNext(getApplication()) }
+    fun turn(forward: Boolean) = viewModelScope.launch { LockScreenNotifier.turn(getApplication(), forward) }
     fun reveal(id: Int) = viewModelScope.launch { LockScreenNotifier.reveal(getApplication(), id) }
     fun answer(id: Int, remembered: Boolean) = viewModelScope.launch { LockScreenNotifier.answer(getApplication(), id, remembered) }
 }

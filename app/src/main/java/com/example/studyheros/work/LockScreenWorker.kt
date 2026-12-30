@@ -27,6 +27,7 @@ import com.example.studyheros.domain.LockScreenVocab
 import com.example.studyheros.domain.ReviewItem
 import com.example.studyheros.domain.ReviewMode
 import com.example.studyheros.domain.VocabEntry
+import com.example.studyheros.domain.WordTrail
 import com.example.studyheros.domain.XpStreak
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -91,6 +92,9 @@ object LockScreenNotifier {
     /** Còn chỗ nào đang hiện từ không. */
     private fun active(context: Context, s: Settings) = s.lockVocabEnabled || s.lockPageEnabled || VocabWidget.placed(context)
 
+    /** Các từ đã hiện, chỉ đọc/ghi trong [locked]. Giữ trong bộ nhớ: tiến trình khởi động lại thì vuốt lui ra từ mới. */
+    private val trail = WordTrail()
+
     // bấm nút liên tiếp thì xử lý lần lượt
     private val mutex = Mutex()
 
@@ -115,8 +119,11 @@ object LockScreenNotifier {
         showNext(context.applicationContext)
     }
 
-    /** Chọn và hiện từ tiếp theo. */
-    suspend fun showNext(context: Context) = locked { pickNext(context) }
+    /** Chọn và hiện một từ mới (đổi từ định kỳ, "Từ khác" trên thông báo và widget, vừa đổi nguồn từ). */
+    suspend fun showNext(context: Context) = locked { trail.forgetAhead(); move(context, forward = true) }
+
+    /** Sang từ kế bên khi vuốt trên trang toàn màn hình: từ đã hiện ở phía đó, chưa có thì chọn từ mới. */
+    suspend fun turn(context: Context, forward: Boolean) = locked { move(context, forward) }
 
     /** Vẽ lại từ đang hiện (widget vừa được thêm, máy vừa khởi động lại); chưa có từ nào thì chọn từ mới. */
     suspend fun refresh(context: Context) = locked {
@@ -136,14 +143,20 @@ object LockScreenNotifier {
         val word = current(context)
         if (word == null || word.entry.id != id || !word.revealed) return@locked
         ReviewRepository(context).answer(ReviewItem(null, word.entry, null), remembered, today())
-        pickNext(context)
+        move(context, forward = true)
     }
 
     private fun today() = LocalDate.now(XpStreak.VN)
 
+    private suspend fun move(context: Context, forward: Boolean) {
+        val settings = SettingsStore(context).current()
+        if (!active(context, settings)) return
+        val seen = trail.turn(settings.lockVocabLastId.takeIf { it >= 0 }, forward)
+        if (seen == null) pickNext(context) else show(context, seen, VocabProgressStore(context).all().keys)
+    }
+
     private suspend fun pickNext(context: Context) {
-        val store = SettingsStore(context)
-        val settings = store.current()
+        val settings = SettingsStore(context).current()
         if (!active(context, settings)) return
         val all = VocabRepository.all(context)
         val progress = VocabProgressStore(context).all()
@@ -151,7 +164,12 @@ object LockScreenNotifier {
         val word = picks(context, settings.lockVocabSource, all)?.let { LockScreenVocab.nextPicked(it, progress, today(), last) }
             ?: LockScreenVocab.next(all, progress, today(), last)
             ?: return
-        store.setLockVocabWord(word.id, revealed = word.id !in progress)
+        show(context, word.id, progress.keys)
+    }
+
+    /** Hiện từ [id]; từ chưa học ([learned] không có) thì hiện nghĩa luôn. */
+    private suspend fun show(context: Context, id: Int, learned: Set<Int>) {
+        SettingsStore(context).setLockVocabWord(id, revealed = id !in learned)
         current(context)?.let { render(context, it) }
     }
 
