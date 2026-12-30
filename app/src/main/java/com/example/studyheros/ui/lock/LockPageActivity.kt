@@ -35,6 +35,7 @@ class LockPageActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        opened = true
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) setShowWhenLocked(true)
         else @Suppress("DEPRECATION") window.addFlags(WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED)
         val bars = SystemBarStyle.dark(Color.TRANSPARENT)
@@ -49,6 +50,7 @@ class LockPageActivity : ComponentActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        opened = true
         shown++
         wasLocked = false
         vm.load()
@@ -91,7 +93,13 @@ class LockPageActivity : ComponentActivity() {
     }
 
     companion object {
+        /** Trang đã thật sự lên sau lần [show] gần nhất. Có máy lặng lẽ chặn app nền mở màn hình, startActivity không báo lỗi. */
+        @Volatile
+        var opened = false
+            private set
+
         fun show(context: Context) {
+            opened = false
             context.startActivity(
                 Intent(context, LockPageActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION),
             )

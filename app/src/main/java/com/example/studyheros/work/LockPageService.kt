@@ -20,6 +20,10 @@ import com.example.studyheros.R
 import com.example.studyheros.core.AppScope
 import com.example.studyheros.data.local.SettingsStore
 import com.example.studyheros.ui.lock.LockPageActivity
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 /**
@@ -31,7 +35,9 @@ class LockPageService : Service() {
         override fun onReceive(context: Context, intent: Intent) {
             // đang gọi điện thì cảm biến cũng tắt màn hình khi áp tai: không che màn hình cuộc gọi
             val inCall = getSystemService(AudioManager::class.java).mode != AudioManager.MODE_NORMAL
-            if (!inCall && allowed(context)) LockPageActivity.show(context)
+            if (inCall || !allowed(context)) return
+            LockPageActivity.show(context)
+            AppScope.launch { delay(2_000); _blocked.value = !LockPageActivity.opened }
         }
     }
 
@@ -73,6 +79,10 @@ class LockPageService : Service() {
     companion object {
         private const val CHANNEL = "lock_page"
         private const val ID = 3
+
+        private val _blocked = MutableStateFlow(false)
+        /** Lần tắt màn hình gần nhất điện thoại không cho mở trang, dù đã có quyền [allowed] (ColorOS có công tắc riêng). */
+        val blocked: StateFlow<Boolean> = _blocked.asStateFlow()
 
         /** Quyền "Hiển thị trên ứng dụng khác": Android bắt buộc để mở màn hình khi app đang ở nền. */
         fun allowed(context: Context): Boolean = Settings.canDrawOverlays(context)

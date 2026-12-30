@@ -1,7 +1,9 @@
 package com.example.studyheros.ui.profile
 
 import android.content.Intent
+import android.os.Build
 import android.provider.Settings
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -28,6 +30,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.example.studyheros.domain.LockScreenVocab
 import com.example.studyheros.domain.ReviewMode
+
+/** Máy của OPPO: công tắc cho app nền mở màn hình không nằm trong trang thông tin ứng dụng, và app khác không mở thẳng tới được. */
+private val COLOR_OS = Build.MANUFACTURER.lowercase() in setOf("oppo", "realme", "oneplus")
 
 /** Các dòng cài đặt từ vựng trên màn hình khoá: trang toàn màn hình, thông báo, widget, nguồn từ và bao lâu đổi từ một lần. */
 @Composable
@@ -58,8 +63,15 @@ fun LockVocabRows(enabled: Boolean, pageEnabled: Boolean, lockVocabMinutes: Int,
     if (pageEnabled && !pageAllowed) SettingRow("⚠️", Fun.Orange, "Cần cấp quyền", "Cho phép EngChunks \"Hiển thị trên ứng dụng khác\" thì trang mới hiện được") {
         TextButton({ openSettings(Settings.ACTION_MANAGE_OVERLAY_PERMISSION) }) { Text("Cấp quyền") }
     }
-    if (pageEnabled && pageAllowed) SettingRow("🛠", Fun.Orange, "Bật màn hình mà không thấy từ?", "Máy OPPO, Xiaomi, vivo…: cho phép app hiển thị trên màn hình khoá, mở cửa sổ khi chạy nền và tự khởi chạy") {
-        TextButton({ openSettings(Settings.ACTION_APPLICATION_DETAILS_SETTINGS) }) { Text("Mở") }
+    val blocked by vm.lockPageBlocked.collectAsState()
+    if (pageEnabled && pageAllowed) SettingRow(
+        if (blocked) "⚠️" else "🛠", Fun.Orange, if (blocked) "Điện thoại đang chặn trang từ vựng" else "Bật màn hình mà không thấy từ?",
+        if (COLOR_OS) "Vào Cài đặt → Ứng dụng → Quyền truy cập ứng dụng đặc biệt → Hiển thị ứng dụng bật lên trong khi ở dưới nền → bật EngChunks"
+        else "Máy Xiaomi, vivo…: cho phép app hiển thị trên màn hình khoá, mở cửa sổ khi chạy nền và tự khởi chạy",
+    ) {
+        TextButton({
+            if (COLOR_OS) runCatching { context.startActivity(Intent(Settings.ACTION_SETTINGS)) } else openSettings(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
+        }) { Text("Mở") }
     }
     SettingRow("🔒", Fun.Purple, "Từ vựng trên màn hình khoá", "Thông báo hỏi từ, chấm Đã nhớ/Chưa nhớ không cần mở khoá") {
         Switch(checked = enabled, onCheckedChange = {
