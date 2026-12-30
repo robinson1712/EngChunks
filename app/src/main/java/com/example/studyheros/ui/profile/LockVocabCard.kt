@@ -1,13 +1,16 @@
 package com.example.studyheros.ui.profile
 
 import android.content.Intent
+import android.os.Build
 import android.provider.Settings
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.core.net.toUri
 import androidx.lifecycle.compose.LifecycleResumeEffect
+import com.example.studyheros.work.LockPageService
 import com.example.studyheros.work.NotificationPermission
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -45,6 +48,7 @@ fun LockVocabRows(enabled: Boolean, pageEnabled: Boolean, lockVocabMinutes: Int,
         if (now != pageAllowed) { pageAllowed = now; vm.applyLockScreen() }
         onPauseOrDispose {}
     }
+    val pageBlocked by LockPageService.blocked.collectAsState()
     fun openSettings(action: String) {
         runCatching { context.startActivity(Intent(action, "package:${context.packageName}".toUri())) }
     }
@@ -58,8 +62,14 @@ fun LockVocabRows(enabled: Boolean, pageEnabled: Boolean, lockVocabMinutes: Int,
     if (pageEnabled && !pageAllowed) SettingRow("⚠️", Fun.Orange, "Cần cấp quyền", "Cho phép EngChunks \"Hiển thị trên ứng dụng khác\" thì trang mới hiện được") {
         TextButton({ openSettings(Settings.ACTION_MANAGE_OVERLAY_PERMISSION) }) { Text("Cấp quyền") }
     }
-    if (pageEnabled && pageAllowed) SettingRow("🛠", Fun.Orange, "Bật màn hình mà không thấy từ?", "Máy OPPO, Xiaomi, vivo…: cho phép app hiển thị trên màn hình khoá, mở cửa sổ khi chạy nền và tự khởi chạy") {
-        TextButton({ openSettings(Settings.ACTION_APPLICATION_DETAILS_SETTINGS) }) { Text("Mở") }
+    if (pageEnabled && pageAllowed) SettingRow(
+        if (pageBlocked) "⚠️" else "🛠", Fun.Orange,
+        if (pageBlocked) "Máy đang chặn trang từ vựng" else "Bật màn hình mà không thấy từ?", BlockedHelp,
+    ) {
+        TextButton({
+            if (IsColorOs) runCatching { context.startActivity(Intent(Settings.ACTION_SETTINGS)) }
+            else openSettings(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
+        }) { Text("Mở") }
     }
     SettingRow("🔒", Fun.Purple, "Từ vựng trên màn hình khoá", "Thông báo hỏi từ, chấm Đã nhớ/Chưa nhớ không cần mở khoá") {
         Switch(checked = enabled, onCheckedChange = {
@@ -84,6 +94,16 @@ fun LockVocabRows(enabled: Boolean, pageEnabled: Boolean, lockVocabMinutes: Int,
         }
     }
 }
+
+private val IsColorOs = Build.MANUFACTURER.lowercase() in setOf("oppo", "realme", "oneplus")
+
+/**
+ * Quyền riêng của hãng máy, không có trong Android gốc: app không tự xin hay mở thẳng trang đó được, chỉ chỉ đường.
+ * ColorOS không để quyền này trong Thông tin ứng dụng mà trong Cài đặt chung.
+ */
+private val BlockedHelp =
+    if (IsColorOs) "Bấm Mở → Ứng dụng → Quyền truy cập ứng dụng đặc biệt → Hiển thị ứng dụng bật lên trong khi ở dưới nền → bật EngChunks"
+    else "Máy Xiaomi, vivo…: cho phép app hiển thị trên màn hình khoá, mở cửa sổ khi chạy nền và tự khởi chạy"
 
 /** Nhãn nhỏ và một hàng ô chọn, thẳng lề với chữ của [SettingRow]. */
 @Composable

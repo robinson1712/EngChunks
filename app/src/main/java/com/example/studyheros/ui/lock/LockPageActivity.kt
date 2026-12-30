@@ -35,6 +35,7 @@ class LockPageActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        isOpen = true
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) setShowWhenLocked(true)
         else @Suppress("DEPRECATION") window.addFlags(WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED)
         val bars = SystemBarStyle.dark(Color.TRANSPARENT)
@@ -49,9 +50,15 @@ class LockPageActivity : ComponentActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        isOpen = true
         shown++
         wasLocked = false
         vm.load()
+    }
+
+    override fun onDestroy() {
+        isOpen = false
+        super.onDestroy()
     }
 
     /**
@@ -76,6 +83,10 @@ class LockPageActivity : ComponentActivity() {
     }
 
     companion object {
+        /** Trang đang tồn tại (kể cả khi màn hình tắt); launchMode singleInstance nên chỉ có một. */
+        @Volatile var isOpen = false
+            private set
+
         fun show(context: Context) {
             context.startActivity(
                 Intent(context, LockPageActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION),
