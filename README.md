@@ -15,7 +15,7 @@
 - Sổ tay cụm (thêm/sửa/xoá, câu ví dụ, chủ đề, lọc thẻ đến hạn).
 - Ôn tập 2 nhánh: **App gợi ý** (từ và cụm đến hạn, xếp theo đường cong lãng quên) và **Từ mình chọn** (từ đã học muốn ôn kỹ hơn, hoặc từ mới app gợi ý; danh sách chọn chỉ lưu trên máy).
 - **Bộ thẻ tự tạo** (kiểu Quizlet/Anki): tạo bộ, thêm từng thẻ hoặc dán cả danh sách (`từ - nghĩa` mỗi dòng), học bằng flashcard, nối từ, gõ chữ; lịch ôn 1 → 3 → 7 → 14 ngày, thẻ sắp quên tự vào "Ôn hôm nay".
-- Từ vựng: 7.101 từ chia bài, flashcard (vuốt trái/phải để tới/lui thẻ), nối từ, gõ từ; học từ trên màn hình khoá bằng trang toàn màn hình (bấm nút nguồn là thấy, vuốt sang phải để về màn hình khoá), thông báo hoặc widget (Hiện nghĩa, Đã nhớ, Chưa nhớ, Từ khác).
+- Từ vựng: 7.101 từ chia bài, flashcard (vuốt trái/phải để tới/lui thẻ), nối từ, gõ từ; học từ trên màn hình khoá bằng trang toàn màn hình (bấm nút nguồn là thấy, vuốt trái/phải để đổi từ, vuốt lên để mở khoá), thông báo hoặc widget (Hiện nghĩa, Đã nhớ, Chưa nhớ, Từ khác).
 - XP, chuỗi ngày học, **Xếp hạng tuần** (top 20 và hạng của mình).
 - Nhắc ôn/nhắc giữ chuỗi mỗi ngày (WorkManager), giao diện sáng/tối, bảng màu và phông chữ.
 - Học offline: nội dung nằm trong Room, dữ liệu học tập lưu trên máy và tự **đồng bộ** lên Firestore khi có mạng (đổi máy vẫn giữ sổ tay, XP, lịch sử).
