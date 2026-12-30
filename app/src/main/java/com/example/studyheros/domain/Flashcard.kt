@@ -81,5 +81,5 @@ object Notebook {
         )
     }
 
-    internal fun norm(s: String) = s.trim().lowercase().replace(Regex("\\s+"), " ")
+    private fun norm(s: String) = s.trim().lowercase().replace(Regex("\\s+"), " ")
 }

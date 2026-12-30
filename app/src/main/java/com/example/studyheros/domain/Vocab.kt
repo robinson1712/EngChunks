@@ -80,13 +80,10 @@ object Vocab {
     }
 
     /** Chia [words] thành các vòng nối ≤ [size] cặp, không có hai từ trùng nghĩa trong cùng vòng. */
-    fun rounds(words: List<VocabEntry>, size: Int = 5): List<List<VocabEntry>> = rounds(words, size) { it.meaning }
-
-    /** Như trên cho mọi loại mục; [meaning] = khoá nghĩa dùng để tách các mục trùng nghĩa. */
-    fun <T> rounds(words: List<T>, size: Int, meaning: (T) -> String): List<List<T>> {
-        val rounds = ArrayList<ArrayList<T>>()
+    fun rounds(words: List<VocabEntry>, size: Int = 5): List<List<VocabEntry>> {
+        val rounds = ArrayList<ArrayList<VocabEntry>>()
         for (w in words) {
-            val r = rounds.firstOrNull { it.size < size && it.none { o -> meaning(o) == meaning(w) } }
+            val r = rounds.firstOrNull { it.size < size && it.none { o -> o.meaning == w.meaning } }
             if (r != null) r += w else rounds += arrayListOf(w)
         }
         return rounds

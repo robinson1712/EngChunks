@@ -4,7 +4,6 @@ rules_version = '2';
 // Dữ liệu:
 //   users/{uid}                       hồ sơ + tiến độ (role: learner | admin)
 //   users/{uid}/cards/{cardId}        thẻ sổ tay (deleted = true là đã xoá, để đồng bộ)
-//   users/{uid}/decks/{deckId}        bộ thẻ tự tạo (thẻ nằm trong cards, topicId = deckId; deleted = true là đã xoá)
 //   users/{uid}/results/{resultId}    lịch sử lượt học (chỉ thêm, không sửa)
 //   users/{uid}/vocab/{vocabId}       tiến độ ôn từng từ vựng
 //   users/{uid}/days/{yyyy-MM-dd}     XP từng ngày (lịch học)
@@ -81,16 +80,6 @@ service cloud.firestore {
         }
         allow read, delete: if isOwner(uid);
         allow create, update: if isOwner(uid) && validCard(incoming());
-      }
-
-      match /decks/{deckId} {
-        function validDeck(d) {
-          return d.keys().hasOnly(['name', 'updatedAt', 'deleted']) && d.keys().hasAll(['name', 'updatedAt', 'deleted'])
-            && d.name is string && d.name.size() > 0 && d.name.size() <= 60
-            && d.updatedAt is int && d.deleted is bool;
-        }
-        allow read, delete: if isOwner(uid);
-        allow create, update: if isOwner(uid) && validDeck(incoming());
       }
 
       match /results/{resultId} {

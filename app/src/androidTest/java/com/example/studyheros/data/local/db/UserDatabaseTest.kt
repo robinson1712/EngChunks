@@ -91,6 +91,18 @@ class UserDatabaseTest {
         assertEquals(0, v6.count("SELECT COUNT(*) FROM decks"))
     }
 
+    @Test fun migrateFrom6DropsDecksAndKeepsTheirCards() {
+        helper.createDatabase("migrate-test-6", 6).use {
+            it.execSQL("INSERT INTO decks (owner, id, name, updatedAt, deleted) VALUES ('u_a', 'deck-1', 'Bộ 1', 1, 0)")
+            it.execSQL("INSERT INTO cards (owner, id, text, meaning, topicId, example, level, nextReview, mastered, updatedAt, deleted) VALUES ('u_a', 'c1', 'a', 'một', 'deck-1', '', 2, '2026-12-25', 0, 1, 0)")
+            it.execSQL("INSERT INTO my_lessons (owner, id, title, updatedAt) VALUES ('u_a', 'l1', 'Bài 1', 1)")
+        }
+        val v7 = helper.runMigrationsAndValidate("migrate-test-6", 7, true)
+        assertEquals(0, v7.count("SELECT COUNT(*) FROM sqlite_master WHERE name = 'decks'"))
+        assertEquals(1, v7.count("SELECT COUNT(*) FROM cards WHERE id = 'c1' AND level = 2 AND nextReview = '2026-12-25' AND deleted = 0"))
+        assertEquals(1, v7.count("SELECT COUNT(*) FROM my_lessons"))
+    }
+
     @Test fun myLessonSaveEditDelete() = runTest {
         val dao = db.user()
         fun word(owner: String, id: Int, pos: Int, w: String) = MyWordEntity(owner, id, "l1", pos, w, "nghĩa")

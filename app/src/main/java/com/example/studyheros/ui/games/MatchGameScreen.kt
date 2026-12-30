@@ -50,8 +50,6 @@ fun MatchGameScreen(
     /** Tiến độ đã lưu để mở lại đúng chỗ; [onProgress] nhận tiến độ mới sau mỗi lần chạm. */
     progress: GameProgress = GameProgress(),
     onProgress: ((GameProgress) -> Unit)? = null,
-    title: String = "Nối cụm với nghĩa",
-    subtitle: String = "Chạm cụm bên trái, rồi chạm nghĩa đúng bên phải",
 ) {
     val meanings = remember(chunks) { chunks.shuffled(java.util.Random(chunks.joinToString { it.id }.hashCode().toLong())) }
     var state by remember { mutableStateOf(MatchState(chunks.size, progress.matched.filter { id -> chunks.any { it.id == id } }.toSet(), progress.mistakes)) }
@@ -64,12 +62,12 @@ fun MatchGameScreen(
     val scored = failAfter != null
     val failed = scored && LessonScore.failed(state.mistakes) && !state.done
     val showScore = rememberShowScore(scored && (failed || state.done))
-    if (showScore) ScoreDialog(title, state.mistakes) {
+    if (showScore) ScoreDialog("Nối cụm với nghĩa", state.mistakes) {
         onFinish(state.correctWithoutHint && !hints.anyUsed, LessonScore.game(state.mistakes))
     }
 
     Column(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
-        GradientHeader(title, subtitle, onBack = onBack)
+        GradientHeader("Nối cụm với nghĩa", "Chạm cụm bên trái, rồi chạm nghĩa đúng bên phải", onBack = onBack)
         AppProgress(
             state.matched.size / state.total.toFloat(),
             Modifier.padding(horizontal = 20.dp, vertical = 12.dp),

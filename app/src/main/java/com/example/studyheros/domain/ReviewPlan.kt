@@ -54,14 +54,11 @@ object ReviewPlan {
     }
 
     /** Nhánh tự chọn: từ đến hạn trước (dễ quên nhất đầu tiên), rồi từ mới, rồi các từ còn nhớ theo thứ tự ngẫu nhiên. */
-    fun picked(picks: List<VocabEntry>, progress: Map<Int, SpacedRepetition.Schedule>, today: LocalDate, rnd: Random = Random.Default): List<ReviewItem> =
-        order(picks.map { ReviewItem(null, it, progress[it.id]) }, today) { it.shuffled(rnd) }
-
-    /** Đến hạn (dễ quên nhất trước) → mới → còn nhớ (xếp theo [arrangeKnown]); dùng chung cho từ tự chọn và bộ thẻ. */
-    internal fun order(items: List<ReviewItem>, today: LocalDate, arrangeKnown: (List<ReviewItem>) -> List<ReviewItem>): List<ReviewItem> {
+    fun picked(picks: List<VocabEntry>, progress: Map<Int, SpacedRepetition.Schedule>, today: LocalDate, rnd: Random = Random.Default): List<ReviewItem> {
+        val items = picks.map { ReviewItem(null, it, progress[it.id]) }
         val (due, rest) = items.partition { it.schedule != null && SpacedRepetition.isDue(it.schedule, today) }
         val (new, known) = rest.partition { it.isNew }
-        return due.sortedBy { ForgettingCurve.retention(it.schedule!!, today) } + new + arrangeKnown(known)
+        return due.sortedBy { ForgettingCurve.retention(it.schedule!!, today) } + new + known.shuffled(rnd)
     }
 
     /** Từ đã học, dễ quên nhất trước. */

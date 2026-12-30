@@ -2,7 +2,7 @@
 
 Thư mục này chứa cấu hình Firestore dùng chung cho app:
 
-- `firestore.rules`: Security Rules (vai trò `learner`/`admin`, XP tuần tăng tối đa 100 mỗi lần ghi, chỉ admin sửa nội dung, người học chỉ đọc bài Đã xuất bản; dữ liệu đồng bộ `users/{uid}/cards|decks|results|vocab|days` chỉ chủ tài khoản đọc/ghi; bảng xếp hạng `leaderboard/{tuần}/entries/{uid}`).
+- `firestore.rules`: Security Rules (vai trò `learner`/`admin`, XP tuần tăng tối đa 100 mỗi lần ghi, chỉ admin sửa nội dung, người học chỉ đọc bài Đã xuất bản; dữ liệu đồng bộ `users/{uid}/cards|results|vocab|days` chỉ chủ tài khoản đọc/ghi; bảng xếp hạng `leaderboard/{tuần}/entries/{uid}`).
 - `firestore.indexes.json`: index cho truy vấn câu hỏi theo trạng thái/chủ đề/thứ tự và `xp` của bảng xếp hạng.
 - `test/rules.test.mjs`: test rules chạy trên Firebase Emulator.
 

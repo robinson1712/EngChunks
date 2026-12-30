@@ -11,7 +11,6 @@ import androidx.room.withTransaction
 import com.example.studyheros.data.local.db.AppDatabase
 import com.example.studyheros.data.local.db.CardEntity
 import com.example.studyheros.data.local.db.DayXpEntity
-import com.example.studyheros.data.local.db.DeckEntity
 import com.example.studyheros.data.local.db.SessionResultEntity
 import com.example.studyheros.data.local.db.VocabProgressEntity
 import com.example.studyheros.domain.AccountScope
@@ -19,7 +18,6 @@ import com.example.studyheros.domain.Progress
 import com.google.firebase.firestore.DocumentReference
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FirebaseFirestore
-import com.google.firebase.firestore.FirebaseFirestoreException
 import com.google.firebase.firestore.SetOptions
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -37,7 +35,7 @@ import com.example.studyheros.data.repository.AuthRepository
 import com.example.studyheros.data.repository.UserRepository
 
 /**
- * Đồng bộ dữ liệu học tập của tài khoản đã đăng nhập với Firestore: sổ tay, bộ thẻ tự tạo, lịch sử lượt học, tiến độ từ vựng,
+ * Đồng bộ dữ liệu học tập của tài khoản đã đăng nhập với Firestore: sổ tay, lịch sử lượt học, tiến độ từ vựng,
  * XP theo ngày, streak/XP (users/{uid}) và điểm tuần trên bảng xếp hạng (leaderboard/{tuần}/entries/{uid}).
  * Mỗi lần đồng bộ: đọc máy chủ → gộp theo [UserSyncMerge] → ghi phần mới vào Room → gửi phần máy chủ còn thiếu.
  * Chạy khi đăng nhập, khi có mạng lại, và vài giây sau mỗi lần dữ liệu trên máy đổi (theo dõi bảng Room).
@@ -69,7 +67,7 @@ object UserSync {
         if (watching) return
         watching = true
         val app = context.applicationContext
-        AppDatabase.get(app).invalidationTracker.addObserver(object : InvalidationTracker.Observer(arrayOf("cards", "decks", "session_results", "vocab_progress", "progress", "day_xp")) {
+        AppDatabase.get(app).invalidationTracker.addObserver(object : InvalidationTracker.Observer(arrayOf("cards", "session_results", "vocab_progress", "progress", "day_xp")) {
             override fun onInvalidated(tables: Set<String>) {
                 if (System.currentTimeMillis() > quietUntil) request(app)
             }
@@ -98,16 +96,8 @@ object UserSync {
             if (!UserRepository.profileSynced) UserRepository.ensureProfile(app, account).getOrThrow()
             val user = db.collection("users").document(uid)
             val snaps = listOf("cards", "results", "vocab", "days").associateWith { user.collection(it).get().await() }
-            // đọc riêng: máy chủ chưa deploy rules cho `decks` thì chỉ tên bộ chờ lần sau, không làm hỏng cả lần đồng bộ
-            val deckSnap = try {
-                user.collection("decks").get().await()
-            } catch (e: FirebaseFirestoreException) {
-                if (e.code != FirebaseFirestoreException.Code.PERMISSION_DENIED) throw e
-                Log.w(TAG, "Máy chủ chưa cho phép đồng bộ bộ thẻ", e)
-                null
-            }
             val userSnap = user.get().await()
-            val offline = userSnap.metadata.isFromCache || snaps.values.any { it.metadata.isFromCache } || deckSnap?.metadata?.isFromCache == true
+            val offline = userSnap.metadata.isFromCache || snaps.values.any { it.metadata.isFromCache }
 
             val owner = AccountScope.owner(account)
             val room = AppDatabase.get(app)
@@ -115,9 +105,6 @@ object UserSync {
             val store = ProgressStore(app)
 
             val cards = UserSyncMerge.cards(dao.cardsWithDeleted(owner), snaps.getValue("cards").documents.mapNotNull { cardOf(owner, it) })
-            // không đọc được thì không gửi: một lệnh ghi bị từ chối sẽ kéo hỏng cả batch chung
-            val decks = deckSnap?.let { s -> UserSyncMerge.decks(dao.decksWithDeleted(owner), s.documents.mapNotNull { deckOf(owner, it) }) }
-                ?: Diff(emptyList(), emptyList())
             val results = UserSyncMerge.results(dao.results(owner), snaps.getValue("results").documents.mapNotNull { resultOf(owner, it) })
             val vocab = UserSyncMerge.vocab(dao.vocabProgress(owner), snaps.getValue("vocab").documents.mapNotNull { vocabOf(owner, it) })
             val localProgress = store.progress()
@@ -128,7 +115,6 @@ object UserSync {
             quietUntil = Long.MAX_VALUE
             room.withTransaction {
                 dao.upsertCards(cards.toLocal)
-                dao.upsertDecks(decks.toLocal)
                 dao.insertResults(results.toLocal)
                 dao.upsertVocabProgress(vocab.toLocal)
                 dao.upsertDayXp(days.toLocal.map { (d, xp) -> DayXpEntity(owner, d.toString(), xp) })
@@ -138,7 +124,6 @@ object UserSync {
 
             val now = System.currentTimeMillis()
             val ops = cards.toRemote.map { c -> { b: com.google.firebase.firestore.WriteBatch -> b.set(user.collection("cards").document(c.id), cardMap(c)); Unit } } +
-                decks.toRemote.map { d -> { b: com.google.firebase.firestore.WriteBatch -> b.set(user.collection("decks").document(d.id), deckMap(d)); Unit } } +
                 results.toRemote.map { r -> { b: com.google.firebase.firestore.WriteBatch -> b.set(user.collection("results").document(r.id), resultMap(r)); Unit } } +
                 vocab.toRemote.map { v -> { b: com.google.firebase.firestore.WriteBatch -> b.set(user.collection("vocab").document(v.vocabId.toString()), vocabMap(v)); Unit } } +
                 days.toRemote.map { (d, xp) -> { b: com.google.firebase.firestore.WriteBatch -> b.set(user.collection("days").document(d.toString()), mapOf("xp" to xp, "updatedAt" to now)); Unit } }
@@ -146,7 +131,7 @@ object UserSync {
 
             pushProgress(user, remoteProgress, merged, now)
             pushLeaderboard(db, uid, account.displayName, account.photoUrl, merged, now)
-            Log.i(TAG, "Đồng bộ xong: về máy ${cards.toLocal.size + decks.toLocal.size + results.toLocal.size + vocab.toLocal.size + days.toLocal.size}, lên máy chủ ${ops.size}")
+            Log.i(TAG, "Đồng bộ xong: về máy ${cards.toLocal.size + results.toLocal.size + vocab.toLocal.size + days.toLocal.size}, lên máy chủ ${ops.size}")
             lastSyncedAt = now
             error = null
         } }.onFailure {
@@ -201,12 +186,6 @@ object UserSync {
             owner, d.id, d.getString("text")!!, d.getString("meaning").orEmpty(), d.getString("topicId").orEmpty(), d.getString("example").orEmpty(),
             (d.getLong("level") ?: 0).toInt(), d.getString("nextReview")!!, d.getBoolean("mastered") == true, d.getLong("updatedAt") ?: 0, d.getBoolean("deleted") == true,
         )
-    }.getOrNull()
-
-    private fun deckMap(d: DeckEntity) = mapOf("name" to d.name, "updatedAt" to d.updatedAt, "deleted" to d.deleted)
-
-    private fun deckOf(owner: String, d: DocumentSnapshot): DeckEntity? = runCatching {
-        DeckEntity(owner, d.id, d.getString("name")!!, d.getLong("updatedAt") ?: 0, d.getBoolean("deleted") == true)
     }.getOrNull()
 
     private fun resultMap(r: SessionResultEntity) = mapOf(

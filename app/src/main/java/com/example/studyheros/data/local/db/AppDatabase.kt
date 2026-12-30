@@ -3,9 +3,11 @@ package com.example.studyheros.data.local.db
 import android.content.Context
 import androidx.room.AutoMigration
 import androidx.room.Database
+import androidx.room.DeleteTable
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
+import androidx.room.migration.AutoMigrationSpec
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import com.example.studyheros.domain.VocabIds
@@ -18,23 +20,30 @@ import com.example.studyheros.domain.VocabIds
  * - Từ vựng tự chọn để ôn theo tài khoản (v4).
  * - Bộ thẻ tự tạo theo tài khoản (v5).
  * - Bài học tự tạo theo tài khoản, bỏ bộ từ vựng riêng (v6): Flash card dùng cụm của các chủ đề.
+ * - Bỏ bộ thẻ tự tạo (v7), chỉ còn bài học tự tạo; thẻ của các bộ cũ nằm trong bảng cards nên vẫn còn ở sổ tay.
  * Schema mỗi phiên bản xuất ra thư mục app/schemas; nâng phiên bản bằng migration để không mất dữ liệu.
  */
 @Database(
     entities = [
         TopicEntity::class, QuestionEntity::class, ChunkEntity::class, MetaEntity::class,
         CardEntity::class, SessionResultEntity::class, VocabProgressEntity::class, ProgressEntity::class, DayXpEntity::class,
-        LessonSessionEntity::class, VocabPickEntity::class, DeckEntity::class, MyLessonEntity::class, MyWordEntity::class,
+        LessonSessionEntity::class, VocabPickEntity::class, MyLessonEntity::class, MyWordEntity::class,
     ],
-    version = 6,
+    version = 7,
     exportSchema = true,
-    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3), AutoMigration(from = 3, to = 4), AutoMigration(from = 4, to = 5)],
+    autoMigrations = [
+        AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3), AutoMigration(from = 3, to = 4), AutoMigration(from = 4, to = 5),
+        AutoMigration(from = 6, to = 7, spec = AppDatabase.DropDecks::class),
+    ],
 )
 @TypeConverters(Converters::class)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun content(): ContentDao
 
     abstract fun user(): UserDao
+
+    @DeleteTable(tableName = "decks")
+    class DropDecks : AutoMigrationSpec
 
     companion object {
         const val NAME = "engchunks.db"

@@ -25,16 +25,6 @@ data class CardEntity(
     val deleted: Boolean = false,
 )
 
-/** Bộ thẻ tự tạo; thẻ của bộ là dòng trong `cards` có topicId = [id]. [deleted] như [CardEntity.deleted]. */
-@Entity(tableName = "decks", primaryKeys = ["owner", "id"])
-data class DeckEntity(
-    val owner: String,
-    val id: String,
-    val name: String,
-    val updatedAt: Long,
-    val deleted: Boolean = false,
-)
-
 /** Một lượt học đã xong. [gameResults]/[scores] lưu dạng "1,0,1" và "100,-1,87" (-1 = bỏ qua). */
 @Entity(tableName = "session_results", indices = [Index("owner", "date")])
 data class SessionResultEntity(
