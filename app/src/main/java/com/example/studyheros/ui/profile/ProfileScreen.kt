@@ -135,6 +135,8 @@ fun ProfileScreen(onBack: () -> Unit, modifier: Modifier = Modifier, onOpenAdmin
                 LockVocabRows(settings.lockVocabEnabled, settings.lockPageEnabled, settings.lockVocabMinutes, settings.lockVocabSource, vm)
             }
 
+            SettingsGroup("Gợi ý AI") { GeminiKeyRows() }
+
             SettingsGroup("Giao diện") { AppearanceRows() }
 
             SettingsGroup("Bài học") {

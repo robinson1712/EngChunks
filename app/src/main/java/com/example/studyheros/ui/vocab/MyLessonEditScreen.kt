@@ -13,6 +13,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
@@ -30,6 +32,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
@@ -51,6 +56,7 @@ fun MyLessonEditScreen(lessonId: String?, onSaved: (lessonId: String) -> Unit, o
     val submitted by vm.submitted.collectAsState()
     val scope = rememberCoroutineScope()
     val list = rememberLazyListState()
+    val hint by vm.hint.collectAsState()
     var confirmLeave by rememberSaveable { mutableStateOf(false) }
     val d = vm.draft.collectAsState().value ?: return
     val errors = MyLessonForm.validate(d.title, d.rows)
@@ -75,8 +81,17 @@ fun MyLessonEditScreen(lessonId: String?, onSaved: (lessonId: String) -> Unit, o
                             Text("Từ ${i + 1}", Modifier.weight(1f), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
                             TextButton({ vm.removeRow(r.id) }) { Text("Xoá", color = MaterialTheme.colorScheme.error) }
                         }
-                        Field(r.word, { vm.setRow(r.copy(word = it)) }, "Tiếng Anh", e?.word)
-                        Field(r.meaning, { vm.setRow(r.copy(meaning = it)) }, "Nghĩa tiếng Việt", e?.meaning)
+                        val meaning = remember { FocusRequester() }
+                        val word = remember { BringIntoViewRequester() }
+                        var typing by remember { mutableStateOf(false) }
+                        val rowHint = hint?.takeIf { it.rowId == r.id }?.hint
+                        // gợi ý hiện bên dưới ô đang gõ nên có thể bị bàn phím che: cuộn cho thấy cả hai
+                        LaunchedEffect(rowHint) { if (rowHint != null && typing) word.bringIntoView() }
+                        Column(Modifier.bringIntoViewRequester(word), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Field(r.word, { vm.setWord(r, it) }, "Tiếng Anh", e?.word, Modifier.onFocusChanged { typing = it.isFocused })
+                            if (rowHint != null) PhraseSuggestions(rowHint, onPick = { vm.pick(r.id, it); meaning.requestFocus() }, onRetry = vm::retryHint)
+                        }
+                        Field(r.meaning, { vm.setRow(r.copy(meaning = it)) }, "Nghĩa tiếng Việt", e?.meaning, Modifier.focusRequester(meaning))
                     }
                 }
             }
@@ -110,9 +125,9 @@ fun MyLessonEditScreen(lessonId: String?, onSaved: (lessonId: String) -> Unit, o
 }
 
 @Composable
-private fun Field(value: String, onChange: (String) -> Unit, label: String, error: String?) {
+private fun Field(value: String, onChange: (String) -> Unit, label: String, error: String?, modifier: Modifier = Modifier) {
     OutlinedTextField(
-        value, onChange, Modifier.fillMaxWidth(), label = { Text(label) }, singleLine = true, isError = error != null,
+        value, onChange, modifier.fillMaxWidth(), label = { Text(label) }, singleLine = true, isError = error != null,
         supportingText = error?.let { { Text(it) } }, keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
     )
 }
