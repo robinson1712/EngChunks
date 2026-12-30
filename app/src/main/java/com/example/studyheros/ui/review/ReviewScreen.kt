@@ -71,7 +71,6 @@ fun ReviewScreen(mode: ReviewMode, onBack: () -> Unit, modifier: Modifier = Modi
                             val again = queue.take(index).any { it.text == item.text }
                             Pill(if (again) "Gặp lại lần nữa" else item.schedule?.let { "Còn nhớ khoảng ${ForgettingCurve.percent(it, vm.today)}%" } ?: "Từ mới", MaterialTheme.colorScheme.primary)
                             Text(item.text, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
-                            item.vocab?.ipa?.takeIf { it.isNotBlank() }?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                             Text(
                                 if (revealed) item.meaning else if (item.isNew) "Bạn đã biết nghĩa của từ này chưa?" else "Bạn còn nhớ nghĩa không?",
                                 style = if (revealed) MaterialTheme.typography.titleMedium else MaterialTheme.typography.bodyMedium,

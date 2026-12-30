@@ -1,0 +1,118 @@
+package com.example.studyheros.ui.vocab
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.studyheros.domain.MyLessonForm
+import com.example.studyheros.ui.components.AppCard
+import com.example.studyheros.ui.components.BottomActions
+import com.example.studyheros.ui.components.GradientHeader
+import com.example.studyheros.ui.components.PrimaryButton
+import com.example.studyheros.ui.components.ScreenPadding
+import com.example.studyheros.ui.components.SecondaryButton
+import kotlinx.coroutines.launch
+
+/** Thêm ([lessonId] = null) hoặc sửa bài học tự tạo: tên bài và nhiều từ, mỗi từ gồm tiếng Anh và nghĩa. */
+@Composable
+fun MyLessonEditScreen(lessonId: String?, onSaved: (lessonId: String) -> Unit, onBack: () -> Unit, modifier: Modifier = Modifier) {
+    val vm: MyLessonEditViewModel = viewModel()
+    LaunchedEffect(lessonId) { vm.start(lessonId) }
+    val submitted by vm.submitted.collectAsState()
+    val scope = rememberCoroutineScope()
+    val list = rememberLazyListState()
+    var confirmLeave by rememberSaveable { mutableStateOf(false) }
+    val d = vm.draft.collectAsState().value ?: return
+    val errors = MyLessonForm.validate(d.title, d.rows)
+
+    fun leave() { if (vm.changed) confirmLeave = true else onBack() }
+    BackHandler { leave() }
+
+    Column(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).imePadding()) {
+        GradientHeader(if (d.isNew) "Thêm bài học" else "Sửa bài học", "${d.rows.count { !it.blank }}/${MyLessonForm.MAX_WORDS} từ", onBack = ::leave)
+        LazyColumn(
+            Modifier.weight(1f), list, contentPadding = PaddingValues(horizontal = ScreenPadding, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            item(key = "title") {
+                Field(d.title, vm::setTitle, "Tên bài học *", errors.title?.takeIf { submitted })
+                errors.words?.takeIf { submitted }?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium) }
+            }
+            itemsIndexed(d.rows, key = { _, r -> r.id }) { i, r ->
+                val e = errors.rows[r.id]?.takeIf { submitted }
+                AppCard {
+                    Column(Modifier.padding(start = 14.dp, end = 14.dp, bottom = 14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text("Từ ${i + 1}", Modifier.weight(1f), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                            TextButton({ vm.removeRow(r.id) }) { Text("Xoá", color = MaterialTheme.colorScheme.error) }
+                        }
+                        Field(r.word, { vm.setRow(r.copy(word = it)) }, "Tiếng Anh", e?.word)
+                        Field(r.meaning, { vm.setRow(r.copy(meaning = it)) }, "Nghĩa tiếng Việt", e?.meaning)
+                    }
+                }
+            }
+        }
+        BottomActions {
+            // một hàng để còn chỗ nhập khi bàn phím đang mở
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                SecondaryButton("＋  Thêm từ", {
+                    vm.addRow()
+                    scope.launch { list.animateScrollToItem(vm.draft.value?.rows?.size ?: 0) } // mục 0 là tên bài
+                }, Modifier.weight(1f), enabled = d.rows.size < MyLessonForm.MAX_WORDS)
+                PrimaryButton("Lưu bài học", {
+                    scope.launch {
+                        val id = vm.save()
+                        if (id != null) onSaved(id)
+                        else if (errors.title != null || errors.words != null) list.animateScrollToItem(0)
+                        else d.rows.indexOfFirst { it.id in errors.rows }.takeIf { it >= 0 }?.let { list.animateScrollToItem(it + 1) }
+                    }
+                }, Modifier.weight(1f))
+            }
+        }
+    }
+
+    if (confirmLeave) AlertDialog(
+        onDismissRequest = { confirmLeave = false },
+        title = { Text("Bỏ thay đổi?") },
+        text = { Text("Các thay đổi chưa lưu sẽ mất.") },
+        confirmButton = { TextButton({ confirmLeave = false; onBack() }) { Text("Bỏ thay đổi", color = MaterialTheme.colorScheme.error) } },
+        dismissButton = { TextButton({ confirmLeave = false }) { Text("Ở lại") } },
+    )
+}
+
+@Composable
+private fun Field(value: String, onChange: (String) -> Unit, label: String, error: String?) {
+    OutlinedTextField(
+        value, onChange, Modifier.fillMaxWidth(), label = { Text(label) }, singleLine = true, isError = error != null,
+        supportingText = error?.let { { Text(it) } }, keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+    )
+}

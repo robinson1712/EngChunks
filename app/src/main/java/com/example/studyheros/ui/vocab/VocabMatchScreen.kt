@@ -17,6 +17,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import com.example.studyheros.domain.model.Chunk
 import com.example.studyheros.domain.GameProgress
+import com.example.studyheros.domain.FlashDeck
 import com.example.studyheros.domain.Vocab
 import com.example.studyheros.ui.components.BottomActions
 import com.example.studyheros.ui.components.EmptyState
@@ -26,9 +27,9 @@ import com.example.studyheros.ui.games.MatchGameScreen
 
 private const val PAIRS = 5
 
-/** Nối từ với nghĩa: 2 vòng × 5 cặp, dùng lại MatchGameScreen của phần cụm. Vòng không nhầm lần nào mới tính là nhớ. */
+/** Nối từ với nghĩa: cả bộ từ [deck] chia thành các vòng 5 cặp, dùng lại MatchGameScreen của phần cụm. Vòng không nhầm lần nào mới tính là nhớ. */
 @Composable
-fun VocabMatchScreen(lesson: Int?, onBack: () -> Unit, modifier: Modifier = Modifier, vm: VocabViewModel = viewModel()) {
+fun VocabMatchScreen(deck: FlashDeck, onBack: () -> Unit, modifier: Modifier = Modifier, vm: VocabViewModel = viewModel()) {
     var rounds by remember { mutableStateOf<List<List<Chunk>>?>(null) }
     // giữ khi xoay màn hình: id các từ theo từng vòng, vòng đang chơi và tiến độ trong vòng
     var roundIds by rememberSaveable { mutableStateOf<List<List<Int>>?>(null) }
@@ -39,10 +40,9 @@ fun VocabMatchScreen(lesson: Int?, onBack: () -> Unit, modifier: Modifier = Modi
     var hints by rememberSaveable { mutableStateOf(emptyMap<String, Int>()) }
     LaunchedEffect(Unit) {
         val picked = roundIds?.map { vm.words(it) }
-            ?: if (lesson != null) Vocab.rounds(vm.lesson(lesson), PAIRS) else vm.pick(distinctMeanings = true).chunked(PAIRS)
+            ?: Vocab.rounds(vm.deckWords(deck).shuffled(), PAIRS)
         roundIds = picked.map { r -> r.map { it.id } }
-        // hint mức 3 của MatchGameScreen hiện "example", nên đưa phiên âm vào đó
-        rounds = picked.map { r -> r.map { Chunk(it.id.toString(), "vocab", it.word, it.meaning, it.ipa.ifEmpty { it.word }) } }
+        rounds = picked.map { r -> r.map { it.toChunk() } }
     }
     val r = rounds
     when {

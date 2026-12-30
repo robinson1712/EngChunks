@@ -10,7 +10,7 @@ import kotlin.random.Random
 
 class ReviewPlanTest {
     private val today = LocalDate.of(2026, 12, 27)
-    private fun word(id: Int, w: String = "w$id") = VocabEntry(id, w, "n", "", "nghĩa $id")
+    private fun word(id: Int, w: String = "w$id") = VocabEntry(id, w, "nghĩa $id")
     private val words = (0 until 20).associateWith { word(it) }
     private fun s(level: Int, next: Long, mastered: Boolean = false) = SpacedRepetition.Schedule(level, today.plusDays(next), mastered)
     private fun card(id: String, next: Long) = Flashcard(id, id, "nghĩa", "", s(0, next))
@@ -31,7 +31,7 @@ class ReviewPlanTest {
         val progress = mapOf(1 to s(3, 0), 2 to s(0, -5), 3 to s(1, 2), 4 to s(3, -1, mastered = true))
         val q = ReviewPlan.smart(listOf(card("chunk-a", -1)), words, progress, today)
         assertEquals(listOf("w2", "chunk-a", "w1"), q.map { it.text })
-        assertEquals(q.size, ReviewPlan.smartCount(setOf("chunk-a"), progress, today))
+        assertEquals(q.size, ReviewPlan.smartCount(setOf("chunk-a"), words.values.toList(), progress, today))
     }
 
     @Test fun tu_co_ca_trong_so_tay_chi_hoi_mot_lan() {
@@ -40,7 +40,13 @@ class ReviewPlanTest {
         assertEquals(1, q.size)
         assertEquals("vocab-1", q[0].card!!.id)
         assertEquals(1, q[0].vocab!!.id)
-        assertEquals(1, ReviewPlan.smartCount(setOf("vocab-1"), progress, today))
+        assertEquals(1, ReviewPlan.smartCount(setOf("vocab-1"), words.values.toList(), progress, today))
+    }
+
+    @Test fun tien_do_cua_bo_tu_cu_khong_tinh_vao_so_can_on() {
+        val progress = mapOf(1 to s(0, 0), 5000 to s(0, -3))
+        assertEquals(1, ReviewPlan.smartCount(emptySet(), words.values.toList(), progress, today))
+        assertEquals(1, ReviewPlan.smart(emptyList(), words, progress, today).size)
     }
 
     @Test fun tu_chon_den_han_roi_tu_moi_roi_tu_con_nho() {
@@ -81,7 +87,7 @@ class ReviewPlanTest {
     }
 
     @Test fun tim_tu_theo_tieng_anh_va_nghia() {
-        val all = listOf(word(1, "abandon"), word(2, "band"), word(3, "Band"), VocabEntry(4, "leave", "v", "", "Rời bỏ"))
+        val all = listOf(word(1, "abandon"), word(2, "band"), word(3, "Band"), VocabEntry(4, "leave", "Rời bỏ"))
         assertEquals(listOf(2, 3, 1), Vocab.search(all, "band", 10).map { it.id })
         assertEquals(listOf(4), Vocab.search(all, "rời", 10).map { it.id })
         assertTrue(Vocab.search(all, "  ", 10).isEmpty())

@@ -52,6 +52,37 @@ class UserDatabaseTest {
         v4.query("SELECT COUNT(*) FROM vocab_picks").use { c -> c.moveToFirst(); assertEquals(0, c.getInt(0)) }
     }
 
+    @Test fun migrateFrom4DropsVocabAndAddsMyLessons() {
+        helper.createDatabase("migrate-test-4", 4).use {
+            it.execSQL("INSERT INTO vocab (id, word, pos, ipa, meaning) VALUES (0, 'a', '', '', 'một')")
+            it.execSQL("INSERT INTO vocab_picks (owner, vocabId, addedAt) VALUES ('u_a', 0, 1)")
+            it.execSQL("INSERT INTO cards (owner, id, text, meaning, topicId, example, level, nextReview, mastered, updatedAt, deleted) VALUES ('u_a', 'vocab-0', 'a', 'một', 'vocab', '', 0, '2026-12-25', 0, 1, 0)")
+        }
+        val v5 = helper.runMigrationsAndValidate("migrate-test-4", 5, true)
+        fun count(sql: String) = v5.query(sql).use { c -> c.moveToFirst(); c.getInt(0) }
+        assertEquals(0, count("SELECT COUNT(*) FROM sqlite_master WHERE name = 'vocab'"))
+        assertEquals(0, count("SELECT COUNT(*) FROM vocab_picks"))
+        assertEquals(1, count("SELECT COUNT(*) FROM cards"))
+        assertEquals(0, count("SELECT COUNT(*) FROM my_lessons"))
+    }
+
+    @Test fun myLessonSaveEditDelete() = runTest {
+        val dao = db.user()
+        fun word(owner: String, id: Int, pos: Int, w: String) = MyWordEntity(owner, id, "l1", pos, w, "nghĩa")
+        dao.saveMyLesson(MyLessonEntity("u_a", "l1", "Bài 1", 1), listOf(word("u_a", 1, 0, "one"), word("u_a", 2, 1, "two")))
+        dao.saveMyLesson(MyLessonEntity("u_b", "l1", "Bài B", 1), listOf(word("u_b", 9, 0, "nine")))
+        dao.upsertVocabPick(VocabPickEntity("u_a", 1, 1))
+        dao.upsertVocabPick(VocabPickEntity("u_a", 2, 2))
+        // bỏ từ 1, thêm từ 3, đổi thứ tự
+        dao.saveMyLesson(MyLessonEntity("u_a", "l1", "Bài 1 mới", 2), listOf(word("u_a", 3, 0, "three"), word("u_a", 2, 1, "two")))
+        assertEquals("Bài 1 mới", dao.myLessons("u_a").single().title)
+        assertEquals(listOf("three", "two"), dao.myWords("u_a").map { it.word })
+        assertEquals(listOf(2), dao.vocabPicks("u_a"))
+        dao.deleteMyLesson("u_a", "l1")
+        assertTrue(dao.myLessons("u_a").isEmpty() && dao.myWords("u_a").isEmpty() && dao.vocabPicks("u_a").isEmpty())
+        assertEquals(listOf("nine"), dao.myWords("u_b").map { it.word })
+    }
+
     @Test fun vocabPicksPerOwnerInOrder() = runTest {
         val dao = db.user()
         dao.upsertVocabPick(VocabPickEntity("u_a", 9, 1))

@@ -116,10 +116,6 @@ private fun WordText(word: LockWord) {
         e.word, Modifier.padding(top = 12.dp), color = Color.White, textAlign = TextAlign.Center,
         fontSize = if (e.word.length > 14) 34.sp else 46.sp, lineHeight = if (e.word.length > 14) 42.sp else 54.sp, fontWeight = FontWeight.Bold,
     )
-    val sound = listOfNotNull(
-        e.ipa.trim('/', ' ').takeIf { it.isNotEmpty() }?.let { "/$it/" }, e.pos.takeIf { it.isNotBlank() }?.let { "($it)" },
-    ).joinToString(" ")
-    if (sound.isNotEmpty()) Text(sound, Modifier.padding(top = 6.dp), color = Color.White.copy(alpha = 0.8f), style = MaterialTheme.typography.titleMedium)
     Text(
         if (word.revealed) e.meaning else "Bạn còn nhớ nghĩa của từ này không?", Modifier.padding(top = 20.dp),
         color = Color.White.copy(alpha = if (word.revealed) 1f else 0.7f), textAlign = TextAlign.Center, style = MaterialTheme.typography.titleLarge,

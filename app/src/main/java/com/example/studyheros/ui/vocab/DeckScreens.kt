@@ -1,0 +1,188 @@
+package com.example.studyheros.ui.vocab
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.studyheros.domain.FlashDeck
+import com.example.studyheros.domain.SpacedRepetition
+import com.example.studyheros.domain.VocabEntry
+import com.example.studyheros.ui.components.AppCard
+import com.example.studyheros.ui.components.AppProgress
+import com.example.studyheros.ui.components.BottomActions
+import com.example.studyheros.ui.components.EmptyState
+import com.example.studyheros.ui.components.GradientHeader
+import com.example.studyheros.ui.components.IconBadge
+import com.example.studyheros.ui.components.PrimaryButton
+import com.example.studyheros.ui.components.ScreenPadding
+import com.example.studyheros.ui.components.SecondaryButton
+import com.example.studyheros.ui.theme.Blue600
+import com.example.studyheros.ui.theme.Teal500
+import kotlinx.coroutines.launch
+
+/** Ôn theo chủ đề: danh sách chủ đề kèm số từ đã học. */
+@Composable
+fun FlashTopicsScreen(onOpen: (FlashDeck) -> Unit, onBack: () -> Unit, modifier: Modifier = Modifier, vm: VocabViewModel = viewModel()) {
+    var progress by remember { mutableStateOf<Map<Int, SpacedRepetition.Schedule>>(emptyMap()) }
+    val decks = remember { vm.topicDecks() }
+    LaunchedEffect(Unit) { progress = vm.progress() }
+
+    Column(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+        GradientHeader("Ôn theo chủ đề", "${decks.size} chủ đề · ${decks.sumOf { it.words.size }} từ", onBack = onBack)
+        DeckList(decks, progress, onOpen, Modifier.weight(1f))
+    }
+}
+
+/** Bài học của bạn: các bài tự tạo và nút thêm bài mới. */
+@Composable
+fun MyLessonsScreen(onOpen: (FlashDeck) -> Unit, onAdd: () -> Unit, onBack: () -> Unit, modifier: Modifier = Modifier, vm: VocabViewModel = viewModel()) {
+    var decks by remember { mutableStateOf<List<DeckUi>?>(null) }
+    var progress by remember { mutableStateOf<Map<Int, SpacedRepetition.Schedule>>(emptyMap()) }
+    LaunchedEffect(Unit) { progress = vm.progress(); decks = vm.myDecks() }
+    val d = decks
+
+    Column(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+        GradientHeader("Bài học của bạn", if (d == null) "Đang tải…" else "${d.size} bài · ${d.sumOf { it.words.size }} từ", onBack = onBack)
+        when {
+            d == null -> Loading(Modifier.weight(1f))
+            d.isEmpty() -> Box(Modifier.weight(1f).fillMaxWidth()) {
+                EmptyState("📝", "Chưa có bài học nào", "Bấm “Thêm bài học”, nhập các từ bạn muốn nhớ rồi luyện bằng nối từ hoặc gõ chữ.")
+            }
+            else -> DeckList(d, progress, onOpen, Modifier.weight(1f))
+        }
+        BottomActions {
+            if (vm.isGuest) Text(
+                "Bạn chưa đăng nhập: bài học sẽ bị xoá khi mở lại app.",
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error, textAlign = TextAlign.Center,
+            )
+            PrimaryButton("＋  Thêm bài học", onAdd)
+        }
+    }
+}
+
+@Composable
+private fun DeckList(decks: List<DeckUi>, progress: Map<Int, SpacedRepetition.Schedule>, onOpen: (FlashDeck) -> Unit, modifier: Modifier = Modifier) {
+    LazyColumn(modifier, contentPadding = PaddingValues(horizontal = ScreenPadding, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        items(decks, key = { it.deck.encode() }) { d ->
+            val learned = d.words.count { it.id in progress }
+            val mastered = d.words.count { progress[it.id]?.mastered == true }
+            val done = d.words.isNotEmpty() && mastered == d.words.size
+            AppCard(Modifier.clickable { onOpen(d.deck) }) {
+                Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                    IconBadge(if (done) "✓" else d.icon, if (done) Teal500 else Blue600)
+                    Column(Modifier.weight(1f).padding(start = 14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(d.title, Modifier.weight(1f), fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleMedium)
+                            Text("$learned/${d.words.size} từ", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        AppProgress(learned / maxOf(1, d.words.size).toFloat(), color = if (done) Teal500 else MaterialTheme.colorScheme.primary)
+                        if (mastered > 0) Text("$mastered từ đã thuộc", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** Cách luyện một bộ từ. */
+enum class DeckMode { MATCH, TYPING, FLIP }
+
+/** Một chủ đề hoặc một bài học tự tạo: xem danh sách từ rồi chọn cách luyện; bài tự tạo có thêm nút Sửa/Xoá. */
+@Composable
+fun DeckScreen(deck: FlashDeck, onMode: (DeckMode) -> Unit, onEdit: (lessonId: String) -> Unit, onBack: () -> Unit, modifier: Modifier = Modifier, vm: VocabViewModel = viewModel()) {
+    var ui by remember { mutableStateOf<DeckUi?>(null) }
+    var confirmDelete by rememberSaveable { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    // chủ đề vừa bị ẩn hoặc bài đã xoá thì quay lại danh sách
+    LaunchedEffect(deck) { val d = vm.deck(deck); if (d == null) onBack() else ui = d }
+    val d = ui
+
+    Column(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+        GradientHeader(d?.title ?: "Flash card", if (d == null) "Đang tải…" else "${d.words.size} từ · xem qua rồi chọn cách luyện", onBack = onBack)
+        if (d == null) Loading(Modifier.weight(1f))
+        else LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(horizontal = ScreenPadding, vertical = 8.dp)) {
+            if (deck is FlashDeck.Mine) item {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                    TextButton({ onEdit(deck.lessonId) }) { Text("Sửa bài") }
+                    TextButton({ confirmDelete = true }) { Text("Xoá bài", color = MaterialTheme.colorScheme.error) }
+                }
+            }
+            item { WordTable(d.words) }
+        }
+        if (d != null) BottomActions {
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                PrimaryButton("🔗  Nối từ", { onMode(DeckMode.MATCH) }, Modifier.weight(1f))
+                PrimaryButton("⌨️  Gõ chữ", { onMode(DeckMode.TYPING) }, Modifier.weight(1f))
+            }
+            SecondaryButton("🃏  Lật thẻ", { onMode(DeckMode.FLIP) })
+        }
+    }
+
+    if (confirmDelete && d != null && deck is FlashDeck.Mine) AlertDialog(
+        onDismissRequest = { confirmDelete = false },
+        title = { Text("Xoá bài học?") },
+        text = { Text("“${d.title}” và ${d.words.size} từ trong bài sẽ bị xoá.") },
+        confirmButton = {
+            TextButton({ confirmDelete = false; scope.launch { vm.deleteLesson(deck.lessonId); onBack() } }) { Text("Xoá", color = MaterialTheme.colorScheme.error) }
+        },
+        dismissButton = { TextButton({ confirmDelete = false }) { Text("Hủy") } },
+    )
+}
+
+@Composable
+private fun WordTable(words: List<VocabEntry>) {
+    AppCard {
+        Column {
+            Row(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.primary).padding(horizontal = 14.dp, vertical = 12.dp)) {
+                Text("Tiếng Anh", Modifier.weight(1f), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.ExtraBold, color = Color.White)
+                Text("Nghĩa", Modifier.weight(1f).padding(start = 10.dp), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.ExtraBold, color = Color.White)
+                Text("Lưu", Modifier.width(36.dp), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.ExtraBold, color = Color.White, textAlign = TextAlign.Center)
+            }
+            val stripe = MaterialTheme.colorScheme.primary.copy(alpha = 0.10f)
+            words.forEachIndexed { i, w ->
+                Row(
+                    Modifier.fillMaxWidth().background(if (i % 2 == 1) stripe else Color.Transparent).padding(horizontal = 14.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(w.word, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
+                    Text(w.meaning, Modifier.weight(1f).padding(start = 10.dp), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    SaveToNotebookIcon(w)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun Loading(modifier: Modifier = Modifier) {
+    Box(modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+}

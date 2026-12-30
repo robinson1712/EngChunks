@@ -8,7 +8,6 @@ import android.view.View
 import android.widget.RemoteViews
 import com.example.studyheros.R
 import com.example.studyheros.core.AppScope
-import com.example.studyheros.domain.LockScreenVocab
 import kotlinx.coroutines.launch
 
 /**
@@ -46,7 +45,7 @@ class VocabWidget : AppWidgetProvider() {
             fun click(action: String) = LockScreenNotifier.action(context, action, id)
             val v = RemoteViews(context.packageName, R.layout.widget_vocab).apply {
                 setTextViewText(R.id.widget_note, word.note)
-                setTextViewText(R.id.widget_word, LockScreenVocab.title(word.entry))
+                setTextViewText(R.id.widget_word, word.entry.word)
                 setTextViewText(R.id.widget_meaning, if (word.revealed) word.entry.meaning else context.getString(R.string.widget_question))
                 setViewVisibility(R.id.widget_reveal, if (word.revealed) View.GONE else View.VISIBLE)
                 setViewVisibility(R.id.widget_answers, if (word.revealed) View.VISIBLE else View.GONE)

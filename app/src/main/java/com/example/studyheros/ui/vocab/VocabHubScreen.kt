@@ -34,36 +34,35 @@ import com.example.studyheros.ui.components.AppCard
 import com.example.studyheros.ui.components.GradientHeader
 import com.example.studyheros.ui.components.IconBadge
 import com.example.studyheros.ui.components.ScreenPadding
-import com.example.studyheros.ui.components.SectionTitle
 import com.example.studyheros.ui.theme.Amber500
 import com.example.studyheros.ui.theme.Blue600
 import com.example.studyheros.ui.theme.Rose500
 import com.example.studyheros.ui.theme.Teal500
 
-/** Một chế độ học từ vựng trên màn Từ vựng. */
+/** Một lựa chọn trên màn Flash card. */
 class VocabMode(val icon: String, val title: String, val description: String, val onClick: () -> Unit)
 
-private val ModeAccents = listOf(Blue600, Amber500, Teal500, Rose500)
+private val ModeAccents = listOf(Blue600, Amber500)
 
-/** Chọn chế độ học từ vựng, kèm số liệu tiến độ. */
+/** Flash card: chọn ôn theo chủ đề hoặc bài học của bạn, kèm số liệu tiến độ. */
 @Composable
 fun VocabHubScreen(modes: List<VocabMode>, onBack: () -> Unit, modifier: Modifier = Modifier, vm: VocabViewModel = viewModel()) {
     var total by remember { mutableStateOf(0) }
     var progress by remember { mutableStateOf<Map<Int, SpacedRepetition.Schedule>>(emptyMap()) }
     LaunchedEffect(Unit) {
-        total = vm.all().size; progress = vm.progress()
+        val words = vm.all().map { it.id }.toSet()
+        progress = vm.progress().filterKeys { it in words } // bỏ tiến độ của từ không còn nữa
+        total = words.size
     }
     val today = vm.today
     val due = progress.values.count { SpacedRepetition.isDue(it, today) }
 
     Column(modifier.fillMaxSize()) {
-        GradientHeader("Từ vựng", if (total == 0) "Đang tải…" else "$total từ · ${progress.size} đã học · $due cần ôn", onBack = onBack)
+        GradientHeader("Flash card", if (total == 0) "Đang tải…" else "$total từ · ${progress.size} đã học · $due cần ôn", onBack = onBack)
         Column(
             Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = ScreenPadding, vertical = 8.dp).navigationBarsPadding(),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            LevelChart(progress.values)
-            SectionTitle("Chế độ học", Modifier.padding(top = 4.dp))
             modes.forEachIndexed { i, m ->
                 AppCard(Modifier.clickable(enabled = total > 0, onClick = m.onClick)) {
                     Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -76,6 +75,7 @@ fun VocabHubScreen(modes: List<VocabMode>, onBack: () -> Unit, modifier: Modifie
                     }
                 }
             }
+            LevelChart(progress.values)
         }
     }
 }

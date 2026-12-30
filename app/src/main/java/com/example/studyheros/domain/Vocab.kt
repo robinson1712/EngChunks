@@ -1,19 +1,41 @@
 package com.example.studyheros.domain
 
+import com.example.studyheros.domain.model.Chunk
 import java.text.Normalizer
-import java.time.LocalDate
-import java.util.Random
+import java.util.zip.CRC32
 
-/** Một từ/cụm trong sổ tay từ vựng; [id] là số dòng trong vocab.tsv (ổn định miễn file chỉ thêm cuối). */
-data class VocabEntry(val id: Int, val word: String, val pos: String, val ipa: String, val meaning: String)
+/**
+ * Một từ/cụm trong phần Flash card: cụm của chủ đề ([chunkId] khác null) hoặc từ trong bài học người học tự tạo.
+ * [id] là khoá của tiến độ ôn (xem [VocabIds]).
+ */
+data class VocabEntry(
+    val id: Int, val word: String, val meaning: String,
+    val example: String = "", val chunkId: String? = null, val topicId: String = "",
+) {
+    /** Dạng cụm để dùng chung trò nối và gợi ý của phần bài học. */
+    fun toChunk() = Chunk(id.toString(), topicId, word, meaning, example.ifEmpty { word })
+
+    companion object {
+        fun of(c: Chunk) = VocabEntry(VocabIds.ofChunk(c.id), c.text, c.meaning, c.example, c.id, c.topicId)
+    }
+}
+
+/**
+ * Tiến độ ôn lưu theo số nguyên (cả trên Firestore), nên id cụm được đổi thành số cố định, giống nhau trên mọi máy.
+ * Ba khoảng tách nhau: dưới 2^30 là bộ từ cũ (đã bỏ), rồi cụm chủ đề, rồi từ người học tự thêm.
+ */
+object VocabIds {
+    private const val CHUNK = 0x40000000
+    private const val OWN = 0x60000000
+    private const val MASK = 0x1FFFFFFF
+
+    /** CRC32 chứ không dùng hashCode: id cụm rất ngắn ("w1", "te12") nên hashCode bị trùng. */
+    fun ofChunk(chunkId: String): Int = CHUNK or (CRC32().apply { update(chunkId.toByteArray()) }.value.toInt() and MASK)
+
+    fun newOwn(): Int = OWN or (kotlin.random.Random.nextInt() and MASK)
+}
 
 object Vocab {
-    /** Mỗi dòng: từ \t loại từ \t phiên âm \t nghĩa. Dòng hỏng bị bỏ qua. */
-    fun parse(lines: Sequence<String>): List<VocabEntry> = lines.mapIndexedNotNull { i, line ->
-        val p = line.split('\t')
-        if (p.size < 4 || p[0].isBlank() || p[3].isBlank()) null else VocabEntry(i, p[0].trim(), p[1].trim(), p[2].trim(), p[3].trim())
-    }.toList()
-
     /** Chuẩn hóa để so chữ gõ: bỏ hoa/thường, dấu phụ, dấu câu; gạch nối thành khoảng trắng. */
     private val MARKS = Regex("\\p{Mn}+")
     private val DASHES = Regex("[-–]")
@@ -49,25 +71,6 @@ object Vocab {
         }.sortedBy { it.first }.take(limit).map { it.second }
     }
 
-    const val LESSON_SIZE = 20
-
-    /** Chữ cái đầu (A–Z, có bỏ dấu) của từ; ký tự khác chữ cái gom vào '#'. */
-    fun firstLetter(word: String): Char = normalize(word).firstOrNull()?.uppercaseChar()?.takeIf { it.isLetter() } ?: '#'
-
-    /**
-     * Chia từ vựng thành các bài ~[size] từ (21 từ ở vài bài đầu nếu không chia hết), ổn định giữa các lần chạy nhờ [seed].
-     * Xáo trộn rồi sắp theo chữ cái đầu và chia vòng tròn nên mỗi chữ cái rải đều: số từ cùng chữ cái đầu giữa hai bài chênh nhau tối đa 1.
-     * Thứ tự từ trong bài được xáo lại.
-     */
-    fun lessons(all: List<VocabEntry>, size: Int = LESSON_SIZE, seed: Long = 42): List<List<VocabEntry>> {
-        val count = maxOf(1, all.size / size)
-        val rnd = Random(seed)
-        val buckets = List(count) { ArrayList<VocabEntry>() }
-        // Tính chữ cái đầu một lần cho mỗi từ (sắp xếp ổn định nên kết quả giữ nguyên so với trước).
-        all.shuffled(rnd).map { firstLetter(it.word) to it }.sortedBy { it.first }.forEachIndexed { i, (_, e) -> buckets[i % count] += e }
-        return buckets.map { it.shuffled(rnd) }
-    }
-
     /** Chia [words] thành các vòng nối ≤ [size] cặp, không có hai từ trùng nghĩa trong cùng vòng. */
     fun rounds(words: List<VocabEntry>, size: Int = 5): List<List<VocabEntry>> {
         val rounds = ArrayList<ArrayList<VocabEntry>>()
@@ -76,19 +79,5 @@ object Vocab {
             if (r != null) r += w else rounds += arrayListOf(w)
         }
         return rounds
-    }
-
-    /**
-     * Chọn [n] từ cho một phiên: ưu tiên từ đến hạn ôn, rồi từ chưa học (xáo trộn); bỏ từ "Đã thuộc".
-     * Nếu [distinctMeanings] thì không chọn hai từ trùng nghĩa (cần cho trò nối).
-     */
-    fun pick(
-        all: List<VocabEntry>, progress: Map<Int, SpacedRepetition.Schedule>, today: LocalDate,
-        n: Int, rnd: Random = Random(), distinctMeanings: Boolean = false,
-    ): List<VocabEntry> {
-        val due = all.filter { progress[it.id]?.let { s -> SpacedRepetition.isDue(s, today) } == true }.shuffled(rnd)
-        val fresh = all.filter { it.id !in progress }.shuffled(rnd)
-        val seen = HashSet<String>()
-        return (due + fresh).filter { !distinctMeanings || seen.add(it.meaning) }.take(n)
     }
 }

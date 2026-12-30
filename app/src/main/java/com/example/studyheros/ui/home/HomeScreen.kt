@@ -107,7 +107,7 @@ fun HomeScreen(
 
             SectionTitle("Luyện tập")
             Row(Modifier.height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                QuickAction("Aa", "Từ vựng", "Học & chơi từ", Blue600, onOpenVocab, Modifier.weight(1f).fillMaxHeight())
+                QuickAction("Aa", "Flash card", "Học theo chủ đề", Blue600, onOpenVocab, Modifier.weight(1f).fillMaxHeight())
                 QuickAction("🔁", "Ôn tập", if (due > 0) "$due thẻ đến hạn" else "Đã ôn xong", Teal500, onOpenReview, Modifier.weight(1f).fillMaxHeight())
                 QuickAction("📒", "Sổ tay", "Cụm đã lưu", Amber500, onOpenNotebook, Modifier.weight(1f).fillMaxHeight())
             }

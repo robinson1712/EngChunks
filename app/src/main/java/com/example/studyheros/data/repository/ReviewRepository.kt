@@ -29,10 +29,10 @@ class ReviewRepository(private val context: Context) {
         }
     }
 
-    suspend fun dueCount(today: LocalDate): Int = ReviewPlan.smartCount(cards.due(today).map { it.id }.toSet(), progress.all(), today)
+    suspend fun dueCount(today: LocalDate): Int = ReviewPlan.smartCount(cards.due(today).map { it.id }.toSet(), VocabRepository.all(context), progress.all(), today)
 
     fun observeDueCount(today: LocalDate): Flow<Int> =
-        combine(cards.observeDueIds(today), progress.observe()) { ids, p -> ReviewPlan.smartCount(ids, p, today) }
+        combine(cards.observeDueIds(today), progress.observe()) { ids, p -> ReviewPlan.smartCount(ids, VocabRepository.all(context), p, today) }
 
     /**
      * Ghi kết quả ôn một mục, trả về XP nhận được: chỉ thẻ/từ đến hạn hoặc từ mới có XP, ôn thêm nhiều lần không cộng dồn.

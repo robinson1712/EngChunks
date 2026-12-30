@@ -9,7 +9,7 @@ import kotlin.random.Random
 
 class LockScreenVocabTest {
     private val today = LocalDate.of(2026, 12, 24)
-    private fun word(id: Int, w: String = "w$id") = VocabEntry(id, w, "n", "", "nghĩa $id")
+    private fun word(id: Int, w: String = "w$id") = VocabEntry(id, w, "nghĩa $id")
     private val words = (0 until 10).map { word(it) }
 
     @Test fun uu_tien_tu_den_han_on() {
@@ -34,11 +34,6 @@ class LockScreenVocabTest {
 
     @Test fun mot_tu_duy_nhat_van_hien() {
         assertEquals(0, LockScreenVocab.next(listOf(word(0)), emptyMap(), today, lastId = 0)!!.id)
-    }
-
-    @Test fun tieu_de_co_phien_am_va_tu_loai() {
-        assertEquals("abandon /əˈbændən/ (v)", LockScreenVocab.title(VocabEntry(1, "abandon", "v", "/əˈbændən/", "bỏ rơi")))
-        assertEquals("hello", LockScreenVocab.title(VocabEntry(1, "hello", "", "", "xin chào")))
     }
 
     @Test fun nhan_va_chuan_hoa_chu_ky() {

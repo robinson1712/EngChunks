@@ -19,12 +19,14 @@ enum class CardStatus(val label: String) { LEARNING("Đang học"), MASTERED("Đ
 object Notebook {
     fun fromChunk(c: Chunk, today: LocalDate) = Flashcard("chunk-${c.id}", c.text, c.meaning, c.topicId, SpacedRepetition.initial(today), c.example)
 
-    /** Chủ đề của thẻ lưu từ phần Từ vựng. */
+    /** Chủ đề của thẻ lưu từ bài học tự tạo trong phần Flash card (và từ bộ từ vựng cũ). */
     const val VOCAB_TOPIC = "vocab"
 
-    fun vocabId(e: VocabEntry) = "vocab-${e.id}"
+    /** Cụm của chủ đề dùng chung một thẻ với phần bài học ([fromChunk]) để không bị trùng. */
+    fun vocabId(e: VocabEntry) = if (e.chunkId != null) "chunk-${e.chunkId}" else "vocab-${e.id}"
 
-    fun fromVocab(e: VocabEntry, today: LocalDate) = Flashcard(vocabId(e), e.word, e.meaning, VOCAB_TOPIC, SpacedRepetition.initial(today))
+    fun fromVocab(e: VocabEntry, today: LocalDate) =
+        Flashcard(vocabId(e), e.word, e.meaning, e.topicId.ifEmpty { VOCAB_TOPIC }, SpacedRepetition.initial(today), e.example)
 
     fun status(c: Flashcard) = if (c.schedule.mastered) CardStatus.MASTERED else CardStatus.LEARNING
 

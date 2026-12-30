@@ -83,31 +83,3 @@ interface ContentDao {
         upsertQuestions(listOf(q))
     }
 }
-
-@Dao
-interface VocabDao {
-    @Query("SELECT COUNT(*) FROM vocab")
-    fun count(): Int
-
-    @Query("SELECT * FROM vocab ORDER BY id")
-    fun all(): List<VocabEntity>
-
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
-    fun insertAll(items: List<VocabEntity>)
-
-    @Query("DELETE FROM vocab")
-    fun clear()
-
-    @Query("SELECT value FROM meta WHERE `key` = :key")
-    fun meta(key: String): String?
-
-    @Upsert fun setMeta(m: MetaEntity)
-
-    /** Thay cả bộ từ và ghi phiên bản trong một giao dịch: hỏng giữa chừng thì không mất bộ cũ. */
-    @Transaction
-    fun replaceAll(items: List<VocabEntity>, versionKey: String, version: Int) {
-        clear()
-        insertAll(items)
-        setMeta(MetaEntity(versionKey, version.toString()))
-    }
-}

@@ -3,7 +3,6 @@ package com.example.studyheros.data.local.db
 import androidx.room.Room
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
-import com.example.studyheros.domain.VocabEntry
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -68,14 +67,5 @@ class ContentDatabaseTest {
         assertEquals(5, dao.questions().single().updatedAt)
         dao.deleteQuestion("n-1")
         assertEquals(0, dao.questions().size)
-    }
-
-    @Test fun vocabReplaceKeepsVersion() {
-        val dao = db.vocab()
-        dao.replaceAll(listOf(VocabEntity.of(VocabEntry(0, "a", "n", "/a/", "một"))), "vocab_version", 1)
-        dao.replaceAll(listOf(VocabEntity.of(VocabEntry(0, "b", "n", "/b/", "hai")), VocabEntity.of(VocabEntry(1, "c", "n", "/c/", "ba"))), "vocab_version", 2)
-        assertEquals(2, dao.count())
-        assertEquals("2", dao.meta("vocab_version"))
-        assertEquals("b", dao.all().first().word)
     }
 }

@@ -201,7 +201,7 @@ object LockScreenNotifier {
             },
         )
         val id = word.entry.id
-        val title = LockScreenVocab.title(word.entry)
+        val title = word.entry.word
         val text = if (word.revealed) word.entry.meaning else "Bạn còn nhớ nghĩa của từ này không?"
         val b = NotificationCompat.Builder(context, CHANNEL)
             .setSmallIcon(R.mipmap.ic_launcher)

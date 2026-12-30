@@ -24,11 +24,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
-import com.example.studyheros.domain.model.Chunk
 import com.example.studyheros.domain.HintState
 import com.example.studyheros.domain.Vocab
+import com.example.studyheros.domain.FlashDeck
 import com.example.studyheros.domain.VocabEntry
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -40,7 +39,6 @@ import com.example.studyheros.ui.components.AppProgress
 import com.example.studyheros.ui.components.BottomActions
 import com.example.studyheros.ui.components.EmptyState
 import com.example.studyheros.ui.components.GradientHeader
-import com.example.studyheros.ui.components.Pill
 import com.example.studyheros.ui.components.PrimaryButton
 import com.example.studyheros.ui.components.ScreenPadding
 import com.example.studyheros.ui.components.SecondaryButton
@@ -53,7 +51,7 @@ private class TypingSession(val words: List<VocabEntry>, val sameMeaning: Map<In
 
 /** Gõ chữ: thấy nghĩa tiếng Việt, gõ từ tiếng Anh. Đúng ngay lần đầu và không dùng gợi ý mới tính là nhớ. */
 @Composable
-fun VocabTypingScreen(lesson: Int?, onBack: () -> Unit, modifier: Modifier = Modifier, vm: VocabViewModel = viewModel()) {
+fun VocabTypingScreen(deck: FlashDeck, onBack: () -> Unit, modifier: Modifier = Modifier, vm: VocabViewModel = viewModel()) {
     var session by remember { mutableStateOf<TypingSession?>(null) }
     // giữ khi xoay màn hình: id các từ của phiên, từ đang làm, chữ đang gõ và số lần nhầm/gợi ý của từ đó
     var ids by rememberSaveable { mutableStateOf<List<Int>?>(null) }
@@ -66,7 +64,7 @@ fun VocabTypingScreen(lesson: Int?, onBack: () -> Unit, modifier: Modifier = Mod
     val hints = HintState(hintLevels)
     var remembered by rememberSaveable { mutableIntStateOf(0) }
     LaunchedEffect(Unit) {
-        val words = ids?.let { vm.words(it) } ?: vm.sessionWords(lesson)
+        val words = ids?.let { vm.words(it) } ?: vm.deckWords(deck).shuffled()
         ids = words.map { it.id }
         val byMeaning = vm.all().groupBy { it.meaning }
         session = TypingSession(words, words.associate { w -> w.id to byMeaning[w.meaning].orEmpty().filter { it.id != w.id } })
@@ -96,10 +94,6 @@ fun VocabTypingScreen(lesson: Int?, onBack: () -> Unit, modifier: Modifier = Mod
                 AppCard {
                     Column(Modifier.fillMaxWidth().padding(28.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Text(e.meaning, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                            if (e.pos.isNotEmpty()) Pill(e.pos, MaterialTheme.colorScheme.primary)
-                            if (e.ipa.isNotEmpty()) Text(e.ipa, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
                     }
                 }
                 OutlinedTextField(
@@ -118,7 +112,7 @@ fun VocabTypingScreen(lesson: Int?, onBack: () -> Unit, modifier: Modifier = Mod
                     mistakes > 0 -> Feedback("Chưa đúng, thử lại (nhầm $mistakes lần)", Rose500)
                 }
                 if (solved || gaveUp) SaveToNotebookButton(e, Modifier.align(Alignment.CenterHorizontally))
-                if (!solved && !gaveUp) HintBar(Chunk(e.id.toString(), "vocab", e.word, e.meaning, e.ipa.ifEmpty { e.word }), hints, { hintLevels = it.levels })
+                if (!solved && !gaveUp) HintBar(e.toChunk(), hints, { hintLevels = it.levels })
             } else if (done) {
                 EmptyState("🎉", "Hoàn thành", "Bạn nhớ $remembered/${s!!.words.size} từ ngay lần đầu.")
             }

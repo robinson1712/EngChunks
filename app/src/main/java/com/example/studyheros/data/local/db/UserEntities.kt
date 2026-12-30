@@ -55,6 +55,21 @@ data class VocabProgressEntity(
 @Entity(tableName = "vocab_picks", primaryKeys = ["owner", "vocabId"])
 data class VocabPickEntity(val owner: String, val vocabId: Int, val addedAt: Long)
 
+/** Bài học người học tự tạo trong phần Flash card. Chỉ lưu trên máy này, không đồng bộ. */
+@Entity(tableName = "my_lessons", primaryKeys = ["owner", "id"])
+data class MyLessonEntity(val owner: String, val id: String, val title: String, val updatedAt: Long)
+
+/** Một từ của bài học tự tạo; [id] cũng là khoá tiến độ ôn trong vocab_progress. */
+@Entity(tableName = "my_words", primaryKeys = ["owner", "id"], indices = [Index("owner", "lessonId")])
+data class MyWordEntity(
+    val owner: String,
+    val id: Int,
+    val lessonId: String,
+    val position: Int,
+    val word: String,
+    val meaning: String,
+)
+
 /** Streak và XP của một tài khoản. */
 @Entity(tableName = "progress")
 data class ProgressEntity(

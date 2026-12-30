@@ -27,6 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.example.studyheros.domain.FlashDeck
 import com.example.studyheros.domain.VocabEntry
 import com.example.studyheros.ui.common.rememberSpeaker
 import androidx.compose.material3.FilledTonalButton
@@ -35,15 +36,14 @@ import com.example.studyheros.ui.components.AppProgress
 import com.example.studyheros.ui.components.BottomActions
 import com.example.studyheros.ui.components.EmptyState
 import com.example.studyheros.ui.components.GradientHeader
-import com.example.studyheros.ui.components.Pill
 import com.example.studyheros.ui.components.PrimaryButton
 import com.example.studyheros.ui.components.RecallButtons
 import com.example.studyheros.ui.components.ScreenPadding
 import com.example.studyheros.ui.components.flipCardMinHeight
 
-/** Flashcard: thấy từ → lật xem nghĩa → tự chấm nhớ/chưa nhớ. Từ "chưa nhớ" được xếp lại cuối phiên một lần. */
+/** Lật thẻ: thấy từ → lật xem nghĩa → tự chấm nhớ/chưa nhớ. Từ "chưa nhớ" được xếp lại cuối phiên một lần. */
 @Composable
-fun VocabFlashcardScreen(lesson: Int?, onBack: () -> Unit, modifier: Modifier = Modifier, vm: VocabViewModel = viewModel()) {
+fun VocabFlashcardScreen(deck: FlashDeck, onBack: () -> Unit, modifier: Modifier = Modifier, vm: VocabViewModel = viewModel()) {
     var queue by remember { mutableStateOf<List<VocabEntry>?>(null) }
     // giữ khi xoay màn hình: id các thẻ của phiên (kể cả thẻ xếp lại cuối), thẻ đang xem và số thẻ đã nhớ
     var ids by rememberSaveable { mutableStateOf<List<Int>?>(null) }
@@ -52,7 +52,7 @@ fun VocabFlashcardScreen(lesson: Int?, onBack: () -> Unit, modifier: Modifier = 
     var remembered by rememberSaveable { mutableIntStateOf(0) }
     val speak = rememberSpeaker()
     LaunchedEffect(Unit) {
-        val words = ids?.let { vm.words(it) } ?: vm.sessionWords(lesson)
+        val words = ids?.let { vm.words(it) } ?: vm.deckWords(deck).shuffled()
         ids = words.map { it.id }
         queue = words
     }
@@ -60,7 +60,7 @@ fun VocabFlashcardScreen(lesson: Int?, onBack: () -> Unit, modifier: Modifier = 
 
     val minHeight = flipCardMinHeight(280.dp)
     Column(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
-        GradientHeader("Flashcard", if (q == null) "Đang tải…" else "Thẻ ${minOf(index + 1, q.size)}/${q.size}", onBack = onBack)
+        GradientHeader("Lật thẻ", if (q == null) "Đang tải…" else "Thẻ ${minOf(index + 1, q.size)}/${q.size}", onBack = onBack)
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = ScreenPadding, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
             if (q != null && index < q.size) {
                 val e = q[index]
@@ -75,12 +75,11 @@ fun VocabFlashcardScreen(lesson: Int?, onBack: () -> Unit, modifier: Modifier = 
                     ) {
                         if (!flipped) {
                             Text(e.word, style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
-                            if (e.ipa.isNotEmpty()) Text(e.ipa, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            if (e.pos.isNotEmpty()) Pill(e.pos, MaterialTheme.colorScheme.primary)
                             FilledTonalButton({ speak(e.word) }, Modifier.padding(top = 8.dp)) { Text("🔊  Nghe") }
                         } else {
                             Text(e.meaning, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
                             Text(e.word, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+                            if (e.example.isNotEmpty()) Text("“${e.example}”", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
                         }
                     }
                 }

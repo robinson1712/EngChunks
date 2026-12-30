@@ -31,7 +31,7 @@ class ReviewHubViewModel(app: Application) : AndroidViewModel(app) {
     ) { due, progress, picks, settings ->
         val words = VocabRepository.all(app).associateBy { it.id }
         val weakest = ReviewPlan.byRetention(words, progress.filterValues { !it.mastered }, today).take(WEAKEST)
-        ReviewHubUiState(due, weakest, picks.size, settings.lockVocabEnabled)
+        ReviewHubUiState(due, weakest, picks.count { it in words }, settings.lockVocabEnabled)
     }.flowOn(Dispatchers.IO).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     private companion object { const val WEAKEST = 5 }
