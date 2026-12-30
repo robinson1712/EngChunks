@@ -1,7 +1,6 @@
 package com.example.studyheros.data.sync
 
 import com.example.studyheros.data.local.db.CardEntity
-import com.example.studyheros.data.local.db.DeckEntity
 import com.example.studyheros.data.local.db.SessionResultEntity
 import com.example.studyheros.data.local.db.VocabProgressEntity
 import com.example.studyheros.domain.Progress
@@ -23,15 +22,13 @@ data class Diff<T>(val toLocal: List<T>, val toRemote: List<T>)
 
 /**
  * Luật gộp dữ liệu học tập giữa máy và Firestore (dùng khi đăng nhập trên máy mới, học trên nhiều máy, học lúc mất mạng):
- * - thẻ sổ tay, bộ thẻ, tiến độ từ vựng: bản có updatedAt lớn hơn thắng; thẻ/bộ đã xoá cũng là một bản (deleted) nên việc xoá được đồng bộ;
+ * - thẻ sổ tay, tiến độ từ vựng: bản có updatedAt lớn hơn thắng; thẻ đã xoá cũng là một bản (deleted) nên việc xoá được đồng bộ;
  * - lịch sử lượt học: chỉ thêm, hợp hai phía theo id;
  * - XP theo ngày: lấy số lớn hơn mỗi ngày;
  * - streak: theo phía học gần nhất; XP tổng và kỷ lục: lấy số lớn hơn; XP tuần: cùng tuần lấy lớn hơn, khác tuần lấy tuần mới hơn.
  */
 object UserSyncMerge {
     fun cards(local: List<CardEntity>, remote: List<CardEntity>): Diff<CardEntity> = byUpdatedAt(local, remote, CardEntity::id, CardEntity::updatedAt)
-
-    fun decks(local: List<DeckEntity>, remote: List<DeckEntity>): Diff<DeckEntity> = byUpdatedAt(local, remote, DeckEntity::id, DeckEntity::updatedAt)
 
     fun vocab(local: List<VocabProgressEntity>, remote: List<VocabProgressEntity>): Diff<VocabProgressEntity> =
         byUpdatedAt(local, remote, { it.vocabId.toString() }, VocabProgressEntity::updatedAt)

@@ -34,9 +34,6 @@ class CardStore(context: Context) {
 
     suspend fun delete(id: String) = dao.markCardDeleted(owner, id, System.currentTimeMillis())
 
-    /** Ghi nhiều thẻ một lần (nhập danh sách). */
-    suspend fun upsertAll(cards: List<Flashcard>) = dao.upsertCards(cards.map(::toEntity))
-
     /**
      * Chấm một thẻ theo lịch đang lưu (không theo bản chụp của phiên học), trả về lịch trước khi chấm;
      * null = thẻ không còn, không ghi để thẻ đã xoá không sống lại.

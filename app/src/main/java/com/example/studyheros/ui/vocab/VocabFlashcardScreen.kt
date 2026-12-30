@@ -30,8 +30,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.example.studyheros.domain.FlashDeck
 import com.example.studyheros.domain.FlashRun
-import com.example.studyheros.domain.ReviewItem
+import com.example.studyheros.domain.VocabEntry
 import androidx.compose.ui.text.font.FontStyle
 import com.example.studyheros.ui.common.rememberSpeaker
 import androidx.compose.material3.FilledTonalButton
@@ -47,22 +48,21 @@ import com.example.studyheros.ui.components.flipCardMinHeight
 import kotlinx.coroutines.launch
 
 /**
- * Lật thẻ: thấy mặt trước → lật xem mặt sau → tự chấm nhớ/chưa nhớ. Mục "chưa nhớ" được xếp lại cuối phiên.
+ * Lật thẻ: thấy từ → lật xem nghĩa → tự chấm nhớ/chưa nhớ. Từ "chưa nhớ" được xếp lại cuối phiên.
  * Mỗi thẻ là một trang: vuốt sang trái để tới, sang phải để lùi, kể cả thẻ đã chấm hay chưa. Trang cuối là tổng kết.
  */
 @Composable
-fun VocabFlashcardScreen(source: StudySource, onBack: () -> Unit, modifier: Modifier = Modifier, vm: VocabViewModel = viewModel()) {
-    var items by remember { mutableStateOf<Map<String, ReviewItem>?>(null) }
+fun VocabFlashcardScreen(deck: FlashDeck, onBack: () -> Unit, modifier: Modifier = Modifier, vm: VocabViewModel = viewModel()) {
+    var items by remember { mutableStateOf<Map<Int, VocabEntry>?>(null) }
     // giữ khi xoay màn hình: các thẻ kèm kết quả chấm và vị trí thẻ đang lật (-1 = không lật); trang đang xem do pager tự giữ
     var run by rememberSaveable { mutableStateOf<FlashRun?>(null) }
     var flipped by rememberSaveable { mutableIntStateOf(-1) }
     val pager = rememberPagerState { (run?.ids?.size ?: 0) + 1 }
     val scope = rememberCoroutineScope()
     val speak = rememberSpeaker()
-    val deck = source is StudySource.Deck
     LaunchedEffect(Unit) {
         val saved = run
-        val loaded = if (saved == null) vm.session(source) else vm.items(source, saved.ids)
+        val loaded = if (saved == null) vm.session(deck) else vm.words(saved.ids)
         val byId = loaded.associateBy { it.id }
         // thẻ đã mất thì lùi vị trí theo số thẻ còn lại đứng trước, không nhảy qua thẻ khác
         if (saved != null && loaded.size != saved.ids.size) {
@@ -95,7 +95,7 @@ fun VocabFlashcardScreen(source: StudySource, onBack: () -> Unit, modifier: Modi
                     if (page < size) {
                         val e = cards.getValue(r.ids[page])
                         val back = flipped == page
-                        val long = e.text.length > 60
+                        val long = e.word.length > 60
                         val frontStyle = if (long) MaterialTheme.typography.titleLarge else MaterialTheme.typography.displaySmall
                         AppCard(
                             Modifier.heightIn(min = minHeight).clickable(onClickLabel = "Lật thẻ") { flipped = if (back) -1 else page },
@@ -106,25 +106,23 @@ fun VocabFlashcardScreen(source: StudySource, onBack: () -> Unit, modifier: Modi
                                 horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterVertically),
                             ) {
                                 if (!back) {
-                                    Text(e.text, style = frontStyle, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
-                                    FilledTonalButton({ speak(e.text) }, Modifier.padding(top = 8.dp)) { Text("🔊  Nghe") }
+                                    Text(e.word, style = frontStyle, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+                                    FilledTonalButton({ speak(e.word) }, Modifier.padding(top = 8.dp)) { Text("🔊  Nghe") }
                                 } else {
                                     val backStyle = if (e.meaning.length > 100) MaterialTheme.typography.bodyLarge else MaterialTheme.typography.headlineSmall
                                     Text(e.meaning, style = backStyle, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
-                                    Text(e.text, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary, textAlign = TextAlign.Center)
-                                    (e.card?.example ?: e.vocab?.example)?.takeIf { it.isNotBlank() }?.let {
-                                        Text("“$it”", style = MaterialTheme.typography.bodyMedium, fontStyle = FontStyle.Italic, textAlign = TextAlign.Center)
-                                    }
+                                    Text(e.word, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary, textAlign = TextAlign.Center)
+                                    if (e.example.isNotBlank()) Text("“${e.example}”", style = MaterialTheme.typography.bodyMedium, fontStyle = FontStyle.Italic, textAlign = TextAlign.Center)
                                 }
                             }
                         }
-                        e.vocab?.let { SaveToNotebookButton(it, Modifier.align(Alignment.CenterHorizontally)) }
+                        SaveToNotebookButton(e, Modifier.align(Alignment.CenterHorizontally))
                         val grade = r.grades[page]
                         Text(
                             when {
                                 grade != null -> "Bạn đã chấm: ${if (grade) "Đã nhớ" else "Chưa nhớ"}"
-                                back -> "Bạn đã nhớ ${if (deck) "thẻ" else "từ"} này chưa?"
-                                else -> "Chạm thẻ để xem ${if (deck) "mặt sau" else "nghĩa"}, vuốt ngang để đổi thẻ"
+                                back -> "Bạn đã nhớ từ này chưa?"
+                                else -> "Chạm thẻ để xem nghĩa, vuốt ngang để đổi thẻ"
                             },
                             Modifier.fillMaxWidth(), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center,
                         )
@@ -133,7 +131,7 @@ fun VocabFlashcardScreen(source: StudySource, onBack: () -> Unit, modifier: Modi
                     } else if (r.graded < size) {
                         EmptyState("🃏", "Còn ${size - r.graded} thẻ chưa chấm", "Bạn nhớ ${r.remembered}/$size thẻ. Vuốt sang phải để quay lại các thẻ còn lại.")
                     } else {
-                        EmptyState("🎉", "Xong phiên học", "Bạn nhớ ${r.remembered}/$size thẻ. ${if (deck) "Thẻ" else "Từ"} chưa nhớ sẽ được ôn lại sớm.")
+                        EmptyState("🎉", "Xong phiên học", "Bạn nhớ ${r.remembered}/$size thẻ. Từ chưa nhớ sẽ được ôn lại sớm.")
                     }
                 }
             }
@@ -148,7 +146,7 @@ fun VocabFlashcardScreen(source: StudySource, onBack: () -> Unit, modifier: Modi
                     val now = run
                     if (now != null && now.grades[index] == null) {
                         vm.review(listOf(cards.getValue(now.ids[index])), ok)
-                        run = now.grade(index, ok, once = deck)
+                        run = now.grade(index, ok)
                         next()
                     }
                 })

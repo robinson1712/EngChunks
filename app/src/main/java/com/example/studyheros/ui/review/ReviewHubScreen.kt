@@ -55,7 +55,7 @@ fun ReviewHubScreen(onStart: (ReviewMode) -> Unit, onPick: () -> Unit, onLockScr
             Branch("🧠", Blue600, "App gợi ý", "Những gì bạn đã học và sắp quên, tính theo đường cong lãng quên") {
                 if (ui.weakest.isEmpty()) {
                     Text(
-                        if (ui.due > 0) "Thẻ trong sổ tay và bộ thẻ của bạn đã tới lúc cần ôn." else "Học vài từ ở mục Flash card, app sẽ tự nhắc ôn đúng lúc sắp quên.",
+                        if (ui.due > 0) "Thẻ trong sổ tay của bạn đã tới lúc cần ôn." else "Học vài từ ở mục Flash card, app sẽ tự nhắc ôn đúng lúc sắp quên.",
                         style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 } else {

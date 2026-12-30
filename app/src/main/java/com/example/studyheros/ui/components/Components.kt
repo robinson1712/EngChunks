@@ -296,7 +296,7 @@ fun ChoiceTile(
             // căn giữa thay vì fillMaxWidth: ô tự co theo chữ khi nằm trong FlowRow
             text, Modifier.align(Alignment.CenterHorizontally).padding(vertical = 14.dp, horizontal = 12.dp),
             textAlign = TextAlign.Center, fontWeight = FontWeight.SemiBold,
-            // thẻ tự tạo có thể dài tới 500 ký tự
+            // nghĩa người học tự nhập có thể dài
             style = if (text.length > 80) MaterialTheme.typography.bodySmall else MaterialTheme.typography.bodyLarge,
             maxLines = 8, overflow = TextOverflow.Ellipsis,
         ) else Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
