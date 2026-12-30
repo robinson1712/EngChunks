@@ -39,8 +39,6 @@ data class Settings(
     val lockPageEnabled: Boolean = false,
     /** Đến giờ nhắc mà hôm nay chưa học thì cũng nhắc (giữ chuỗi ngày học). */
     val streakReminderEnabled: Boolean = true,
-    /** Người học đã đồng ý gửi chữ câu trả lời cho Google Gemini để nhận xét. */
-    val aiConsent: Boolean = false,
 )
 
 // Một DataStore cho cả app; lần đầu chép cài đặt cũ từ SharedPreferences "settings" (cùng tên khoá) rồi xoá tệp cũ.
@@ -70,7 +68,6 @@ class SettingsStore(context: Context) {
     suspend fun setLockVocabSource(v: ReviewMode) = ds.edit { it[LOCK_VOCAB_SOURCE] = v.name }
     suspend fun setLockPageEnabled(v: Boolean) = ds.edit { it[LOCK_PAGE_ENABLED] = v }
     suspend fun setStreakReminderEnabled(v: Boolean) = ds.edit { it[STREAK_REMINDER] = v }
-    suspend fun setAiConsent(v: Boolean) = ds.edit { it[AI_CONSENT] = v }
 
     companion object {
         private val REMINDER_ENABLED = booleanPreferencesKey("reminder_enabled")
@@ -85,7 +82,6 @@ class SettingsStore(context: Context) {
         private val LOCK_VOCAB_SOURCE = stringPreferencesKey("lock_vocab_source")
         private val LOCK_PAGE_ENABLED = booleanPreferencesKey("lock_page_enabled")
         private val STREAK_REMINDER = booleanPreferencesKey("streak_reminder_enabled")
-        private val AI_CONSENT = booleanPreferencesKey("ai_consent")
 
         fun toSettings(p: Preferences): Settings {
             val d = Settings()
@@ -96,7 +92,6 @@ class SettingsStore(context: Context) {
                 p[LOCK_VOCAB_REVEALED] ?: d.lockVocabRevealed, p[LOCK_VOCAB_SOURCE]?.let(ReviewMode::of) ?: d.lockVocabSource,
                 p[LOCK_PAGE_ENABLED] ?: d.lockPageEnabled,
                 p[STREAK_REMINDER] ?: d.streakReminderEnabled,
-                p[AI_CONSENT] ?: d.aiConsent,
             )
         }
     }

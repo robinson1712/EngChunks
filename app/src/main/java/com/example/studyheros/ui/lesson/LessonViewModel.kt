@@ -5,8 +5,6 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.studyheros.core.AppScope
 import com.example.studyheros.data.local.CardStore
-import com.example.studyheros.data.local.LastAnswer
-import com.example.studyheros.data.local.LastAnswerStore
 import com.example.studyheros.domain.model.Chunk
 import com.example.studyheros.data.repository.ContentRepository
 import com.example.studyheros.data.local.ProgressStore
@@ -80,10 +78,6 @@ class LessonViewModel(app: Application) : AndroidViewModel(app) {
         AppScope.launch { ProgressStore(app).record(0) }
     }
 
-    /** Lưu câu tự trả lời để màn kết quả gửi AI nhận xét. */
-    fun saveAnswer(questionId: String, text: String, chunkIds: List<String>) =
-        LastAnswerStore.save(getApplication(), LastAnswer(questionId, text, chunkIds))
-
     /** App đang ở trong bài hay đã rời ra màn khác. */
     fun setInLesson(inLesson: Boolean) {
         val s = _session.value ?: return
@@ -91,13 +85,13 @@ class LessonViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /**
-     * Xong bài nói: lưu lịch sử, cộng XP, thêm cụm vào sổ tay rồi xoá lượt dở. Trả về điểm 4 bài cho màn kết quả.
+     * Xong bài nói ([readings] là lời đọc từng câu mẫu, trống nếu bỏ qua): lưu lịch sử, cộng XP, thêm cụm vào sổ tay rồi xoá lượt dở. Trả về điểm 4 bài cho màn kết quả.
      */
-    fun finish(transcript: String, speakScore: Int?, picked: List<Chunk>): List<Int?> {
+    fun finish(readings: List<String>, speakScore: Int?, picked: List<Chunk>): List<Int?> {
         val s = _session.value ?: return emptyList()
         val run = s.run.finishSpeaking(speakScore)
         val today = LocalDate.now(XpStreak.VN)
-        val result = SessionRules.result(s.questionId, transcript, picked, run.gameResults, today.toString(), run.scores)
+        val result = SessionRules.result(s.questionId, readings.joinToString(" "), picked, run.gameResults, today.toString(), run.scores)
         val app = getApplication<Application>()
         AppScope.launch {
             CardStore(app).addChunks(picked, today)

@@ -2,18 +2,11 @@ package com.example.studyheros.domain
 
 import com.example.studyheros.domain.model.Chunk
 
-/** Khớp cụm trong lời nói theo biến thể (stay/stayed/staying focused) và kiểm tra độ dài lời đáp. */
+/** Khớp cụm trong lời nói theo biến thể (stay/stayed/staying focused). */
 object ChunkMatcher {
     private val BE_FORMS = listOf("be", "am", "is", "are", "was", "were", "been", "being")
 
     fun normalize(s: String) = s.lowercase().replace(Regex("[^a-z0-9' ]"), " ").replace(Regex("\\s+"), " ").trim()
-
-    fun wordCount(s: String) = normalize(s).split(' ').count { it.isNotEmpty() }
-
-    /** Số câu: tách theo . ! ? xuống dòng; lời nói không dấu câu tính là 1 câu. */
-    fun sentenceCount(s: String) = s.split(Regex("[.!?\\n]+")).count { it.isNotBlank() }
-
-    fun lengthOk(s: String) = sentenceCount(s) in 2..4
 
     fun variantsOf(c: Chunk): Set<String> {
         val words = normalize(c.text).split(' ')

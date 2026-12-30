@@ -133,16 +133,6 @@ fun ProfileScreen(onBack: () -> Unit, modifier: Modifier = Modifier, onOpenAdmin
                 }
                 RowDivider()
                 LockVocabRows(settings.lockVocabEnabled, settings.lockPageEnabled, settings.lockVocabMinutes, settings.lockVocabSource, vm)
-                if (vm.aiAvailable) {
-                    RowDivider()
-                    SettingRow(
-                        "✨", Fun.Purple, "Nhận xét bằng AI",
-                        if (settings.aiConsent) "Gửi chữ câu trả lời tới Google Gemini để nhận xét (không gửi âm thanh)"
-                        else "Đang tắt: chỉ chấm cụm trên máy",
-                    ) {
-                        Switch(checked = settings.aiConsent, onCheckedChange = vm::setAiConsent)
-                    }
-                }
             }
 
             SettingsGroup("Giao diện") { AppearanceRows() }

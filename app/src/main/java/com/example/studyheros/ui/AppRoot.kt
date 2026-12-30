@@ -30,7 +30,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.ui.Alignment
 import com.example.studyheros.domain.LessonScore
 import androidx.compose.runtime.mutableStateOf
-import com.example.studyheros.domain.model.Question
 import com.example.studyheros.ui.admin.AdminScreen
 import com.example.studyheros.ui.leaderboard.LeaderboardScreen
 import com.example.studyheros.ui.admin.LessonEditScreen
@@ -323,26 +322,17 @@ private fun AppContent(app: AppViewModel, lesson: LessonViewModel, startOnReview
         )
         is Screen.Speak -> {
             val chunks = picked(s.chunkIds)
-            // AppContent đã đưa về Home nếu câu hỏi bị xoá/ẩn; dự phòng bằng câu hỏi rỗng
-            val question = lessonQuestion ?: Question(s.questionId, "", "", s.chunkIds)
-            fun finishSession(text: String, speakScore: Int?) {
-                lesson.saveAnswer(s.questionId, text, s.chunkIds)
-                screen = Screen.Result(s.questionId, lesson.finish(text, speakScore, chunks))
-            }
             SpeakingScreen(
-                question = question,
                 chunks = chunks,
                 onBack = { lesson.goTo(LessonStep.BUILD); screen = Screen.Build(s.questionId, s.chunkIds) },
-                onSkip = { finishSession("", null) },
-                // lịch sử lưu câu tự trả lời (để đếm cụm đã dùng); điểm nói chấm theo phần đọc mẫu
-                onDone = { r -> finishSession(r.answer, LessonScore.speaking(chunks.map { it.example }, r.readings)) },
+                onSkip = { screen = Screen.Result(s.questionId, lesson.finish(emptyList(), null, chunks)) },
+                onDone = { screen = Screen.Result(s.questionId, lesson.finish(it, LessonScore.speaking(chunks.map { c -> c.example }, it), chunks)) },
                 progress = progressFor(LessonStep.SPEAK),
                 onProgress = { lesson.saveProgress(LessonStep.SPEAK, it) },
             )
         }
         is Screen.Result -> LessonResultScreen(
-            questionId = s.questionId,
-            question = app.question(s.questionId)?.text.orEmpty(),
+            lesson = app.question(s.questionId)?.text.orEmpty(),
             scores = s.scores,
             onHome = { screen = Screen.Home },
             onNextQuestion = { screen = Screen.Questions(app.question(s.questionId)?.topicId) },

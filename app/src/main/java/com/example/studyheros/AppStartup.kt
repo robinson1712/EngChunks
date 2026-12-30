@@ -9,7 +9,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import com.example.studyheros.data.local.AccountStorage
 import com.example.studyheros.data.local.LegacyPrefsImport
-import com.example.studyheros.data.remote.AiCoach
+import com.example.studyheros.data.remote.Cloud
 import com.example.studyheros.data.repository.AuthRepository
 import com.example.studyheros.data.repository.ContentRepository
 import com.example.studyheros.data.sync.UserSync
@@ -29,7 +29,7 @@ object AppStartup {
         if (_ready.value) return@withLock
         val app = context.applicationContext
         AuthRepository.ensureInit(app)
-        AiCoach.installAppCheckOnce(app)
+        Cloud.installAppCheckOnce(app)
         Appearance.load(app)
         ReminderWorker.schedule(app)
         LockPageService.sync(app)

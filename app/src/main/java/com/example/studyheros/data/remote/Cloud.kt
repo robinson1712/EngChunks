@@ -28,6 +28,16 @@ object Cloud {
 
     fun available(context: Context) = FirebaseApp.getApps(context.applicationContext).isNotEmpty()
 
+    private var appCheck = false
+
+    /** Gọi một lần khi app mở (App Check phải cài trước lần gọi Firebase đầu tiên). */
+    @Synchronized
+    fun installAppCheckOnce(context: Context) {
+        if (appCheck || !available(context)) return
+        runCatching { installAppCheck() }.onFailure { Log.w(TAG, "Không cài được App Check", it) }
+        appCheck = true
+    }
+
     fun firestore(context: Context): FirebaseFirestore? {
         if (!available(context)) return null
         db?.let { return it }

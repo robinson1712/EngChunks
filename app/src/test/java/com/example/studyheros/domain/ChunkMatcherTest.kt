@@ -2,7 +2,6 @@ package com.example.studyheros.domain
 
 import com.example.studyheros.domain.model.Chunk
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -27,13 +26,5 @@ class ChunkMatcherTest {
     @Test fun doesNotMatchPartialWordsOrMissingPhrase() {
         assertTrue(ChunkMatcher.usedChunks("I stay focusedly", listOf(focus)).isEmpty())
         assertTrue(ChunkMatcher.usedChunks("I like to stay calm", listOf(focus)).isEmpty())
-    }
-
-    @Test fun countsWordsAndSentences() {
-        assertEquals(6, ChunkMatcher.wordCount("Hello, I'm Tu. Nice to meet"))
-        assertEquals(2, ChunkMatcher.sentenceCount("I like it. It is fun!"))
-        assertTrue(ChunkMatcher.lengthOk("One. Two. Three."))
-        assertFalse(ChunkMatcher.lengthOk("Only one sentence"))
-        assertFalse(ChunkMatcher.lengthOk("a. b. c. d. e."))
     }
 }

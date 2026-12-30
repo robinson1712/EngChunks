@@ -3,7 +3,11 @@ package com.example.studyheros.ui.speaking
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.media.AudioFormat
+import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
@@ -11,7 +15,6 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -21,16 +24,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -43,6 +43,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -50,10 +51,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.studyheros.domain.model.Chunk
-import com.example.studyheros.domain.model.Question
-import com.example.studyheros.domain.ChunkMatcher
 import com.example.studyheros.domain.GameProgress
-import com.example.studyheros.domain.SessionRules
 import com.example.studyheros.domain.SpeechGrade
 import com.example.studyheros.domain.SpeechScore
 import com.example.studyheros.domain.SpeechScorer
@@ -70,55 +68,107 @@ import com.example.studyheros.ui.theme.Amber500
 import com.example.studyheros.ui.theme.Rose500
 import com.example.studyheros.ui.theme.Teal500
 
-/** Kết quả luyện nói: lời đọc từng câu mẫu, câu tự trả lời và người học có tự xác nhận đã trả lời đủ hay không. */
-data class SpeakingResult(val readings: List<String>, val answer: String, val selfConfirmed: Boolean)
+/** Trạng thái nút micro: rảnh, đang thu giọng, đã thu xong và chờ kết quả nhận dạng. */
+private enum class MicState { IDLE, LISTENING, PROCESSING }
 
-/** Nhận dạng giọng nói tiếng Anh (Android SpeechRecognizer); mỗi lần gọi [listen] nghe một lượt. */
-private class Listener(context: android.content.Context, private val onListening: (Boolean) -> Unit, private val onError: (String) -> Unit) {
+/**
+ * Nhận dạng giọng nói tiếng Anh (Android SpeechRecognizer); mỗi lần gọi [listen] nghe một lượt.
+ * Từ Android 13, app tự thu micro vào [recording] rồi đưa luồng đó cho bộ nhận dạng nên lượt nói nào cũng nghe lại được.
+ * Máy cũ hơn, hoặc bộ nhận dạng không đọc luồng app đưa, thì để bộ nhận dạng tự mở micro và không có bản ghi.
+ */
+private class Listener(context: android.content.Context, private val recording: RecordingViewModel, private val onError: (String) -> Unit) {
     val available = SpeechRecognizer.isRecognitionAvailable(context)
+    var state by mutableStateOf(MicState.IDLE)
+        private set
     private val recognizer = if (available) SpeechRecognizer.createSpeechRecognizer(context) else null
+    private var shareMic = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+    private var spoke = false
+    private var partial: String? = null
+    // nghe từ luồng app đưa thì bộ nhận dạng không tự hết giờ khi im lặng
+    private val handler = Handler(Looper.getMainLooper())
+    private val silenceTimeout = Runnable { stop() }
 
     fun listen(onText: (String) -> Unit) {
         val rec = recognizer ?: return
+        recording.clear()
+        spoke = false; partial = null
         rec.setRecognitionListener(object : RecognitionListener {
             override fun onResults(results: Bundle?) {
-                onListening(false)
-                val text = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull()
-                if (text == null) onError("Không nghe rõ, hãy thử lại.") else onText(text)
+                if (state == MicState.IDLE) return // lượt này đã có kết quả hoặc lỗi
+                val text = results.text() ?: partial // có máy trả chữ ở onPartialResults rồi gọi onResults rỗng
+                if (text == null) fail("Không nghe rõ, hãy thử lại.") else { finish(); onText(text) }
             }
-            override fun onError(error: Int) { onListening(false); onError("Không nhận dạng được giọng nói, hãy thử lại hoặc gõ câu trả lời.") }
+            override fun onError(error: Int) {
+                if (state == MicState.IDLE) return
+                if (recording.unread) shareMic = false
+                fail("Không nhận dạng được giọng nói, hãy thử lại hoặc gõ câu bạn đọc.")
+            }
+            override fun onEndOfSpeech() = stopCapture()
             override fun onReadyForSpeech(params: Bundle?) {}
-            override fun onBeginningOfSpeech() {}
+            override fun onBeginningOfSpeech() { spoke = true; handler.removeCallbacks(silenceTimeout) }
             override fun onRmsChanged(rmsdB: Float) {}
             override fun onBufferReceived(buffer: ByteArray?) {}
-            override fun onEndOfSpeech() {}
-            override fun onPartialResults(partialResults: Bundle?) {}
+            override fun onPartialResults(partialResults: Bundle?) { partialResults.text()?.let { partial = it } }
             override fun onEvent(eventType: Int, params: Bundle?) {}
         })
-        onListening(true)
-        rec.startListening(
-            Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
-                .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-                .putExtra(RecognizerIntent.EXTRA_LANGUAGE, "en-US"),
-        )
+        val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+            .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+            .putExtra(RecognizerIntent.EXTRA_LANGUAGE, "en-US")
+        if (shareMic && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) recording.start()?.let { audio ->
+            intent.putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE, audio)
+                .putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE_CHANNEL_COUNT, 1)
+                .putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE_ENCODING, AudioFormat.ENCODING_PCM_16BIT)
+                .putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE_SAMPLING_RATE, AnswerRecorder.SAMPLE_RATE)
+            handler.postDelayed(silenceTimeout, SILENCE_TIMEOUT_MS)
+        }
+        state = MicState.LISTENING
+        rec.startListening(intent)
     }
 
-    fun destroy() = recognizer?.destroy()
+    /** Người học bấm dừng: chấm phần đã nói. */
+    fun stop() {
+        stopCapture()
+        recognizer?.stopListening()
+    }
+
+    fun destroy() {
+        recognizer?.destroy()
+        finish()
+    }
+
+    private fun stopCapture() {
+        if (state != MicState.LISTENING) return
+        state = MicState.PROCESSING
+        recording.stop()
+    }
+
+    private fun fail(message: String) {
+        finish()
+        if (!spoke) recording.clear() // không nói gì: không có gì để nghe lại
+        onError(message)
+    }
+
+    private fun finish() {
+        handler.removeCallbacks(silenceTimeout)
+        state = MicState.IDLE
+        recording.finish()
+    }
+
+    private fun Bundle?.text() = this?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull()?.takeIf { it.isNotBlank() }
+
+    private companion object { const val SILENCE_TIMEOUT_MS = 7_000L }
 }
 
 /**
- * Luyện nói hai phần.
- * 1. Đọc mẫu: mỗi cụm đã chọn có 1 câu ví dụ, đọc lần lượt; mỗi câu nhận dạng thành chữ và chấm theo số chữ sai.
- * 2. Tự trả lời câu hỏi bằng lời của mình (nói hoặc gõ): cần ≥ [SessionRules.MIN_WORDS] từ và dùng ≥ 1 cụm đã chọn;
- *    chưa đủ thì được nhắc nói thêm, hoặc tự xác nhận đã trả lời xong.
- * Cả hai phần đều ghi âm được để nghe lại. Tiến độ (câu đang đọc, lời đã nói, câu trả lời đang soạn) lưu qua [onProgress].
+ * Luyện nói: mỗi cụm đã chọn có 1 câu mẫu, đọc to lần lượt; mỗi câu nhận dạng thành chữ và chấm theo số chữ sai.
+ * Bấm micro là ghi âm luôn lượt nói đó để nghe lại; nói lại thì thay bản ghi, sang câu khác thì xoá.
+ * Tiến độ (câu đang đọc, lời đã nói) lưu qua [onProgress]; đọc hết thì trả lời đọc từng câu qua [onDone].
  */
 @Composable
 fun SpeakingScreen(
-    question: Question,
     chunks: List<Chunk>,
     onBack: () -> Unit,
-    onDone: (SpeakingResult) -> Unit,
+    onDone: (List<String>) -> Unit,
     onSkip: () -> Unit,
     modifier: Modifier = Modifier,
     progress: GameProgress = GameProgress(),
@@ -126,180 +176,109 @@ fun SpeakingScreen(
     recording: RecordingViewModel = viewModel(),
 ) {
     val context = LocalContext.current
-    // index = chunks.size nghĩa là đã đọc xong, đang ở phần tự trả lời
+    // lượt dở của bản cũ có thể đã đọc hết các câu (đang ở phần tự trả lời): mở lại ở câu cuối
     val start = remember { progress.spoken.take(chunks.size) }
-    var index by remember { mutableIntStateOf(start.size) }
-    val spoken = remember { mutableStateListOf<String>().apply { addAll(start) } }
-    val answering = index >= chunks.size
+    var index by remember { mutableIntStateOf(start.size.coerceAtMost(chunks.lastIndex)) }
+    val spoken = remember { mutableStateListOf<String>().apply { addAll(start.take(index)) } }
     var message by remember { mutableStateOf<String?>(null) }
-    var transcript by remember { mutableStateOf(if (answering) "" else progress.draft) }
-    var answer by remember { mutableStateOf(if (answering) progress.draft else "") }
+    var transcript by remember { mutableStateOf(start.getOrNull(index) ?: progress.draft) }
     // lời vừa nhận dạng của câu đang đọc: giữ khi xoay màn hình để chấm lại đúng điểm đó
     var heard by rememberSaveable { mutableStateOf<String?>(null) }
-    val score = remember(heard, index) { heard?.let { h -> chunks.getOrNull(index)?.let { SpeechScorer.score(it.example, h) } } }
-    var listening by remember { mutableStateOf(false) }
-    var retry by rememberSaveable { mutableStateOf<String?>(null) }
-    val listener = remember { Listener(context, { listening = it }, { message = it }) }
+    val chunk = chunks[index]
+    val score = remember(heard, index) { heard?.let { SpeechScorer.score(chunk.example, it) } }
+    val listener = remember { Listener(context, recording) { message = it } }
+    val listening = listener.state != MicState.IDLE
     DisposableEffect(Unit) { onDispose { listener.destroy() } }
-    LaunchedEffect(index, transcript, answer) {
-        onProgress?.invoke(GameProgress(index = index, spoken = spoken.toList(), draft = if (answering) answer else transcript))
+    LaunchedEffect(index, transcript) {
+        onProgress?.invoke(GameProgress(index = index, spoken = spoken.toList(), draft = transcript))
     }
 
-    // việc cần micro: xin quyền trước, được cấp thì làm luôn
-    var pendingMic by remember { mutableStateOf<(() -> Unit)?>(null) }
-    val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
-        if (ok) pendingMic?.invoke() else message = "Cần cấp quyền micro để ghi âm. Bạn có thể bật trong Cài đặt của máy."
-        pendingMic = null
-    }
-    fun withMic(action: () -> Unit) {
-        if (context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) action()
-        else { pendingMic = action; permission.launch(Manifest.permission.RECORD_AUDIO) }
-    }
-
-    fun listenReading() = withMic {
+    fun listen() {
         message = null; heard = null
         listener.listen { text ->
             transcript = text.replaceFirstChar(Char::uppercase) + "."
             heard = text
         }
     }
-
-    // nói nhiều lượt thì nối tiếp vào câu trả lời
-    fun listenAnswer() = withMic {
-        message = null
-        listener.listen { text -> answer = SessionRules.appendSpoken(answer, text) }
+    val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
+        if (ok) listen() else message = "Cần cấp quyền micro để luyện nói. Bạn có thể bật trong Cài đặt của máy."
+    }
+    fun askAndListen() {
+        if (context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) listen()
+        else permission.launch(Manifest.permission.RECORD_AUDIO)
     }
 
-    fun nextReading() {
+    fun next() {
+        if (index == chunks.lastIndex) { onDone(spoken + transcript); return }
         spoken += transcript
         recording.clear()
         index++; transcript = ""; heard = null; message = null
     }
 
-    fun submit(confirmed: Boolean) {
-        val hint = SessionRules.retryHint(answer, chunks)
-        if (!confirmed && hint != null) { retry = hint; return }
-        onDone(SpeakingResult(spoken.toList(), answer.trim(), confirmed && hint != null))
-    }
-
-    val subtitle = if (answering) "Phần 2 · tự trả lời câu hỏi" else "Phần 1 · câu ${index + 1}/${chunks.size} · đọc to câu bên dưới"
     Column(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
-        GradientHeader("Luyện nói", subtitle, onBack = onBack)
-        AppProgress(index / (chunks.size + 1f), Modifier.padding(horizontal = ScreenPadding, vertical = 12.dp))
+        GradientHeader("Luyện nói", "Câu ${index + 1}/${chunks.size} · đọc to câu bên dưới", onBack = onBack)
+        AppProgress(index / chunks.size.toFloat(), Modifier.padding(horizontal = ScreenPadding, vertical = 12.dp))
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = ScreenPadding), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            if (!answering) {
-                val chunk = chunks[index]
-                AppCard {
-                    Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Pill(chunk.text, MaterialTheme.colorScheme.primary)
-                        Text(chunk.example, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
-                        if (chunk.exampleVi.isNotBlank()) Text(chunk.exampleVi, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
+            AppCard {
+                Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Pill(chunk.text, MaterialTheme.colorScheme.primary)
+                    Text(chunk.example, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+                    if (chunk.exampleVi.isNotBlank()) Text(chunk.exampleVi, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                MicButton(listener.available, listening, "Chạm để đọc", ::listenReading)
-                OutlinedTextField(
-                    transcript, { transcript = it; heard = null }, label = { Text("Câu bạn đã đọc") }, modifier = Modifier.fillMaxWidth(), minLines = 3,
-                    shape = TileShape, visualTransformation = redWords(score?.wrongRanges.orEmpty(), MaterialTheme.colorScheme.error),
-                    colors = fieldColors(),
-                )
-                score?.let { ScoreCard(it) }
-            } else {
-                AnswerPanel(question, chunks, answer)
-                MicButton(listener.available, listening, "Chạm để nói câu trả lời", ::listenAnswer)
-                OutlinedTextField(
-                    answer, { answer = it }, label = { Text("Câu trả lời của bạn") }, modifier = Modifier.fillMaxWidth(), minLines = 4,
-                    shape = TileShape, colors = fieldColors(),
-                    supportingText = { Text("${ChunkMatcher.wordCount(answer)}/${SessionRules.MIN_WORDS} từ · có thể nói nhiều lần hoặc gõ thêm") },
-                )
             }
-            RecorderBar(recording, ::withMic, enabled = !listening, onError = { message = it })
+            MicButton(listener, recording, ::askAndListen)
+            OutlinedTextField(
+                transcript, { transcript = it; heard = null }, label = { Text("Câu bạn đã đọc") }, modifier = Modifier.fillMaxWidth(), minLines = 3,
+                shape = TileShape, visualTransformation = redWords(score?.wrongRanges.orEmpty(), MaterialTheme.colorScheme.error),
+                colors = OutlinedTextFieldDefaults.colors(
+                    unfocusedContainerColor = MaterialTheme.colorScheme.surface, focusedContainerColor = MaterialTheme.colorScheme.surface,
+                    unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
+                ),
+            )
+            score?.let { ScoreCard(it) }
             message?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error) }
         }
         BottomActions {
-            if (!answering) PrimaryButton(if (index == chunks.lastIndex) "Sang phần tự trả lời" else "Câu tiếp theo", ::nextReading, enabled = transcript.isNotBlank() && !listening)
-            else PrimaryButton("Nộp câu trả lời", { submit(false) }, enabled = answer.isNotBlank() && !listening)
+            PrimaryButton(if (index == chunks.lastIndex) "Xem kết quả" else "Câu tiếp theo", ::next, enabled = transcript.isNotBlank() && !listening)
             SkipButton(onSkip)
         }
     }
-
-    retry?.let { hint ->
-        AlertDialog(
-            onDismissRequest = { retry = null },
-            title = { Text("Chưa đủ điều kiện") },
-            text = { Text("$hint\n\nBạn có thể nói thêm, hoặc tự xác nhận nếu đã trả lời xong theo ý mình.") },
-            confirmButton = { TextButton({ retry = null }) { Text("Nói thêm") } },
-            dismissButton = { TextButton({ retry = null; submit(true) }) { Text("Mình đã trả lời xong") } },
-        )
-    }
 }
 
-/** Câu hỏi, gợi ý ý trả lời, các cụm cần dùng (tô xanh khi đã dùng) và câu trả lời mẫu (bấm để xem). */
+/** Nút micro: chạm để nói (ghi âm luôn), chạm lần nữa để dừng; nói xong thì hiện nút nghe lại ngay bên dưới. */
 @Composable
-private fun AnswerPanel(question: Question, chunks: List<Chunk>, answer: String) {
-    val used = ChunkMatcher.usedChunks(answer, chunks).map { it.id }.toSet()
-    var showSample by rememberSaveable { mutableStateOf(false) }
-    AppCard {
-        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(question.text, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
-            Text(
-                question.hint.ifBlank { "Trả lời 2–4 câu bằng lời của bạn, dùng ít nhất 1 cụm đã chọn." },
-                style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Text("Cụm nên dùng (${used.size}/${chunks.size} đã dùng)", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                chunks.forEach { c -> Pill((if (c.id in used) "✓ " else "") + c.text, if (c.id in used) Teal500 else MaterialTheme.colorScheme.primary) }
-            }
-            if (question.sampleAnswer.isNotBlank()) {
-                TextButton({ showSample = !showSample }) { Text(if (showSample) "Ẩn câu trả lời mẫu" else "Xem câu trả lời mẫu") }
-                if (showSample) Text(question.sampleAnswer, style = MaterialTheme.typography.bodyMedium)
-            }
-        }
-    }
-}
-
-@Composable
-private fun MicButton(available: Boolean, listening: Boolean, label: String, onClick: () -> Unit) {
-    if (!available) {
+private fun MicButton(listener: Listener, recording: RecordingViewModel, onClick: () -> Unit) {
+    if (!listener.available) {
         Text("Máy không hỗ trợ nhận dạng giọng nói, hãy gõ vào ô bên dưới.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         return
     }
+    val state = listener.state
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
         val primary = MaterialTheme.colorScheme.primary
         FilledIconButton(
-            onClick = onClick, enabled = !listening,
-            modifier = Modifier.size(84.dp).semantics { contentDescription = "Bắt đầu nhận dạng giọng nói" },
-            colors = IconButtonDefaults.filledIconButtonColors(containerColor = primary, disabledContainerColor = primary.copy(alpha = 0.45f)),
-        ) { Text("🎙", style = MaterialTheme.typography.headlineMedium) }
+            onClick = if (state == MicState.LISTENING) listener::stop else onClick, enabled = state != MicState.PROCESSING,
+            modifier = Modifier.size(84.dp).semantics { contentDescription = if (state == MicState.LISTENING) "Dừng nói" else "Bắt đầu nói" },
+            colors = IconButtonDefaults.filledIconButtonColors(
+                containerColor = if (state == MicState.LISTENING) Rose500 else primary, contentColor = Color.White,
+                disabledContainerColor = primary.copy(alpha = 0.45f),
+            ),
+        ) { Text(if (state == MicState.LISTENING) "■" else "🎙", style = MaterialTheme.typography.headlineMedium) }
         Text(
-            if (listening) "Đang nghe…" else label, Modifier.padding(top = 8.dp), style = MaterialTheme.typography.labelLarge,
-            color = if (listening) primary else MaterialTheme.colorScheme.onSurfaceVariant,
+            when (state) {
+                MicState.LISTENING -> "Đang nghe… chạm để dừng"
+                MicState.PROCESSING -> "Đang nhận dạng…"
+                MicState.IDLE -> "Chạm để đọc"
+            },
+            Modifier.padding(top = 8.dp), style = MaterialTheme.typography.labelLarge,
+            color = if (state == MicState.IDLE) MaterialTheme.colorScheme.onSurfaceVariant else primary,
         )
-    }
-}
-
-/** Ghi âm giọng mình rồi nghe lại để tự sửa phát âm. */
-@Composable
-private fun RecorderBar(vm: RecordingViewModel, withMic: (() -> Unit) -> Unit, enabled: Boolean, onError: (String) -> Unit) {
-    AppCard {
-        Row(Modifier.padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(if (vm.recording) "⏺ Đang ghi âm…" else if (vm.has) "Đã có bản ghi" else "Ghi âm để nghe lại", Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
-            if (vm.recording) FilledTonalButton({ if (!vm.stop()) onError("Bản ghi quá ngắn, hãy ghi lại.") }) { Text("⏹ Dừng") }
-            else OutlinedButton(enabled = enabled && !vm.playing, onClick = {
-                withMic { if (!vm.start()) onError("Không ghi âm được, micro có thể đang bận.") }
-            }) { Text("⏺ Ghi") }
-            if (vm.has && !vm.recording) {
-                if (vm.playing) FilledTonalButton(vm::stopPlaying) { Text("⏸ Dừng") }
-                else FilledTonalButton(vm::play) { Text("▶ Nghe lại") }
+        if (recording.has && state == MicState.IDLE) {
+            FilledTonalButton(if (recording.playing) recording::stopPlaying else recording::play, Modifier.padding(top = 8.dp)) {
+                Text(if (recording.playing) "■ Dừng" else "▶ Nghe lại")
             }
         }
     }
 }
-
-@Composable
-private fun fieldColors() = OutlinedTextFieldDefaults.colors(
-    unfocusedContainerColor = MaterialTheme.colorScheme.surface, focusedContainerColor = MaterialTheme.colorScheme.surface,
-    unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
-)
 
 @Composable
 private fun ScoreCard(s: SpeechScore) {
@@ -320,7 +299,7 @@ private fun ScoreCard(s: SpeechScore) {
 }
 
 /** Tô đỏ các chữ nói sai; không đổi độ dài văn bản nên con trỏ vẫn đúng. */
-private fun redWords(ranges: List<IntRange>, color: androidx.compose.ui.graphics.Color) = androidx.compose.ui.text.input.VisualTransformation { text ->
+private fun redWords(ranges: List<IntRange>, color: Color) = androidx.compose.ui.text.input.VisualTransformation { text ->
     val styled = androidx.compose.ui.text.buildAnnotatedString {
         append(text.text)
         ranges.filter { it.last < text.length }.forEach {
