@@ -10,7 +10,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.core.net.toUri
 import androidx.lifecycle.compose.LifecycleResumeEffect
-import com.example.studyheros.work.LockPageService
 import com.example.studyheros.work.NotificationPermission
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -32,6 +31,9 @@ import androidx.compose.ui.unit.dp
 import com.example.studyheros.domain.LockScreenVocab
 import com.example.studyheros.domain.ReviewMode
 
+/** Máy của OPPO: công tắc cho app nền mở màn hình không nằm trong trang thông tin ứng dụng, và app khác không mở thẳng tới được. */
+private val COLOR_OS = Build.MANUFACTURER.lowercase() in setOf("oppo", "realme", "oneplus")
+
 /** Các dòng cài đặt từ vựng trên màn hình khoá: trang toàn màn hình, thông báo, widget, nguồn từ và bao lâu đổi từ một lần. */
 @Composable
 fun LockVocabRows(enabled: Boolean, pageEnabled: Boolean, lockVocabMinutes: Int, source: ReviewMode, vm: ProfileViewModel) {
@@ -48,12 +50,11 @@ fun LockVocabRows(enabled: Boolean, pageEnabled: Boolean, lockVocabMinutes: Int,
         if (now != pageAllowed) { pageAllowed = now; vm.applyLockScreen() }
         onPauseOrDispose {}
     }
-    val pageBlocked by LockPageService.blocked.collectAsState()
     fun openSettings(action: String) {
         runCatching { context.startActivity(Intent(action, "package:${context.packageName}".toUri())) }
     }
 
-    SettingRow("📱", Fun.Purple, "Trang từ vựng khi bật màn hình", "Bấm nút nguồn là thấy từ vựng, vuốt sang phải để về màn hình khoá") {
+    SettingRow("📱", Fun.Purple, "Trang từ vựng khi bật màn hình", "Bấm nút nguồn là thấy từ vựng, vuốt ngang để đổi từ, vuốt lên để mở khoá") {
         Switch(checked = pageEnabled, onCheckedChange = {
             vm.setLockPageEnabled(it)
             if (it && !pageAllowed) openSettings(Settings.ACTION_MANAGE_OVERLAY_PERMISSION)
@@ -62,13 +63,14 @@ fun LockVocabRows(enabled: Boolean, pageEnabled: Boolean, lockVocabMinutes: Int,
     if (pageEnabled && !pageAllowed) SettingRow("⚠️", Fun.Orange, "Cần cấp quyền", "Cho phép EngChunks \"Hiển thị trên ứng dụng khác\" thì trang mới hiện được") {
         TextButton({ openSettings(Settings.ACTION_MANAGE_OVERLAY_PERMISSION) }) { Text("Cấp quyền") }
     }
+    val blocked by vm.lockPageBlocked.collectAsState()
     if (pageEnabled && pageAllowed) SettingRow(
-        if (pageBlocked) "⚠️" else "🛠", Fun.Orange,
-        if (pageBlocked) "Máy đang chặn trang từ vựng" else "Bật màn hình mà không thấy từ?", BlockedHelp,
+        if (blocked) "⚠️" else "🛠", Fun.Orange, if (blocked) "Điện thoại đang chặn trang từ vựng" else "Bật màn hình mà không thấy từ?",
+        if (COLOR_OS) "Vào Cài đặt → Ứng dụng → Quyền truy cập ứng dụng đặc biệt → Hiển thị ứng dụng bật lên trong khi ở dưới nền → bật EngChunks"
+        else "Máy Xiaomi, vivo…: cho phép app hiển thị trên màn hình khoá, mở cửa sổ khi chạy nền và tự khởi chạy",
     ) {
         TextButton({
-            if (IsColorOs) runCatching { context.startActivity(Intent(Settings.ACTION_SETTINGS)) }
-            else openSettings(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
+            if (COLOR_OS) runCatching { context.startActivity(Intent(Settings.ACTION_SETTINGS)) } else openSettings(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
         }) { Text("Mở") }
     }
     SettingRow("🔒", Fun.Purple, "Từ vựng trên màn hình khoá", "Thông báo hỏi từ, chấm Đã nhớ/Chưa nhớ không cần mở khoá") {
@@ -94,16 +96,6 @@ fun LockVocabRows(enabled: Boolean, pageEnabled: Boolean, lockVocabMinutes: Int,
         }
     }
 }
-
-private val IsColorOs = Build.MANUFACTURER.lowercase() in setOf("oppo", "realme", "oneplus")
-
-/**
- * Quyền riêng của hãng máy, không có trong Android gốc: app không tự xin hay mở thẳng trang đó được, chỉ chỉ đường.
- * ColorOS không để quyền này trong Thông tin ứng dụng mà trong Cài đặt chung.
- */
-private val BlockedHelp =
-    if (IsColorOs) "Bấm Mở → Ứng dụng → Quyền truy cập ứng dụng đặc biệt → Hiển thị ứng dụng bật lên trong khi ở dưới nền → bật EngChunks"
-    else "Máy Xiaomi, vivo…: cho phép app hiển thị trên màn hình khoá, mở cửa sổ khi chạy nền và tự khởi chạy"
 
 /** Nhãn nhỏ và một hàng ô chọn, thẳng lề với chữ của [SettingRow]. */
 @Composable

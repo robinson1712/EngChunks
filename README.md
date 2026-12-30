@@ -14,7 +14,8 @@
 - Màn Kết quả: điểm từng bài và điểm trung bình.
 - Sổ tay cụm (thêm/sửa/xoá, câu ví dụ, chủ đề, lọc thẻ đến hạn).
 - Ôn tập 2 nhánh: **App gợi ý** (từ và cụm đến hạn, xếp theo đường cong lãng quên) và **Từ mình chọn** (từ đã học muốn ôn kỹ hơn, hoặc từ mới app gợi ý; danh sách chọn chỉ lưu trên máy).
-- **Flash card**, 2 lựa chọn: **Ôn theo chủ đề** (cụm của 10 chủ đề) và **Bài học của bạn** (tự thêm bài học, mỗi bài tối đa 50 từ, chỉ lưu trên máy; gõ một từ thì Gemini gợi ý các cụm chứa từ đó kèm nghĩa, ví dụ dog → hot dog, bấm để điền; cần dán khoá Gemini trong Hồ sơ → Gợi ý AI); luyện bằng nối từ, gõ chữ hoặc lật thẻ. Học từ trên màn hình khoá bằng trang toàn màn hình (bấm nút nguồn là thấy, vuốt sang phải để về màn hình khoá), thông báo hoặc widget (Hiện nghĩa, Đã nhớ, Chưa nhớ, Từ khác).
+- **Bộ thẻ tự tạo** (kiểu Quizlet/Anki): tạo bộ, thêm từng thẻ hoặc dán cả danh sách (`từ - nghĩa` mỗi dòng), học bằng lật thẻ (vuốt trái/phải để tới/lui), nối từ, gõ chữ; lịch ôn 1 → 3 → 7 → 14 ngày, thẻ sắp quên tự vào "Ôn hôm nay".
+- **Flash card**, 3 lựa chọn: **Bộ thẻ của tôi** (ở trên), **Ôn theo chủ đề** (cụm của 10 chủ đề) và **Bài học của bạn** (tự thêm bài học, mỗi bài tối đa 50 từ, chỉ lưu trên máy; gõ một từ thì Gemini gợi ý các cụm chứa từ đó kèm nghĩa, ví dụ dog → hot dog, bấm để điền; cần dán khoá Gemini trong Hồ sơ → Gợi ý AI); luyện bằng nối từ, gõ chữ hoặc lật thẻ. Học từ trên màn hình khoá bằng trang toàn màn hình (bấm nút nguồn là thấy, vuốt trái/phải để đổi từ, vuốt lên để mở khoá), thông báo hoặc widget (Hiện nghĩa, Đã nhớ, Chưa nhớ, Từ khác).
 - XP, chuỗi ngày học, **Xếp hạng tuần** (top 20 và hạng của mình).
 - Nhắc ôn/nhắc giữ chuỗi mỗi ngày (WorkManager), giao diện sáng/tối, bảng màu và phông chữ.
 - Học offline: nội dung nằm trong Room, dữ liệu học tập lưu trên máy và tự **đồng bộ** lên Firestore khi có mạng (đổi máy vẫn giữ sổ tay, XP, lịch sử).
@@ -37,7 +38,7 @@ app/src/main/java/com/example/studyheros/
     AppRoot.kt           điều hướng giữa các màn; AppViewModel cho tài khoản, quyền admin, tra bài học
     components/, theme/, common/   thành phần dùng chung, màu/phông, phạm vi ViewModel cho từng màn
   data/                tầng dữ liệu
-    repository/          điểm vào cho ViewModel: ContentRepository, AuthRepository, UserRepository, VocabRepository, ...
+    repository/          điểm vào cho ViewModel: ContentRepository, AuthRepository, UserRepository, VocabRepository, DeckRepository, ...
     local/               lưu trên máy: CardStore, SessionStore, SettingsStore (DataStore), SeedData, ...
     local/db/            Room: AppDatabase, Dao, Entity (schema xuất ở app/schemas/)
     remote/              Firebase: Cloud (Firestore), ContentDocs, App Check; GeminiApi (gợi ý cụm từ)
@@ -97,7 +98,7 @@ Thử với **Firestore Emulator** (không đụng dữ liệu thật): xem mụ
 4. Luyện nói: đọc to 3 câu mẫu, xem điểm và chữ đọc sai, bấm Nghe lại.
 5. Màn Kết quả: điểm 4 bài.
 6. Sổ tay: thêm thẻ có câu ví dụ và chủ đề, thử thêm trùng, lọc Đến hạn; Ôn tập một lượt.
-7. Flash card: ôn một chủ đề bằng nối từ; thêm một bài học của bạn (gõ "dog", chọn "hot dog" trong gợi ý) rồi luyện gõ chữ.
+7. Flash card: ôn một chủ đề bằng nối từ; thêm một bài học của bạn (gõ "dog", chọn "hot dog" trong gợi ý) rồi luyện gõ chữ. Bộ thẻ của tôi: tạo bộ, dán vài dòng `apple - quả táo` (thử một dòng sai để thấy báo lỗi), học bằng gõ chữ.
 8. Xếp hạng tuần: hạng của mình, đổi Tuần này/Tuần trước; tắt mạng rồi mở lại vẫn thấy dữ liệu gần nhất.
 9. Hồ sơ: giờ nhắc, nhắc giữ chuỗi, giao diện tối, Đồng bộ dữ liệu.
 10. Tài khoản admin: Quản lý bài học → sửa một bài, chuyển Ẩn; tài khoản người học bấm Cập nhật bài học thì bài đó biến mất.

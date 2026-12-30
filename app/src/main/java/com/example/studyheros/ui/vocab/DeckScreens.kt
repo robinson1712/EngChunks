@@ -118,7 +118,7 @@ enum class DeckMode { MATCH, TYPING, FLIP }
 
 /** Một chủ đề hoặc một bài học tự tạo: xem danh sách từ rồi chọn cách luyện; bài tự tạo có thêm nút Sửa/Xoá. */
 @Composable
-fun DeckScreen(deck: FlashDeck, onMode: (DeckMode) -> Unit, onEdit: (lessonId: String) -> Unit, onBack: () -> Unit, modifier: Modifier = Modifier, vm: VocabViewModel = viewModel()) {
+fun FlashDeckScreen(deck: FlashDeck, onMode: (DeckMode) -> Unit, onEdit: (lessonId: String) -> Unit, onBack: () -> Unit, modifier: Modifier = Modifier, vm: VocabViewModel = viewModel()) {
     var ui by remember { mutableStateOf<DeckUi?>(null) }
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
     val scope = rememberCoroutineScope()

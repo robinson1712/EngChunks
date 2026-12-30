@@ -52,18 +52,43 @@ class UserDatabaseTest {
         v4.query("SELECT COUNT(*) FROM vocab_picks").use { c -> c.moveToFirst(); assertEquals(0, c.getInt(0)) }
     }
 
-    @Test fun migrateFrom4DropsVocabAndAddsMyLessons() {
-        helper.createDatabase("migrate-test-4", 4).use {
+    private fun migrate5To6(name: String) = helper.runMigrationsAndValidate(name, 6, true, AppDatabase.MIGRATION_5_6)
+
+    private fun androidx.sqlite.db.SupportSQLiteDatabase.count(sql: String) = query(sql).use { c -> c.moveToFirst(); c.getInt(0) }
+
+    @Test fun migrateFrom5WithDecksDropsVocabAndKeepsDecks() {
+        helper.createDatabase("migrate-test-5a", 5).use {
             it.execSQL("INSERT INTO vocab (id, word, pos, ipa, meaning) VALUES (0, 'a', '', '', 'một')")
             it.execSQL("INSERT INTO vocab_picks (owner, vocabId, addedAt) VALUES ('u_a', 0, 1)")
-            it.execSQL("INSERT INTO cards (owner, id, text, meaning, topicId, example, level, nextReview, mastered, updatedAt, deleted) VALUES ('u_a', 'vocab-0', 'a', 'một', 'vocab', '', 0, '2026-12-25', 0, 1, 0)")
+            it.execSQL("INSERT INTO decks (owner, id, name, updatedAt, deleted) VALUES ('u_a', 'deck-1', 'Bộ 1', 1, 0)")
+            it.execSQL("INSERT INTO cards (owner, id, text, meaning, topicId, example, level, nextReview, mastered, updatedAt, deleted) VALUES ('u_a', 'c1', 'a', 'một', 'deck-1', '', 0, '2026-12-25', 0, 1, 0)")
         }
-        val v5 = helper.runMigrationsAndValidate("migrate-test-4", 5, true)
-        fun count(sql: String) = v5.query(sql).use { c -> c.moveToFirst(); c.getInt(0) }
-        assertEquals(0, count("SELECT COUNT(*) FROM sqlite_master WHERE name = 'vocab'"))
-        assertEquals(0, count("SELECT COUNT(*) FROM vocab_picks"))
-        assertEquals(1, count("SELECT COUNT(*) FROM cards"))
-        assertEquals(0, count("SELECT COUNT(*) FROM my_lessons"))
+        val v6 = migrate5To6("migrate-test-5a")
+        assertEquals(0, v6.count("SELECT COUNT(*) FROM sqlite_master WHERE name = 'vocab'"))
+        assertEquals(0, v6.count("SELECT COUNT(*) FROM vocab_picks"))
+        assertEquals(1, v6.count("SELECT COUNT(*) FROM decks"))
+        assertEquals(1, v6.count("SELECT COUNT(*) FROM cards"))
+        assertEquals(0, v6.count("SELECT COUNT(*) FROM my_lessons"))
+    }
+
+    /** Bản v5 của nhánh Flash card: đã có bài học tự tạo, không còn bảng vocab, chưa có bộ thẻ. */
+    @Test fun migrateFrom5WithMyLessonsKeepsLessonsAndAddsDecks() {
+        val pick = com.example.studyheros.domain.VocabIds.newOwn()
+        helper.createDatabase("migrate-test-5b", 5).use {
+            it.execSQL("DROP TABLE vocab")
+            it.execSQL("DROP TABLE decks")
+            it.execSQL("CREATE TABLE `my_lessons` (`owner` TEXT NOT NULL, `id` TEXT NOT NULL, `title` TEXT NOT NULL, `updatedAt` INTEGER NOT NULL, PRIMARY KEY(`owner`, `id`))")
+            it.execSQL("CREATE TABLE `my_words` (`owner` TEXT NOT NULL, `id` INTEGER NOT NULL, `lessonId` TEXT NOT NULL, `position` INTEGER NOT NULL, `word` TEXT NOT NULL, `meaning` TEXT NOT NULL, PRIMARY KEY(`owner`, `id`))")
+            it.execSQL("CREATE INDEX `index_my_words_owner_lessonId` ON `my_words` (`owner`, `lessonId`)")
+            it.execSQL("INSERT INTO my_lessons (owner, id, title, updatedAt) VALUES ('u_a', 'l1', 'Bài 1', 1)")
+            it.execSQL("INSERT INTO my_words (owner, id, lessonId, position, word, meaning) VALUES ('u_a', $pick, 'l1', 0, 'one', 'một')")
+            it.execSQL("INSERT INTO vocab_picks (owner, vocabId, addedAt) VALUES ('u_a', $pick, 1)")
+        }
+        val v6 = migrate5To6("migrate-test-5b")
+        assertEquals(1, v6.count("SELECT COUNT(*) FROM my_lessons"))
+        assertEquals(1, v6.count("SELECT COUNT(*) FROM my_words"))
+        assertEquals(1, v6.count("SELECT COUNT(*) FROM vocab_picks"))
+        assertEquals(0, v6.count("SELECT COUNT(*) FROM decks"))
     }
 
     @Test fun myLessonSaveEditDelete() = runTest {

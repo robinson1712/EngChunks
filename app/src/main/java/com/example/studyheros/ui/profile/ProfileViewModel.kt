@@ -56,6 +56,7 @@ class ProfileViewModel(app: Application) : AndroidViewModel(app) {
     fun setLockPageEnabled(v: Boolean) = viewModelScope.launch { settingsStore.setLockPageEnabled(v); applyLockScreen() }
     /** Đã có quyền hiển thị trên ứng dụng khác chưa (trang từ vựng cần quyền này). */
     fun lockPageAllowed(): Boolean = LockPageService.allowed(getApplication())
+    val lockPageBlocked: StateFlow<Boolean> = LockPageService.blocked
     val canPinWidget: Boolean get() = VocabWidget.canPin(getApplication())
     fun pinWidget() = VocabWidget.requestPin(getApplication())
     /** Vừa được cấp quyền thông báo: hiện từ ngay. */

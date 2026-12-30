@@ -2,6 +2,7 @@ package com.example.studyheros.ui.lock
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
@@ -16,6 +17,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.pager.PagerDefaults
+import androidx.compose.foundation.pager.VerticalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
@@ -33,6 +37,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
@@ -51,40 +56,64 @@ import kotlinx.coroutines.launch
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import kotlin.math.abs
 
 private val ClockFormat = DateTimeFormatter.ofPattern("HH:mm")
 private val DateFormat = DateTimeFormatter.ofPattern("EEEE, d 'tháng' M", Locale.forLanguageTag("vi"))
 
-/** Trang toàn màn hình: đồng hồ, từ vựng, nút chấm. Kéo sang phải quá 1/4 màn hình (hoặc hất nhanh) thì đóng trang. */
+/**
+ * Trang toàn màn hình: đồng hồ, từ vựng, nút chấm. Vuốt (quá 1/4 màn hình hoặc hất nhanh) sang trái để tới từ sau, sang phải
+ * để về từ trước, lên trên thì trang trượt đi rồi gọi [onSwipedUp].
+ */
 @Composable
-fun LockPageScreen(vm: LockPageViewModel, onClosed: () -> Unit) {
+fun LockPageScreen(vm: LockPageViewModel, onSwipedUp: () -> Unit) {
+    val scope = rememberCoroutineScope()
+    // trang thứ hai để trống: thấy hình nền của điện thoại
+    val pages = rememberPagerState { 2 }
+    LaunchedEffect(pages.settledPage) { if (pages.settledPage == 1) onSwipedUp() }
+    BackHandler { scope.launch { pages.animateScrollToPage(1) } }
+    VerticalPager(pages, Modifier.fillMaxSize(), flingBehavior = PagerDefaults.flingBehavior(pages, snapPositionalThreshold = 0.25f)) {
+        if (it == 0) VocabPage(vm)
+    }
+}
+
+@Composable
+private fun VocabPage(vm: LockPageViewModel) {
     val word by vm.word.collectAsState()
     val scope = rememberCoroutineScope()
     val offset = remember { Animatable(0f) }
     val fling = with(LocalDensity.current) { 600.dp.toPx() }
-    BoxWithConstraints(Modifier.fillMaxSize()) {
+    BoxWithConstraints(Modifier.fillMaxSize().clipToBounds()) {
         val width = constraints.maxWidth.toFloat()
-        fun slideAway() { scope.launch { offset.animateTo(width); onClosed() } }
-        BackHandler { slideAway() }
-        val drag = rememberDraggableState { d -> scope.launch { offset.snapTo((offset.value + d).coerceIn(0f, width)) } }
+        // từ cũ trượt ra, đổi từ xong thì từ mới trượt vào từ phía đối diện
+        fun turn(forward: Boolean) = scope.launch {
+            val out = if (forward) -width else width
+            offset.animateTo(out, tween(150))
+            vm.turn(forward).join()
+            offset.snapTo(-out)
+            offset.animateTo(0f)
+        }
+        val drag = rememberDraggableState { d -> scope.launch { offset.snapTo(offset.value + d) } }
         Column(
             Modifier.fillMaxSize()
-                .graphicsLayer { translationX = offset.value; clip = true }
                 .vocabWallpaper()
                 .draggable(drag, Orientation.Horizontal, onDragStopped = { v ->
-                    if (v > fling || (offset.value > width / 4 && v > -fling)) slideAway() else scope.launch { offset.animateTo(0f) }
+                    // hất ngược chiều đang kéo là đổi ý, trả từ về chỗ cũ
+                    val go = if (abs(v) > fling) v * offset.value > 0 else abs(offset.value) > width / 4
+                    if (go) turn(forward = offset.value < 0) else scope.launch { offset.animateTo(0f) }
                 })
                 .safeDrawingPadding().padding(horizontal = 28.dp, vertical = 24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Clock()
             Column(
-                Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(vertical = 16.dp),
+                Modifier.weight(1f).fillMaxWidth().graphicsLayer { translationX = offset.value }.verticalScroll(rememberScrollState()).padding(vertical = 16.dp),
                 verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally,
             ) { word?.let { WordText(it) } }
-            word?.let { Actions(it, vm) }
+            word?.let { Actions(it, vm, onNext = { turn(forward = true) }) }
             Spacer(Modifier.heightIn(min = 16.dp))
-            Text("Vuốt sang phải để về màn hình khoá  ›", color = Color.White.copy(alpha = 0.7f), style = MaterialTheme.typography.bodyMedium)
+            Text("‹  Vuốt ngang để đổi từ  ›", color = Color.White.copy(alpha = 0.7f), style = MaterialTheme.typography.bodyMedium)
+            Text("Vuốt lên để mở khoá", Modifier.padding(top = 4.dp), color = Color.White.copy(alpha = 0.7f), style = MaterialTheme.typography.bodyMedium)
         }
     }
 }
@@ -123,7 +152,7 @@ private fun WordText(word: LockWord) {
 }
 
 @Composable
-private fun Actions(word: LockWord, vm: LockPageViewModel) {
+private fun Actions(word: LockWord, vm: LockPageViewModel, onNext: () -> Unit) {
     val id = word.entry.id
     val soft = ButtonDefaults.buttonColors(Color.White.copy(alpha = 0.18f), Color.White)
     val strong = ButtonDefaults.buttonColors(Color.White, Appearance.palette.night)
@@ -134,5 +163,5 @@ private fun Actions(word: LockWord, vm: LockPageViewModel) {
             Button({ vm.answer(id, true) }, m, colors = strong) { Text("Đã nhớ") }
         } else Button({ vm.reveal(id) }, m, colors = strong) { Text("Hiện nghĩa") }
     }
-    TextButton({ vm.next() }) { Text("Từ khác", color = Color.White) }
+    TextButton(onNext) { Text("Từ khác", color = Color.White) }
 }

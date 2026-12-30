@@ -25,7 +25,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * Chờ lúc tắt màn hình để đặt sẵn trang từ vựng ([LockPageActivity]) lên trên màn hình khoá, nên bấm nút nguồn là thấy ngay.
@@ -38,11 +37,7 @@ class LockPageService : Service() {
             val inCall = getSystemService(AudioManager::class.java).mode != AudioManager.MODE_NORMAL
             if (inCall || !allowed(context)) return
             LockPageActivity.show(context)
-            // máy chặn thì startActivity vẫn im lặng, không báo lỗi: chờ một lát xem trang có mở thật không
-            AppScope.launch {
-                _blocked.value = withTimeoutOrNull(OPEN_TIMEOUT_MS) { while (!LockPageActivity.isOpen) delay(100); true } == null
-                if (_blocked.value) Log.w(TAG, "Máy chặn mở trang từ vựng khi app chạy nền")
-            }
+            AppScope.launch { delay(2_000); _blocked.value = !LockPageActivity.opened }
         }
     }
 
@@ -84,12 +79,9 @@ class LockPageService : Service() {
     companion object {
         private const val CHANNEL = "lock_page"
         private const val ID = 3
-        private const val TAG = "LockPageService"
-        private const val OPEN_TIMEOUT_MS = 3_000L
 
         private val _blocked = MutableStateFlow(false)
-
-        /** Lần tắt màn hình gần nhất máy không cho mở trang (ColorOS, MIUI… có thêm quyền riêng ngoài quyền của Android). */
+        /** Lần tắt màn hình gần nhất điện thoại không cho mở trang, dù đã có quyền [allowed] (ColorOS có công tắc riêng). */
         val blocked: StateFlow<Boolean> = _blocked.asStateFlow()
 
         /** Quyền "Hiển thị trên ứng dụng khác": Android bắt buộc để mở màn hình khi app đang ở nền. */
@@ -103,7 +95,7 @@ class LockPageService : Service() {
                 return
             }
             // Android có thể từ chối khi app đang ở nền; lần mở app sau sẽ bật lại
-            runCatching { ContextCompat.startForegroundService(context, intent) }.onFailure { Log.w(TAG, "Chưa bật được", it) }
+            runCatching { ContextCompat.startForegroundService(context, intent) }.onFailure { Log.w("LockPageService", "Chưa bật được", it) }
         }
     }
 }

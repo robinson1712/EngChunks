@@ -5,6 +5,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.studyheros.data.local.CardStore
 import com.example.studyheros.data.repository.ContentRepository
+import com.example.studyheros.data.repository.DeckRepository
 import com.example.studyheros.domain.model.ContentSnapshot
 import com.example.studyheros.domain.CardStatus
 import com.example.studyheros.domain.Flashcard
@@ -31,7 +32,13 @@ class NotebookViewModel(app: Application) : AndroidViewModel(app) {
     val content: StateFlow<ContentSnapshot> = ContentRepository.snapshot
     private val filter = MutableStateFlow(NotebookFilter())
 
-    val state: StateFlow<NotebookUiState?> = combine(store.observe(), filter) { cards, f ->
+    // thẻ của bộ đang có nằm ở màn bộ thẻ; thẻ mồ côi (bộ chưa đồng bộ về hoặc đã xoá) vẫn hiện ở đây để không bị mất
+    private val notebookCards = combine(store.observe(), DeckRepository(app).observeDecks()) { all, decks ->
+        val ids = decks.mapTo(HashSet()) { it.id }
+        all.filterNot { it.topicId in ids }
+    }
+
+    val state: StateFlow<NotebookUiState?> = combine(notebookCards, filter) { cards, f ->
         val today = LocalDate.now(XpStreak.VN)
         NotebookUiState(cards, Notebook.filter(cards, f.query, f.topicId, f.status, today.takeIf { f.dueOnly }), f, today, Notebook.due(cards, today).size)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)

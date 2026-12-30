@@ -42,9 +42,9 @@ import com.example.studyheros.ui.theme.Teal500
 /** Một lựa chọn trên màn Flash card. */
 class VocabMode(val icon: String, val title: String, val description: String, val onClick: () -> Unit)
 
-private val ModeAccents = listOf(Blue600, Amber500)
+private val ModeAccents = listOf(Blue600, Amber500, Teal500)
 
-/** Flash card: chọn ôn theo chủ đề hoặc bài học của bạn, kèm số liệu tiến độ. */
+/** Flash card: chọn bộ thẻ, ôn theo chủ đề hoặc bài học của bạn, kèm số liệu tiến độ. */
 @Composable
 fun VocabHubScreen(modes: List<VocabMode>, onBack: () -> Unit, modifier: Modifier = Modifier, vm: VocabViewModel = viewModel()) {
     var total by remember { mutableStateOf(0) }

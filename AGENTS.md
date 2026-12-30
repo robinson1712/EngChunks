@@ -55,12 +55,22 @@ Khi xong 1 task trong `docs/TASKS.md`, agent tự làm toàn bộ bằng tài kh
 
 Điều kiện: build/test của phần vừa làm phải chạy qua trước khi merge. Nếu lỗi hoặc có xung đột thì dừng, không merge, báo người dùng.
 
+## Giao việc cho nhiều agent
+
+Tính năng mới hoặc thay đổi chạm từ 3 file trở lên: làm theo [docs/AI_WORKFLOW.md](docs/AI_WORKFLOW.md). Opus làm lead (AC, khung file, giao việc, duyệt), Sonnet viết code, một agent tester viết test độc lập mà không đọc code. AC đã chốt nằm ở `docs/ac/`.
+
 ## Build/test trên máy này
 
 Gradle mặc định chọn JDK của VS Code (thiếu `jlink`) nên build lỗi. Dùng JDK 25 trong thư mục Gradle:
 
 ```
 JAVA_HOME="$HOME/.gradle/jdks/eclipse_adoptium-25-amd64-windows.2" ./gradlew :app:testDebugUnitTest :app:assembleDebug --no-configuration-cache -Dorg.gradle.java.home="$JAVA_HOME"
+```
+
+Nếu VS Code đang mở, lệnh trên có thể bắt vào Gradle daemon của VS Code và vẫn báo thiếu `jlink`. Khi đó giữ daemon ấy, bỏ `-Dorg.gradle.java.home` và thêm 3 cờ sau để dùng daemon riêng đúng JDK:
+
+```
+-Dorg.gradle.daemon.registry.base="$HOME/.gradle/daemon-cli" -Porg.gradle.java.installations.auto-detect=false -Porg.gradle.java.installations.paths="$JAVA_HOME"
 ```
 
 Chỉ push/merge khi lệnh trên thành công; không nối lệnh build với push bằng `| tail` (mất mã lỗi).

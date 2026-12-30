@@ -54,6 +54,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.LocalConfiguration
@@ -294,7 +295,10 @@ fun ChoiceTile(
         if (onSpeak == null) Text(
             // căn giữa thay vì fillMaxWidth: ô tự co theo chữ khi nằm trong FlowRow
             text, Modifier.align(Alignment.CenterHorizontally).padding(vertical = 14.dp, horizontal = 12.dp),
-            textAlign = TextAlign.Center, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyLarge,
+            textAlign = TextAlign.Center, fontWeight = FontWeight.SemiBold,
+            // thẻ tự tạo có thể dài tới 500 ký tự
+            style = if (text.length > 80) MaterialTheme.typography.bodySmall else MaterialTheme.typography.bodyLarge,
+            maxLines = 8, overflow = TextOverflow.Ellipsis,
         ) else Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Spacer(Modifier.size(40.dp)) // cân với nút loa để chữ vẫn nằm giữa ô
             Text(
@@ -318,6 +322,7 @@ fun HintBar(chunk: Chunk, hints: HintState, onChange: (HintState) -> Unit, modif
             "💡 " + HintState.text(chunk, level),
             Modifier.fillMaxWidth().clip(TileShape).background(MaterialTheme.colorScheme.tertiary.copy(alpha = 0.12f)).padding(horizontal = 14.dp, vertical = 10.dp),
             color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium,
+            maxLines = 5, overflow = TextOverflow.Ellipsis,
         )
         TextButton(onClick = { onChange(hints.next(chunk.id)) }, enabled = level < HintState.MAX) {
             Text("💡 Gợi ý ($level/${HintState.MAX})", fontWeight = FontWeight.SemiBold)
