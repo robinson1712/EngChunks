@@ -52,15 +52,15 @@ fun ReviewHubScreen(onStart: (ReviewMode) -> Unit, onPick: () -> Unit, onLockScr
             Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = ScreenPadding, vertical = 8.dp).navigationBarsPadding(),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            Branch("🧠", Blue600, "App gợi ý", "Những gì bạn đã học và sắp quên, tính theo đường cong lãng quên") {
-                if (ui.weakest.isEmpty()) {
+            Branch("🧠", Blue600, "App gợi ý", "Từ hay sai xếp trước: mỗi lần sai hạ độ nhớ, ôn đúng thì tăng lại") {
+                if (ui.top.isEmpty()) {
                     Text(
-                        if (ui.due > 0) "Thẻ trong sổ tay của bạn đã tới lúc cần ôn." else "Học vài từ ở mục Flash card, app sẽ tự nhắc ôn đúng lúc sắp quên.",
+                        "Học vài từ ở mục Flash card, app sẽ tự nhắc ôn đúng lúc sắp quên.",
                         style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 } else {
-                    Text("Từ dễ quên nhất", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    ui.weakest.forEach { MemoryRow(it, vm.today) }
+                    Text(if (ui.due > 0) "Cần ôn trước" else "Từ dễ quên nhất", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    ui.top.forEach { MemoryRow(it, vm.today) }
                 }
                 PrimaryButton(if (ui.due > 0) "Ôn ngay ${minOf(ui.due, ReviewPlan.SESSION_SIZE)} thẻ" else "Chưa đến lúc ôn", { onStart(ReviewMode.SMART) }, enabled = ui.due > 0)
             }
@@ -105,14 +105,17 @@ private fun Branch(icon: String, tint: Color, title: String, description: String
     }
 }
 
-/** Một từ kèm thanh khả năng còn nhớ; tới ngưỡng cần ôn thì tô đỏ. */
+/** Một từ kèm lý do cần ôn và thanh khả năng còn nhớ; tới ngưỡng cần ôn thì tô đỏ. */
 @Composable
 internal fun MemoryRow(item: ReviewItem, today: LocalDate) {
     val s = item.schedule ?: return
     val r = ForgettingCurve.retention(s, today)
     val color = if (r <= ForgettingCurve.TARGET) Rose500 else Teal500
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Text(item.text, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Column(Modifier.weight(1f)) {
+            Text(item.text, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(ReviewPlan.reason(s, today), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+        }
         AppProgress(r.toFloat(), Modifier.weight(1f).padding(horizontal = 10.dp), color)
         Text("nhớ ${ForgettingCurve.percent(s, today)}%", Modifier.width(76.dp), style = MaterialTheme.typography.labelMedium, color = color)
     }
