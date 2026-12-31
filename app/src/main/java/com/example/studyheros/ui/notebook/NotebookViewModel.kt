@@ -5,11 +5,15 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.studyheros.data.local.CardStore
 import com.example.studyheros.data.repository.ContentRepository
+import com.example.studyheros.data.repository.PhraseRepository
 import com.example.studyheros.domain.model.ContentSnapshot
 import com.example.studyheros.domain.CardStatus
 import com.example.studyheros.domain.Flashcard
 import com.example.studyheros.domain.Notebook
+import com.example.studyheros.domain.PhraseSuggest
 import com.example.studyheros.domain.XpStreak
+import com.example.studyheros.ui.vocab.PhraseHinter
+import com.example.studyheros.ui.vocab.RowHint
 import java.time.LocalDate
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -36,6 +40,19 @@ class NotebookViewModel(app: Application) : AndroidViewModel(app) {
         NotebookUiState(cards, Notebook.filter(cards, f.query, f.topicId, f.status, today.takeIf { f.dueOnly }), f, today, Notebook.due(cards, today).size)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
+    private val hinter = PhraseHinter(
+        viewModelScope, PhraseRepository::cached, { PhraseRepository.suggest(getApplication(), it) },
+    ) { _, found -> PhraseSuggest.choices(found, PhraseRepository.taught() + state.value?.cards.orEmpty().map { it.text }) }
+
+    /** Gợi ý cụm từ của form Thêm thẻ; nằm ở đây để còn nguyên khi xoay màn hình. */
+    val hint: StateFlow<RowHint?> = hinter.hint
+
+    fun suggestFor(text: String) = hinter.typed(FORM_ROW, text)
+
+    fun retryHint() = hinter.retry()
+
+    fun clearHint() = hinter.clear()
+
     fun setQuery(q: String) { filter.value = filter.value.copy(query = q) }
 
     fun setTopic(id: String?) { filter.value = filter.value.copy(topicId = id) }
@@ -47,4 +64,9 @@ class NotebookViewModel(app: Application) : AndroidViewModel(app) {
     fun save(card: Flashcard) = viewModelScope.launch { store.upsert(card) }
 
     fun delete(id: String) = viewModelScope.launch { store.delete(id) }
+
+    private companion object {
+        /** Form thẻ chỉ có một ô cụm từ. */
+        const val FORM_ROW = 0
+    }
 }

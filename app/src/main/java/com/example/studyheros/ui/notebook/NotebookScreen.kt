@@ -30,6 +30,12 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.runtime.collectAsState
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.compose.runtime.mutableStateOf
@@ -54,6 +60,8 @@ import com.example.studyheros.ui.components.PrimaryButton
 import com.example.studyheros.ui.components.ScreenPadding
 import com.example.studyheros.ui.components.TileShape
 import com.example.studyheros.ui.theme.Teal500
+import com.example.studyheros.ui.vocab.PhraseHint
+import com.example.studyheros.ui.vocab.PhraseSuggestions
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.UUID
@@ -125,7 +133,7 @@ fun NotebookScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
             }
         }
         BottomActions {
-            PrimaryButton("＋  Thêm thẻ", { editingId = "" })
+            PrimaryButton("＋  Thêm thẻ", { vm.clearHint(); editingId = "" })
         }
     }
 
@@ -143,7 +151,13 @@ fun NotebookScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
 
     editingId?.let { id ->
         val card = if (id.isEmpty()) Flashcard("", "", "", "", SpacedRepetition.initial(ui.today)) else cards.firstOrNull { it.id == id }
-        if (card != null) CardForm(card, cards, snapshot, onDismiss = { editingId = null }, onSave = { vm.save(it); editingId = null })
+        val hint by vm.hint.collectAsState()
+        // mọi đường đóng form đều huỷ lượt gợi ý đang chờ
+        fun close() { vm.clearHint(); editingId = null }
+        if (card != null) CardForm(
+            card, cards, snapshot, hint?.hint, onTextTyped = vm::suggestFor, onRetryHint = vm::retryHint, onPicked = vm::clearHint,
+            onDismiss = ::close, onSave = { vm.save(it); close() },
+        )
     }
 }
 
@@ -164,16 +178,31 @@ private fun reviewLabel(c: Flashcard, today: LocalDate) = when {
     else -> "ôn ngày " + c.schedule.nextReview.format(DayFormat)
 }
 
-/** Form thêm/sửa thẻ: cụm, nghĩa, câu ví dụ và chủ đề; báo lỗi ngay dưới từng ô. Sửa thẻ giữ nguyên lịch ôn. */
+/**
+ * Form thêm/sửa thẻ: cụm, nghĩa, câu ví dụ và chủ đề; báo lỗi ngay dưới từng ô. Sửa thẻ giữ nguyên lịch ôn.
+ * Khi thêm thẻ, gõ ô cụm từ thì có gợi ý [hint] ngay dưới ô.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun CardForm(card: Flashcard, cards: List<Flashcard>, snapshot: ContentSnapshot, onDismiss: () -> Unit, onSave: (Flashcard) -> Unit) {
+private fun CardForm(
+    card: Flashcard, cards: List<Flashcard>, snapshot: ContentSnapshot, hint: PhraseHint?,
+    onTextTyped: (String) -> Unit, onRetryHint: () -> Unit, onPicked: () -> Unit,
+    onDismiss: () -> Unit, onSave: (Flashcard) -> Unit,
+) {
     var text by rememberSaveable(card.id) { mutableStateOf(card.text) }
     var meaning by rememberSaveable(card.id) { mutableStateOf(card.meaning) }
     var example by rememberSaveable(card.id) { mutableStateOf(card.example) }
     var topicId by rememberSaveable(card.id) { mutableStateOf(card.topicId) }
     var touched by rememberSaveable(card.id) { mutableStateOf(false) }
     var topicOpen by remember { mutableStateOf(false) }
+    // sửa thẻ thì không gợi ý: đổi sang cụm khác sẽ mang theo lịch ôn của cụm cũ
+    val adding = card.id.isEmpty()
+    val phraseHint = hint.takeIf { adding }
+    val meaningFocus = remember { FocusRequester() }
+    val textArea = remember { BringIntoViewRequester() }
+    var typing by remember { mutableStateOf(false) }
+    // gợi ý hiện bên dưới ô đang gõ nên có thể bị bàn phím che: cuộn cho thấy cả hai
+    LaunchedEffect(phraseHint) { if (phraseHint != null && typing) textArea.bringIntoView() }
     val errors = Notebook.validate(text, meaning, example, card.id, cards)
     // chỉ báo "bắt buộc" sau khi người dùng đã gõ hoặc bấm Lưu; trùng/quá dài thì báo ngay
     fun shown(e: String?, value: String) = e?.takeIf { touched || value.isNotEmpty() }
@@ -188,8 +217,18 @@ private fun CardForm(card: Flashcard, cards: List<Flashcard>, snapshot: ContentS
         title = { Text(if (card.id.isEmpty()) "Thêm thẻ" else "Sửa thẻ") },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                FormField(text, { text = it }, "Cụm từ *", shown(errors.text, text), singleLine = true)
-                FormField(meaning, { meaning = it }, "Nghĩa *", shown(errors.meaning, meaning), singleLine = true)
+                Column(Modifier.bringIntoViewRequester(textArea), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    FormField(
+                        text, { text = it; if (adding) onTextTyped(it) }, "Cụm từ *", shown(errors.text, text), singleLine = true,
+                        modifier = Modifier.onFocusChanged { typing = it.isFocused },
+                    )
+                    if (phraseHint != null) PhraseSuggestions(
+                        phraseHint,
+                        onPick = { text = it.text; meaning = it.meaning; onPicked(); meaningFocus.requestFocus() },
+                        onRetry = onRetryHint,
+                    )
+                }
+                FormField(meaning, { meaning = it }, "Nghĩa *", shown(errors.meaning, meaning), singleLine = true, modifier = Modifier.focusRequester(meaningFocus))
                 FormField(example, { example = it }, "Câu ví dụ (tuỳ chọn)", errors.example, singleLine = false)
                 ExposedDropdownMenuBox(topicOpen, { topicOpen = it }) {
                     OutlinedTextField(
@@ -219,9 +258,9 @@ private fun CardForm(card: Flashcard, cards: List<Flashcard>, snapshot: ContentS
 }
 
 @Composable
-private fun FormField(value: String, onChange: (String) -> Unit, label: String, error: String?, singleLine: Boolean) {
+private fun FormField(value: String, onChange: (String) -> Unit, label: String, error: String?, singleLine: Boolean, modifier: Modifier = Modifier) {
     OutlinedTextField(
         value, onChange, label = { Text(label) }, isError = error != null, singleLine = singleLine, minLines = if (singleLine) 1 else 2,
-        supportingText = error?.let { { Text(it) } }, modifier = Modifier.fillMaxWidth(),
+        supportingText = error?.let { { Text(it) } }, modifier = modifier.fillMaxWidth(),
     )
 }
