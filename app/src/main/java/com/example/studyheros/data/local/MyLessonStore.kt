@@ -5,6 +5,7 @@ import com.example.studyheros.data.local.db.AppDatabase
 import com.example.studyheros.data.local.db.MyLessonEntity
 import com.example.studyheros.data.local.db.MyWordEntity
 import com.example.studyheros.domain.MyLesson
+import com.example.studyheros.domain.Phrase
 import com.example.studyheros.domain.VocabEntry
 
 /** Bài học tự tạo của tài khoản hiện tại (bảng my_lessons, my_words). Chỉ lưu trên máy này. */
@@ -24,10 +25,14 @@ class MyLessonStore(context: Context) {
 
     suspend fun save(l: MyLesson) = dao.saveMyLesson(
         MyLessonEntity(owner, l.id, l.title, System.currentTimeMillis()),
-        l.words.mapIndexed { i, w -> MyWordEntity(owner, w.id, l.id, i, w.word, w.meaning) },
+        l.words.mapIndexed { i, w -> MyWordEntity(owner, w.id, l.id, i, w.word, w.meaning, w.example, w.exampleVi) },
     )
+
+    /** Ghi câu Gemini vừa viết, khoá là id từ (xem [com.example.studyheros.data.local.db.UserDao.setMyWordExample]). */
+    suspend fun addExamples(found: Map<Int, Phrase>): Unit =
+        found.forEach { (id, p) -> if (p.example.isNotEmpty()) dao.setMyWordExample(owner, id, p.text, p.example, p.exampleVi) }
 
     suspend fun delete(id: String) = dao.deleteMyLesson(owner, id)
 
-    private fun toEntry(w: MyWordEntity) = VocabEntry(w.id, w.word, w.meaning)
+    private fun toEntry(w: MyWordEntity) = VocabEntry(w.id, w.word, w.meaning, example = w.example, exampleVi = w.exampleVi)
 }

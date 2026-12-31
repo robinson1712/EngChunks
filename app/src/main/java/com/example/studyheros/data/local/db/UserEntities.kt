@@ -1,5 +1,6 @@
 package com.example.studyheros.data.local.db
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
@@ -68,6 +69,9 @@ data class MyWordEntity(
     val position: Int,
     val word: String,
     val meaning: String,
+    /** Câu ví dụ và nghĩa câu cho Ôn luyện toàn diện; trống = chưa có câu (mọi từ thêm trước v8). */
+    @ColumnInfo(defaultValue = "") val example: String = "",
+    @ColumnInfo(defaultValue = "") val exampleVi: String = "",
 )
 
 /** Streak và XP của một tài khoản. */

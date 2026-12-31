@@ -103,6 +103,37 @@ class UserDatabaseTest {
         assertEquals(1, v7.count("SELECT COUNT(*) FROM my_lessons"))
     }
 
+    // việc 84, AC-20
+    @Test fun migrateFrom7KeepsLessonsWithBlankExamples() {
+        val id = com.example.studyheros.domain.VocabIds.newOwn()
+        helper.createDatabase("migrate-test-7", 7).use {
+            it.execSQL("INSERT INTO my_lessons (owner, id, title, updatedAt) VALUES ('u_a', 'l1', 'Bài 1', 1)")
+            it.execSQL("INSERT INTO my_words (owner, id, lessonId, position, word, meaning) VALUES ('u_a', $id, 'l1', 0, 'hot dog', 'xúc xích')")
+            it.execSQL("INSERT INTO vocab_progress (owner, vocabId, level, nextReview, mastered, updatedAt) VALUES ('u_a', $id, 2, '2026-12-25', 0, 1)")
+            it.execSQL("INSERT INTO vocab_picks (owner, vocabId, addedAt) VALUES ('u_a', $id, 1)")
+        }
+        val v8 = helper.runMigrationsAndValidate("migrate-test-7", 8, true)
+        assertEquals(1, v8.count("SELECT COUNT(*) FROM my_words WHERE id = $id AND word = 'hot dog' AND example = '' AND exampleVi = ''"))
+        assertEquals(1, v8.count("SELECT COUNT(*) FROM vocab_progress WHERE vocabId = $id AND level = 2"))
+        assertEquals(1, v8.count("SELECT COUNT(*) FROM vocab_picks"))
+        assertEquals(1, v8.count("SELECT COUNT(*) FROM my_lessons"))
+    }
+
+    // việc 84, AC-11
+    @Test fun exampleIsWrittenOnlyToTheSameWordWithoutOne() = runTest {
+        val dao = db.user()
+        val words = listOf(MyWordEntity("u_a", 1, "l1", 0, "one", "một"), MyWordEntity("u_a", 2, "l1", 1, "two", "hai", "I have two cats.", "Tôi có hai con mèo."))
+        dao.saveMyLesson(MyLessonEntity("u_a", "l1", "Bài 1", 1), words)
+        dao.setMyWordExample("u_a", 1, "one", "I have one dog.", "Tôi có một con chó.")
+        dao.setMyWordExample("u_a", 2, "two", "Two is a number.", "Hai là một con số.") // đã có câu
+        dao.setMyWordExample("u_a", 3, "three", "I see three birds.", "Tôi thấy ba con chim.") // đã xoá
+        dao.setMyWordExample("u_b", 1, "one", "Khác tài khoản one.", "")
+        assertEquals(listOf("I have one dog.", "I have two cats."), dao.myWords("u_a").map { it.example })
+        dao.saveMyLesson(MyLessonEntity("u_a", "l1", "Bài 1", 2), listOf(MyWordEntity("u_a", 1, "l1", 0, "won", "thắng")))
+        dao.setMyWordExample("u_a", 1, "one", "I have one dog.", "") // từ đã đổi
+        assertEquals("", dao.myWords("u_a").single().example)
+    }
+
     @Test fun myLessonSaveEditDelete() = runTest {
         val dao = db.user()
         fun word(owner: String, id: Int, pos: Int, w: String) = MyWordEntity(owner, id, "l1", pos, w, "nghĩa")

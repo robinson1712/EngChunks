@@ -11,12 +11,14 @@ import java.util.zip.CRC32
 data class VocabEntry(
     val id: Int, val word: String, val meaning: String,
     val example: String = "", val chunkId: String? = null, val topicId: String = "",
+    /** Nghĩa tiếng Việt của cả câu [example]. */
+    val exampleVi: String = "",
 ) {
     /** Dạng cụm để dùng chung trò nối và gợi ý của phần bài học. */
-    fun toChunk() = Chunk(id.toString(), topicId, word, meaning, example.ifEmpty { word })
+    fun toChunk() = Chunk(id.toString(), topicId, word, meaning, example.ifEmpty { word }, exampleVi = exampleVi)
 
     companion object {
-        fun of(c: Chunk) = VocabEntry(VocabIds.ofChunk(c.id), c.text, c.meaning, c.example, c.id, c.topicId)
+        fun of(c: Chunk) = VocabEntry(VocabIds.ofChunk(c.id), c.text, c.meaning, c.example, c.id, c.topicId, c.exampleVi)
     }
 }
 

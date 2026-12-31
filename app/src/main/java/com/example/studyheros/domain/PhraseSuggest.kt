@@ -2,8 +2,14 @@ package com.example.studyheros.domain
 
 import org.json.JSONArray
 
-/** Một cụm gợi ý khi thêm từ vào bài học tự tạo. */
-data class Phrase(val text: String, val meaning: String)
+/** Một cụm gợi ý khi thêm từ vào bài học tự tạo hoặc thêm thẻ Sổ tay. */
+data class Phrase(
+    val text: String,
+    val meaning: String,
+    /** Câu ví dụ chứa cụm và nghĩa của câu; trống nếu không có câu dùng được. */
+    val example: String = "",
+    val exampleVi: String = "",
+)
 
 /** Gợi ý cụm từ chứa từ người học vừa gõ (dog → hot dog, walk the dog): câu lệnh cho Gemini và cách lọc kết quả. */
 object PhraseSuggest {
@@ -21,7 +27,10 @@ object PhraseSuggest {
     fun parse(json: String): List<Phrase>? = runCatching {
         val a = JSONArray(json)
         (0 until a.length()).mapNotNull { a.optJSONObject(it) }
-            .map { Phrase(MyLessonForm.clean(it.optString("phrase")).trimEnd('.', ',', ';'), MyLessonForm.clean(it.optString("meaning")).trimEnd('.')) }
+            .map { o ->
+                val p = Phrase(MyLessonForm.clean(o.optString("phrase")).trimEnd('.', ',', ';'), MyLessonForm.clean(o.optString("meaning")).trimEnd('.'))
+                with(ExampleSuggest) { attach(p, o.text("example"), o.text("exampleVi")) }
+            }
             .filter { p ->
                 p.text.length <= MyLessonForm.MAX_WORD && p.meaning.length in 1..MyLessonForm.MAX_MEANING &&
                     Vocab.normalize(p.text).split(' ').size in 2..MAX_WORDS
@@ -30,9 +39,13 @@ object PhraseSuggest {
     }.getOrNull()
 
     /** Các cụm đáng đưa ra: bỏ cụm app đã có trong chủ đề ([known]) và cụm đã nằm ở dòng khác của bài đang soạn. */
-    fun choices(phrases: List<Phrase>, known: Collection<String>, rowId: Int, rows: List<MyLessonForm.Row>): List<Phrase> {
-        val skip = (known + rows.filter { it.id != rowId }.map { it.word }).mapTo(HashSet(), Vocab::normalize)
-        return phrases.filter { Vocab.normalize(it.text) !in skip }.take(MAX_SHOWN)
+    fun choices(phrases: List<Phrase>, known: Collection<String>, rowId: Int, rows: List<MyLessonForm.Row>): List<Phrase> =
+        choices(phrases, known + rows.filter { it.id != rowId }.map { it.word })
+
+    /** Tối đa [MAX_SHOWN] cụm không nằm trong [skip], so theo dạng [Vocab.normalize], giữ thứ tự Gemini trả về. */
+    fun choices(phrases: List<Phrase>, skip: Collection<String>): List<Phrase> {
+        val skipped = skip.mapTo(HashSet(), Vocab::normalize)
+        return phrases.filter { Vocab.normalize(it.text) !in skipped }.take(MAX_SHOWN)
     }
 
     fun prompt(query: String) = "<<<$query>>>"
@@ -45,5 +58,6 @@ object PhraseSuggest {
         "If the learner typed several words, return the correct natural phrase they mean first, then close variations. " +
         "phrase: lower case except proper nouns, no final punctuation, no slashes or brackets. " +
         "meaning: the natural Vietnamese equivalent of the whole phrase, at most 8 words, not a definition. " +
+        "For each phrase also write " + ExampleSuggest.SENTENCE_RULES + " " +
         "Skip vulgar or offensive phrases. If the text is not English or makes no sense, return an empty array."
 }

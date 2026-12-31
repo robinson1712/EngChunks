@@ -77,6 +77,10 @@ interface UserDao {
 
     @Upsert suspend fun upsertMyWords(items: List<MyWordEntity>)
 
+    /** Ghi câu cho một từ chưa có câu; từ đã xoá, đã đổi hoặc đã có câu thì không ghi. */
+    @Query("UPDATE my_words SET example = :example, exampleVi = :exampleVi WHERE owner = :owner AND id = :id AND word = :word AND example = ''")
+    suspend fun setMyWordExample(owner: String, id: Int, word: String, example: String, exampleVi: String)
+
     @Query("DELETE FROM vocab_picks WHERE owner = :owner AND vocabId IN (SELECT id FROM my_words WHERE owner = :owner AND lessonId = :lessonId AND id NOT IN (:keep))")
     suspend fun deletePicksOfMyWords(owner: String, lessonId: String, keep: List<Int>)
 
