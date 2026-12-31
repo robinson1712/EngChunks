@@ -12,7 +12,7 @@
 - Màn Kết quả: điểm từng bài và điểm trung bình.
 - Ôn tập 2 nhánh: **App gợi ý** (từ vừa sai và từ, cụm đến hạn; từ hay sai xếp trước, độ nhớ tính theo số lần sai và số ngày chưa ôn) và **Từ mình chọn** (từ đã học muốn ôn kỹ hơn, hoặc từ mới app gợi ý; danh sách chọn chỉ lưu trên máy).
 - **Mỗi từ một lịch ôn**, dù học ở bài chủ đề, Flash card, Ôn tập hay màn hình khoá ([bộ luật](docs/ac/88-moi-tu-mot-lich-on.md)): nhớ đúng hạn thì 1 → 3 → 7 → 14 ngày rồi "Đã thuộc", 60 ngày sau kiểm tra lại; ôn sớm mà nhớ thì tính lại ngày ôn từ hôm nay; sai một lần thì lùi một mức và ôn lại ngay trong ngày, sai tiếp mới về mức đầu; đúng nhờ gợi ý thì lùi một mức. Bài học chấm riêng từng từ.
-- **Flash card**, 2 lựa chọn: **Ôn theo chủ đề** (10 chủ đề × 10 bài, mỗi lượt học 10 từ của một bài) và **Bài học của bạn** (tự thêm bài học, mỗi bài tối đa 50 từ, chỉ lưu trên máy; gõ một từ rồi bấm "✨ Gợi ý cụm" thì Gemini gợi ý các cụm chứa từ đó kèm nghĩa, ví dụ dog → hot dog, bấm để điền; lần đầu app hỏi bạn có đồng ý gửi chữ cho Google, mỗi máy 30 lượt mỗi ngày); mỗi từ có thể kèm một câu ví dụ (tự gõ, lấy theo cụm gợi ý hoặc bấm "Gợi ý câu"); bài nào cũng bỏ tick được những từ không muốn học (giữ ít nhất 3 từ); luyện bằng nối từ, gõ chữ, lật thẻ (vuốt trái/phải để tới/lui) hoặc **Ôn luyện toàn diện**: chọn 3–6 từ đã có câu rồi nối, điền, ghép câu, luyện nói như bài học theo chủ đề. Học từ trên màn hình khoá bằng trang toàn màn hình (bấm nút nguồn là thấy, vuốt trái/phải để đổi từ, vuốt lên để mở khoá), thông báo hoặc widget (Hiện nghĩa, Đã nhớ, Chưa nhớ, Từ khác).
+- **Flash card**, 2 lựa chọn: **Ôn theo chủ đề** (10 chủ đề × 10 bài, mỗi lượt học 10 từ của một bài) và **Bài học của bạn** (tự thêm bài học, mỗi bài tối đa 50 từ, chỉ lưu trên máy; gõ một từ rồi ngừng 1 giây thì Gemini gợi ý các cụm chứa từ đó kèm nghĩa, ví dụ dog → hot dog, bấm để điền; lần đầu phải bấm "✨ Gợi ý cụm" và đồng ý gửi chữ cho Google, mỗi máy 30 lượt mỗi ngày); mỗi từ có thể kèm một câu ví dụ (tự gõ, lấy theo cụm gợi ý hoặc bấm "Gợi ý câu"); bài nào cũng bỏ tick được những từ không muốn học (giữ ít nhất 3 từ); luyện bằng nối từ, gõ chữ, lật thẻ (vuốt trái/phải để tới/lui) hoặc **Ôn luyện toàn diện**: chọn 3–6 từ đã có câu rồi nối, điền, ghép câu, luyện nói như bài học theo chủ đề. Học từ trên màn hình khoá bằng trang toàn màn hình (bấm nút nguồn là thấy, vuốt trái/phải để đổi từ, vuốt lên để mở khoá), thông báo hoặc widget (Hiện nghĩa, Đã nhớ, Chưa nhớ, Từ khác).
 - XP, chuỗi ngày học, **Xếp hạng tuần** (top 20 và hạng của mình).
 - Nhắc ôn/nhắc giữ chuỗi mỗi ngày (WorkManager), giao diện sáng/tối, bảng màu và phông chữ.
 - Học offline: nội dung nằm trong Room, dữ liệu học tập lưu trên máy và tự **đồng bộ** lên Firestore khi có mạng (đổi máy vẫn giữ lịch ôn, XP, lịch sử).
@@ -70,11 +70,11 @@ Mọi tính năng trên máy chạy được ngay; các bước sau bật phần
 
 Chưa làm các bước này thì app vẫn chạy: dữ liệu lưu trên máy, Hồ sơ hiện "Chưa kết nối được máy chủ".
 
-**Gợi ý bằng Gemini** đi qua Firebase AI Logic nên người dùng không phải tạo khoá và app không chứa khoá Gemini nào. Cả app dùng chung một hạn mức, nên app chỉ hỏi khi người học bấm nút, mỗi máy được 30 lượt mỗi ngày (tính theo giờ Việt Nam), và gợi ý cụm đã lấy được lưu trên máy để dùng lại.
+**Gợi ý bằng Gemini** đi qua Firebase AI Logic nên người dùng không phải tạo khoá và app không chứa khoá Gemini nào. Cả app dùng chung một hạn mức, nên mỗi máy chỉ được 30 lượt mỗi ngày (tính theo giờ Việt Nam), và gợi ý cụm đã lấy được lưu trên máy để dùng lại.
 
 - **App Check**: từ 2/11/2026 AI Logic bắt buộc App Check. Máy chạy bản debug chưa đăng ký debug token thì bị từ chối, app báo "Máy này chưa được xác nhận": lấy token trong Logcat (thẻ `DebugAppCheckProvider`) rồi thêm ở App Check → Apps → Manage debug tokens.
 - **APK release gửi ngoài Google Play**: phải nới cài đặt Play Integrity của app trong App Check, không thì máy cài tay bị từ chối.
-- **Dữ liệu gửi tới Google**: chữ đang gõ ở ô Tiếng Anh khi bấm "Gợi ý cụm"; từ và nghĩa trong bài khi nhờ viết câu ví dụ. Google có thể dùng để cải thiện sản phẩm và có người đọc, nên đừng nhập thông tin riêng tư. Trước lần gửi đầu app hỏi đồng ý; tắt lại ở Hồ sơ → Gợi ý AI. Chưa đồng ý thì vẫn tự nhập từ như thường.
+- **Dữ liệu gửi tới Google**: chữ ở ô Tiếng Anh, tự gửi khi ngừng gõ 1 giây nếu đã đồng ý; từ và nghĩa trong bài khi nhờ viết câu ví dụ. Google có thể dùng để cải thiện sản phẩm và có người đọc, nên đừng nhập thông tin riêng tư. Trước lần gửi đầu app hỏi đồng ý; tắt lại ở Hồ sơ → Gợi ý AI. Chưa đồng ý thì vẫn tự nhập từ như thường.
 
 ### Project riêng cho Gemini (khi cần)
 
@@ -85,6 +85,16 @@ Cần khi project chính bị Google từ chối với lỗi "The Gemini API fre
 3. Tải tệp cấu hình của app đó, đổi tên thành `app/google-services-ai.json` (đã nằm trong `.gitignore`, không commit) rồi build lại. Tệp thiếu trường hoặc sai package thì build dừng và báo rõ.
 4. Ở project mới: bật **AI Logic** và đăng ký **App Check** như bảng trên. Vào Google Cloud Console → APIs & Services → Credentials, chắc rằng khoá API trong tệp cấu hình **không** được phép gọi Generative Language API: khoá này nằm trong APK, gọi thẳng được thì bỏ qua được App Check.
 5. Bản debug: mỗi project có một debug token riêng, Logcat (thẻ `DebugAppCheckProvider`) in cả hai. Đường dẫn Console in kèm token ghi mã project; đăng ký token nào ở đúng project đó. Bản release dùng Play Integrity thì project mới cũng cần SHA-256 của khoá ký.
+
+### APK demo dùng được Gemini trên mọi máy
+
+Bản debug thường phải đăng ký token cho từng máy. Để gửi APK cho người chấm tự cài, build với một token chung:
+
+1. Tạo một token dạng UUID, thêm vào App Check → Apps → ⋮ → Manage debug tokens của project gọi Gemini.
+2. `./gradlew :app:assembleDebug -PaiDebugToken=<token>`, lấy APK ở `app/build/outputs/apk/debug/`.
+3. Demo xong thì xoá token đó trong Console; các APK đã gửi hết gọi được Gemini, phần khác vẫn chạy.
+
+Ai có APK này đều dùng được hạn mức Gemini của project: chỉ gửi riêng, không đăng công khai, không commit APK hay token. Build không có `-PaiDebugToken` thì APK không mang token.
 
 Thử với **Firestore Emulator** (không đụng dữ liệu thật): xem mục "Chạy app với Firestore Emulator" trong [firebase/README.md](firebase/README.md).
 
