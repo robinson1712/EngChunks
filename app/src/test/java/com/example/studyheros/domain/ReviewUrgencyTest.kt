@@ -7,7 +7,7 @@ import java.time.LocalDate
 import java.time.LocalTime
 import kotlin.random.Random
 
-/** Thứ tự ôn và lý do hiện dưới tên từ (AC-11 tới AC-14, AC-20). */
+/** Thứ tự ôn và lý do hiện dưới tên từ (AC-11 tới AC-13, AC-20 của việc 86; AC-31 của việc 88). */
 class ReviewUrgencyTest {
     private val today = LocalDate.of(2026, 12, 27)
     private val time = LocalTime.of(9, 30)
@@ -18,9 +18,13 @@ class ReviewUrgencyTest {
 
     private fun word(id: Int) = VocabEntry(id, "w$id", "nghĩa $id")
     private val words = (0 until 20).associateWith { word(it) }
-    private fun card(id: String, x: SpacedRepetition.Schedule) = Flashcard(id, id, "nghĩa", "", x)
+    private val all = words.values.toList()
+    private val chunk = VocabEntry(100, "chunk-a", "nghĩa")
 
     private fun sorted(vararg x: SpacedRepetition.Schedule) = x.toList().sortedWith(ReviewPlan.urgency(today))
+
+    /** "Đã thuộc", lần nhớ cuối là ngày [on]. */
+    private fun masteredOn(on: Long) = SpacedRepetition.practice(s(3, on), Recall.REMEMBERED, day(on), time)
 
     // AC-11
     @Test fun tu_con_sai_dung_truoc_tu_tre_rat_lau() {
@@ -64,31 +68,28 @@ class ReviewUrgencyTest {
 
     // AC-11, AC-13
     @Test fun app_goi_y_xep_tu_con_sai_len_dau() {
-        val progress = mapOf(1 to s(0, -30), 2 to lapsed(1, 0, 0), 3 to lapsed(2, 0, 0))
-        val q = ReviewPlan.smart(listOf(card("chunk-a", s(0, -20))), words, progress, today)
+        val schedules = mapOf(1 to s(0, -30), 2 to lapsed(1, 0, 0), 3 to lapsed(2, 0, 0), 100 to s(0, -20))
+        val q = ReviewPlan.smart(all + chunk, schedules, today)
         assertEquals(listOf("w3", "w2", "w1", "chunk-a"), q.map { it.text })
     }
 
     // AC-11, AC-13
     @Test fun app_goi_y_xep_the_so_tay_con_sai_truoc_tu_vung_tre_lau() {
-        val progress = mapOf(1 to s(0, -30))
-        val q = ReviewPlan.smart(listOf(card("chunk-a", lapsed(1, 0, 0))), words, progress, today)
+        val q = ReviewPlan.smart(all + chunk, mapOf(1 to s(0, -30), 100 to lapsed(1, 0, 0)), today)
         assertEquals(listOf("chunk-a", "w1"), q.map { it.text })
     }
 
-    // AC-1, AC-13
-    @Test fun tu_vua_sai_co_ngay_trong_app_goi_y_va_so_can_on() {
+    // AC-13
+    @Test fun tu_vua_sai_co_ngay_trong_app_goi_y() {
         val x = SpacedRepetition.practice(s(3, 10), Recall.FORGOT, today, time)
-        val progress = mapOf(1 to x)
-        assertEquals(listOf("w1"), ReviewPlan.smart(emptyList(), words, progress, today).map { it.text })
-        assertEquals(1, ReviewPlan.smartCount(emptySet(), words.values.toList(), progress, today))
+        assertEquals(listOf("w1"), ReviewPlan.smart(all, mapOf(1 to x), today).map { it.text })
     }
 
     // AC-13
     @Test fun tu_chon_nhom_den_han_xep_tu_con_sai_truoc() {
-        val progress = mapOf(1 to s(0, -30), 2 to lapsed(1, 0, 0), 3 to lapsed(3, 0, 0), 4 to s(1, 2))
-        val q = ReviewPlan.picked(listOf(word(1), word(2), word(4), word(5), word(3)), progress, today, Random(1))
-        assertEquals(listOf(3, 2, 1, 5, 4), q.map { it.vocab!!.id })
+        val schedules = mapOf(1 to s(0, -30), 2 to lapsed(1, 0, 0), 3 to lapsed(3, 0, 0), 4 to s(1, 2))
+        val q = ReviewPlan.picked(listOf(word(1), word(2), word(4), word(5), word(3)), schedules, today, Random(1))
+        assertEquals(listOf(3, 2, 1, 5, 4), q.map { it.word.id })
     }
 
     // AC-13
@@ -96,47 +97,9 @@ class ReviewUrgencyTest {
         // 10 từ trễ rất lâu (id 0..9) và 10 từ vừa sai (id 10..19): chỉ 10 từ vừa sai được làm ứng viên
         val progress = (0 until 10).associateWith { s(0, -30) } + (10 until 20).associateWith { lapsed(1, 0, 0) }
         repeat(200) {
-            val id = LockScreenVocab.next(words.values.toList(), progress, today, rnd = Random(it))!!.id
+            val id = LockScreenVocab.next(all, progress, today, rnd = Random(it))!!.id
             assertTrue("chọn từ $id", id in 10 until 20)
         }
-    }
-
-    private fun assertMerged(cardSide: SpacedRepetition.Schedule, wordSide: SpacedRepetition.Schedule, expected: SpacedRepetition.Schedule) {
-        val q = ReviewPlan.smart(listOf(card("vocab-1", cardSide)), words, mapOf(1 to wordSide), today)
-        assertEquals(1, q.size)
-        assertEquals("vocab-1", q[0].card!!.id)
-        assertEquals(1, q[0].vocab!!.id)
-        assertEquals(expected, q[0].schedule)
-        assertEquals(1, ReviewPlan.smartCount(setOf("vocab-1"), words.values.toList(), mapOf(1 to wordSide), today))
-    }
-
-    // AC-14
-    @Test fun muc_gop_lay_ben_the_khi_the_con_sai() {
-        assertMerged(cardSide = lapsed(2, 0, 0), wordSide = s(0, -30), expected = lapsed(2, 0, 0))
-    }
-
-    // AC-14
-    @Test fun muc_gop_lay_ben_tu_vung_khi_tu_vung_con_sai() {
-        assertMerged(cardSide = s(0, -30), wordSide = lapsed(1, 0, 0), expected = lapsed(1, 0, 0))
-    }
-
-    // AC-14
-    @Test fun muc_gop_khong_ben_nao_sai_lay_ben_nho_kem_hon() {
-        assertMerged(cardSide = s(0, -3), wordSide = s(0, 0), expected = s(0, -3))
-        assertMerged(cardSide = s(0, 0), wordSide = s(0, -3), expected = s(0, -3))
-    }
-
-    // AC-14
-    @Test fun muc_gop_ca_hai_con_sai_lay_ben_sai_nhieu_hon() {
-        assertMerged(cardSide = lapsed(1, 0, 0), wordSide = lapsed(3, 0, 0), expected = lapsed(3, 0, 0))
-        assertMerged(cardSide = lapsed(3, 0, 0), wordSide = lapsed(1, 0, 0), expected = lapsed(3, 0, 0))
-    }
-
-    // AC-14, AC-11: mục gộp xếp theo bên gấp hơn
-    @Test fun muc_gop_dung_vi_tri_theo_ben_gap_hon() {
-        val progress = mapOf(1 to s(1, 0), 2 to lapsed(1, 0, 0))
-        val q = ReviewPlan.smart(listOf(card("vocab-1", lapsed(2, 0, 0))), words, progress, today)
-        assertEquals(listOf("w1", "w2"), q.map { it.text })
     }
 
     // AC-20
@@ -164,9 +127,20 @@ class ReviewUrgencyTest {
         assertEquals("Ôn sau 14 ngày", ReviewPlan.reason(s(3, 14), today))
     }
 
-    // AC-20
-    @Test fun ly_do_tu_da_thuoc() {
-        assertEquals("Đã thuộc", ReviewPlan.reason(s(3, 0, mastered = true), today))
-        assertEquals("Đã thuộc", ReviewPlan.reason(s(3, -40, mastered = true), today))
+    // AC-31
+    @Test fun ly_do_tu_da_thuoc_chua_toi_han_van_la_da_thuoc() {
+        assertEquals("Đã thuộc", ReviewPlan.reason(masteredOn(0), today))
+        assertEquals("Đã thuộc", ReviewPlan.reason(masteredOn(-59), today))
+    }
+
+    // AC-31
+    @Test fun ly_do_tu_da_thuoc_toi_han_60_ngay_la_kiem_tra_lai() {
+        assertEquals("Đã thuộc, kiểm tra lại", ReviewPlan.reason(masteredOn(-60), today))
+        assertEquals("Đã thuộc, kiểm tra lại", ReviewPlan.reason(masteredOn(-100), today))
+    }
+
+    // AC-31
+    @Test fun tu_da_thuoc_toi_han_co_trong_app_goi_y_chua_toi_thi_khong() {
+        assertEquals(listOf("w1"), ReviewPlan.smart(all, mapOf(1 to masteredOn(-60), 2 to masteredOn(-59)), today).map { it.text })
     }
 }

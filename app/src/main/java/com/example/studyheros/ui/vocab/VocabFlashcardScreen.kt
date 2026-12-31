@@ -63,7 +63,7 @@ fun VocabFlashcardScreen(deck: FlashDeck, onBack: () -> Unit, modifier: Modifier
     val speak = rememberSpeaker()
     LaunchedEffect(Unit) {
         val saved = run
-        val loaded = if (saved == null) vm.session(deck) else vm.words(deck, saved.ids)
+        val loaded = if (saved == null) vm.session(deck) else vm.words(saved.ids)
         val byId = loaded.associateBy { it.id }
         // thẻ đã mất thì lùi vị trí theo số thẻ còn lại đứng trước, không nhảy qua thẻ khác
         if (saved != null && loaded.size != saved.ids.size) {
@@ -117,7 +117,6 @@ fun VocabFlashcardScreen(deck: FlashDeck, onBack: () -> Unit, modifier: Modifier
                                 }
                             }
                         }
-                        SaveToNotebookButton(e, Modifier.align(Alignment.CenterHorizontally))
                         val grade = r.grades[page]
                         Text(
                             when {

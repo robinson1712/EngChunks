@@ -10,7 +10,7 @@ import com.example.studyheros.domain.Phrase
 import com.example.studyheros.domain.PhraseSuggest
 import com.example.studyheros.domain.Vocab
 
-/** Gợi ý cụm từ khi thêm từ vào bài học tự tạo hoặc thêm thẻ Sổ tay, hỏi Gemini bằng khoá trong cài đặt. */
+/** Gợi ý cụm từ khi thêm từ vào bài học tự tạo, hỏi Gemini bằng khoá trong cài đặt. */
 object PhraseRepository {
     sealed interface Result {
         data class Found(val phrases: List<Phrase>) : Result
@@ -70,6 +70,6 @@ object PhraseRepository {
     /** Gọi thử một khoá (tốn một lượt); null khi máy đang ngoại tuyến. */
     suspend fun check(context: Context, key: String): GeminiReply? = if (Cloud.online(context)) GeminiApi.phrases(key, "dog") else null
 
-    /** Các cụm app đã dạy trong các chủ đề đang hiện, không gợi ý lại: bài học tự tạo là để thêm từ ngoài app, còn sổ tay tự thêm thẻ khi học xong bài. */
+    /** Các cụm app đã dạy trong các chủ đề đang hiện, không gợi ý lại: bài học tự tạo là để thêm từ ngoài app. */
     fun taught(): List<String> = ContentRepository.snapshot.value.flashcardChunks().map { it.text }
 }

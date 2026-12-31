@@ -222,7 +222,6 @@ private fun WordTable(words: List<VocabEntry>) {
             Row(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.primary).padding(horizontal = 14.dp, vertical = 12.dp)) {
                 Text("Tiếng Anh", Modifier.weight(1f), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.ExtraBold, color = Color.White)
                 Text("Nghĩa", Modifier.weight(1f).padding(start = 10.dp), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.ExtraBold, color = Color.White)
-                Text("Lưu", Modifier.width(36.dp), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.ExtraBold, color = Color.White, textAlign = TextAlign.Center)
             }
             val stripe = MaterialTheme.colorScheme.primary.copy(alpha = 0.10f)
             words.forEachIndexed { i, w ->
@@ -232,7 +231,6 @@ private fun WordTable(words: List<VocabEntry>) {
                 ) {
                     Text(w.word, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
                     Text(w.meaning, Modifier.weight(1f).padding(start = 10.dp), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    SaveToNotebookIcon(w)
                 }
             }
         }

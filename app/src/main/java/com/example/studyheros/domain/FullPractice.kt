@@ -45,13 +45,4 @@ object FullPractice {
         val new = after.associateBy { it.id }
         return chunkIds.all { new[it] != null && new[it] == old[it] }
     }
-
-    /**
-     * Cả lượt có tính là nhớ các từ không: điểm trung bình các bài đã làm từ [PASS] trở lên. Bài bỏ qua không tính;
-     * bỏ qua hết thì null (không ghi vào lịch ôn).
-     */
-    fun remembered(scores: List<Int?>): Boolean? =
-        scores.filterNotNull().takeIf { it.isNotEmpty() }?.let { LessonScore.average(it) >= PASS }
-
-    const val PASS = 50
 }

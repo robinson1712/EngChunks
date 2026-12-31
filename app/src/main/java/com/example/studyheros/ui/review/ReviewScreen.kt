@@ -58,7 +58,13 @@ fun ReviewScreen(mode: ReviewMode, onBack: () -> Unit, modifier: Modifier = Modi
                 queue.isEmpty() -> EmptyState("🌤", "Hôm nay không có thẻ nào đến hạn", "Học thêm một bài mới hoặc quay lại vào ngày mai nhé!")
                 ui.done -> EmptyState(
                     "🎉", "Xong ${queue.size} thẻ",
-                    (if (ui.xp > 0) "+${ui.xp} XP · " else "") + if (ui.remaining > 0) "còn ${ui.remaining} thẻ đến hạn" else "lịch ôn đã được cập nhật",
+                    (if (ui.xp > 0) "+${ui.xp} XP · " else "") + when {
+                        ui.remaining > 0 -> "còn ${ui.remaining} thẻ đến hạn"
+                        ui.changed -> "lịch ôn đã được cập nhật"
+                        // chưa ghi xong thì chưa biết lịch có đổi không
+                        ui.writing > 0 -> "đang lưu lịch ôn…"
+                        else -> "hôm nay đã ôn rồi, lịch ôn giữ nguyên"
+                    },
                 )
                 else -> {
                     val item = queue[index]

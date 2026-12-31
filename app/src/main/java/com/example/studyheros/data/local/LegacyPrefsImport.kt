@@ -3,12 +3,14 @@ package com.example.studyheros.data.local
 import android.content.Context
 import androidx.room.withTransaction
 import com.example.studyheros.data.local.db.AppDatabase
-import com.example.studyheros.data.local.db.CardEntity
 import com.example.studyheros.data.local.db.DayXpEntity
 import com.example.studyheros.data.local.db.MetaEntity
 import com.example.studyheros.data.local.db.ProgressEntity
 import com.example.studyheros.data.local.db.VocabProgressEntity
+import com.example.studyheros.domain.OldCard
+import com.example.studyheros.domain.OldNotebook
 import com.example.studyheros.domain.Progress
+import com.example.studyheros.domain.SavedSchedule
 import com.example.studyheros.domain.SessionResult
 import org.json.JSONArray
 import org.json.JSONObject
@@ -76,10 +78,6 @@ object LegacyPrefsImport {
         fun prefs(base: String) = context.getSharedPreferences("${base}_$owner", Context.MODE_PRIVATE)
         val now = System.currentTimeMillis()
 
-        parseCards(prefs("cards").getString("list", null)).map { c ->
-            CardEntity(owner, c.id, c.text, c.meaning, c.topicId, c.example, c.schedule.level, c.schedule.nextReview.toString(), c.schedule.mastered, now)
-        }.let { dao.upsertCards(it) }
-
         parseResults(prefs("session_results").getString("list", null)).mapIndexed { i, r ->
             SessionResultStore.toEntity(owner, r, "legacy-$i", now - 1000L * (1000 - i))
         }.let { dao.insertResults(it) }
@@ -87,6 +85,11 @@ object LegacyPrefsImport {
         parseVocab(prefs("vocab_progress").getString("p2", null)).map { (id, s) ->
             VocabProgressEntity(owner, id, s.level, s.nextReview.toString(), s.mastered, now)
         }.let { dao.upsertVocabProgress(it) }
+
+        // phải sau tiến độ đời đầu để lịch của thẻ được so với nó
+        val cards = parseCards(prefs("cards").getString("list", null))
+        OldCardImport.import(db, owner, cards)
+        OldCardImport.remember(db, owner, cards.map { it.id })
 
         val p = prefs("progress")
         if (p.contains("total") || p.contains("streak")) {
@@ -100,15 +103,16 @@ object LegacyPrefsImport {
         }
     }
 
-    /** Định dạng cũ của sổ tay: [{"id","t","m","topic","lv","next","done"}]. */
-    fun parseCards(json: String?): List<com.example.studyheros.domain.Flashcard> {
+    /** Định dạng cũ của Sổ tay: [{"id","t","m","topic","lv","next","done"}]. Không có lúc ghi nên tính là 0 (AC-20). */
+    fun parseCards(json: String?): List<OldCard> {
         val arr = JSONArray(json ?: "[]")
         return (0 until arr.length()).map { i ->
             val o = arr.getJSONObject(i)
-            com.example.studyheros.domain.Flashcard(
-                o.getString("id"), o.getString("t"), o.getString("m"), o.getString("topic"),
-                com.example.studyheros.domain.SpacedRepetition.Schedule(o.getInt("lv"), java.time.LocalDate.parse(o.getString("next")), o.getBoolean("done")),
+            val next = o.getString("next")
+            val saved = if (next == OldNotebook.NEVER) null else SavedSchedule(
+                com.example.studyheros.domain.SpacedRepetition.Schedule(o.getInt("lv"), java.time.LocalDate.parse(next), o.getBoolean("done")), 0,
             )
+            OldCard(o.getString("id"), o.getString("t"), o.getString("m"), "", saved)
         }
     }
 

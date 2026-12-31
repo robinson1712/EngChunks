@@ -2,17 +2,14 @@ package com.example.studyheros.domain
 
 import com.example.studyheros.domain.model.Chunk
 
-/** Bộ từ đang học trong phần Flash card: các cụm của một chủ đề, một bài học người học tự tạo, hoặc các thẻ chọn trong Sổ tay. */
+/** Bộ từ đang học trong phần Flash card: các cụm của một chủ đề, hoặc một bài học người học tự tạo. */
 sealed interface FlashDeck {
     data class OfTopic(val topicId: String) : FlashDeck
     data class Mine(val lessonId: String) : FlashDeck
-    /** Các thẻ chọn trong Sổ tay, theo thứ tự chọn (xem [CardStudy]); id thẻ không chứa dấu phẩy hay gạch đứng. */
-    data class Cards(val ids: List<String>) : FlashDeck
 
     fun encode(): String = when (this) {
         is OfTopic -> "topic:$topicId"
         is Mine -> "mine:$lessonId"
-        is Cards -> "cards:" + ids.joinToString(",")
     }
 
     companion object {
@@ -21,7 +18,6 @@ sealed interface FlashDeck {
             return when (s.substringBefore(':')) {
                 "topic" -> OfTopic(id)
                 "mine" -> Mine(id)
-                "cards" -> id.split(',').filter { it.isNotEmpty() }.takeIf { it.isNotEmpty() }?.let(::Cards)
                 else -> null
             }
         }
@@ -35,9 +31,9 @@ data class MyLesson(val id: String, val title: String, val words: List<VocabEntr
 object MyLessonForm {
     const val MAX_TITLE = 60
     const val MAX_WORDS = 50
-    const val MAX_WORD = Notebook.MAX_TEXT
-    const val MAX_MEANING = Notebook.MAX_MEANING
-    const val MAX_EXAMPLE = Notebook.MAX_EXAMPLE
+    const val MAX_WORD = 80
+    const val MAX_MEANING = 120
+    const val MAX_EXAMPLE = 200
 
     /** Một dòng trong form; [id] giữ nguyên khi sửa để không mất tiến độ ôn của từ. */
     data class Row(val id: Int, val word: String = "", val meaning: String = "", val example: String = "", val exampleVi: String = "") {

@@ -11,8 +11,10 @@ class LegacyPrefsImportTest {
     @Test fun parsesOldCards() {
         val c = LegacyPrefsImport.parseCards("""[{"id":"chunk-w1","t":"stay focused","m":"tập trung","topic":"work","lv":2,"next":"2026-12-30","done":false}]""").single()
         assertEquals("chunk-w1", c.id)
-        assertEquals(2, c.schedule.level)
-        assertEquals(LocalDate.parse("2026-12-30"), c.schedule.nextReview)
+        assertEquals("stay focused" to "tập trung", c.text to c.meaning)
+        assertEquals(2, c.saved!!.schedule.level)
+        assertEquals(LocalDate.parse("2026-12-30"), c.saved.schedule.nextReview)
+        assertEquals(0L, c.saved.at) // việc 90, AC-20: không biết lúc ghi nên không được đè bản trên máy chủ
     }
 
     @Test fun parsesOldResultsWithAndWithoutScores() {

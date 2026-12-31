@@ -5,7 +5,6 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.studyheros.data.local.MyLessonStore
 import com.example.studyheros.data.repository.AuthRepository
-import com.example.studyheros.domain.CardStudy
 import com.example.studyheros.domain.FullPractice
 import com.example.studyheros.domain.Account
 import com.example.studyheros.data.repository.ContentRepository
@@ -39,7 +38,6 @@ class HomeViewModel(app: Application) : AndroidViewModel(app) {
         UserStatsRepository.observe(app, today), ReviewRepository(app).observeDueCount(today), ContentRepository.snapshot,
     ) { stats, due, content ->
         val current = stats.currentQuestionId?.let { id ->
-            if (id == CardStudy.QUESTION_ID) return@let CardStudy.question(emptyList())
             val lessonId = FullPractice.lessonId(id) ?: return@let content.question(id)
             MyLessonStore(app).get(lessonId)?.let(FullPractice::question)
         }

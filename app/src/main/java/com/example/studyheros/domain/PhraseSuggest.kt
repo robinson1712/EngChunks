@@ -2,7 +2,7 @@ package com.example.studyheros.domain
 
 import org.json.JSONArray
 
-/** Một cụm gợi ý khi thêm từ vào bài học tự tạo hoặc thêm thẻ Sổ tay. */
+/** Một cụm gợi ý khi thêm từ vào bài học tự tạo. */
 data class Phrase(
     val text: String,
     val meaning: String,

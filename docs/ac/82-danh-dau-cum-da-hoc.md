@@ -1,5 +1,9 @@
 # AC việc 82: Đánh dấu cụm đã học ở màn "Chọn cụm muốn học"
 
+> Sổ tay đã bỏ ở [việc 90](90-bo-so-tay.md): "đã học" chỉ còn tính theo tiến độ của từ, AC-5 không còn.
+
+> Đã thay một phần bởi [việc 88](88-moi-tu-mot-lich-on.md), bộ luật lịch ôn chung: AC-1 (đã học = từ có lịch ở bất kỳ đâu).
+
 Gộp từ bản của lead (11 mục) và bản của coder (12 mục), viết độc lập; hai bản không có điểm nào trái nhau. Quy trình: [AI_WORKFLOW.md](../AI_WORKFLOW.md).
 
 ## Thế nào là "đã học"

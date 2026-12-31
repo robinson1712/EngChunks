@@ -1,5 +1,7 @@
 # AC việc 83: Gợi ý cụm từ bằng Gemini khi thêm thẻ Sổ tay
 
+> Hết hiệu lực: Sổ tay đã bỏ ở [việc 90](90-bo-so-tay.md). Gợi ý cụm từ cho Bài học của bạn theo việc 80.
+
 Gộp từ bản của lead (14 mục) và bản của coder (13 mục), viết độc lập. Quy trình: [AI_WORKFLOW.md](../AI_WORKFLOW.md).
 
 Coder đã phản biện một lượt (AC-3, 4, 7, 13, 14, 17 sửa theo góp ý). Hai bản khác nhau một chỗ: lead cho gợi ý cả khi **Sửa thẻ**, coder thì không. Chọn theo coder: yêu cầu là "khi thêm thẻ", và thay cụm của thẻ cũ bằng cụm khác thì cụm mới mang theo lịch ôn của cụm cũ.

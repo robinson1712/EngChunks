@@ -1,5 +1,9 @@
 # AC việc 84: Câu ví dụ và Ôn luyện toàn diện cho Bài học của bạn
 
+> Sổ tay đã bỏ ở [việc 90](90-bo-so-tay.md); các ý nhắc tới thẻ Sổ tay không còn.
+
+> Đã thay một phần bởi [việc 88](88-moi-tu-mot-lich-on.md), bộ luật lịch ôn chung: AC-17 (chấm từng từ, bỏ ngưỡng 50 điểm).
+
 Gộp từ bản của lead (21 mục) và bản của coder (20 mục), viết độc lập. Quy trình: [AI_WORKFLOW.md](../AI_WORKFLOW.md). Coder đã phản biện một lượt (AC-2, 5, 6, 7, 9, 11, 16, 17, 18, 19 sửa theo góp ý).
 
 Hai bản khác nhau ở ba chỗ:

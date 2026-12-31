@@ -15,28 +15,30 @@ import com.example.studyheros.domain.VocabIds
 /**
  * Database SQLite của app (qua Room), nằm trong bộ nhớ riêng của app trên máy.
  * - Nội dung: chủ đề, câu hỏi, cụm (v1).
- * - Dữ liệu người học theo tài khoản: sổ tay, lịch sử lượt học, tiến độ từ vựng, streak/XP, XP từng ngày (v2).
+ * - Dữ liệu người học theo tài khoản: thẻ từ, lịch sử lượt học, tiến độ từ vựng, streak/XP, XP từng ngày (v2).
  * - Lượt học đang dở theo tài khoản (v3).
  * - Từ vựng tự chọn để ôn theo tài khoản (v4).
  * - Bộ thẻ tự tạo theo tài khoản (v5).
  * - Bài học tự tạo theo tài khoản, bỏ bộ từ vựng riêng (v6): Flash card dùng cụm của các chủ đề.
- * - Bỏ bộ thẻ tự tạo (v7), chỉ còn bài học tự tạo; thẻ của các bộ cũ nằm trong bảng cards nên vẫn còn ở sổ tay.
+ * - Bỏ bộ thẻ tự tạo (v7), chỉ còn bài học tự tạo; thẻ của các bộ cũ khi đó nằm chung bảng cards.
  * - Câu ví dụ cho từ của bài học tự tạo (v8).
- * - Số lần sai và lúc sai gần nhất của thẻ sổ tay và tiến độ từ vựng (v9).
+ * - Số lần sai và lúc sai gần nhất của thẻ Sổ tay và tiến độ từ vựng (v9).
+ * - Ngày bắt đầu mức của lịch ôn và kết quả từng cụm của lượt học đang dở (v10).
+ * - Bỏ Sổ tay (v11): lịch ôn chuyển vào tiến độ từ vựng, thẻ tự thêm thành bài học tự tạo ([MIGRATION_10_11]).
  * Schema mỗi phiên bản xuất ra thư mục app/schemas; nâng phiên bản bằng migration để không mất dữ liệu.
  */
 @Database(
     entities = [
         TopicEntity::class, QuestionEntity::class, ChunkEntity::class, MetaEntity::class,
-        CardEntity::class, SessionResultEntity::class, VocabProgressEntity::class, ProgressEntity::class, DayXpEntity::class,
+        SessionResultEntity::class, VocabProgressEntity::class, ProgressEntity::class, DayXpEntity::class,
         LessonSessionEntity::class, VocabPickEntity::class, MyLessonEntity::class, MyWordEntity::class,
     ],
-    version = 9,
+    version = 11,
     exportSchema = true,
     autoMigrations = [
         AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3), AutoMigration(from = 3, to = 4), AutoMigration(from = 4, to = 5),
         AutoMigration(from = 6, to = 7, spec = AppDatabase.DropDecks::class), AutoMigration(from = 7, to = 8),
-        AutoMigration(from = 8, to = 9),
+        AutoMigration(from = 8, to = 9), AutoMigration(from = 9, to = 10),
     ],
 )
 @TypeConverters(Converters::class)
@@ -70,7 +72,7 @@ abstract class AppDatabase : RoomDatabase() {
         @Volatile private var instance: AppDatabase? = null
 
         fun get(context: Context): AppDatabase = instance ?: synchronized(this) {
-            instance ?: Room.databaseBuilder(context.applicationContext, AppDatabase::class.java, NAME).addMigrations(MIGRATION_5_6).build().also { instance = it }
+            instance ?: Room.databaseBuilder(context.applicationContext, AppDatabase::class.java, NAME).addMigrations(MIGRATION_5_6, MIGRATION_10_11).build().also { instance = it }
         }
     }
 }

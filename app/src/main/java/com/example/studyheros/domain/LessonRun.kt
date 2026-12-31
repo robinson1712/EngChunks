@@ -9,6 +9,8 @@ data class LessonRun(
     val games: List<Boolean?> = List(GAMES) { null },
     /** Điểm 4 bài; null = chưa làm hoặc bỏ qua. */
     val scores: List<Int?> = List(STEPS) { null },
+    /** Kết quả xấu nhất của từng cụm đã trả lời trong lượt này, theo id cụm (AC-22 việc 88). Chơi lại hay bỏ qua trò không xoá. */
+    val recalls: Map<String, Recall> = emptyMap(),
 ) {
     init {
         require(games.size == GAMES && scores.size == STEPS)
@@ -23,6 +25,9 @@ data class LessonRun(
         require(step in 0 until STEPS)
         return copy(games = if (step < GAMES) games.set(step, null) else games, scores = scores.set(step, null))
     }
+
+    /** Ghi một lần trả lời cụm [chunkId], giữ kết quả xấu hơn. */
+    fun answered(chunkId: String, recall: Recall): LessonRun = copy(recalls = recalls + (chunkId to Recall.worst(recalls[chunkId], recall)))
 
     fun finishSpeaking(score: Int?) = copy(scores = scores.set(SPEAKING, score))
 

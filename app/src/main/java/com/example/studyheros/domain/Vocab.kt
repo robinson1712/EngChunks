@@ -13,8 +13,6 @@ data class VocabEntry(
     val example: String = "", val chunkId: String? = null, val topicId: String = "",
     /** Nghĩa tiếng Việt của cả câu [example]. */
     val exampleVi: String = "",
-    /** Id thẻ khi từ này là một thẻ đang học trong Sổ tay: kết quả ghi vào lịch của thẻ, còn [id] chỉ là vị trí trong lượt học. */
-    val cardId: String? = null,
 ) {
     /** Dạng cụm để dùng chung trò nối và gợi ý của phần bài học. */
     fun toChunk() = Chunk(id.toString(), topicId, word, meaning, example.ifEmpty { word }, exampleVi = exampleVi)
@@ -26,25 +24,47 @@ data class VocabEntry(
 
 /**
  * Tiến độ ôn lưu theo số nguyên (cả trên Firestore), nên id cụm được đổi thành số cố định, giống nhau trên mọi máy.
- * Ba khoảng tách nhau: dưới 2^30 là bộ từ cũ (đã bỏ), rồi cụm chủ đề, rồi từ người học tự thêm.
+ * Các khoảng tách nhau: dưới 2^30 là dữ liệu cũ không còn dùng (xem [ofCard]), rồi cụm chủ đề, rồi từ người học tự thêm.
  */
 object VocabIds {
     /** Id nhỏ nhất đang dùng; nhỏ hơn là từ của bộ cũ. */
     const val FIRST = 0x40000000
     private const val CHUNK = FIRST
     private const val OWN = 0x60000000
+    private const val CARD = 0x20000000
     private const val MASK = 0x1FFFFFFF
 
     /** CRC32 chứ không dùng hashCode: id cụm rất ngắn ("w1", "te12") nên hashCode bị trùng. */
-    fun ofChunk(chunkId: String): Int = CHUNK or (CRC32().apply { update(chunkId.toByteArray()) }.value.toInt() and MASK)
+    fun ofChunk(chunkId: String): Int = CHUNK or (crc(chunkId) and MASK)
+
+    private fun crc(s: String) = CRC32().apply { update(s.toByteArray()) }.value.toInt()
 
     /** Id của từ tự thêm khi nó đi qua chuỗi trò chơi dưới dạng cụm ([VocabEntry.toChunk]); null nếu [chunkId] là cụm của chủ đề. */
     fun ownOf(chunkId: String): Int? = chunkId.toIntOrNull()?.takeIf { it >= OWN }
 
-    fun newOwn(): Int = OWN or (kotlin.random.Random.nextInt() and MASK)
+    /**
+     * Số ứng với id một thẻ của bản cũ, chỉ còn dùng để đọc dữ liệu cũ ([OldNotebook]): thẻ của cụm chủ đề là [ofChunk], thẻ của từ
+     * bài tự tạo và của bộ từ cũ là chính id từ (nên vẫn khớp dòng tiến độ của từ đó), thẻ khác là CRC32 trong khoảng riêng từ 2^29
+     * tới dưới 2^30.
+     */
+    fun ofCard(cardId: String): Int = when {
+        cardId.startsWith("chunk-") -> ofChunk(cardId.removePrefix("chunk-"))
+        else -> cardId.takeIf { it.startsWith("vocab-") }?.removePrefix("vocab-")?.toIntOrNull()?.takeIf { it >= 0 }
+            ?: (CARD or (crc(cardId) and MASK))
+    }
+
+    fun newOwn(): Int = asOwn(kotlin.random.Random.nextInt())
+
+    /** Đưa [number] vào khoảng id của từ tự thêm; cùng một số luôn ra cùng một id. */
+    fun asOwn(number: Int): Int = OWN or (number and MASK)
 }
 
 object Vocab {
+    /** Id các cụm đã có lịch ôn trong [chunks]; [practiced] = id các từ có tiến độ. */
+    fun learnedChunks(chunks: List<Chunk>, practiced: Set<Int>): Set<String> =
+        // từ tự thêm đi qua chuỗi trò chơi giữ lịch theo chính id từ, không theo CRC của cụm
+        chunks.filter { (VocabIds.ownOf(it.id) ?: VocabIds.ofChunk(it.id)) in practiced }.map { it.id }.toSet()
+
     /** Chuẩn hóa để so chữ gõ: bỏ hoa/thường, dấu phụ, dấu câu; gạch nối thành khoảng trắng. */
     private val MARKS = Regex("\\p{Mn}+")
     private val DASHES = Regex("[-–]")

@@ -43,10 +43,12 @@ class VocabTest {
         repeat(100) { assertTrue(VocabIds.newOwn() > ids.max()) }
     }
 
-    @Test fun chunkEntrySharesNotebookCardWithLesson() {
-        val c = SeedData.chunks.first()
-        val today = java.time.LocalDate.of(2026, 12, 29)
-        assertEquals(Notebook.fromChunk(c, today), Notebook.fromVocab(VocabEntry.of(c), today))
+    // việc 84, AC-17
+    @Test fun onlyAnOwnWordHasAReviewIdInItsChunkId() {
+        val own = VocabIds.newOwn()
+        assertEquals(own, VocabIds.ownOf(VocabEntry(own, "hot dog", "xúc xích").toChunk().id))
+        assertTrue(SeedData.chunks.all { VocabIds.ownOf(it.id) == null })
+        assertEquals(null, VocabIds.ownOf(""))
     }
 }
 

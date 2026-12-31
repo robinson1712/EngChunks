@@ -24,14 +24,26 @@ class SessionCodecTest {
         val topic = FlashDeck.OfTopic("work")
         val mine = FlashDeck.Mine("a-1")
         val all = listOf(
-            Screen.Home, Screen.Profile, Screen.Notebook, Screen.Review, Screen.ReviewSession(ReviewMode.SMART), Screen.ReviewSession(ReviewMode.PICKED), Screen.VocabPick, Screen.Vocab,
+            Screen.Home, Screen.Profile, Screen.Review, Screen.ReviewSession(ReviewMode.SMART), Screen.ReviewSession(ReviewMode.PICKED), Screen.VocabPick, Screen.Vocab,
             Screen.FlashTopics, Screen.MyLessons, Screen.MyLessonEdit(), Screen.MyLessonEdit("a-1"), Screen.Deck(topic), Screen.Deck(mine),
-            Screen.VocabFlash(topic), Screen.VocabMatch(mine), Screen.VocabTyping(topic), Screen.Questions(), Screen.Questions("home"),
+            Screen.VocabFlash(topic), Screen.VocabFlash(mine), Screen.VocabMatch(topic), Screen.VocabMatch(mine), Screen.VocabTyping(topic), Screen.VocabTyping(mine),
+            Screen.Questions(), Screen.Questions("home"),
             Screen.Chunks("w-1"), Screen.Build("w-1", listOf("w1")), Screen.Result("w-1", listOf(100, null, 87, 50)),
         )
         all.forEach { assertEquals(it, screenFromRoute(it.route(), known)) }
         assertEquals(Screen.Home, screenFromRoute("junk", known))
         assertEquals(Screen.Vocab, screenFromRoute("VocabMatch|3", known)) // dạng cũ: số bài của bộ từ vựng đã bỏ
+    }
+
+    // việc 90, AC-4: màn của Sổ tay đã bỏ
+    @Test fun savedRoutesOfTheOldNotebookFallBackWithoutCrashing() {
+        for (old in listOf("Notebook", "CardPick|", "CardPick|chunk-w1,own-a", "Chunks|notebook|") + listOf("Match", "FillBlank", "Build", "Speak").map { "$it|notebook|chunk-w1,own-a" }) {
+            assertEquals(old, Screen.Home, screenFromRoute(old, known))
+            assertNull(old, decodeScreen(old, known))
+        }
+        for (name in listOf("Deck", "VocabFlash", "VocabMatch", "VocabTyping")) {
+            assertEquals(name, Screen.Vocab, screenFromRoute("$name|cards:chunk-w1,own-a", known))
+        }
     }
 
     // việc 91, AC-2: route của màn admin đã bỏ về Trang chủ, kể cả khi bài q-1 còn tồn tại

@@ -20,7 +20,7 @@ import com.example.studyheros.data.local.Settings
 import com.example.studyheros.data.local.SettingsStore
 import com.example.studyheros.data.repository.ReviewRepository
 import com.example.studyheros.data.repository.VocabPickStore
-import com.example.studyheros.data.repository.VocabProgressStore
+import com.example.studyheros.data.local.ScheduleStore
 import com.example.studyheros.data.repository.VocabRepository
 import com.example.studyheros.domain.ForgettingCurve
 import com.example.studyheros.domain.LockScreenVocab
@@ -142,7 +142,7 @@ object LockScreenNotifier {
     suspend fun answer(context: Context, id: Int, remembered: Boolean) = locked {
         val word = current(context)
         if (word == null || word.entry.id != id || !word.revealed) return@locked
-        ReviewRepository(context).answer(ReviewItem(null, word.entry, null), remembered, today())
+        ReviewRepository(context).answer(ReviewItem(word.entry, ScheduleStore(context).all()[id]), remembered, today())
         move(context, forward = true)
     }
 
@@ -153,14 +153,14 @@ object LockScreenNotifier {
         if (!active(context, settings)) return
         // từ trong bài học tự tạo có thể đã bị xoá sau khi hiện
         val seen = trail.turn(settings.lockVocabLastId.takeIf { it >= 0 }, forward)?.takeIf { id -> VocabRepository.all(context).any { it.id == id } }
-        if (seen == null) pickNext(context) else show(context, seen, VocabProgressStore(context).all().keys)
+        if (seen == null) pickNext(context) else show(context, seen, ScheduleStore(context).all().keys)
     }
 
     private suspend fun pickNext(context: Context) {
         val settings = SettingsStore(context).current()
         if (!active(context, settings)) return
         val all = VocabRepository.all(context)
-        val progress = VocabProgressStore(context).all()
+        val progress = ScheduleStore(context).all()
         val last = settings.lockVocabLastId.takeIf { it >= 0 }
         val word = picks(context, settings.lockVocabSource, all)?.let { LockScreenVocab.nextPicked(it, progress, today(), last) }
             ?: LockScreenVocab.next(all, progress, today(), last)
@@ -184,7 +184,7 @@ object LockScreenNotifier {
     private suspend fun current(context: Context): LockWord? {
         val settings = SettingsStore(context).current()
         val entry = VocabRepository.all(context).firstOrNull { it.id == settings.lockVocabLastId } ?: return null
-        val schedule = VocabProgressStore(context).schedule(entry.id)
+        val schedule = ScheduleStore(context).all()[entry.id]
         val picked = settings.lockVocabSource == ReviewMode.PICKED && entry.id in VocabPickStore(context).all()
         val source = if (picked) "Từ bạn chọn" else "App gợi ý"
         val memory = schedule?.let { "nhớ ~${ForgettingCurve.percent(it, today())}%" } ?: "từ mới"

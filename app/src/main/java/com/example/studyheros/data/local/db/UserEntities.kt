@@ -10,25 +10,6 @@ import androidx.room.PrimaryKey
  * (xem AccountScope.owner); ngày lưu dạng chuỗi ISO "yyyy-MM-dd" nên so sánh chuỗi cũng đúng thứ tự ngày.
  */
 
-/** Thẻ sổ tay kèm lịch ôn. [deleted] = đã xoá (giữ lại để đồng bộ việc xoá sang máy khác). */
-@Entity(tableName = "cards", primaryKeys = ["owner", "id"], indices = [Index("owner", "nextReview")])
-data class CardEntity(
-    val owner: String,
-    val id: String,
-    val text: String,
-    val meaning: String,
-    val topicId: String,
-    val example: String,
-    val level: Int,
-    val nextReview: String,
-    val mastered: Boolean,
-    val updatedAt: Long,
-    val deleted: Boolean = false,
-    /** Số lần sai chưa gỡ và lần sai gần nhất (ISO, giờ Việt Nam). Chỉ lưu trên máy này: Security Rules chưa cho gửi hai trường này. */
-    @ColumnInfo(defaultValue = "0") val lapses: Int = 0,
-    val lapsedAt: String? = null,
-)
-
 /** Một lượt học đã xong. [gameResults]/[scores] lưu dạng "1,0,1" và "100,-1,87" (-1 = bỏ qua). */
 @Entity(tableName = "session_results", indices = [Index("owner", "date")])
 data class SessionResultEntity(
@@ -53,9 +34,13 @@ data class VocabProgressEntity(
     val nextReview: String,
     val mastered: Boolean,
     val updatedAt: Long,
-    /** Như [CardEntity.lapses] và [CardEntity.lapsedAt]. */
+    /**
+     * Số lần sai chưa gỡ, lần sai gần nhất (ISO, giờ Việt Nam) và ngày bắt đầu mức
+     * ([com.example.studyheros.domain.SpacedRepetition.Schedule.since]). Chỉ lưu trên máy này: Security Rules chưa cho gửi.
+     */
     @ColumnInfo(defaultValue = "0") val lapses: Int = 0,
     val lapsedAt: String? = null,
+    val levelSince: String? = null,
 )
 
 /** Từ vựng người học tự chọn để ôn (nhánh "Từ bạn chọn" và màn hình khoá). Chỉ lưu trên máy này, không đồng bộ. */
@@ -112,4 +97,6 @@ data class LessonSessionEntity(
     val scores: String,
     val progress: String,
     val updatedAt: Long,
+    /** Kết quả từng cụm đã trả lời trong lượt (JSON, id cụm và tên Recall). */
+    @ColumnInfo(defaultValue = "") val recalls: String = "",
 )

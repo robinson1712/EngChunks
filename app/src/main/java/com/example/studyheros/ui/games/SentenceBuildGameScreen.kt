@@ -24,6 +24,7 @@ import com.example.studyheros.domain.GameProgress
 import com.example.studyheros.domain.SentenceBuildState
 import com.example.studyheros.domain.HintState
 import com.example.studyheros.domain.LessonScore
+import com.example.studyheros.domain.Recall
 import com.example.studyheros.ui.components.AppCard
 import com.example.studyheros.ui.components.AppProgress
 import com.example.studyheros.ui.components.BottomActions
@@ -61,6 +62,8 @@ fun SentenceBuildGameScreen(
     /** Tiến độ đã lưu để mở lại đúng câu và các từ đã xếp; [onProgress] nhận tiến độ mới sau mỗi lần chạm. */
     progress: GameProgress = GameProgress(),
     onProgress: ((GameProgress) -> Unit)? = null,
+    /** Gọi ngay khi lần chạm làm đổi kết quả của cụm đang ghép (xem [SentenceBuildState.recallAfter]). */
+    onAnswer: ((chunkId: String, recall: Recall) -> Unit)? = null,
 ) {
     var state by remember {
         val start = SentenceBuildState(chunks, progress.index.coerceIn(0, chunks.lastIndex), mistakes = progress.mistakes)
@@ -115,6 +118,8 @@ fun SentenceBuildGameScreen(
                         onClick = {
                             val next = state.tap(i)
                             if (next.mistakes > state.mistakes) wrong = i
+                            val asked = state.current.id
+                            next.recallAfter(state, hintUsed = hints.level(asked) > 0)?.let { onAnswer?.invoke(asked, it) }
                             if (next.solved) speak(next.current.example) // ghép xong thì đọc to cả câu
                             state = next
                         },

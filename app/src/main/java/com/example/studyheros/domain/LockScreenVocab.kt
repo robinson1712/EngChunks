@@ -18,16 +18,16 @@ object LockScreenVocab {
     private const val MIN_LEARNING = 5
 
     /**
-     * Từ tiếp theo do app gợi ý, tránh lặp lại [lastId]: từ đến hạn ôn (một trong 10 từ cần ôn gấp nhất theo [ReviewPlan.urgency]), rồi từ đang học
-     * (càng dễ quên càng hay gặp), chưa học đủ [MIN_LEARNING] từ thì lấy từ mới; đã thuộc hết thì ngẫu nhiên trong cả bộ từ.
-     * Trả null khi bộ từ rỗng.
+     * Từ tiếp theo do app gợi ý, tránh lặp lại [lastId]: từ đến hạn ôn, kể cả từ đã thuộc tới hạn kiểm tra lại (một trong 10 từ cần
+     * ôn gấp nhất theo [ReviewPlan.urgency]), rồi từ đang học (càng dễ quên càng hay gặp); chưa học đủ [MIN_LEARNING] từ thì lấy từ
+     * mới; đã thuộc hết thì ngẫu nhiên trong cả bộ từ. Trả null khi bộ từ rỗng.
      */
     fun next(
         all: List<VocabEntry>, progress: Map<Int, SpacedRepetition.Schedule>, today: LocalDate,
         lastId: Int? = null, rnd: Random = Random.Default,
     ): VocabEntry? {
         val learning = all.filter { it.id != lastId && progress[it.id]?.mastered == false }
-        val due = learning.filter { SpacedRepetition.isDue(progress.getValue(it.id), today) }
+        val due = all.filter { w -> w.id != lastId && progress[w.id]?.let { SpacedRepetition.isDue(it, today) } == true }
         if (due.isNotEmpty()) return due.sortedWith(compareBy(ReviewPlan.urgency(today)) { progress.getValue(it.id) }).take(10).random(rnd)
         if (learning.size >= MIN_LEARNING) return weighted(learning, progress, today, rnd)
         return all.filter { it.id != lastId && it.id !in progress }.randomOrNull(rnd)

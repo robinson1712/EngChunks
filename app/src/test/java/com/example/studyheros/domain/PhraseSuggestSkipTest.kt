@@ -32,7 +32,7 @@ class PhraseSuggestSkipTest {
     }
 
     // AC-6
-    @Test fun skipsNotebookPhraseIgnoringCaseAndPunctuation() {
+    @Test fun skipsKnownPhraseIgnoringCaseAndPunctuation() {
         val found = listOf(hotDog, walkTheDog)
         assertEquals(listOf(walkTheDog), PhraseSuggest.choices(found, listOf("  Hot   DOG!? ")))
     }

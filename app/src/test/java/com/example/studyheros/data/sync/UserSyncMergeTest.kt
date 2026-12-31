@@ -1,33 +1,28 @@
 package com.example.studyheros.data.sync
 
-import com.example.studyheros.data.local.db.CardEntity
 import com.example.studyheros.data.local.db.SessionResultEntity
+import com.example.studyheros.data.local.db.VocabProgressEntity
 import com.example.studyheros.domain.Progress
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import java.time.LocalDate
 
 class UserSyncMergeTest {
-    private fun card(id: String, at: Long, deleted: Boolean = false) = CardEntity("u_1", id, "t$id", "m", "free", "", 0, "2026-12-26", false, at, deleted)
+    private fun vocab(id: Int, at: Long) = VocabProgressEntity("u_1", id, 0, "2026-12-26", false, at)
     private fun result(id: String) = SessionResultEntity(id, "u_1", "q", "", emptyList(), "1,1,1", 30, "2026-12-25", "100,100,100,80", 1)
     private val d25 = LocalDate.of(2026, 12, 25)
 
-    @Test fun cardsNewerSideWinsAndMissingAreCopied() {
-        val diff = UserSyncMerge.cards(
-            local = listOf(card("a", 10), card("b", 30), card("c", 5)),
-            remote = listOf(card("a", 20), card("b", 10), card("d", 1)),
+    @Test fun vocabNewerSideWinsAndMissingAreCopied() {
+        val diff = UserSyncMerge.vocab(
+            local = listOf(vocab(1, 10), vocab(2, 30), vocab(3, 5)),
+            remote = listOf(vocab(1, 20), vocab(2, 10), vocab(4, 1)),
         )
-        assertEquals(listOf("a", "d"), diff.toLocal.map { it.id })
-        assertEquals(listOf("b", "c"), diff.toRemote.map { it.id })
+        assertEquals(listOf(1, 4), diff.toLocal.map { it.vocabId })
+        assertEquals(listOf(2, 3), diff.toRemote.map { it.vocabId })
     }
 
-    @Test fun deletionTravelsAsNewerTombstone() {
-        val diff = UserSyncMerge.cards(listOf(card("a", 10)), listOf(card("a", 50, deleted = true)))
-        assertEquals(true, diff.toLocal.single().deleted)
-    }
-
-    @Test fun equalCardsAreLeftAlone() {
-        val diff = UserSyncMerge.cards(listOf(card("a", 10)), listOf(card("a", 10)))
+    @Test fun equalVocabIsLeftAlone() {
+        val diff = UserSyncMerge.vocab(listOf(vocab(1, 10)), listOf(vocab(1, 10)))
         assertEquals(0, diff.toLocal.size + diff.toRemote.size)
     }
 

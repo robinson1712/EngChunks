@@ -29,13 +29,17 @@ class SessionStore(context: Context) {
     companion object {
         fun toEntity(owner: String, s: LessonSession, at: Long): LessonSessionEntity {
             val (games, scores) = LessonSessionCodec.encodeRun(s.run)
-            return LessonSessionEntity(owner, s.questionId, s.chunkIds, s.step.name, s.inLesson, games, scores, LessonSessionCodec.encodeProgress(s.progress), at)
+            return LessonSessionEntity(
+                owner, s.questionId, s.chunkIds, s.step.name, s.inLesson, games, scores, LessonSessionCodec.encodeProgress(s.progress), at,
+                LessonSessionCodec.encodeRecalls(s.run.recalls),
+            )
         }
 
         /** null nếu dòng hỏng (bước không còn tồn tại). */
         fun toModel(e: LessonSessionEntity): LessonSession? {
             val step = LessonStep.entries.firstOrNull { it.name == e.step } ?: return null
-            return LessonSession(e.questionId, e.chunkIds, step, LessonSessionCodec.decodeRun(e.games, e.scores), LessonSessionCodec.decodeProgress(e.progress), e.inLesson)
+            val run = LessonSessionCodec.decodeRun(e.games, e.scores).copy(recalls = LessonSessionCodec.decodeRecalls(e.recalls))
+            return LessonSession(e.questionId, e.chunkIds, step, run, LessonSessionCodec.decodeProgress(e.progress), e.inLesson)
                 .takeIf { it.step == LessonStep.CHUNKS || it.chunkIds.isNotEmpty() }
         }
     }

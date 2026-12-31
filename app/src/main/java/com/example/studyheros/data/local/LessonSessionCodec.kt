@@ -2,6 +2,7 @@ package com.example.studyheros.data.local
 
 import com.example.studyheros.domain.GameProgress
 import com.example.studyheros.domain.LessonRun
+import com.example.studyheros.domain.Recall
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -15,6 +16,14 @@ object LessonSessionCodec {
         val s = scores.split(',').map { it.toIntOrNull() }
         LessonRun(g.padTo(LessonRun.GAMES), s.padTo(LessonRun.STEPS))
     }.getOrDefault(LessonRun())
+
+    fun encodeRecalls(recalls: Map<String, Recall>): String =
+        JSONObject().also { o -> recalls.forEach { (id, r) -> o.put(id, r.name) } }.toString()
+
+    fun decodeRecalls(s: String?): Map<String, Recall> = runCatching {
+        val o = JSONObject(s.orEmpty())
+        o.keys().asSequence().associateWith { Recall.valueOf(o.getString(it)) }
+    }.getOrDefault(emptyMap())
 
     private fun <T> List<T?>.padTo(n: Int): List<T?> = take(n) + List(maxOf(0, n - size)) { null }
 
