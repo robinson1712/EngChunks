@@ -8,7 +8,6 @@ import com.example.studyheros.data.repository.UserRepository
 import com.example.studyheros.data.sync.ContentSync
 import com.example.studyheros.data.sync.UserSync
 import com.example.studyheros.domain.Account
-import com.example.studyheros.domain.Role
 import com.example.studyheros.work.LockPageService
 import com.example.studyheros.work.LockScreenNotifier
 import com.example.studyheros.work.ReminderWorker
@@ -62,12 +61,10 @@ class ProfileViewModel(app: Application) : AndroidViewModel(app) {
     /** Vừa được cấp quyền thông báo: hiện từ ngay. */
     fun applyLockScreen() = viewModelScope.launch { LockScreenNotifier.apply(getApplication()) }
 
-    // Tài khoản và vai trò (Firebase Auth, users/{uid})
+    // Tài khoản (Firebase Auth, users/{uid})
     val account: Account get() = AuthRepository.account
-    val role: Role get() = UserRepository.role
-    val isAdmin: Boolean get() = UserRepository.isAdmin
-    /** Lỗi máy chủ hoặc trạng thái lưu hồ sơ, để hiện dưới dòng vai trò. */
-    val profileStatus: String get() = UserRepository.cloudError ?: if (UserRepository.profileSynced) "Hồ sơ đã lưu trên máy chủ" else "Đang kết nối máy chủ…"
+    /** Lỗi ghi hồ sơ; khi đó chưa lượt đồng bộ nào chạy nên phải hiện ở dòng Đồng bộ. */
+    val cloudError: String? get() = UserRepository.cloudError
     fun signOut() = AuthRepository.signOut(getApplication())
 
     // Tải bài học mới từ Firestore

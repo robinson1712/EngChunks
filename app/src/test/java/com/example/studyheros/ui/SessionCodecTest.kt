@@ -28,11 +28,17 @@ class SessionCodecTest {
             Screen.FlashTopics, Screen.MyLessons, Screen.MyLessonEdit(), Screen.MyLessonEdit("a-1"), Screen.Deck(topic), Screen.Deck(mine),
             Screen.VocabFlash(topic), Screen.VocabMatch(mine), Screen.VocabTyping(topic), Screen.Questions(), Screen.Questions("home"),
             Screen.Chunks("w-1"), Screen.Build("w-1", listOf("w1")), Screen.Result("w-1", listOf(100, null, 87, 50)),
-            Screen.Admin, Screen.AdminEdit(), Screen.AdminEdit("q-1"),
         )
         all.forEach { assertEquals(it, screenFromRoute(it.route(), known)) }
         assertEquals(Screen.Home, screenFromRoute("junk", known))
         assertEquals(Screen.Vocab, screenFromRoute("VocabMatch|3", known)) // dạng cũ: số bài của bộ từ vựng đã bỏ
+    }
+
+    // việc 91, AC-2: route của màn admin đã bỏ về Trang chủ, kể cả khi bài q-1 còn tồn tại
+    @Test fun savedRoutesOfTheRemovedAdminScreensOpenHome() {
+        for (old in listOf("Admin", "AdminEdit|", "AdminEdit|q-1")) {
+            assertEquals(old, Screen.Home, screenFromRoute(old) { true })
+        }
     }
 
     @Test fun badInputFallsBackToNull() {

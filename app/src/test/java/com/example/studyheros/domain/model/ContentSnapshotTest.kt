@@ -13,12 +13,13 @@ class ContentSnapshotTest {
     private val questions = listOf(
         Question("a-1", "a", "Pub?", listOf("x", "y", "missing"), order = 1),
         Question("a-0", "a", "Pub first?", listOf("x"), order = 0),
-        Question("a-2", "a", "Draft?", listOf("x"), LessonStatus.DRAFT),
+        Question("a-2", "a", "Unpublished?", listOf("x"), LessonStatus.HIDDEN),
         Question("b-1", "b", "Hidden?", listOf("x"), LessonStatus.HIDDEN),
         Question("c-1", "c", "In hidden topic", listOf("x")),
     )
     private val s = ContentSnapshot(topics, questions, chunks)
 
+    // việc 91, AC-10: bài không xuất bản thì không hiện
     @Test fun learnersOnlySeePublishedQuestionsInOrder() {
         assertEquals(listOf("a-0", "a-1"), s.questions("a").map { it.id })
         assertNull(s.question("a-2"))
@@ -32,9 +33,9 @@ class ContentSnapshotTest {
         assertEquals(listOf("b", "a", "c"), s.allTopics.map { it.id })
     }
 
-    @Test fun adminSeesEveryQuestion() {
+    @Test fun allQuestionsStillIncludesUnpublishedOnes() {
         assertEquals(5, s.allQuestions.size)
-        assertEquals(LessonStatus.DRAFT, s.anyQuestion("a-2")?.status)
+        assertEquals(LessonStatus.HIDDEN, s.anyQuestion("a-2")?.status)
     }
 
     @Test fun missingChunksAreSkipped() {

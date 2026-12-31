@@ -32,7 +32,7 @@ class ContentDatabaseTest {
         assertEquals(SeedData.questions.first().chunkIds, db.content().questions().first { it.id == SeedData.questions.first().id }.chunkIds)
     }
 
-    @Test fun seedDoesNotOverwriteAdminEdits() = runTest {
+    @Test fun seedDoesNotOverwriteLocalEdits() = runTest {
         val dao = db.content()
         ContentRepository.seedIfNeeded(dao)
         val q = dao.questions().first()
@@ -58,14 +58,29 @@ class ContentDatabaseTest {
         assertEquals(LessonStatus.HIDDEN, after["w-2"]!!.status)
     }
 
-    @Test fun statusUpdateAndDelete() = runTest {
+    // việc 91, AC-10: dòng còn status DRAFT của bản cũ đọc thành HIDDEN, không crash
+    @Test fun aStoredDraftRowIsReadAsHidden() = runTest {
         val dao = db.content()
-        dao.upsertQuestions(listOf(QuestionEntity.of(Question("n-1", "work", "New?", listOf("w1"), LessonStatus.DRAFT))))
-        assertEquals(1, dao.countByStatus(LessonStatus.DRAFT))
-        dao.setQuestionStatus("n-1", LessonStatus.PUBLISHED, 5)
-        assertEquals(0, dao.countByStatus(LessonStatus.DRAFT))
-        assertEquals(5, dao.questions().single().updatedAt)
-        dao.deleteQuestion("n-1")
-        assertEquals(0, dao.questions().size)
+        dao.upsertQuestions(listOf("n-1", "n-2").map { QuestionEntity.of(Question(it, "work", "New?", listOf("w1"), LessonStatus.PUBLISHED)) })
+        db.openHelper.writableDatabase.execSQL("UPDATE questions SET status = 'DRAFT' WHERE id = ?", arrayOf<Any>("n-1"))
+
+        val after = dao.questions().associateBy { it.id }
+
+        assertEquals(LessonStatus.HIDDEN, after["n-1"]!!.status)
+        assertEquals(LessonStatus.PUBLISHED, after["n-2"]!!.status)
+    }
+
+    // việc 91, AC-12: bài xuất bản tự soạn vẫn còn trên máy sau khi nạp lại dữ liệu mẫu
+    @Test fun aSelfWrittenPublishedLessonStaysAfterSeeding() = runTest {
+        val dao = db.content()
+        ContentRepository.seedIfNeeded(dao)
+        dao.upsertQuestions(listOf(QuestionEntity.of(Question("n-1", "work", "My own lesson.", listOf("w1"), LessonStatus.PUBLISHED))))
+        dao.setMeta(MetaEntity("seed_version", "0"))
+
+        ContentRepository.seedIfNeeded(dao)
+
+        val own = dao.questions().first { it.id == "n-1" }
+        assertEquals("My own lesson.", own.text)
+        assertEquals(LessonStatus.PUBLISHED, own.status)
     }
 }

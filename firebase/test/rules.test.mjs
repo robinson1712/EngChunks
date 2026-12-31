@@ -2,12 +2,17 @@
 import { after, before, beforeEach, describe, test } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { assertFails, assertSucceeds, initializeTestEnvironment } from '@firebase/rules-unit-testing';
-import { collection, doc, getCountFromServer, getDoc, getDocs, limit, orderBy, query, setDoc, updateDoc, deleteDoc, where } from 'firebase/firestore';
+import { collection, doc, getCountFromServer, getDoc, getDocs, limit, orderBy, query, serverTimestamp, setDoc, updateDoc, deleteDoc, where } from 'firebase/firestore';
 
 let env;
 const WEEK = '2026-W52';
 
 const learner = (extra = {}) => ({ displayName: 'Sơn', email: 'son@example.com', photoUrl: null, role: 'learner', totalXp: 0, weeklyXp: 0, weekId: WEEK, streak: 0, updatedAt: 1, ...extra });
+// Hồ sơ không có trường role (app mới)
+const noRole = (extra = {}) => {
+  const { role, ...rest } = learner(extra);
+  return rest;
+};
 const topic = (extra = {}) => ({ name: 'Thời gian rảnh', emoji: '🎧', order: 1, status: 'PUBLISHED', updatedAt: 1, ...extra });
 const question = (extra = {}) => ({ topicId: 'free', text: 'What do you do in your free time?', chunkIds: ['a', 'b', 'c', 'd', 'e'], status: 'PUBLISHED', order: 0, hint: '', sampleAnswer: '', updatedAt: 1, ...extra });
 const chunk = (extra = {}) => ({ topicId: 'free', text: 'chill out', meaning: 'thư giãn', example: 'I chill out with a book.', exampleVi: '', variants: [], updatedAt: 1, ...extra });
@@ -36,11 +41,18 @@ beforeEach(async () => {
 after(async () => { await env.cleanup(); });
 
 describe('users/{uid}', () => {
-  test('tự tạo hồ sơ learner khi đăng nhập lần đầu', async () => {
+  test('AC-16: tạo hồ sơ có role learner như app cũ', async () => {
     await assertSucceeds(setDoc(doc(db('u1'), 'users/u1'), learner()));
   });
-  test('không tự tạo hồ sơ admin', async () => {
-    await assertFails(setDoc(doc(db('u1'), 'users/u1'), learner({ role: 'admin' })));
+  test('AC-16: tạo hồ sơ không có role', async () => {
+    await assertSucceeds(setDoc(doc(db('u1'), 'users/u1'), noRole()));
+  });
+  test('AC-7, AC-16: tạo hồ sơ đúng 6 trường như app mới', async () => {
+    await assertSucceeds(setDoc(doc(db('u1'), 'users/u1'), {
+      displayName: 'Sơn', email: 'son@example.com', photoUrl: null,
+      createdAt: serverTimestamp(), lastLoginAt: serverTimestamp(), updatedAt: 1,
+    }));
+    await assertSucceeds(updateDoc(doc(db('u1'), 'users/u1'), { lastLoginAt: serverTimestamp(), updatedAt: 2 }));
   });
   test('không tạo hồ sơ cho người khác hoặc khi chưa đăng nhập', async () => {
     await assertFails(setDoc(doc(db('u2'), 'users/u1'), learner()));
@@ -54,13 +66,38 @@ describe('users/{uid}', () => {
   test('tạo hồ sơ với XP tuần quá 100 bị chặn', async () => {
     await assertFails(setDoc(doc(db('u1'), 'users/u1'), learner({ weeklyXp: 150 })));
   });
-  test('chỉ chủ hồ sơ và admin đọc được', async () => {
+  test('AC-15: chỉ chủ hồ sơ đọc được, role admin cũ không đọc được của người khác', async () => {
     await seed((f) => setDoc(doc(f, 'users/u1'), learner()));
     await assertSucceeds(getDoc(doc(db('u1'), 'users/u1')));
-    await assertSucceeds(getDoc(doc(db('admin1'), 'users/u1')));
+    await assertFails(getDoc(doc(db('admin1'), 'users/u1')));
     await assertFails(getDoc(doc(db('u2'), 'users/u1')));
     await assertFails(getDoc(doc(db(null), 'users/u1')));
+    await assertFails(getDocs(collection(db('admin1'), 'users')));
   });
+  test('AC-15: không ai sửa hoặc xoá hồ sơ của người khác', async () => {
+    await seed((f) => setDoc(doc(f, 'users/u1'), learner()));
+    for (const uid of ['admin1', 'u2', null]) {
+      await assertFails(updateDoc(doc(db(uid), 'users/u1'), { updatedAt: 2 }));
+      await assertFails(updateDoc(doc(db(uid), 'users/u1'), { role: 'admin', updatedAt: 2 }));
+      await assertFails(deleteDoc(doc(db(uid), 'users/u1')));
+    }
+  });
+  for (const [label, uid, data] of [
+    ['không có role', 'u1', noRole()],
+    ['role learner', 'u1', learner()],
+    ['role admin', 'admin1', learner({ role: 'admin' })],
+  ]) {
+    test(`AC-17: chủ hồ sơ ${label} cập nhật được, luật XP và trường như cũ`, async () => {
+      await seed((f) => setDoc(doc(f, `users/${uid}`), data));
+      const mine = () => doc(db(uid), `users/${uid}`);
+      await assertSucceeds(updateDoc(mine(), { displayName: 'Sơn mới', lastLoginAt: serverTimestamp(), updatedAt: 2 }));
+      await assertSucceeds(updateDoc(mine(), { weeklyXp: 100, totalXp: 100 }));
+      await assertFails(updateDoc(mine(), { weeklyXp: 201, totalXp: 201 }));
+      await assertFails(updateDoc(mine(), { totalXp: 10 }));
+      await assertFails(updateDoc(mine(), { displayName: '' }));
+      await assertFails(updateDoc(mine(), { isPremium: true }));
+    });
+  }
   test('XP tuần tăng tối đa 100 mỗi lần ghi', async () => {
     await seed((f) => setDoc(doc(f, 'users/u1'), learner({ weeklyXp: 40, totalXp: 40 })));
     await assertSucceeds(updateDoc(doc(db('u1'), 'users/u1'), { weeklyXp: 140, totalXp: 140 }));
@@ -75,15 +112,6 @@ describe('users/{uid}', () => {
     await seed((f) => setDoc(doc(f, 'users/u1'), learner({ weeklyXp: 90, totalXp: 300 })));
     await assertSucceeds(updateDoc(doc(db('u1'), 'users/u1'), { weekId: '2026-W53', weeklyXp: 20, totalXp: 320 }));
     await assertFails(updateDoc(doc(db('u1'), 'users/u1'), { weekId: '2027-W01', weeklyXp: 101, totalXp: 421 }));
-  });
-  test('learner không tự nâng mình lên admin', async () => {
-    await seed((f) => setDoc(doc(f, 'users/u1'), learner()));
-    await assertFails(updateDoc(doc(db('u1'), 'users/u1'), { role: 'admin' }));
-  });
-  test('admin đổi được vai trò người khác nhưng không sửa XP của họ', async () => {
-    await seed((f) => setDoc(doc(f, 'users/u1'), learner({ weeklyXp: 10 })));
-    await assertSucceeds(updateDoc(doc(db('admin1'), 'users/u1'), { role: 'admin', updatedAt: 2 }));
-    await assertFails(updateDoc(doc(db('admin1'), 'users/u1'), { weeklyXp: 100 }));
   });
   test('không ai xoá được hồ sơ', async () => {
     await seed((f) => setDoc(doc(f, 'users/u1'), learner()));
@@ -172,41 +200,47 @@ describe('nội dung bài học', () => {
   beforeEach(async () => {
     await seed(async (f) => {
       await setDoc(doc(f, 'topics/free'), topic());
+      await setDoc(doc(f, 'topics/hidden'), topic({ status: 'HIDDEN' }));
       await setDoc(doc(f, 'topics/draft'), topic({ status: 'DRAFT' }));
       await setDoc(doc(f, 'questions/q1'), question());
       await setDoc(doc(f, 'questions/q2'), question({ status: 'HIDDEN' }));
+      await setDoc(doc(f, 'questions/q-draft'), question({ status: 'DRAFT' }));
       await setDoc(doc(f, 'chunks/a'), chunk());
     });
   });
-  test('ai cũng đọc được bài đã xuất bản (kể cả khách)', async () => {
-    await assertSucceeds(getDoc(doc(db(null), 'topics/free')));
-    await assertSucceeds(getDoc(doc(db('u1'), 'questions/q1')));
-    await assertSucceeds(getDoc(doc(db(null), 'chunks/a')));
-    await assertSucceeds(getDocs(query(collection(db('u1'), 'questions'), where('status', '==', 'PUBLISHED'))));
-  });
-  test('người học không thấy bài Nháp/Ẩn, không truy vấn tất cả', async () => {
-    await assertFails(getDoc(doc(db('u1'), 'topics/draft')));
-    await assertFails(getDoc(doc(db('u1'), 'questions/q2')));
-    await assertFails(getDocs(collection(db('u1'), 'questions')));
-  });
-  test('admin đọc tất cả', async () => {
-    await assertSucceeds(getDocs(collection(db('admin1'), 'questions')));
-    await assertSucceeds(getDoc(doc(db('admin1'), 'topics/draft')));
-  });
-  test('chỉ admin thêm/sửa/xoá bài', async () => {
-    await assertFails(setDoc(doc(db('u1'), 'questions/q3'), question()));
-    await assertFails(updateDoc(doc(db('u1'), 'questions/q1'), { status: 'HIDDEN' }));
-    await assertFails(deleteDoc(doc(db('u1'), 'chunks/a')));
-    await assertSucceeds(setDoc(doc(db('admin1'), 'questions/q3'), question({ status: 'DRAFT' })));
-    await assertSucceeds(updateDoc(doc(db('admin1'), 'questions/q1'), { status: 'HIDDEN', updatedAt: 2 }));
-    await assertSucceeds(setDoc(doc(db('admin1'), 'chunks/b'), chunk({ text: 'hang out', example: 'We hang out.' })));
-    await assertSucceeds(deleteDoc(doc(db('admin1'), 'questions/q2')));
-  });
-  test('admin ghi dữ liệu sai vẫn bị chặn', async () => {
-    await assertFails(setDoc(doc(db('admin1'), 'questions/q4'), question({ chunkIds: ['a', 'b'] })));
-    await assertFails(setDoc(doc(db('admin1'), 'questions/q4'), question({ status: 'LIVE' })));
-    await assertFails(setDoc(doc(db('admin1'), 'questions/q4'), question({ text: 'Hi' })));
-    await assertFails(setDoc(doc(db('admin1'), 'chunks/c'), chunk({ meaning: '' })));
-    await assertFails(setDoc(doc(db('admin1'), 'topics/t'), topic({ name: '' })));
-  });
+
+  // admin1 có role 'admin' trong hồ sơ: phải bị đối xử như mọi người
+  const everyone = [['người dùng', 'u1'], ['tài khoản role admin', 'admin1'], ['khách', null]];
+
+  for (const [label, uid] of everyone) {
+    test(`AC-13: ${label} không tạo, sửa, xoá được topics, questions, chunks`, async () => {
+      const f = db(uid);
+      for (const [path, data] of [['topics/new', topic()], ['questions/new', question()], ['chunks/new', chunk()]]) {
+        await assertFails(setDoc(doc(f, path), data));
+      }
+      for (const path of ['topics/free', 'questions/q1', 'chunks/a']) {
+        await assertFails(updateDoc(doc(f, path), { updatedAt: 2 }));
+        await assertFails(deleteDoc(doc(f, path)));
+      }
+    });
+    test(`AC-14: ${label} đọc được bài đã xuất bản và mọi chunks`, async () => {
+      const f = db(uid);
+      await assertSucceeds(getDoc(doc(f, 'topics/free')));
+      await assertSucceeds(getDoc(doc(f, 'questions/q1')));
+      await assertSucceeds(getDocs(query(collection(f, 'topics'), where('status', '==', 'PUBLISHED'))));
+      await assertSucceeds(getDocs(query(collection(f, 'questions'), where('status', '==', 'PUBLISHED'))));
+      await assertSucceeds(getDoc(doc(f, 'chunks/a')));
+      await assertSucceeds(getDocs(collection(f, 'chunks')));
+    });
+    test(`AC-14: ${label} không đọc được bài Ẩn/Nháp, không truy vấn không lọc`, async () => {
+      const f = db(uid);
+      for (const path of ['topics/hidden', 'topics/draft', 'questions/q2', 'questions/q-draft']) {
+        await assertFails(getDoc(doc(f, path)));
+      }
+      for (const name of ['topics', 'questions']) {
+        await assertFails(getDocs(collection(f, name)));
+        await assertFails(getDocs(query(collection(f, name), where('status', '==', 'HIDDEN'))));
+      }
+    });
+  }
 });

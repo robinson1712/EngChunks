@@ -7,8 +7,8 @@ import com.example.studyheros.domain.model.Question
 import com.example.studyheros.domain.model.Topic
 
 /**
- * Đổi tài liệu Firestore (`topics`, `questions`, `chunks`) sang model và ngược lại.
- * Tên trường khớp với firebase/firestore.rules. Tài liệu thiếu trường bắt buộc thì bỏ qua (trả về null) thay vì làm hỏng app.
+ * Đổi tài liệu Firestore (`topics`, `questions`, `chunks`) sang model.
+ * Tài liệu thiếu trường bắt buộc thì bỏ qua (trả về null) thay vì làm hỏng app.
  */
 object ContentDocs {
     fun topic(id: String, d: Map<String, Any?>): Topic? {
@@ -35,25 +35,13 @@ object ContentDocs {
         )
     }
 
-    fun toMap(t: Topic): Map<String, Any?> = mapOf("name" to t.name, "emoji" to t.emoji, "order" to t.order, "status" to t.status.name, "updatedAt" to t.updatedAt)
-
-    fun toMap(q: Question): Map<String, Any?> = mapOf(
-        "topicId" to q.topicId, "text" to q.text, "chunkIds" to q.chunkIds, "status" to q.status.name, "order" to q.order,
-        "hint" to q.hint, "sampleAnswer" to q.sampleAnswer, "updatedAt" to q.updatedAt,
-    )
-
-    fun toMap(c: Chunk): Map<String, Any?> = mapOf(
-        "topicId" to c.topicId, "text" to c.text, "meaning" to c.meaning, "example" to c.example,
-        "exampleVi" to c.exampleVi, "variants" to c.variants, "updatedAt" to c.updatedAt,
-    )
-
     private fun status(v: Any?) = LessonStatus.entries.firstOrNull { it.name == v }
     private fun num(v: Any?) = (v as? Number)?.toInt() ?: 0
     private fun strings(v: Any?) = (v as? List<*>)?.filterIsInstance<String>().orEmpty()
 }
 
 /**
- * Nội dung đọc được từ Firestore; người học chỉ thấy bài Đã xuất bản, admin thấy tất cả.
+ * Nội dung đọc được từ Firestore; chỉ gồm bài Đã xuất bản.
  * [fromCache] = đọc từ bộ nhớ đệm khi mất mạng (có thể thiếu), khi đó không được suy ra bài nào đã bị gỡ.
  */
 data class RemoteContent(val topics: List<Topic>, val questions: List<Question>, val chunks: List<Chunk>, val fromCache: Boolean = false)
@@ -74,7 +62,7 @@ data class MergePlan(
 /**
  * Gộp nội dung máy chủ vào database trên máy:
  * - bản trên máy chủ mới hơn ([updatedAt] lớn hơn) hoặc máy chưa có thì lấy bản máy chủ; bản trên máy mới hơn thì giữ;
- * - bài từng có trên máy chủ mà nay không còn trong danh sách (bị ẩn, về nháp hoặc bị xoá) thì ẩn trên máy
+ * - bài từng có trên máy chủ mà nay không còn trong danh sách (bị ẩn hoặc bị xoá) thì ẩn trên máy
  *   (trừ khi đọc từ bộ nhớ đệm offline);
  * - bài mẫu có sẵn trong app nhưng chưa từng có trên máy chủ thì giữ nguyên (máy chủ trống thì app vẫn có bài).
  */
@@ -89,7 +77,7 @@ object ContentMerge {
 
         val remoteTopicIds = remote.topics.map { it.id }.toSet()
         val remoteQuestionIds = remote.questions.map { it.id }.toSet()
-        // máy chủ trống hẳn (dự án mới, emulator vừa khởi động, chưa đẩy bài lên) thì không coi là admin đã xoá hết bài
+        // máy chủ trống hẳn (dự án mới, emulator vừa khởi động, chưa đẩy bài lên) thì không coi là mọi bài đã bị gỡ
         val keepAll = remote.fromCache || (remote.topics.isEmpty() && remote.questions.isEmpty())
         val hideTopics = if (keepAll) emptyList()
         else (knownTopicIds - remoteTopicIds).filter { local.topic(it)?.let { t -> t.status != LessonStatus.HIDDEN } == true }

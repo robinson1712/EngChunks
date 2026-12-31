@@ -2,24 +2,19 @@ rules_version = '2';
 
 // Quy tắc bảo mật Firestore của EngChunks.
 // Dữ liệu:
-//   users/{uid}                       hồ sơ + tiến độ (role: learner | admin)
-//   users/{uid}/cards/{cardId}        thẻ sổ tay (deleted = true là đã xoá, để đồng bộ)
+//   users/{uid}                       hồ sơ + tiến độ
+//   users/{uid}/cards/{cardId}        thẻ của Sổ tay cũ (đã bỏ): app chỉ còn đọc một lần để chuyển dữ liệu, bản app cũ vẫn ghi
 //   users/{uid}/results/{resultId}    lịch sử lượt học (chỉ thêm, không sửa)
 //   users/{uid}/vocab/{vocabId}       tiến độ ôn từng từ vựng
 //   users/{uid}/days/{yyyy-MM-dd}     XP từng ngày (lịch học)
 //   leaderboard/{weekId}/entries/{uid} XP tuần cho bảng xếp hạng
-//   topics, questions, chunks         nội dung bài học do admin soạn
+//   topics, questions, chunks         nội dung bài học chung (app chỉ đọc, sửa qua Firebase Console)
 // XP tuần chỉ được tăng tối đa 100 mỗi lần ghi (XpStreak.MAX_WEEKLY_WRITE trong app).
 service cloud.firestore {
   match /databases/{database}/documents {
 
     function signedIn() { return request.auth != null; }
     function isOwner(uid) { return signedIn() && request.auth.uid == uid; }
-    function userDoc(uid) { return get(/databases/$(database)/documents/users/$(uid)); }
-    function isAdmin() {
-      return signedIn() && exists(/databases/$(database)/documents/users/$(request.auth.uid))
-        && userDoc(request.auth.uid).data.role == 'admin';
-    }
     function incoming() { return request.resource.data; }
     function existing() { return resource.data; }
     function maxWeekly() { return 100; }
@@ -29,12 +24,13 @@ service cloud.firestore {
     function isWeekId(s) { return s is string && s.matches('^[0-9]{4}-W[0-9]{2}$'); }
 
     // ---------- Hồ sơ người dùng ----------
+    // 'role' là trường cũ, không quyền nào dựa vào nó: hồ sơ cũ còn lưu và bản app cũ vẫn ghi, bỏ khỏi danh sách
+    // thì người dùng cũ không cập nhật được hồ sơ
     function validUser(d) {
       return d.keys().hasOnly(['displayName', 'email', 'photoUrl', 'role', 'createdAt', 'lastLoginAt',
                                'streak', 'bestStreak', 'totalXp', 'weeklyXp', 'weekId', 'lastStudy', 'updatedAt'])
         && d.displayName is string && d.displayName.size() > 0 && d.displayName.size() <= 60
         && optString(d, 'email', 254) && optString(d, 'photoUrl', 2048)
-        && d.role in ['learner', 'admin']
         && (!('streak' in d) || isNonNegInt(d.streak))
         && (!('bestStreak' in d) || isNonNegInt(d.bestStreak))
         && (!('totalXp' in d) || isNonNegInt(d.totalXp))
@@ -56,16 +52,11 @@ service cloud.firestore {
     }
 
     match /users/{uid} {
-      allow read: if isOwner(uid) || isAdmin();
-      // tự tạo hồ sơ khi đăng nhập lần đầu: luôn là learner, XP tuần ≤ 100
-      allow create: if isOwner(uid) && validUser(incoming()) && incoming().role == 'learner'
-        && weeklyOf(incoming()) <= maxWeekly();
-      // tự cập nhật: không được đổi vai trò, XP tổng không giảm, XP tuần theo weeklyStepOk
-      allow update: if (isOwner(uid) && validUser(incoming()) && incoming().role == existing().role
-          && totalOf(incoming()) >= totalOf(existing()) && weeklyStepOk(existing(), incoming()))
-        // admin chỉ được đổi vai trò người khác
-        || (isAdmin() && !isOwner(uid) && validUser(incoming())
-          && incoming().diff(existing()).affectedKeys().hasOnly(['role', 'updatedAt']));
+      allow read: if isOwner(uid);
+      allow create: if isOwner(uid) && validUser(incoming()) && weeklyOf(incoming()) <= maxWeekly();
+      // XP tổng không giảm, XP tuần theo weeklyStepOk
+      allow update: if isOwner(uid) && validUser(incoming())
+        && totalOf(incoming()) >= totalOf(existing()) && weeklyStepOk(existing(), incoming());
       allow delete: if false;
 
       match /cards/{cardId} {
@@ -132,46 +123,21 @@ service cloud.firestore {
     }
 
     // ---------- Nội dung bài học ----------
-    function validStatus(d) { return d.status in ['DRAFT', 'PUBLISHED', 'HIDDEN']; }
-
     match /topics/{topicId} {
-      function validTopic(d) {
-        return d.keys().hasOnly(['name', 'emoji', 'order', 'status', 'updatedAt'])
-          && d.name is string && d.name.size() > 0 && d.name.size() <= 60
-          && d.emoji is string && d.emoji.size() <= 16 && d.order is int && validStatus(d) && d.updatedAt is int;
-      }
-      // người học (kể cả chưa đăng nhập) chỉ đọc được bài đã xuất bản; truy vấn phải lọc status == 'PUBLISHED'
-      allow read: if existing().status == 'PUBLISHED' || isAdmin();
-      allow create, update: if isAdmin() && validTopic(incoming());
-      allow delete: if isAdmin();
+      // chỉ đọc được bài đã xuất bản (kể cả chưa đăng nhập); truy vấn phải lọc status == 'PUBLISHED'
+      allow read: if existing().status == 'PUBLISHED';
+      allow write: if false;
     }
 
     match /questions/{questionId} {
-      function validQuestion(d) {
-        return d.keys().hasOnly(['topicId', 'text', 'chunkIds', 'status', 'order', 'hint', 'sampleAnswer', 'updatedAt'])
-          && d.topicId is string && d.topicId.size() > 0
-          && d.text is string && d.text.size() >= 5 && d.text.size() <= 200
-          && d.chunkIds is list && d.chunkIds.size() >= 5 && d.chunkIds.size() <= 10
-          && validStatus(d) && d.order is int
-          && optString(d, 'hint', 300) && optString(d, 'sampleAnswer', 1000) && d.updatedAt is int;
-      }
-      allow read: if existing().status == 'PUBLISHED' || isAdmin();
-      allow create, update: if isAdmin() && validQuestion(incoming());
-      allow delete: if isAdmin();
+      allow read: if existing().status == 'PUBLISHED';
+      allow write: if false;
     }
 
     match /chunks/{chunkId} {
-      function validChunk(d) {
-        return d.keys().hasOnly(['topicId', 'text', 'meaning', 'example', 'exampleVi', 'variants', 'updatedAt'])
-          && d.topicId is string && d.text is string && d.text.size() > 0 && d.text.size() <= 80
-          && d.meaning is string && d.meaning.size() > 0 && d.meaning.size() <= 120
-          && d.example is string && d.example.size() > 0 && d.example.size() <= 200 && optString(d, 'exampleVi', 200)
-          && (!('variants' in d) || d.variants is list) && d.updatedAt is int;
-      }
       // cụm không có trạng thái riêng: hiện ra theo câu hỏi đã xuất bản
       allow read: if true;
-      allow create, update: if isAdmin() && validChunk(incoming());
-      allow delete: if isAdmin();
+      allow write: if false;
     }
   }
 }

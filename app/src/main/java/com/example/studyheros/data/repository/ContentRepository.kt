@@ -21,7 +21,7 @@ import com.example.studyheros.data.local.SeedData
 /**
  * Nội dung bài học. Nguồn gốc là database Room (bảng topics/questions/chunks); lần đầu mở app thì nạp dữ liệu mẫu
  * [SeedData] vào database. Màn hình đọc [snapshot] (bản sao trong bộ nhớ) nên không phải chờ truy vấn khi vẽ;
- * mỗi lần dữ liệu đổi (admin sửa bài, tải từ Firestore) thì [refresh] để màn hình vẽ lại.
+ * mỗi lần dữ liệu đổi (vd. tải bài mới từ Firestore) thì [refresh] để màn hình vẽ lại.
  */
 object ContentRepository {
     private const val SEED_KEY = "seed_version"

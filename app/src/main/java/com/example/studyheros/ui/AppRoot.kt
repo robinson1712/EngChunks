@@ -34,9 +34,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.ui.Alignment
 import com.example.studyheros.domain.LessonScore
 import androidx.compose.runtime.mutableStateOf
-import com.example.studyheros.ui.admin.AdminScreen
 import com.example.studyheros.ui.leaderboard.LeaderboardScreen
-import com.example.studyheros.ui.admin.LessonEditScreen
 import com.example.studyheros.ui.chunks.ChunkPickerScreen
 import com.example.studyheros.ui.home.HomeScreen
 import com.example.studyheros.ui.games.FillBlankGameScreen
@@ -93,11 +91,7 @@ sealed interface Screen {
     data class Build(val questionId: String, val chunkIds: List<String>) : Screen
     data class Speak(val questionId: String, val chunkIds: List<String>) : Screen
     data class Result(val questionId: String, val scores: List<Int?>) : Screen
-    /** Quản lý bài học (chỉ admin). */
     data object Leaderboard : Screen
-    data object Admin : Screen
-    /** Thêm ([questionId] = null) hoặc sửa câu hỏi (chỉ admin). */
-    data class AdminEdit(val questionId: String? = null) : Screen
 }
 
 /** Dạng chuỗi của màn đang học dở ("Kind|questionId|id,id"); màn khác không lưu. */
@@ -145,8 +139,6 @@ fun Screen.route(): String = encode() ?: when (this) {
     is Screen.Questions -> "Questions|${topicId ?: ""}"
     is Screen.Result -> "Result|$questionId|${scores.joinToString(",") { (it ?: -1).toString() }}"
     Screen.Leaderboard -> "Leaderboard"
-    Screen.Admin -> "Admin"
-    is Screen.AdminEdit -> "AdminEdit|${questionId ?: ""}"
     else -> "Home"
 }
 
@@ -173,8 +165,6 @@ fun screenFromRoute(r: String, hasQuestion: (String) -> Boolean): Screen {
         "Questions" -> Screen.Questions(arg.ifEmpty { null })
         "Result" -> Screen.Result(arg, p.getOrNull(2).orEmpty().split(',').filter { it.isNotEmpty() }.map { s -> s.toInt().takeIf { it >= 0 } })
         "Leaderboard" -> Screen.Leaderboard
-        "Admin" -> Screen.Admin
-        "AdminEdit" -> Screen.AdminEdit(arg.ifEmpty { null })
         else -> Screen.Home
     }
 }
@@ -217,8 +207,6 @@ private fun backTarget(s: Screen): Screen = when (s) {
     // Ôn luyện toàn diện mở từ bài tự tạo nên lùi về đúng bài đó
     is Screen.Chunks -> ownDeck(s.questionId) ?: Screen.Home
     is Screen.Result -> if (s.questionId == CardStudy.QUESTION_ID) Screen.Notebook else ownDeck(s.questionId) ?: Screen.Home
-    Screen.Admin -> Screen.Profile
-    is Screen.AdminEdit -> Screen.Admin
     else -> Screen.Home
 }
 
@@ -245,11 +233,11 @@ fun AppRoot(startOnReview: Boolean = false) {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
         return
     }
-    AppContent(app, lesson, startOnReview)
+    AppContent(lesson, startOnReview)
 }
 
 @Composable
-private fun AppContent(app: AppViewModel, lesson: LessonViewModel, startOnReview: Boolean) {
+private fun AppContent(lesson: LessonViewModel, startOnReview: Boolean) {
     val session by lesson.session.collectAsState()
     val hasQuestion: (String) -> Boolean = { lesson.question(it) != null }
     val scope = rememberCoroutineScope()
@@ -284,8 +272,6 @@ private fun AppContent(app: AppViewModel, lesson: LessonViewModel, startOnReview
         else -> null
     }?.let(lesson::question)
     if (screen.encode() != null && lessonQuestion == null) { LaunchedEffect(Unit) { screen = Screen.Home }; return }
-    // màn quản lý chỉ dành cho admin (bị bỏ quyền khi đang mở thì về Hồ sơ)
-    if ((screen is Screen.Admin || screen is Screen.AdminEdit) && !app.isAdmin) { LaunchedEffect(Unit) { screen = Screen.Profile }; return }
     fun picked(ids: List<String>) = lesson.chunks(lessonQuestion!!, ids)
     // tiến độ trong bài: chỉ dùng khi lượt dở đúng là bài đang mở
     fun progressFor(step: LessonStep) = session?.takeIf { it.step == step && it.questionId == lessonQuestion?.id }?.progress ?: GameProgress()
@@ -306,9 +292,7 @@ private fun AppContent(app: AppViewModel, lesson: LessonViewModel, startOnReview
             onOpenLeaderboard = { screen = Screen.Leaderboard },
         )
         Screen.Leaderboard -> LeaderboardScreen(onBack = { screen = Screen.Home }, onLogin = { screen = Screen.Profile })
-        Screen.Profile -> ProfileScreen(onBack = { screen = Screen.Home }, onOpenAdmin = { screen = Screen.Admin })
-        Screen.Admin -> AdminScreen(onBack = { screen = Screen.Profile }, onEdit = { screen = Screen.AdminEdit(it) })
-        is Screen.AdminEdit -> LessonEditScreen(s.questionId, onDone = { screen = Screen.Admin })
+        Screen.Profile -> ProfileScreen(onBack = { screen = Screen.Home })
         Screen.Notebook -> NotebookScreen(
             onBack = { screen = Screen.Home },
             onStudy = { notebookFilter = it; screen = Screen.CardPick() },
