@@ -12,14 +12,14 @@
 - Màn Kết quả: điểm từng bài và điểm trung bình.
 - Ôn tập 2 nhánh: **App gợi ý** (từ vừa sai và từ, cụm đến hạn; từ hay sai xếp trước, độ nhớ tính theo số lần sai và số ngày chưa ôn) và **Từ mình chọn** (từ đã học muốn ôn kỹ hơn, hoặc từ mới app gợi ý; danh sách chọn chỉ lưu trên máy).
 - **Mỗi từ một lịch ôn**, dù học ở bài chủ đề, Flash card, Ôn tập hay màn hình khoá ([bộ luật](docs/ac/88-moi-tu-mot-lich-on.md)): nhớ đúng hạn thì 1 → 3 → 7 → 14 ngày rồi "Đã thuộc", 60 ngày sau kiểm tra lại; ôn sớm mà nhớ thì tính lại ngày ôn từ hôm nay; sai một lần thì lùi một mức và ôn lại ngay trong ngày, sai tiếp mới về mức đầu; đúng nhờ gợi ý thì lùi một mức. Bài học chấm riêng từng từ.
-- **Flash card**, 2 lựa chọn: **Ôn theo chủ đề** (10 chủ đề × 10 bài, mỗi lượt học 10 từ của một bài) và **Bài học của bạn** (tự thêm bài học, mỗi bài tối đa 50 từ, chỉ lưu trên máy; gõ một từ thì Gemini gợi ý các cụm chứa từ đó kèm nghĩa, ví dụ dog → hot dog, bấm để điền; cần dán khoá Gemini trong Hồ sơ → Gợi ý AI); mỗi từ có thể kèm một câu ví dụ (tự gõ, lấy theo cụm gợi ý hoặc bấm "Gợi ý câu"); bài nào cũng bỏ tick được những từ không muốn học (giữ ít nhất 3 từ); luyện bằng nối từ, gõ chữ, lật thẻ (vuốt trái/phải để tới/lui) hoặc **Ôn luyện toàn diện**: chọn 3–6 từ đã có câu rồi nối, điền, ghép câu, luyện nói như bài học theo chủ đề. Học từ trên màn hình khoá bằng trang toàn màn hình (bấm nút nguồn là thấy, vuốt trái/phải để đổi từ, vuốt lên để mở khoá), thông báo hoặc widget (Hiện nghĩa, Đã nhớ, Chưa nhớ, Từ khác).
+- **Flash card**, 2 lựa chọn: **Ôn theo chủ đề** (10 chủ đề × 10 bài, mỗi lượt học 10 từ của một bài) và **Bài học của bạn** (tự thêm bài học, mỗi bài tối đa 50 từ, chỉ lưu trên máy; gõ một từ rồi bấm "✨ Gợi ý cụm" thì Gemini gợi ý các cụm chứa từ đó kèm nghĩa, ví dụ dog → hot dog, bấm để điền; lần đầu app hỏi bạn có đồng ý gửi chữ cho Google, mỗi máy 30 lượt mỗi ngày); mỗi từ có thể kèm một câu ví dụ (tự gõ, lấy theo cụm gợi ý hoặc bấm "Gợi ý câu"); bài nào cũng bỏ tick được những từ không muốn học (giữ ít nhất 3 từ); luyện bằng nối từ, gõ chữ, lật thẻ (vuốt trái/phải để tới/lui) hoặc **Ôn luyện toàn diện**: chọn 3–6 từ đã có câu rồi nối, điền, ghép câu, luyện nói như bài học theo chủ đề. Học từ trên màn hình khoá bằng trang toàn màn hình (bấm nút nguồn là thấy, vuốt trái/phải để đổi từ, vuốt lên để mở khoá), thông báo hoặc widget (Hiện nghĩa, Đã nhớ, Chưa nhớ, Từ khác).
 - XP, chuỗi ngày học, **Xếp hạng tuần** (top 20 và hạng của mình).
 - Nhắc ôn/nhắc giữ chuỗi mỗi ngày (WorkManager), giao diện sáng/tối, bảng màu và phông chữ.
 - Học offline: nội dung nằm trong Room, dữ liệu học tập lưu trên máy và tự **đồng bộ** lên Firestore khi có mạng (đổi máy vẫn giữ lịch ôn, XP, lịch sử).
 
 ## Công nghệ
 
-Kotlin, Jetpack Compose (Material 3), ViewModel, Room (SQLite, `engchunks.db`), DataStore, WorkManager, Firebase Auth, Cloud Firestore (offline persistence, Security Rules), App Check, Gemini API (khoá người dùng tự dán), Credential Manager. `minSdk` 26 (Android 8), `targetSdk` 37.
+Kotlin, Jetpack Compose (Material 3), ViewModel, Room (SQLite, `engchunks.db`), DataStore, WorkManager, Firebase Auth, Cloud Firestore (offline persistence, Security Rules), App Check, Gemini qua Firebase AI Logic (app không chứa khoá), Credential Manager. `minSdk` 26 (Android 8), `targetSdk` 37.
 
 Code chia theo lớp (MVVM): **ui** (Screen Compose → ViewModel) → **data** (repository → nguồn dữ liệu) → **domain** (model và luật nghiệp vụ thuần Kotlin). Lớp dưới không biết lớp trên: `domain` không import `data` hay Android, `data` không import `ui`, Screen chỉ gọi ViewModel của nó.
 
@@ -34,7 +34,7 @@ app/src/main/java/com/example/studyheros/
     repository/          điểm vào cho ViewModel: ContentRepository, AuthRepository, UserRepository, VocabRepository, ...
     local/               lưu trên máy: CardStore, SessionStore, SettingsStore (DataStore), SeedData, ...
     local/db/            Room: AppDatabase, Dao, Entity (schema xuất ở app/schemas/)
-    remote/              Firebase: Cloud (Firestore), ContentDocs, App Check; GeminiApi (gợi ý cụm từ)
+    remote/              Firebase: Cloud (Firestore), ContentDocs, App Check; GeminiApi (gợi ý cụm và câu qua AI Logic)
     sync/                đồng bộ hai chiều với Firestore: ContentSync, UserSync, UserSyncMerge
   domain/              luật nghiệp vụ thuần Kotlin, có unit test: XpStreak, SpacedRepetition, MyLessonForm, ...
     model/               Topic, Question, Chunk, LessonStatus, ContentSnapshot
@@ -66,10 +66,25 @@ Mọi tính năng trên máy chạy được ngay; các bước sau bật phần
 | Tạo **Cloud Firestore** | Firestore Database → Create database | Hồ sơ, đồng bộ, bảng xếp hạng, nội dung từ máy chủ |
 | Đưa rules và index lên | `cd firebase && npm install && npx firebase login && npm run deploy:rules` (đưa cả rules và index) | Mỗi người chỉ đọc/ghi dữ liệu của mình, bài học chung chỉ đọc; index truy vấn. Làm lại mỗi khi `firestore.rules` đổi, trước khi cài bản app mới |
 | Đăng ký **App Check** | App Check → Apps: Play Integrity; Manage debug tokens: thêm token bản debug in ra Logcat (thẻ `DebugAppCheckProvider`) | Chỉ app thật gọi được Firebase |
+| Bật **AI Logic** | Firebase Console → AI Services → AI Logic → Get started → Gemini Developer API (chạy được trên gói Spark miễn phí; project gói Blaze thì mỗi lượt gọi đều tính tiền) | Gợi ý cụm từ và viết câu ví dụ bằng Gemini |
 
 Chưa làm các bước này thì app vẫn chạy: dữ liệu lưu trên máy, Hồ sơ hiện "Chưa kết nối được máy chủ".
 
-**Gợi ý cụm từ bằng Gemini** không cần Firebase: tạo khoá ở [Google AI Studio](https://aistudio.google.com/api-keys) trong project có Free tier, rồi dán vào Hồ sơ → Gợi ý AI → Thêm (dán được nhiều khoá; khoá hỏng thì app dùng khoá kế tiếp, hết hạn mức thì phải chờ). Khoá chỉ lưu trên máy đã dán, không nằm trong repo hay APK và không vào bản sao lưu Google; không commit khoá. Từ đang gõ khi thêm bài học được gửi tới Google; khi nhờ viết câu ví dụ thì từ và nghĩa trong bài học cũng được gửi. Chưa có khoá thì vẫn tự nhập từ như thường.
+**Gợi ý bằng Gemini** đi qua Firebase AI Logic nên người dùng không phải tạo khoá và app không chứa khoá Gemini nào. Cả app dùng chung một hạn mức, nên app chỉ hỏi khi người học bấm nút, mỗi máy được 30 lượt mỗi ngày (tính theo giờ Việt Nam), và gợi ý cụm đã lấy được lưu trên máy để dùng lại.
+
+- **App Check**: từ 2/11/2026 AI Logic bắt buộc App Check. Máy chạy bản debug chưa đăng ký debug token thì bị từ chối, app báo "Máy này chưa được xác nhận": lấy token trong Logcat (thẻ `DebugAppCheckProvider`) rồi thêm ở App Check → Apps → Manage debug tokens.
+- **APK release gửi ngoài Google Play**: phải nới cài đặt Play Integrity của app trong App Check, không thì máy cài tay bị từ chối.
+- **Dữ liệu gửi tới Google**: chữ đang gõ ở ô Tiếng Anh khi bấm "Gợi ý cụm"; từ và nghĩa trong bài khi nhờ viết câu ví dụ. Google có thể dùng để cải thiện sản phẩm và có người đọc, nên đừng nhập thông tin riêng tư. Trước lần gửi đầu app hỏi đồng ý; tắt lại ở Hồ sơ → Gợi ý AI. Chưa đồng ý thì vẫn tự nhập từ như thường.
+
+### Project riêng cho Gemini (khi cần)
+
+Cần khi project chính bị Google từ chối với lỗi "The Gemini API free tier is not available for this project" (xem Logcat thẻ `GeminiApi`). Khi đó chỉ Gemini đi qua project thứ hai; đăng nhập, Firestore và đồng bộ vẫn ở project chính.
+
+1. Trong Firebase Console, tạo project và chọn gắn Firebase vào một project Google Cloud đang gọi Gemini miễn phí được.
+2. Thêm app Android với package `com.example.englishstudyapp`, **để trống SHA-1** (cặp package + SHA-1 đã thuộc project chính).
+3. Tải tệp cấu hình của app đó, đổi tên thành `app/google-services-ai.json` (đã nằm trong `.gitignore`, không commit) rồi build lại. Tệp thiếu trường hoặc sai package thì build dừng và báo rõ.
+4. Ở project mới: bật **AI Logic** và đăng ký **App Check** như bảng trên. Vào Google Cloud Console → APIs & Services → Credentials, chắc rằng khoá API trong tệp cấu hình **không** được phép gọi Generative Language API: khoá này nằm trong APK, gọi thẳng được thì bỏ qua được App Check.
+5. Bản debug: mỗi project có một debug token riêng, Logcat (thẻ `DebugAppCheckProvider`) in cả hai. Đường dẫn Console in kèm token ghi mã project; đăng ký token nào ở đúng project đó. Bản release dùng Play Integrity thì project mới cũng cần SHA-256 của khoá ký.
 
 Thử với **Firestore Emulator** (không đụng dữ liệu thật): xem mục "Chạy app với Firestore Emulator" trong [firebase/README.md](firebase/README.md).
 
