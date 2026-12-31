@@ -25,6 +25,7 @@ import com.example.studyheros.domain.model.Chunk
 import com.example.studyheros.domain.GameProgress
 import com.example.studyheros.domain.LessonScore
 import com.example.studyheros.domain.MatchState
+import com.example.studyheros.domain.meaningOwner
 import com.example.studyheros.domain.HintState
 import com.example.studyheros.ui.components.AppProgress
 import com.example.studyheros.ui.components.BottomActions
@@ -38,6 +39,7 @@ import kotlinx.coroutines.delay
 /**
  * Trò 1: chạm một cụm bên trái rồi chạm nghĩa tương ứng bên phải. [onFinish] nhận (không nhầm lần nào, điểm bài).
  * Có [failAfter] thì sai đủ số lần đó là trượt bài: báo 0 điểm rồi tự chuyển tiếp.
+ * Có [resetFrom] thì từ lần sai đó trở đi mỗi lần sai đều phải nối lại từ đầu (xem [MatchState]).
  */
 @Composable
 fun MatchGameScreen(
@@ -46,13 +48,14 @@ fun MatchGameScreen(
     onFinish: (clean: Boolean, score: Int) -> Unit,
     onSkip: (() -> Unit)? = null,
     failAfter: Int? = null,
+    resetFrom: Int? = null,
     modifier: Modifier = Modifier,
     /** Tiến độ đã lưu để mở lại đúng chỗ; [onProgress] nhận tiến độ mới sau mỗi lần chạm. */
     progress: GameProgress = GameProgress(),
     onProgress: ((GameProgress) -> Unit)? = null,
 ) {
     val meanings = remember(chunks) { chunks.shuffled(java.util.Random(chunks.joinToString { it.id }.hashCode().toLong())) }
-    var state by remember { mutableStateOf(MatchState(chunks.size, progress.matched.filter { id -> chunks.any { it.id == id } }.toSet(), progress.mistakes)) }
+    var state by remember { mutableStateOf(MatchState(chunks.size, progress.matched.filter { id -> chunks.any { it.id == id } }.toSet(), progress.mistakes, resetFrom)) }
     var picked by rememberSaveable { mutableStateOf<String?>(null) }
     // cặp vừa nối sai (id cụm bên trái, id cụm của nghĩa bên phải): cả hai ô tô đỏ trong chốc lát
     var wrong by remember { mutableStateOf<Pair<String, String>?>(null) }
@@ -86,8 +89,9 @@ fun MatchGameScreen(
                         if (failed) return@Tile
                         val p = picked ?: return@Tile
                         if (m.id in state.matched) return@Tile
-                        state = state.answer(p, m.id)
-                        if (p != m.id) wrong = p to m.id
+                        val owner = meaningOwner(chunks, p, m.id)
+                        state = state.answer(p, owner)
+                        if (p != owner) wrong = p to m.id
                         picked = null
                     }
                 }
@@ -105,11 +109,24 @@ fun MatchGameScreen(
             } else if (!state.done && !failed) {
                 // gợi ý cho cụm đang chọn, nếu chưa chọn thì cho cụm đầu tiên chưa nối
                 chunks.firstOrNull { it.id == picked || (picked == null && it.id !in state.matched) }?.let { HintBar(it, hints, { h -> hints = h }) }
-                if (!scored) Text("Nhầm: ${state.mistakes}", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (!scored) MistakeCount(state.mistakes, resetFrom)
                 onSkip?.let { com.example.studyheros.ui.components.SkipButton(it) }
             }
         }
     }
+}
+
+/** Số lần nhầm; có [resetFrom] thì kèm số lần còn được bỏ qua để việc mất các cặp đã nối không bị coi là lỗi. */
+@Composable
+private fun MistakeCount(mistakes: Int, resetFrom: Int?) {
+    val free = resetFrom?.minus(1)
+    val text = when {
+        free == null -> "Nhầm: $mistakes"
+        mistakes < free -> "Nhầm: $mistakes/$free"
+        mistakes == free -> "Nhầm: $mistakes/$free · sai nữa sẽ phải nối lại từ đầu"
+        else -> "Nhầm: $mistakes · mỗi lần sai phải nối lại từ đầu"
+    }
+    Text(text, color = if (free != null && mistakes >= free) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
 @Composable

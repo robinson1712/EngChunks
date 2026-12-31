@@ -17,6 +17,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import com.example.studyheros.domain.FlashDeck
 import com.example.studyheros.domain.GameProgress
+import com.example.studyheros.domain.MatchState
 import com.example.studyheros.domain.VocabEntry
 import com.example.studyheros.ui.components.BottomActions
 import com.example.studyheros.ui.components.EmptyState
@@ -24,7 +25,7 @@ import com.example.studyheros.ui.components.GradientHeader
 import com.example.studyheros.ui.components.PrimaryButton
 import com.example.studyheros.ui.games.MatchGameScreen
 
-/** Nối từ với nghĩa: mỗi vòng ≤ 5 cặp, dùng lại MatchGameScreen của phần cụm. Vòng không nhầm lần nào mới tính là nhớ. */
+/** Nối từ với nghĩa: mỗi vòng ≤ 5 cặp, dùng lại MatchGameScreen của phần cụm. Vòng không nhầm lần nào mới tính là nhớ; nhầm nhiều thì phải nối lại (xem [MatchState.RESET_FROM]). */
 @Composable
 fun VocabMatchScreen(deck: FlashDeck, onBack: () -> Unit, modifier: Modifier = Modifier, vm: VocabViewModel = viewModel()) {
     var rounds by remember { mutableStateOf<List<List<VocabEntry>>?>(null) }
@@ -51,14 +52,18 @@ fun VocabMatchScreen(deck: FlashDeck, onBack: () -> Unit, modifier: Modifier = M
     when {
         r == null -> Column(modifier.fillMaxSize()) { GradientHeader("Nối từ", "Đang tải…", onBack = onBack) }
         round < r.size -> key(round) {
+            val shown = round
             MatchGameScreen(
                 chunks = r[round].map { it.toChunk() }, onBack = onBack,
-                onFinish = { ok, _ ->
+                onFinish = onFinish@{ ok, _ ->
+                    // bấm "Tiếp tục" hai lần trước khi vẽ lại sẽ ghi ôn và bỏ qua luôn vòng sau
+                    if (round != shown) return@onFinish
                     vm.review(r[round], ok)
                     if (ok) perfect++
                     round++
                     matched = emptyList(); mistakes = 0; hints = emptyMap()
                 },
+                resetFrom = MatchState.RESET_FROM,
                 modifier = modifier,
                 progress = GameProgress(matched = matched, mistakes = mistakes, hints = hints),
                 onProgress = { matched = it.matched; mistakes = it.mistakes; hints = it.hints },
