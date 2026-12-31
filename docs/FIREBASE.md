@@ -9,5 +9,5 @@ App chạy được khi chưa cấu hình: chỉ học ở chế độ khách, n
 
 ## Quy tắc dữ liệu
 
-- Đã đăng nhập: thẻ sổ tay, tiến độ từ vựng, lịch sử bài nói, XP và streak lưu riêng theo `uid` trên máy.
-- Khách: học đủ mọi bài, nhưng không ghi lịch sử bài nói, XP, streak; thẻ và tiến độ từ vựng chỉ giữ trong phiên và bị xoá khi mở lại app.
+- Đã đăng nhập: lịch ôn từng từ, lịch sử bài nói, XP và streak lưu riêng theo `uid` trên máy.
+- Khách: học đủ mọi bài, nhưng không ghi lịch sử bài nói, XP, streak; lịch ôn chỉ giữ trong phiên và bị xoá khi mở lại app.
