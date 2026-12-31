@@ -39,6 +39,22 @@ import com.example.studyheros.ui.components.GradientHeader
 import com.example.studyheros.ui.components.PrimaryButton
 import com.example.studyheros.ui.theme.StudyHerosTheme
 
+/*
+ * MÀN: Chọn bài học (chọn chủ đề, rồi chọn một bài để luyện)
+ *
+ * AI MỞ MÀN NÀY
+ *  - Chạm một chủ đề ở Trang chủ: AppRoot (Screen.Questions).
+ *  - Mũi tên quay lại ở màn Chọn cụm, hoặc nút "Học bài khác" ở màn Kết quả: AppRoot.
+ * Lấy chủ đề và câu hỏi từ QuestionPickerViewModel (ContentRepository). Màn này không lưu gì, chỉ báo bài đã chọn ra ngoài;
+ * AppRoot giao cho LessonViewModel.openQuestion -> SessionStore -> bảng lesson_session.
+ *
+ * THAO TÁC TRÊN MÀN          | CHẠY GÌ                | KẾT QUẢ
+ * Chip chủ đề                | topicId = t.id         | đổi danh sách bài, bỏ bài đang chọn
+ * Thẻ bài học                | selectedId = q.id      | thẻ được tô, nút dưới sáng lên
+ * "Tiếp tục chọn cụm"        | onContinue             | sang màn Chọn cụm
+ * Mũi tên quay lại           | onBack                 | về Trang chủ
+ */
+
 @Composable
 fun QuestionPickerScreen(
     onContinue: (Question) -> Unit,
@@ -66,12 +82,14 @@ private fun QuestionPickerContent(
     val selected = questions.find { it.id == selectedId }
 
     Column(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+        // [Mũi tên quay lại] -> onBack
         GradientHeader("Chọn bài học", "Chọn một bài bạn muốn luyện hôm nay", onBack = onBack)
         LazyRow(
             contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 20.dp, vertical = 16.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             items(topics, key = { it.id }) { t ->
+                // [Chip chủ đề] -> đổi topicId và bỏ chọn bài, vì bài cũ không thuộc chủ đề mới
                 FilterChip(
                     selected = t.id == topicId,
                     onClick = { topicId = t.id; selectedId = null },
@@ -86,9 +104,11 @@ private fun QuestionPickerContent(
         ) {
             items(questions.size, key = { questions[it].id }) { i ->
                 val q = questions[i]
+                // [Thẻ bài học] -> chỉ đánh dấu bài đang chọn, chưa mở gì
                 QuestionCard(i + 1, q, q.id == selectedId) { selectedId = q.id }
             }
         }
+        // [Nút "Tiếp tục chọn cụm"] -> onContinue(bài); chỉ bấm được khi đã chọn bài
         BottomActions { PrimaryButton("Tiếp tục chọn cụm", { selected?.let(onContinue) }, enabled = selected != null) }
     }
 }

@@ -48,6 +48,7 @@ fun ScoreDialog(title: String, mistakes: Int, onContinue: () -> Unit) {
         else -> MaterialTheme.colorScheme.tertiary
     }
     AlertDialog(
+        // bỏ trống để không đóng được bằng cách chạm ra ngoài hay nút Back
         onDismissRequest = {},
         title = { Text(if (failed) "Trượt bài $title" else "Hoàn thành bài $title", textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()) },
         text = {
@@ -65,6 +66,7 @@ fun ScoreDialog(title: String, mistakes: Int, onContinue: () -> Unit) {
             }
         },
         confirmButton = {
+            // [Nút "Tiếp tục" hoặc "Sang bài tiếp theo" (khi trượt)] -> onContinue
             PrimaryButton(if (failed) "Sang bài tiếp theo" else "Tiếp tục", onContinue)
         },
     )

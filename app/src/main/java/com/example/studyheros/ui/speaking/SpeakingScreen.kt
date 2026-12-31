@@ -159,6 +159,27 @@ private class Listener(context: android.content.Context, private val recording: 
     private companion object { const val SILENCE_TIMEOUT_MS = 7_000L }
 }
 
+/*
+ * MÀN: Luyện nói (đọc to từng câu mẫu, app nhận dạng và chấm)
+ *
+ * AI MỞ MÀN NÀY
+ *  - Xong hoặc bỏ qua trò Ghép câu, hoặc mở lại lượt đang dở: AppRoot (Screen.Speak).
+ * Cụm và tiến độ đã lưu do AppRoot truyền vào. Tiến độ báo ra qua onProgress; đọc xong hoặc bỏ qua thì AppRoot gọi
+ * LessonViewModel.finish -> SessionResultStore (session_results), ScheduleStore (vocab_progress), ProgressStore (progress, day_xp).
+ * Bản ghi âm do RecordingViewModel giữ, chỉ là tệp tạm trên máy.
+ *
+ * THAO TÁC TRÊN MÀN            | CHẠY GÌ                           | KẾT QUẢ
+ * Nút micro 🎙                 | askAndListen (xin quyền, listen)  | ghi âm và nhận dạng, hiện điểm
+ * Nút micro ■ khi đang nghe    | Listener.stop                     | dừng, chấm phần đã nói
+ * "▶ Nghe lại"                 | RecordingViewModel.play           | phát bản ghi
+ * "■ Dừng"                     | RecordingViewModel.stopPlaying    | dừng phát
+ * Ô "Câu bạn đã đọc"           | transcript = chữ gõ               | sửa hoặc gõ tay, bỏ điểm đang hiện
+ * "Câu tiếp theo"              | next                              | giữ lời đã đọc, sang câu kế
+ * "Xem kết quả" (câu cuối)     | next, onDone                      | chấm cả bài, sang Kết quả
+ * "Bỏ qua ›"                   | onSkip                            | bỏ cả bài nói, sang Kết quả
+ * Mũi tên quay lại             | onBack                            | về Ghép câu
+ */
+
 /**
  * Luyện nói: mỗi cụm đã chọn có 1 câu mẫu, đọc to lần lượt; mỗi câu nhận dạng thành chữ và chấm theo số chữ sai.
  * Bấm micro là ghi âm luôn lượt nói đó để nghe lại; nói lại thì thay bản ghi, sang câu khác thì xoá.
@@ -216,6 +237,7 @@ fun SpeakingScreen(
     }
 
     Column(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+        // [Mũi tên quay lại] -> onBack
         GradientHeader("Luyện nói", "Câu ${index + 1}/${chunks.size} · đọc to câu bên dưới", onBack = onBack)
         AppProgress(index / chunks.size.toFloat(), Modifier.padding(horizontal = ScreenPadding, vertical = 12.dp))
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = ScreenPadding), verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -226,7 +248,9 @@ fun SpeakingScreen(
                     if (chunk.exampleVi.isNotBlank()) Text(chunk.exampleVi, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
+            // [Nút micro, nút nghe lại] nằm trong MicButton
             MicButton(listener, recording, ::askAndListen)
+            // [Ô "Câu bạn đã đọc"] gõ tay được; sửa chữ thì bỏ lời vừa nhận dạng nên điểm cũng ẩn
             OutlinedTextField(
                 transcript, { transcript = it; heard = null }, label = { Text("Câu bạn đã đọc") }, modifier = Modifier.fillMaxWidth(), minLines = 3,
                 shape = TileShape, visualTransformation = redWords(score?.wrongRanges.orEmpty(), MaterialTheme.colorScheme.error),
@@ -239,7 +263,9 @@ fun SpeakingScreen(
             message?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error) }
         }
         BottomActions {
+            // [Nút "Câu tiếp theo" hoặc "Xem kết quả"] -> next(); chỉ bấm được khi ô chữ có nội dung và micro đang rảnh
             PrimaryButton(if (index == chunks.lastIndex) "Xem kết quả" else "Câu tiếp theo", ::next, enabled = transcript.isNotBlank() && !listening)
+            // [Nút "Bỏ qua ›"] -> onSkip; bỏ toàn bộ bài nói (kể cả câu đã đọc) và kết thúc lượt học
             SkipButton(onSkip)
         }
     }
@@ -255,6 +281,7 @@ private fun MicButton(listener: Listener, recording: RecordingViewModel, onClick
     val state = listener.state
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
         val primary = MaterialTheme.colorScheme.primary
+        // [Nút micro] đang nghe (■) -> listener.stop; lúc rảnh (🎙) -> askAndListen; khoá khi đang nhận dạng
         FilledIconButton(
             onClick = if (state == MicState.LISTENING) listener::stop else onClick, enabled = state != MicState.PROCESSING,
             modifier = Modifier.size(84.dp).semantics { contentDescription = if (state == MicState.LISTENING) "Dừng nói" else "Bắt đầu nói" },
@@ -273,6 +300,7 @@ private fun MicButton(listener: Listener, recording: RecordingViewModel, onClick
             color = if (state == MicState.IDLE) MaterialTheme.colorScheme.onSurfaceVariant else primary,
         )
         if (recording.has && state == MicState.IDLE) {
+            // [Nút "▶ Nghe lại" / "■ Dừng"] -> recording.play / stopPlaying; chỉ hiện khi có bản ghi và micro đang rảnh
             FilledTonalButton(if (recording.playing) recording::stopPlaying else recording::play, Modifier.padding(top = 8.dp)) {
                 Text(if (recording.playing) "■ Dừng" else "▶ Nghe lại")
             }

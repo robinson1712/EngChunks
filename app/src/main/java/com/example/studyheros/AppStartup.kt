@@ -26,6 +26,7 @@ object AppStartup {
     val ready: StateFlow<Boolean> = _ready.asStateFlow()
     private val mutex = Mutex()
 
+    // Gọi khi: MainActivity vẽ lần đầu. Xong thì ready = true và MainActivity bỏ vòng xoay chờ.
     suspend fun run(context: Context) = mutex.withLock {
         if (_ready.value) return@withLock
         val app = context.applicationContext
@@ -34,10 +35,12 @@ object AppStartup {
         Appearance.load(app)
         ReminderWorker.schedule(app)
         LockPageService.sync(app)
+        // phải xoá dữ liệu khách của lần mở trước trước khi có màn nào đọc database
         AccountStorage.wipeGuestData(app)
         AiStore.deleteOldKeys(app)
         LegacyPrefsImport.runOnce(app)
         ContentRepository.load(app)
+        // đặt sau cùng để việc nạp và chuyển dữ liệu ở trên không kích hoạt đồng bộ
         UserSync.watch(app)
         _ready.value = true
     }

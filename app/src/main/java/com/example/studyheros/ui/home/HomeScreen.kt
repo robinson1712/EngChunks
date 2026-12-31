@@ -48,6 +48,23 @@ import com.example.studyheros.ui.theme.Blue600
 import com.example.studyheros.ui.theme.FunPalette
 import com.example.studyheros.ui.theme.Teal500
 
+/*
+ * MÀN: Trang chủ (chuỗi ngày học, XP, thẻ cần ôn, bài đang học dở và danh sách chủ đề)
+ *
+ * AI MỞ MÀN NÀY
+ *  - Mở app sau khi đăng nhập hoặc chọn khách, bấm tab "Trang chủ", hoặc quay về: AppRoot (Screen.Home).
+ * Dữ liệu lấy từ HomeViewModel. Màn không tự ghi gì, chỉ báo ra ngoài để AppRoot đổi màn.
+ *
+ * THAO TÁC TRÊN MÀN                     | CHẠY GÌ           | KẾT QUẢ
+ * Ảnh đại diện                          | onOpenProfile     | Mở Hồ sơ
+ * "Đăng nhập" (thẻ chế độ khách)        | onOpenProfile     | Mở Hồ sơ
+ * "Ôn ngay"                             | onOpenReview      | Mở Ôn tập
+ * Thẻ "Tiếp tục bài đang học"           | onContinue        | Mở lại đúng bước đang dở
+ * "Flash card"                          | onOpenVocab       | Mở Flash card
+ * "Ôn tập"                              | onOpenReview      | Mở Ôn tập
+ * "Xếp hạng tuần"                       | onOpenLeaderboard | Mở Xếp hạng tuần
+ * Thẻ một chủ đề                        | onOpenTopic       | Mở danh sách bài của chủ đề
+ */
 @Composable
 fun HomeScreen(
     onOpenTopic: (topicId: String) -> Unit,
@@ -81,18 +98,22 @@ fun HomeScreen(
                         maxLines = 1, overflow = TextOverflow.Ellipsis,
                     )
                 }
+                // [Ảnh đại diện] -> onOpenProfile
                 AccountAvatar(vm.account, 44.dp, Modifier.clip(CircleShape).clickable(onClickLabel = "Hồ sơ & cài đặt", onClick = onOpenProfile))
             }
 
             if (stats.isGuest) AppCard {
                 Row(Modifier.padding(start = 16.dp, end = 4.dp, top = 4.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text("Bạn đang dùng chế độ khách, tiến độ sẽ không được lưu.", Modifier.weight(1f), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    // [Nút "Đăng nhập"] -> onOpenProfile; chỉ hiện với khách
                     TextButton(onOpenProfile) { Text("Đăng nhập") }
                 }
             }
 
+            // "Ôn ngay" trong thẻ này -> onOpenReview
             ProgressHero(stats.streak, XpStreak.atRisk(stats.lastStudy, today), stats.weeklyXp, due, onOpenReview)
 
+            // [Thẻ "Tiếp tục bài đang học"] -> onContinue; chỉ hiện khi có lượt học dở
             if (current != null) AppCard(Modifier.clickable(onClick = onContinue)) {
                 Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                     IconBadge("▶", MaterialTheme.colorScheme.primary, 44.dp)
@@ -106,10 +127,13 @@ fun HomeScreen(
 
             SectionTitle("Luyện tập")
             Row(Modifier.height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                // [Thẻ "Flash card"] -> onOpenVocab
                 QuickAction("Aa", "Flash card", "Học theo chủ đề", Blue600, onOpenVocab, Modifier.weight(1f).fillMaxHeight())
+                // [Thẻ "Ôn tập"] -> onOpenReview
                 QuickAction("🔁", "Ôn tập", if (due > 0) "$due thẻ đến hạn" else "Đã ôn xong", Teal500, onOpenReview, Modifier.weight(1f).fillMaxHeight())
             }
 
+            // [Thẻ "Xếp hạng tuần"] -> onOpenLeaderboard
             AppCard(Modifier.clickable(onClick = onOpenLeaderboard)) {
                 Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                     IconBadge("🏆", Amber500, 44.dp)
@@ -126,6 +150,7 @@ fun HomeScreen(
 
             SectionTitle("Luyện nói theo chủ đề")
             topics.forEachIndexed { i, t ->
+                // [Thẻ chủ đề] -> onOpenTopic(id)
                 AppCard(Modifier.clickable { onOpenTopic(t.id) }) {
                     Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
                         IconBadge(t.emoji, FunPalette[i % FunPalette.size], 56.dp)
@@ -168,6 +193,7 @@ private fun ProgressHero(streak: Int, atRisk: Boolean, weeklyXp: Int, due: Int, 
                     style = MaterialTheme.typography.bodySmall, color = onHero.copy(alpha = 0.85f),
                 )
             }
+            // [Nút "Ôn ngay"] -> onOpenReview; chỉ hiện khi có thẻ đến hạn
             if (due > 0) Button(
                 onOpenReview,
                 colors = ButtonDefaults.buttonColors(containerColor = onHero, contentColor = base),

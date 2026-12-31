@@ -37,6 +37,17 @@ import com.example.studyheros.ui.theme.Teal500
 
 private val LESSONS = listOf("🔗" to "Nối cụm với nghĩa", "✏️" to "Điền cụm còn thiếu", "🧩" to "Ghép câu", "🎙" to "Luyện nói")
 
+/*
+ * MÀN: Kết quả bài học (điểm 4 bài và điểm trung bình)
+ *
+ * AI MỞ MÀN NÀY
+ *  - Xong hoặc bỏ qua bài Luyện nói: AppRoot (Screen.Result), điểm lấy từ LessonViewModel.finish.
+ * Màn chỉ hiển thị, không lưu gì: lượt học đã được lưu trước khi mở màn.
+ *
+ * THAO TÁC TRÊN MÀN                                | CHẠY GÌ          | KẾT QUẢ
+ * "Học bài khác" (bài tự tạo ghi "Về bài học")     | onNextQuestion   | về Chọn bài học, hoặc danh sách từ của bài tự tạo
+ * "Về trang chủ"                                   | onHome           | về Trang chủ
+ */
 /** Tổng kết điểm 4 bài của một lượt học. [scores] theo thứ tự [LESSONS]; null = bỏ qua. */
 @Composable
 fun LessonResultScreen(lesson: String, scores: List<Int?>, onHome: () -> Unit, onNextQuestion: () -> Unit, modifier: Modifier = Modifier, nextLabel: String = "Học bài khác") {
@@ -80,7 +91,9 @@ fun LessonResultScreen(lesson: String, scores: List<Int?>, onHome: () -> Unit, o
             )
         }
         BottomActions {
+            // [Nút "Học bài khác" hoặc "Về bài học"] -> onNextQuestion
             PrimaryButton(nextLabel, onNextQuestion)
+            // [Nút "Về trang chủ"] -> onHome
             SecondaryButton("Về trang chủ", onHome)
         }
     }

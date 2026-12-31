@@ -40,8 +40,27 @@ import com.example.studyheros.ui.components.HintBar
 import com.example.studyheros.ui.theme.Teal500
 import kotlinx.coroutines.delay
 
+/*
+ * MÀN: Điền cụm còn thiếu (trò 2: chọn cụm hợp với câu bị khuyết)
+ *
+ * AI MỞ MÀN NÀY
+ *  - Xong hoặc bỏ qua trò Nối cụm: AppRoot (Screen.FillBlank).
+ *  - Mũi tên quay lại ở màn Ghép câu, hoặc mở lại lượt đang dở: AppRoot.
+ * Cụm và tiến độ đã lưu do AppRoot truyền vào. Màn không tự lưu, chỉ báo ra ngoài (onProgress, onAnswer, onFinish, onSkip);
+ * AppRoot giao cho LessonViewModel -> SessionStore -> bảng lesson_session.
+ *
+ * THAO TÁC TRÊN MÀN                  | CHẠY GÌ                    | KẾT QUẢ
+ * Ô đáp án                           | state.pick, onAnswer       | đúng: ô xanh, đọc cụm; sai: ô đỏ 0,5 giây, tính 1 lỗi
+ * Nút loa 🔊 trên ô đúng             | speak                      | nghe lại cụm
+ * "Câu tiếp theo"                    | state.next                 | sang câu kế
+ * "💡 Gợi ý (n/3)"                   | hints.next                 | hiện gợi ý
+ * "Bỏ qua ›"                         | onSkip                     | sang Ghép câu, trò này không có điểm
+ * "Tiếp tục" hoặc "Sang bài tiếp theo" (cửa sổ điểm) | onFinish   | ghi điểm, sang Ghép câu
+ * Mũi tên quay lại                   | onBack                     | về Nối cụm
+ */
+
 /**
- * Trò 2: điền cụm còn thiếu vào câu ví dụ. [onFinish] nhận (cả lượt không nhầm lần nào, điểm bài).
+ * Trò 2: điền cụm còn thiếu vào câu ví dụ. [onFinish] nhận (không nhầm và không dùng gợi ý, điểm bài).
  * Sai tổng cộng [LessonScore.MAX_MISTAKES] lần là trượt bài. Xong hoặc trượt thì hiện cửa sổ điểm.
  */
 @Composable
@@ -66,12 +85,14 @@ fun FillBlankGameScreen(
     val failed = LessonScore.failed(state.mistakes)
     val last = state.index == chunks.lastIndex
     val showScore = rememberShowScore(failed || (state.solved && last))
+    // [Nút trong cửa sổ điểm: "Tiếp tục" hoặc "Sang bài tiếp theo"] -> onFinish
     if (showScore) ScoreDialog("Điền cụm còn thiếu", state.mistakes) {
         onFinish(state.correctWithoutHint && !hints.anyUsed, LessonScore.game(state.mistakes))
     }
     val options = remember(state.index) { chunks.shuffled(java.util.Random(state.index.toLong() + 7)) }
 
     Column(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+        // [Mũi tên quay lại] -> onBack
         GradientHeader("Điền cụm còn thiếu", "Câu ${minOf(state.index + 1, chunks.size)}/${chunks.size} · chọn cụm hợp với câu", onBack = onBack)
         AppProgress(state.index / chunks.size.toFloat(), Modifier.padding(horizontal = ScreenPadding, vertical = 12.dp))
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = ScreenPadding), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -95,6 +116,7 @@ fun FillBlankGameScreen(
                     state.solved && o.id == state.current.id -> TileState.Correct
                     else -> TileState.Idle
                 }
+                // [Ô đáp án] -> state.pick; [Nút loa trên ô đúng] -> speak
                 ChoiceTile(o.text, tile, onClick = {
                     // điền đúng thì đọc to cụm vừa chọn; nút loa trên ô để nghe lại
                     if (o.id == state.current.id) speak(o.text) else wrong = o.id
@@ -106,9 +128,12 @@ fun FillBlankGameScreen(
         }
         BottomActions {
             if (state.solved && !last) {
+                // [Nút "Câu tiếp theo"] -> state.next(); hiện khi đã điền đúng và chưa phải câu cuối
                 PrimaryButton("Câu tiếp theo", { state = state.next() })
             } else if (!state.solved && !failed) {
+                // [Nút "💡 Gợi ý (n/3)"] -> đổi hints; dùng gợi ý thì bài không còn tính là sạch lỗi
                 HintBar(state.current, hints, { hints = it })
+                // [Nút "Bỏ qua ›"] -> onSkip; ẩn khi câu đã giải hoặc đã trượt
                 SkipButton(onSkip)
             }
         }

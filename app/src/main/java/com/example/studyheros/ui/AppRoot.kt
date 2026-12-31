@@ -60,6 +60,21 @@ import com.example.studyheros.ui.speaking.SpeakingScreen
 import com.example.studyheros.ui.questions.QuestionPickerScreen
 import com.example.studyheros.ui.result.LessonResultScreen
 
+/*
+ * ĐIỀU HƯỚNG: mọi màn hình của app được mở từ file này. Muốn biết bấm nút nào thì sang màn nào, đọc AppContent ở cuối file.
+ *
+ * CÁCH HOẠT ĐỘNG
+ *  - Biến screen giữ màn đang mở; đổi màn = gán screen = Screen.Xxx. App không dùng thư viện Navigation.
+ *  - Khối when (screen) chọn hàm vẽ màn. Màn con không tự chuyển màn: nó gọi lambda (onBack, onFinish...) và lambda ở đây gán screen.
+ *  - Nút Back của máy: backTarget cho biết lùi về màn nào.
+ *
+ * AI GỌI: MainActivity gọi AppRoot sau khi đã đăng nhập hoặc vào với tư cách khách.
+ *
+ * MÀN ĐƯỢC GIỮ LẠI THẾ NÀO
+ *  - Xoay màn hình: screen đổi thành chuỗi bằng route(), đọc lại bằng screenFromRoute().
+ *  - Tắt hẳn app giữa bài học: LessonViewModel đọc lượt dở từ bảng lesson_session, toScreen() đổi thành màn cần mở.
+ */
+/** Mọi màn hình của app, kèm dữ liệu cần để mở màn đó. */
 sealed interface Screen {
     data object Home : Screen
     data object Profile : Screen
@@ -172,6 +187,7 @@ private fun screenSaver(hasQuestion: (String) -> Boolean) = androidx.compose.run
 /** Màn bài tự tạo ứng với [questionId] của lượt học; null nếu là câu hỏi của chủ đề. */
 private fun ownDeck(questionId: String): Screen? = FullPractice.lessonId(questionId)?.let { Screen.Deck(FlashDeck.Mine(it)) }
 
+/** Màn sẽ về khi bấm Back của máy (và mũi tên quay lại của một số màn) từ màn [s]. */
 private fun backTarget(s: Screen): Screen = when (s) {
     is Screen.VocabFlash -> Screen.Deck(s.deck)
     is Screen.VocabMatch -> Screen.Deck(s.deck)
@@ -236,7 +252,9 @@ private fun AppContent(lesson: LessonViewModel, startOnReview: Boolean) {
     val inLesson = screen is Screen.Match || screen is Screen.FillBlank || screen is Screen.Build || screen is Screen.Speak
     LaunchedEffect(inLesson) { if (inLesson) lesson.markStudiedToday() }
     LaunchedEffect(screen) { lesson.setInLesson(screen.encode() != null) }
+    // [Nút Back của máy] -> backTarget; ở Trang chủ thì để hệ thống thoát app
     BackHandler(enabled = screen !is Screen.Home) { screen = backTarget(screen) }
+    // 4 tab ở thanh dưới; thanh chỉ hiện khi đang ở đúng một trong 4 màn này
     val tabs = listOf(
         Tab(Screen.Home, "Trang chủ", R.drawable.ic_home, Color(0xFF3B82F6)),
         Tab(Screen.Vocab, "Flash card", R.drawable.ic_book, Color(0xFF8B5CF6)),
@@ -264,6 +282,7 @@ private fun AppContent(lesson: LessonViewModel, startOnReview: Boolean) {
     // mỗi lần mở một màn là một phạm vi ViewModel riêng (key: đổi màn thì tạo phạm vi mới)
     key(screen) { ScreenScope {
     when (val s = screen) {
+        // ---- Trang chủ, Xếp hạng, Hồ sơ
         Screen.Home -> HomeScreen(
             onOpenTopic = { screen = Screen.Questions(it) },
             onContinue = { session?.toScreen(hasQuestion)?.let { screen = it } },
@@ -274,6 +293,7 @@ private fun AppContent(lesson: LessonViewModel, startOnReview: Boolean) {
         )
         Screen.Leaderboard -> LeaderboardScreen(onBack = { screen = Screen.Home }, onLogin = { screen = Screen.Profile })
         Screen.Profile -> ProfileScreen(onBack = { screen = Screen.Home })
+        // ---- Ôn tập
         Screen.Review -> ReviewHubScreen(
             onStart = { screen = Screen.ReviewSession(it) },
             onPick = { screen = Screen.VocabPick },
@@ -282,6 +302,7 @@ private fun AppContent(lesson: LessonViewModel, startOnReview: Boolean) {
         )
         is Screen.ReviewSession -> ReviewScreen(s.mode, onBack = { screen = backTarget(s) })
         Screen.VocabPick -> VocabPickScreen(onStart = { screen = Screen.ReviewSession(ReviewMode.PICKED) }, onBack = { screen = backTarget(s) })
+        // ---- Flash card
         Screen.Vocab -> VocabHubScreen(
             modes = listOf(
                 VocabMode("📚", "Ôn theo chủ đề", "Từ và cụm trong các chủ đề bài học") { screen = Screen.FlashTopics },
@@ -305,6 +326,7 @@ private fun AppContent(lesson: LessonViewModel, startOnReview: Boolean) {
                 }
             },
             onEdit = { screen = Screen.MyLessonEdit(it) },
+            // Ôn luyện toàn diện: bài tự tạo đi qua đúng chuỗi màn Bài học bên dưới; openMine trả false (bài thiếu từ) thì ở lại màn này
             onPractice = { id -> scope.launch { if (lesson.openMine(id)) screen = Screen.Chunks(FullPractice.questionId(id)) } },
             onDeleted = lesson::myLessonChanged,
             onBack = { screen = backTarget(s) },
@@ -312,6 +334,8 @@ private fun AppContent(lesson: LessonViewModel, startOnReview: Boolean) {
         is Screen.VocabFlash -> VocabFlashcardScreen(s.deck, skippedIn(s.deck), onBack = { screen = backTarget(s) })
         is Screen.VocabMatch -> VocabMatchScreen(s.deck, skippedIn(s.deck), onBack = { screen = backTarget(s) })
         is Screen.VocabTyping -> VocabTypingScreen(s.deck, skippedIn(s.deck), onBack = { screen = backTarget(s) })
+        // ---- Bài học: Questions -> Chunks -> Match -> FillBlank -> Build -> Speak -> Result
+        // Mỗi bước vừa báo LessonViewModel lưu lại (finishGame, skip, goTo), vừa gán screen sang màn kế tiếp.
         is Screen.Questions -> QuestionPickerScreen(
             initialTopicId = s.topicId,
             onBack = { screen = Screen.Home },
@@ -375,6 +399,7 @@ private fun AppContent(lesson: LessonViewModel, startOnReview: Boolean) {
     }
     }
     } }
+    // [Thanh dưới] bấm một tab -> mở màn của tab đó
     if (showBar) FunNavBar(tabs.map { t -> NavItem(t.label, t.icon, t.color, t.screen == screen) { screen = t.screen } })
     }
 }

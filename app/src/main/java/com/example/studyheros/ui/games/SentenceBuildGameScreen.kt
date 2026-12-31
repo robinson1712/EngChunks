@@ -48,8 +48,27 @@ import com.example.studyheros.ui.theme.Teal500
 import androidx.compose.runtime.LaunchedEffect
 import kotlinx.coroutines.delay
 
+/*
+ * MÀN: Ghép câu (trò 3: chạm các từ theo đúng thứ tự để thành câu ví dụ)
+ *
+ * AI MỞ MÀN NÀY
+ *  - Xong hoặc bỏ qua trò Điền cụm: AppRoot (Screen.Build).
+ *  - Mũi tên quay lại ở màn Luyện nói, hoặc mở lại lượt đang dở: AppRoot.
+ * Cụm và tiến độ đã lưu do AppRoot truyền vào. Màn không tự lưu, chỉ báo ra ngoài (onProgress, onAnswer, onFinish, onSkip);
+ * AppRoot giao cho LessonViewModel -> SessionStore -> bảng lesson_session.
+ *
+ * THAO TÁC TRÊN MÀN                  | CHẠY GÌ                    | KẾT QUẢ
+ * Ô từ                               | state.tap, onAnswer        | đúng: từ vào câu; sai: ô đỏ 0,5 giây (2 lần sai = 1 lỗi)
+ * Nút loa 🔊 (khi ghép xong)         | speak                      | nghe lại cả câu
+ * "Câu tiếp theo"                    | state.next                 | sang câu kế
+ * "💡 Gợi ý (n/3)"                   | hints.next                 | hiện gợi ý
+ * "Bỏ qua ›"                         | onSkip                     | sang Luyện nói, trò này không có điểm
+ * "Tiếp tục" hoặc "Sang bài tiếp theo" (cửa sổ điểm) | onFinish   | ghi điểm, sang Luyện nói
+ * Mũi tên quay lại                   | onBack                     | về Điền cụm
+ */
+
 /**
- * Trò 3: ghép mảnh thành câu. [onFinish] nhận (cả lượt không nhầm lần nào, điểm bài).
+ * Trò 3: ghép mảnh thành câu. [onFinish] nhận (không chạm sai lần nào và không dùng gợi ý, điểm bài).
  * 2 lần chạm sai tính 1 lỗi; đủ [LessonScore.MAX_MISTAKES] lỗi là trượt bài. Xong hoặc trượt thì hiện cửa sổ điểm.
  */
 @Composable
@@ -78,11 +97,13 @@ fun SentenceBuildGameScreen(
     val words = state.words
     val failed = LessonScore.failed(state.scoredMistakes)
     val showScore = rememberShowScore(failed || (state.solved && state.last))
+    // [Nút trong cửa sổ điểm: "Tiếp tục" hoặc "Sang bài tiếp theo"] -> onFinish
     if (showScore) ScoreDialog("Ghép câu", state.scoredMistakes) {
         onFinish(state.correctWithoutHint && !hints.anyUsed, LessonScore.game(state.scoredMistakes))
     }
 
     Column(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+        // [Mũi tên quay lại] -> onBack
         GradientHeader("Ghép câu", "Câu ${state.index + 1}/${chunks.size} · chạm các từ theo đúng thứ tự", onBack = onBack)
         AppProgress(state.index / chunks.size.toFloat(), Modifier.padding(horizontal = ScreenPadding, vertical = 12.dp))
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = ScreenPadding), verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -109,10 +130,12 @@ fun SentenceBuildGameScreen(
                         else -> MaterialTheme.colorScheme.onSurface
                     },
                 )
+                // [Nút loa] -> đọc lại câu; chỉ hiện khi ghép xong
                 if (state.solved) SpeakButton({ speak(state.current.example) })
             }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 state.pool.filter { it !in state.placed }.forEach { i ->
+                    // [Ô từ] -> state.tap; từ đã xếp thì biến khỏi danh sách nên không gỡ ra được
                     ChoiceTile(
                         words[i], if (wrong == i) TileState.Wrong else TileState.Idle,
                         onClick = {
@@ -130,9 +153,12 @@ fun SentenceBuildGameScreen(
         }
         BottomActions {
             if (state.solved && !state.last) {
+                // [Nút "Câu tiếp theo"] -> state.next(); hiện khi ghép xong và chưa phải câu cuối
                 PrimaryButton("Câu tiếp theo", { state = state.next() })
             } else if (!state.solved && !failed) {
+                // [Nút "💡 Gợi ý (n/3)"] -> đổi hints
                 HintBar(state.current, hints, { hints = it })
+                // [Nút "Bỏ qua ›"] -> onSkip; ẩn khi câu đã ghép xong hoặc đã trượt
                 SkipButton(onSkip)
             }
         }
