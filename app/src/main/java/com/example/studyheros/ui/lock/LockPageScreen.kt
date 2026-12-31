@@ -61,6 +61,22 @@ import kotlin.math.abs
 private val ClockFormat = DateTimeFormatter.ofPattern("HH:mm")
 private val DateFormat = DateTimeFormatter.ofPattern("EEEE, d 'tháng' M", Locale.forLanguageTag("vi"))
 
+/*
+ * MÀN: Trang từ vựng trên màn hình khoá (đồng hồ, một từ và các nút chấm)
+ *
+ * AI MỞ MÀN NÀY
+ *  - Tắt màn hình khi công tắc "Trang từ vựng khi bật màn hình" đang bật: LockPageService mở LockPageActivity,
+ *    bật màn hình lại là thấy.
+ * Từ lấy từ LockScreenNotifier.word qua LockPageViewModel; cùng một từ với thông báo và widget.
+ *
+ * THAO TÁC TRÊN MÀN           | CHẠY GÌ                  | KẾT QUẢ
+ * Vuốt sang trái              | turn(true) -> vm.turn    | Sang từ sau
+ * Vuốt sang phải              | turn(false) -> vm.turn   | Về từ đã xem trước đó
+ * Vuốt lên, hoặc nút Back     | onSwipedUp               | Trang trượt đi, điện thoại hỏi mật khẩu
+ * "Hiện nghĩa"                | vm.reveal                | Hiện nghĩa của từ
+ * "Chưa nhớ" / "Đã nhớ"       | vm.answer                | Ghi lịch ôn, sang từ tiếp theo
+ * "Từ khác"                   | turn(true) -> vm.turn    | Sang từ sau, không chấm
+ */
 /**
  * Trang toàn màn hình: đồng hồ, từ vựng, nút chấm. Vuốt (quá 1/4 màn hình hoặc hất nhanh) sang trái để tới từ sau, sang phải
  * để về từ trước, lên trên thì trang trượt đi rồi gọi [onSwipedUp].
@@ -71,7 +87,9 @@ fun LockPageScreen(vm: LockPageViewModel, onSwipedUp: () -> Unit) {
     // trang thứ hai để trống: thấy hình nền của điện thoại
     val pages = rememberPagerState { 2 }
     LaunchedEffect(pages.settledPage) { if (pages.settledPage == 1) onSwipedUp() }
+    // [Nút Back] -> trượt trang lên, giống vuốt lên
     BackHandler { scope.launch { pages.animateScrollToPage(1) } }
+    // [Vuốt lên] -> onSwipedUp (qua LaunchedEffect ở trên)
     VerticalPager(pages, Modifier.fillMaxSize(), flingBehavior = PagerDefaults.flingBehavior(pages, snapPositionalThreshold = 0.25f)) {
         if (it == 0) VocabPage(vm)
     }
@@ -97,6 +115,7 @@ private fun VocabPage(vm: LockPageViewModel) {
         Column(
             Modifier.fillMaxSize()
                 .vocabWallpaper()
+                // [Vuốt ngang] -> turn: kéo quá 1/4 màn hình hoặc hất nhanh thì đổi từ
                 .draggable(drag, Orientation.Horizontal, onDragStopped = { v ->
                     // hất ngược chiều đang kéo là đổi ý, trả từ về chỗ cũ
                     val go = if (abs(v) > fling) v * offset.value > 0 else abs(offset.value) > width / 4
@@ -159,9 +178,13 @@ private fun Actions(word: LockWord, vm: LockPageViewModel, onNext: () -> Unit) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         val m = Modifier.weight(1f).heightIn(min = 52.dp)
         if (word.revealed) {
+            // [Nút "Chưa nhớ"] -> vm.answer(id, false); hiện khi đã mở nghĩa
             Button({ vm.answer(id, false) }, m, colors = soft) { Text("Chưa nhớ") }
+            // [Nút "Đã nhớ"] -> vm.answer(id, true)
             Button({ vm.answer(id, true) }, m, colors = strong) { Text("Đã nhớ") }
+        // [Nút "Hiện nghĩa"] -> vm.reveal; hiện khi chưa mở nghĩa
         } else Button({ vm.reveal(id) }, m, colors = strong) { Text("Hiện nghĩa") }
     }
+    // [Nút "Từ khác"] -> onNext, tức turn(forward = true)
     TextButton(onNext) { Text("Từ khác", color = Color.White) }
 }

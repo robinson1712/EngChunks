@@ -27,6 +27,11 @@ import kotlinx.coroutines.launch
 import java.time.LocalDate
 
 /** Hồ sơ: streak, XP và lịch học lấy từ database; cài đặt nhắc ôn đọc/ghi qua DataStore. */
+// PHỤC VỤ MÀN: Hồ sơ và các thẻ con của nó
+// GỌI: SettingsStore đọc, ghi cài đặt; UserStatsRepository lấy streak, XP, lịch học;
+//      ReminderWorker hẹn nhắc; LockScreenNotifier, LockPageService, VocabWidget cho màn hình khoá;
+//      AuthRepository đăng xuất; ContentSync tải bài học; UserSync đồng bộ
+// STATE: stats = số liệu học, settings = cài đặt; null = đang tải
 class ProfileViewModel(app: Application) : AndroidViewModel(app) {
     private val settingsStore = SettingsStore(app)
     val today: LocalDate = LocalDate.now(XpStreak.VN)
@@ -38,47 +43,61 @@ class ProfileViewModel(app: Application) : AndroidViewModel(app) {
     val settings: StateFlow<Settings?> = settingsStore.data.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     /** Bật/tắt nhắc ôn rồi hẹn lại (hoặc huỷ) lần nhắc kế tiếp. */
+    // Gọi khi: công tắc "Nhắc học hằng ngày" | Đọc: không | Ghi: SettingsStore (DataStore)
     fun setReminderEnabled(v: Boolean) = viewModelScope.launch {
         settingsStore.setReminderEnabled(v)
         ReminderWorker.schedule(getApplication())
     }
 
-    /** Lùi/tiến giờ nhắc một nấc rồi hẹn lại. */
+    /** Bật/tắt việc nhắc thêm khi đến giờ mà hôm nay chưa học. */
+    // Gọi khi: công tắc "Nhắc giữ chuỗi" | Đọc: không | Ghi: SettingsStore
     fun setStreakReminderEnabled(v: Boolean) = viewModelScope.launch { settingsStore.setStreakReminderEnabled(v) }
 
+    /** Lùi/tiến giờ nhắc một nấc rồi hẹn lại. */
+    // Gọi khi: nút "−" hoặc "+" | Đọc: SettingsStore | Ghi: SettingsStore
     fun stepReminder(delta: Int) = viewModelScope.launch {
         settingsStore.setReminderMinutes(ReminderTime.step(settingsStore.current().reminderMinutes, delta))
         ReminderWorker.schedule(getApplication())
     }
 
     /** Bật/tắt từ vựng trên màn hình khoá rồi hiện/ẩn thông báo theo cài đặt mới. */
+    // Gọi khi: công tắc "Từ vựng trên màn hình khoá" | Đọc: không | Ghi: SettingsStore
     fun setLockVocabEnabled(v: Boolean) = viewModelScope.launch { settingsStore.setLockVocabEnabled(v); applyLockScreen() }
+    // Gọi khi: chọn ô chu kỳ đổi từ | Đọc: không | Ghi: SettingsStore
     fun setLockVocabMinutes(m: Int) = viewModelScope.launch { settingsStore.setLockVocabMinutes(m); applyLockScreen() }
+    // Gọi khi: chọn nguồn từ | Đọc: không | Ghi: SettingsStore
     fun setLockVocabSource(s: ReviewMode) = viewModelScope.launch { settingsStore.setLockVocabSource(s); applyLockScreen() }
+    // Gọi khi: công tắc "Trang từ vựng khi bật màn hình" | Đọc: không | Ghi: SettingsStore
     fun setLockPageEnabled(v: Boolean) = viewModelScope.launch { settingsStore.setLockPageEnabled(v); applyLockScreen() }
     /** Đã có quyền hiển thị trên ứng dụng khác chưa (trang từ vựng cần quyền này). */
+    // Gọi khi: mở hoặc quay lại màn Hồ sơ | Đọc: quyền của máy | Ghi: không
     fun lockPageAllowed(): Boolean = LockPageService.allowed(getApplication())
     val lockPageBlocked: StateFlow<Boolean> = LockPageService.blocked
     val canPinWidget: Boolean get() = VocabWidget.canPin(getApplication())
+    // Gọi khi: nút "Thêm" | Đọc: không | Ghi: không (chỉ mở hộp thoại hệ thống)
     fun pinWidget() = VocabWidget.requestPin(getApplication())
-    /** Vừa được cấp quyền thông báo: hiện từ ngay. */
+    /** Áp dụng lại cài đặt màn hình khoá: sau khi đổi cài đặt hoặc vừa được cấp quyền. */
+    // Gọi khi: các hàm setLock ở trên, hoặc vừa cấp quyền | Đọc: SettingsStore | Ghi: từ đang hiện (xem LockScreenNotifier.apply)
     fun applyLockScreen() = viewModelScope.launch { LockScreenNotifier.apply(getApplication()) }
 
     // Tài khoản (Firebase Auth, users/{uid})
     val account: Account get() = AuthRepository.account
     /** Lỗi ghi hồ sơ; khi đó chưa lượt đồng bộ nào chạy nên phải hiện ở dòng Đồng bộ. */
     val cloudError: String? get() = UserRepository.cloudError
+    // Gọi khi: dòng "Đăng xuất" | Đọc: không | Ghi: bỏ phiên đăng nhập, dữ liệu học vẫn giữ
     fun signOut() = AuthRepository.signOut(getApplication())
 
     // Tải bài học mới từ Firestore
     val contentSyncing: Boolean get() = ContentSync.syncing
     val contentSyncError: String? get() = ContentSync.error
     val contentSyncedAt: Long? get() = ContentSync.lastSyncedAt
+    // Gọi khi: nút "Cập nhật" | Đọc: Firestore | Ghi: bài học trên máy
     fun refreshContent() = viewModelScope.launch { ContentSync.pull(getApplication(), force = true) }
 
     // Đồng bộ dữ liệu học tập của tài khoản
     val userSyncing: Boolean get() = UserSync.syncing
     val userSyncError: String? get() = UserSync.error
     val userSyncedAt: Long? get() = UserSync.lastSyncedAt
+    // Gọi khi: nút "Đồng bộ" | Đọc và ghi: Room và Firestore (xem UserSync.sync)
     fun syncNow() = viewModelScope.launch { UserSync.sync(getApplication()) }
 }

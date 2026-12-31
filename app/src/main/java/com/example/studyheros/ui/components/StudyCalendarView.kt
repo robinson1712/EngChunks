@@ -35,6 +35,16 @@ private val Cell = 30.dp
 private val Gap = 6.dp
 private val CellShape = RoundedCornerShape(7.dp)
 
+/*
+ * LỊCH HỌC THEO THÁNG (một phần của màn Hồ sơ)
+ *
+ * AI DÙNG
+ *  - ProfileScreen. Dữ liệu (ngày đã học kèm XP) do nơi gọi đưa vào; lịch không lưu gì.
+ *
+ * THAO TÁC           | CHẠY GÌ                        | KẾT QUẢ
+ * "‹"                | onMonthChange(tháng trước)     | Xem tháng trước
+ * "›"                | onMonthChange(tháng sau)       | Xem tháng sau; khoá khi đang ở tháng hiện tại
+ */
 /**
  * Lịch học của [month]: mỗi cột là một tuần, mỗi ô là một ngày, tô xanh theo XP trong [days].
  * Mũi tên chuyển tháng trước/sau; không đi quá tháng của [today].
@@ -56,6 +66,7 @@ fun StudyCalendarView(
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            // [Nút "‹"] -> onMonthChange(tháng trước)
             FilledTonalIconButton(onClick = { onMonthChange(month.minusMonths(1)) }, modifier = Modifier.size(36.dp).testTag("calendar_prev")) {
                 Text("‹", style = MaterialTheme.typography.titleLarge)
             }
@@ -64,6 +75,7 @@ fun StudyCalendarView(
                 style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold,
                 textAlign = TextAlign.Center,
             )
+            // [Nút "›"] -> onMonthChange(tháng sau); khoá khi đang ở tháng hiện tại
             FilledTonalIconButton(
                 enabled = month < YearMonth.from(today),
                 onClick = { onMonthChange(month.plusMonths(1)) },

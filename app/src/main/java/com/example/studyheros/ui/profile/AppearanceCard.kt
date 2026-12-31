@@ -34,6 +34,14 @@ private fun ThemeMode.icon() = when (this) {
     ThemeMode.DARK -> "🌙"
 }
 
+/*
+ * THẺ CON CỦA HỒ SƠ: nhóm "Giao diện" (ProfileScreen gọi)
+ *
+ * THAO TÁC                          | CHẠY GÌ            | KẾT QUẢ
+ * Ô "Theo máy" / "Sáng" / "Tối"     | Appearance.select  | Đổi sáng tối cả app, lưu vào máy
+ * Chấm màu ở "Màu chủ đạo"          | Appearance.select  | Đổi màu cả app, lưu vào máy
+ * Một dòng ở "Phông chữ"            | Appearance.select  | Đổi phông cả app, lưu vào máy
+ */
 /** Các dòng chọn chế độ sáng/tối, màu chủ đạo và phông chữ; đổi là áp dụng ngay cho cả app và được lưu lại. */
 @Composable
 fun AppearanceRows() {
@@ -50,6 +58,7 @@ fun AppearanceRows() {
                 Modifier.weight(1f).clip(RoundedCornerShape(14.dp))
                     .background(if (selected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent)
                     .border(BorderStroke(if (selected) 2.dp else 1.dp, if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant), RoundedCornerShape(14.dp))
+                    // [Ô "Theo máy" / "Sáng" / "Tối"] -> Appearance.select
                     .clickable(onClickLabel = m.label) { Appearance.select(context, m) }.padding(vertical = 10.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
@@ -73,6 +82,7 @@ fun AppearanceRows() {
                     .then(if (selected) Modifier.border(3.dp, p.primary.copy(alpha = 0.35f), CircleShape) else Modifier)
                     .padding(if (selected) 4.dp else 0.dp)
                     .clip(CircleShape).background(p.primary)
+                    // [Chấm màu] -> Appearance.select
                     .clickable(onClickLabel = p.name) { Appearance.select(context, p) },
                 contentAlignment = Alignment.Center,
             ) { if (selected) Text("✓", color = Color.White, fontWeight = FontWeight.Bold) }
@@ -87,6 +97,7 @@ fun AppearanceRows() {
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp))
                     .background(if (selected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent)
                     .border(BorderStroke(if (selected) 2.dp else 1.dp, if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant), RoundedCornerShape(14.dp))
+                    // [Dòng phông chữ] -> Appearance.select
                     .clickable { Appearance.select(context, f) }.padding(horizontal = 14.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {

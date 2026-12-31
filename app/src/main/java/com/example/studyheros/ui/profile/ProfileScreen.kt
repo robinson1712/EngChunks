@@ -68,6 +68,27 @@ import java.time.Instant
 import java.time.format.DateTimeFormatter
 import java.time.YearMonth
 
+/*
+ * MÀN: Hồ sơ (số liệu học, lịch học và mọi cài đặt)
+ *
+ * AI MỞ MÀN NÀY
+ *  - Thanh dưới, tab "Hồ sơ": AppRoot.
+ *  - Trang chủ, chạm ảnh đại diện hoặc nút "Đăng nhập": HomeScreen qua AppRoot (onOpenProfile).
+ *  - Màn Ôn tập, thẻ "Học trên màn hình khoá"; Bảng xếp hạng (khách), nút "Đăng nhập": AppRoot.
+ * Dữ liệu lấy và ghi qua ProfileViewModel. Cài đặt nằm trong DataStore (SettingsStore).
+ * Ba nhóm dòng con có bảng riêng ở LockVocabCard.kt, AiCard.kt, AppearanceCard.kt.
+ *
+ * THAO TÁC TRÊN MÀN            | CHẠY GÌ                      | KẾT QUẢ
+ * Nút quay lại                 | onBack                       | Về Trang chủ
+ * "‹" / "›" trên lịch học      | calendarMonth = it           | Xem tháng khác, không lưu gì
+ * Công tắc "Nhắc học hằng ngày"| vm.setReminderEnabled        | Lưu, hẹn hoặc huỷ thông báo; thiếu quyền thì xin quyền
+ * "−" / "+" ở "Giờ nhắc"       | vm.stepReminder              | Lùi, tiến 30 phút rồi hẹn lại
+ * Công tắc "Nhắc giữ chuỗi"    | vm.setStreakReminderEnabled  | Lưu; dùng ở lần nhắc kế tiếp
+ * "Cập nhật"                   | vm.refreshContent            | Tải bài học mới từ Firestore
+ * "Đăng nhập bằng Google"      | GoogleSignInButton           | Đăng nhập (chỉ hiện với khách)
+ * "Đồng bộ"                    | vm.syncNow                   | Đồng bộ dữ liệu học với Firestore
+ * Dòng "Đăng xuất"             | vm.signOut                   | Về màn đăng nhập, dữ liệu vẫn còn trên máy
+ */
 @Composable
 fun ProfileScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
     val context = LocalContext.current
@@ -85,6 +106,7 @@ fun ProfileScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
     val scroll = rememberScrollState()
     Box(modifier.fillMaxSize()) {
     Column(Modifier.fillMaxSize().verticalScroll(scroll)) {
+        // [Nút quay lại, nằm trong ProfileHero] -> onBack
         ProfileHero(vm.account, stats.displayName, stats.isGuest, onBack)
         // 3 ô số liệu nằm đè lên mép dưới phần đầu màu
         Row(
@@ -108,12 +130,14 @@ fun ProfileScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                             Text("Mỗi ô là một ngày, càng xanh càng học nhiều", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
+                    // [Nút "‹" / "›" của lịch] -> calendarMonth = it
                     StudyCalendarView(calendarMonth, stats.studyDays, today, { calendarMonth = it }, Modifier.padding(top = 16.dp))
                 }
             }
 
             SettingsGroup("Học tập") {
                 SettingRow("🔔", Fun.Orange, "Nhắc học hằng ngày", "Thông báo khi có thẻ đến hạn ôn") {
+                    // [Công tắc "Nhắc học hằng ngày"] -> vm.setReminderEnabled; bật mà chưa có quyền thông báo thì hỏi
                     Switch(checked = enabled, onCheckedChange = {
                         vm.setReminderEnabled(it)
                         if (it && NotificationPermission.shouldRequest(context)) notifPermission.launch(NotificationPermission.NAME)
@@ -122,13 +146,16 @@ fun ProfileScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                 RowDivider()
                 SettingRow("⏰", Fun.Blue, "Giờ nhắc", if (enabled) "Mỗi ngày lúc ${ReminderTime.format(minutes)}" else "Đang tắt") {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        // [Nút "−"] -> vm.stepReminder(-1); bấm được khi đang bật nhắc
                         FilledTonalIconButton(enabled = enabled, onClick = { vm.stepReminder(-1) }, modifier = Modifier.size(36.dp)) { Text("−") }
                         Text(ReminderTime.format(minutes), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                        // [Nút "+"] -> vm.stepReminder(+1)
                         FilledTonalIconButton(enabled = enabled, onClick = { vm.stepReminder(+1) }, modifier = Modifier.size(36.dp)) { Text("+") }
                     }
                 }
                 RowDivider()
                 SettingRow("🔥", Fun.Red, "Nhắc giữ chuỗi", if (enabled) "Cũng nhắc nếu đến giờ mà hôm nay chưa học" else "Cần bật nhắc học hằng ngày") {
+                    // [Công tắc "Nhắc giữ chuỗi"] -> vm.setStreakReminderEnabled; bấm được khi đang bật nhắc
                     Switch(checked = settings.streakReminderEnabled, enabled = enabled, onCheckedChange = vm::setStreakReminderEnabled)
                 }
                 RowDivider()
@@ -150,6 +177,7 @@ fun ProfileScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                         else -> "Chưa tải từ máy chủ, đang dùng bài có sẵn trong app"
                     },
                 ) {
+                    // [Nút "Cập nhật"] -> vm.refreshContent
                     TextButton(enabled = !vm.contentSyncing, onClick = { vm.refreshContent() }) { Text("Cập nhật") }
                 }
             }
@@ -157,6 +185,7 @@ fun ProfileScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
             SettingsGroup("Tài khoản") {
                 if (stats.isGuest) {
                     SettingRow("👤", Fun.Blue, "Bạn đang dùng chế độ khách", "Đăng nhập để lưu lịch sử học tập, XP và chuỗi streak")
+                    // [Nút "Đăng nhập bằng Google"] -> AuthViewModel.signInWithGoogle; chỉ hiện với khách
                     GoogleSignInButton("Đăng nhập bằng Google", Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp))
                 } else {
                     val syncedAt = vm.userSyncedAt
@@ -170,10 +199,12 @@ fun ProfileScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                             else -> "Lưu trên máy này, sẽ đồng bộ khi kết nối được máy chủ"
                         },
                     ) {
+                        // [Nút "Đồng bộ"] -> vm.syncNow
                         TextButton(enabled = !vm.userSyncing, onClick = { vm.syncNow() }) { Text("Đồng bộ") }
                     }
                     RowDivider()
                     SettingRow(
+                        // [Dòng "Đăng xuất"] -> vm.signOut; chỉ hiện khi đã đăng nhập
                         "🚪", Fun.Red, "Đăng xuất", modifier = Modifier.clickable(onClick = vm::signOut),
                         titleColor = Fun.Red,
                     ) { Text("›", style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
@@ -204,6 +235,7 @@ private fun ProfileHero(account: Account, name: String, guest: Boolean, onBack: 
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                // [Nút quay lại] -> onBack
                 FilledIconButton(
                     onBack, Modifier.size(44.dp).semantics { contentDescription = "Quay lại" },
                     colors = IconButtonDefaults.filledIconButtonColors(containerColor = Color.White.copy(alpha = 0.2f)),

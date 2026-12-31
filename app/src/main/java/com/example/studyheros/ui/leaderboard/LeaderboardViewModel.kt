@@ -27,6 +27,10 @@ data class LeaderboardUiState(
 )
 
 /** Màn Xếp hạng tuần: tuần này / tuần trước, giữ kết quả khi xoay màn hình. */
+// PHỤC VỤ MÀN: LeaderboardScreen
+// GỌI: UserSync (gửi điểm mới nhất), ProgressStore (XP trên máy), LeaderboardRepository (bảng trên Firestore)
+// STATE: lastWeek = đang xem tuần trước; weekId = tuần đang xem; loading = đang tải; data = bảng đã tải;
+//        error = câu báo lỗi, riêng "guest" nghĩa là khách
 class LeaderboardViewModel(app: Application) : AndroidViewModel(app) {
     val today: LocalDate = LocalDate.now(XpStreak.VN)
     private fun week(last: Boolean) = XpStreak.weekId(if (last) today.minusWeeks(1) else today)
@@ -37,12 +41,14 @@ class LeaderboardViewModel(app: Application) : AndroidViewModel(app) {
 
     init { load() }
 
+    // Gọi khi: tab "Tuần này" / "Tuần trước" | Đọc: như load | Ghi: xoá bảng đang hiện rồi tải tuần mới
     fun selectLastWeek(last: Boolean) {
         if (last == _state.value.lastWeek) return
         _state.value = LeaderboardUiState(lastWeek = last, weekId = week(last))
         load()
     }
 
+    // Gọi khi: mở màn, "Làm mới", "Thử lại", đổi tab | Đọc: progress trên máy, leaderboard/{tuần} | Ghi: đồng bộ lên máy chủ nếu xem tuần này
     fun load() {
         val app = getApplication<Application>()
         val s = _state.value
