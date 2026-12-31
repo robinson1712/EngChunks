@@ -51,6 +51,12 @@ class CardStore(context: Context) {
         card.schedule
     }
 
+    /** Lưu câu [example] Gemini viết cho thẻ [id]; thẻ đã xoá, đã đổi cụm khác [text] hoặc đã có câu thì không ghi. */
+    suspend fun addExample(id: String, text: String, example: String): Unit = db.withTransaction {
+        val card = dao.card(owner, id)?.takeUnless { it.deleted }?.let(::toCard) ?: return@withTransaction
+        if (card.text == text && card.example.isBlank()) upsert(card.copy(example = example))
+    }
+
     /** Thêm cụm vừa học vào sổ tay nếu chưa có (thẻ đã xoá thì thêm lại). */
     suspend fun addChunks(chunks: List<Chunk>, today: LocalDate) = db.withTransaction {
         val fresh = chunks.map { Notebook.fromChunk(it, today) }.filter { c -> dao.card(owner, c.id)?.deleted != false }

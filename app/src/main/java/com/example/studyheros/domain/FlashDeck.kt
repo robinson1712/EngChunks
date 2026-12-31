@@ -2,14 +2,17 @@ package com.example.studyheros.domain
 
 import com.example.studyheros.domain.model.Chunk
 
-/** Bộ từ đang học trong phần Flash card: các cụm của một chủ đề, hoặc một bài học người học tự tạo. */
+/** Bộ từ đang học trong phần Flash card: các cụm của một chủ đề, một bài học người học tự tạo, hoặc các thẻ chọn trong Sổ tay. */
 sealed interface FlashDeck {
     data class OfTopic(val topicId: String) : FlashDeck
     data class Mine(val lessonId: String) : FlashDeck
+    /** Các thẻ chọn trong Sổ tay, theo thứ tự chọn (xem [CardStudy]); id thẻ không chứa dấu phẩy hay gạch đứng. */
+    data class Cards(val ids: List<String>) : FlashDeck
 
     fun encode(): String = when (this) {
         is OfTopic -> "topic:$topicId"
         is Mine -> "mine:$lessonId"
+        is Cards -> "cards:" + ids.joinToString(",")
     }
 
     companion object {
@@ -18,6 +21,7 @@ sealed interface FlashDeck {
             return when (s.substringBefore(':')) {
                 "topic" -> OfTopic(id)
                 "mine" -> Mine(id)
+                "cards" -> id.split(',').filter { it.isNotEmpty() }.takeIf { it.isNotEmpty() }?.let(::Cards)
                 else -> null
             }
         }

@@ -6,6 +6,9 @@ import com.example.studyheros.core.AppScope
 import com.example.studyheros.data.local.AccountStorage
 import com.example.studyheros.data.local.CardStore
 import com.example.studyheros.data.local.MyLessonStore
+import com.example.studyheros.data.local.ProgressStore
+import com.example.studyheros.data.repository.CardStudyRepository
+import com.example.studyheros.domain.CardStudy
 import com.example.studyheros.data.repository.ContentRepository
 import com.example.studyheros.data.repository.VocabProgressStore
 import com.example.studyheros.data.repository.VocabRepository
@@ -59,6 +62,7 @@ class VocabViewModel(app: Application) : AndroidViewModel(app) {
     suspend fun deck(deck: FlashDeck): DeckUi? = when (deck) {
         is FlashDeck.OfTopic -> topicDecks().firstOrNull { it.deck == deck }
         is FlashDeck.Mine -> lessons.get(deck.lessonId)?.let(::toDeck)
+        is FlashDeck.Cards -> DeckUi(deck, "📒", CardStudy.TITLE, CardStudy.entries(deck.ids, cards.all()))
     }
 
     suspend fun deleteLesson(id: String) = lessons.delete(id)
@@ -68,20 +72,26 @@ class VocabViewModel(app: Application) : AndroidViewModel(app) {
     /** Các từ của một phiên mới. */
     suspend fun session(deck: FlashDeck): List<VocabEntry> = deck(deck)?.words.orEmpty().shuffled().also(::keep)
 
-    /** Các vòng nối từ của một phiên mới. */
-    suspend fun rounds(deck: FlashDeck): List<List<VocabEntry>> = Vocab.rounds(session(deck), PAIRS)
+    /** Các vòng nối từ của một phiên mới. Thẻ Sổ tay chỉ 4–6 từ nên nằm hết trong một vòng, kể cả từ trùng nghĩa. */
+    suspend fun rounds(deck: FlashDeck): List<List<VocabEntry>> =
+        if (deck is FlashDeck.Cards) listOf(session(deck)).filter { it.isNotEmpty() } else Vocab.rounds(session(deck), PAIRS)
 
     /**
      * Lấy lại các từ của phiên đang học theo [ids] (đúng thứ tự, có thể lặp). Chỉ đọc database khi tiến trình vừa bị
      * kill; từ không còn thì bị bỏ nên màn hình phải chỉnh vị trí theo số từ còn lại.
      */
-    suspend fun words(ids: List<Int>): List<VocabEntry> {
-        if (!ids.all { it in loaded }) keep(all())
+    suspend fun words(deck: FlashDeck, ids: List<Int>): List<VocabEntry> {
+        // id của thẻ Sổ tay là vị trí trong lựa chọn nên phải nạp lại từ đúng lựa chọn đó
+        if (!ids.all { it in loaded }) keep(if (deck is FlashDeck.Cards) deck(deck)?.words.orEmpty() else all())
         return ids.mapNotNull { loaded[it] }
     }
 
     /** Với mỗi từ: các từ khác cùng nghĩa, gõ chúng cũng đúng. */
-    suspend fun sameMeaning(words: List<VocabEntry>): Map<Int, List<VocabEntry>> {
+    suspend fun sameMeaning(deck: FlashDeck, words: List<VocabEntry>): Map<Int, List<VocabEntry>> {
+        if (deck is FlashDeck.Cards) {
+            val saved = cards.all()
+            return CardStudy.sameMeaning(words, all() + CardStudy.entries(saved.map { it.id }, saved))
+        }
         val byMeaning = all().groupBy { it.meaning }
         return words.associate { w -> w.id to byMeaning[w.meaning].orEmpty().filter { it.id != w.id } }
     }
@@ -91,7 +101,16 @@ class VocabViewModel(app: Application) : AndroidViewModel(app) {
      * đúng khi chưa đến hạn không đẩy lịch ôn, và từ đã sai hôm nay thì vẫn ở lại Ôn tập (xem [SpacedRepetition.drill]).
      */
     fun review(words: List<VocabEntry>, recall: Recall) {
-        AppScope.launch { progressStore.review(words.map { it.id }, recall, today, drill = true) }
+        val (fromCards, rest) = words.partition { it.cardId != null }
+        AppScope.launch {
+            if (fromCards.isNotEmpty()) CardStudyRepository(getApplication()).review(fromCards.mapNotNull { it.cardId }, recall, today)
+            if (rest.isNotEmpty()) progressStore.review(rest.map { it.id }, recall, today, drill = true)
+        }
+    }
+
+    /** Giữ streak khi mới nối đúng vài cặp thẻ Sổ tay: lịch thẻ chỉ ghi lúc xong vòng hoặc nối sai. */
+    fun markStudied() {
+        AppScope.launch { ProgressStore(getApplication()).record(0, today) }
     }
 
     fun isSaved(entry: VocabEntry): Flow<Boolean> = cards.observeHas(Notebook.vocabId(entry))

@@ -13,6 +13,8 @@ data class VocabEntry(
     val example: String = "", val chunkId: String? = null, val topicId: String = "",
     /** Nghĩa tiếng Việt của cả câu [example]. */
     val exampleVi: String = "",
+    /** Id thẻ khi từ này là một thẻ đang học trong Sổ tay: kết quả ghi vào lịch của thẻ, còn [id] chỉ là vị trí trong lượt học. */
+    val cardId: String? = null,
 ) {
     /** Dạng cụm để dùng chung trò nối và gợi ý của phần bài học. */
     fun toChunk() = Chunk(id.toString(), topicId, word, meaning, example.ifEmpty { word }, exampleVi = exampleVi)

@@ -22,8 +22,8 @@ object Notebook {
     /** Chủ đề của thẻ lưu từ bài học tự tạo trong phần Flash card (và từ bộ từ vựng cũ). */
     const val VOCAB_TOPIC = "vocab"
 
-    /** Cụm của chủ đề dùng chung một thẻ với phần bài học ([fromChunk]) để không bị trùng. */
-    fun vocabId(e: VocabEntry) = if (e.chunkId != null) chunkCardId(e.chunkId) else "vocab-${e.id}"
+    /** Id thẻ của một từ. Cụm của chủ đề dùng chung một thẻ với phần bài học ([fromChunk]) để không bị trùng; từ đang học từ Sổ tay là chính thẻ đó. */
+    fun vocabId(e: VocabEntry) = e.cardId ?: if (e.chunkId != null) chunkCardId(e.chunkId) else "vocab-${e.id}"
 
     fun fromVocab(e: VocabEntry, today: LocalDate) =
         Flashcard(vocabId(e), e.word, e.meaning, e.topicId.ifEmpty { VOCAB_TOPIC }, SpacedRepetition.initial(today), e.example)

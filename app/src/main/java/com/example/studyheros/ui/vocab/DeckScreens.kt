@@ -191,14 +191,18 @@ fun FlashDeckScreen(
         }
     }
 
-    if (preparing && d != null && deck is FlashDeck.Mine) FullPracticeDialog(
-        words = d.words,
-        prep = prep,
-        onWrite = { practice.write(deck.lessonId, FullPractice.missing(d.words)) },
-        onStart = { closePreparing(); onPractice(deck.lessonId) },
-        onEdit = { closePreparing(); onEdit(deck.lessonId) },
-        onDismiss = ::closePreparing,
-    )
+    if (preparing && d != null && deck is FlashDeck.Mine) {
+        val missing = FullPractice.missing(d.words)
+        FullPracticeDialog(
+            total = d.words.size,
+            missing = missing.size,
+            prep = prep,
+            onWrite = if (missing.isEmpty()) null else ({ practice.write(deck.lessonId, missing) }),
+            onStart = { closePreparing(); onPractice(deck.lessonId) },
+            onEdit = { closePreparing(); onEdit(deck.lessonId) },
+            onDismiss = ::closePreparing,
+        )
+    }
 
     if (confirmDelete && d != null && deck is FlashDeck.Mine) AlertDialog(
         onDismissRequest = { confirmDelete = false },

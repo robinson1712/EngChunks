@@ -43,7 +43,7 @@ fun VocabMatchScreen(deck: FlashDeck, onBack: () -> Unit, modifier: Modifier = M
     var hints by rememberSaveable { mutableStateOf(emptyMap<String, Int>()) }
     LaunchedEffect(Unit) {
         val saved = roundIds
-        var picked = saved?.map { vm.words(it) } ?: vm.rounds(deck)
+        var picked = saved?.map { vm.words(deck, it) } ?: vm.rounds(deck)
         if (saved != null) {
             // bỏ vòng không còn thẻ nào và lùi số vòng tương ứng
             if (picked.getOrNull(round)?.isEmpty() == true) { matched = emptyList(); mistakes = 0; hints = emptyMap() }
@@ -74,7 +74,10 @@ fun VocabMatchScreen(deck: FlashDeck, onBack: () -> Unit, modifier: Modifier = M
                 onMistake = { id -> vm.review(r[shown].filter { it.id.toString() == id }, Recall.FORGOT) },
                 modifier = modifier,
                 progress = GameProgress(matched = matched, mistakes = mistakes, hints = hints),
-                onProgress = { matched = it.matched; mistakes = it.mistakes; hints = it.hints },
+                onProgress = {
+                    if (deck is FlashDeck.Cards && matched.isEmpty() && it.matched.isNotEmpty()) vm.markStudied()
+                    matched = it.matched; mistakes = it.mistakes; hints = it.hints
+                },
             )
         }
         else -> Column(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {

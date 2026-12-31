@@ -14,9 +14,12 @@ object FullPractice {
     const val MIN_WORDS = ChunkSelection.MIN
 
     /** Câu dùng được: che được [word] ([FillBlankState.blank]) và phần còn lại vẫn có chữ. */
-    fun fits(word: String, example: String): Boolean {
-        val blanked = FillBlankState.blank(Chunk("", "", word, "", example))
-        return blanked != example && blanked.replace("____", "").any(Char::isLetterOrDigit)
+    fun fits(word: String, example: String): Boolean = fits(Chunk("", "", word, "", example))
+
+    /** Như trên cho cụm có sẵn, xét cả các biến thể của cụm. */
+    fun fits(c: Chunk): Boolean {
+        val blanked = FillBlankState.blank(c)
+        return blanked != c.example && blanked.replace("____", "").any(Char::isLetterOrDigit)
     }
 
     /** Các từ luyện được (có câu dùng được), giữ thứ tự. */
