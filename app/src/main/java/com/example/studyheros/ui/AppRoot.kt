@@ -229,6 +229,9 @@ private fun AppContent(lesson: LessonViewModel, startOnReview: Boolean) {
     var screen by androidx.compose.runtime.saveable.rememberSaveable(saver = screenSaver(hasQuestion)) {
         mutableStateOf(if (startOnReview) Screen.ReviewSession(ReviewMode.SMART) else session?.takeIf { it.inLesson }?.toScreen(hasQuestion) ?: Screen.Home)
     }
+    // Từ bị bỏ tick ở từng bài Flash card, khoá là FlashDeck.encode(). Giữ ở đây vì màn bài bị huỷ khi mở màn luyện.
+    var skipped by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(emptyMap<String, Set<Int>>()) }
+    fun skippedIn(deck: FlashDeck) = skipped[deck.encode()].orEmpty()
     // Vào học là tính streak: bỏ dở giữa chừng vẫn giữ chuỗi ngày.
     val inLesson = screen is Screen.Match || screen is Screen.FillBlank || screen is Screen.Build || screen is Screen.Speak
     LaunchedEffect(inLesson) { if (inLesson) lesson.markStudiedToday() }
@@ -292,6 +295,8 @@ private fun AppContent(lesson: LessonViewModel, startOnReview: Boolean) {
         is Screen.MyLessonEdit -> MyLessonEditScreen(s.lessonId, onSaved = { lesson.myLessonChanged(it); screen = Screen.Deck(FlashDeck.Mine(it)) }, onBack = { screen = backTarget(s) })
         is Screen.Deck -> FlashDeckScreen(
             deck = s.deck,
+            skipped = skippedIn(s.deck),
+            onSkip = { skipped = skipped + (s.deck.encode() to it) },
             onMode = {
                 screen = when (it) {
                     DeckMode.MATCH -> Screen.VocabMatch(s.deck)
@@ -304,9 +309,9 @@ private fun AppContent(lesson: LessonViewModel, startOnReview: Boolean) {
             onDeleted = lesson::myLessonChanged,
             onBack = { screen = backTarget(s) },
         )
-        is Screen.VocabFlash -> VocabFlashcardScreen(s.deck, onBack = { screen = backTarget(s) })
-        is Screen.VocabMatch -> VocabMatchScreen(s.deck, onBack = { screen = backTarget(s) })
-        is Screen.VocabTyping -> VocabTypingScreen(s.deck, onBack = { screen = backTarget(s) })
+        is Screen.VocabFlash -> VocabFlashcardScreen(s.deck, skippedIn(s.deck), onBack = { screen = backTarget(s) })
+        is Screen.VocabMatch -> VocabMatchScreen(s.deck, skippedIn(s.deck), onBack = { screen = backTarget(s) })
+        is Screen.VocabTyping -> VocabTypingScreen(s.deck, skippedIn(s.deck), onBack = { screen = backTarget(s) })
         is Screen.Questions -> QuestionPickerScreen(
             initialTopicId = s.topicId,
             onBack = { screen = Screen.Home },

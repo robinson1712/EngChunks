@@ -106,11 +106,14 @@ object Vocab {
         }.sortedBy { it.first }.take(limit).map { it.second }
     }
 
-    /** Chia [words] thành các vòng nối ≤ [size] cặp, không có hai từ trùng nghĩa trong cùng vòng. */
+    /**
+     * Chia [words] thành các vòng nối ≤ [size] cặp, không có hai từ trùng nghĩa trong cùng vòng. Số vòng ít nhất có thể và chia
+     * đều, để không có vòng lẻ một cặp khi người học bỏ bớt từ.
+     */
     fun rounds(words: List<VocabEntry>, size: Int = 5): List<List<VocabEntry>> {
-        val rounds = ArrayList<ArrayList<VocabEntry>>()
+        val rounds = MutableList((words.size + size - 1) / size) { ArrayList<VocabEntry>() }
         for (w in words) {
-            val r = rounds.firstOrNull { it.size < size && it.none { o -> o.meaning == w.meaning } }
+            val r = rounds.filter { it.size < size && it.none { o -> o.meaning == w.meaning } }.minByOrNull { it.size }
             if (r != null) r += w else rounds += arrayListOf(w)
         }
         return rounds

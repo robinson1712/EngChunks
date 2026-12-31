@@ -15,6 +15,7 @@ import com.example.studyheros.domain.Recall
 import com.example.studyheros.domain.SpacedRepetition
 import com.example.studyheros.domain.Vocab
 import com.example.studyheros.domain.VocabEntry
+import com.example.studyheros.domain.WordPick
 import com.example.studyheros.domain.XpStreak
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -78,11 +79,12 @@ class VocabViewModel(app: Application) : AndroidViewModel(app) {
 
     private fun toDeck(l: MyLesson) = DeckUi(FlashDeck.Mine(l.id), "📝", l.title, l.words)
 
-    /** Các từ của một phiên mới. */
-    suspend fun session(deck: FlashDeck): List<VocabEntry> = deck(deck)?.words.orEmpty().shuffled().also(::keep)
+    /** Các từ của một phiên mới; [skipped] = id các từ của bài mà người học bỏ tick (xem [WordPick]). */
+    suspend fun session(deck: FlashDeck, skipped: Set<Int>): List<VocabEntry> =
+        WordPick.picked(deck(deck)?.words.orEmpty(), skipped).shuffled().also(::keep)
 
     /** Các vòng nối từ của một phiên mới. */
-    suspend fun rounds(deck: FlashDeck): List<List<VocabEntry>> = Vocab.rounds(session(deck), PAIRS)
+    suspend fun rounds(deck: FlashDeck, skipped: Set<Int>): List<List<VocabEntry>> = Vocab.rounds(session(deck, skipped), PAIRS)
 
     /**
      * Lấy lại các từ của phiên đang học theo [ids] (đúng thứ tự, có thể lặp). Chỉ đọc database khi tiến trình vừa bị

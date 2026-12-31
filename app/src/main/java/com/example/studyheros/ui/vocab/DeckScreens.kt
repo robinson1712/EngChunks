@@ -1,5 +1,6 @@
 package com.example.studyheros.ui.vocab
 
+import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -7,13 +8,17 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -30,7 +35,11 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -38,6 +47,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.studyheros.domain.FlashDeck
 import com.example.studyheros.domain.SpacedRepetition
 import com.example.studyheros.domain.VocabEntry
+import com.example.studyheros.domain.WordPick
 import com.example.studyheros.ui.components.AppCard
 import com.example.studyheros.ui.components.AppProgress
 import com.example.studyheros.ui.components.BottomActions
@@ -150,6 +160,9 @@ enum class DeckMode { MATCH, TYPING, FLIP }
 @Composable
 fun FlashDeckScreen(
     deck: FlashDeck,
+    /** Id các từ của bài đang bị bỏ tick (xem [WordPick]). */
+    skipped: Set<Int>,
+    onSkip: (Set<Int>) -> Unit,
     onMode: (DeckMode) -> Unit,
     onEdit: (lessonId: String) -> Unit,
     /** Vào chuỗi trò chơi của bài tự tạo (bài đã đủ từ luyện được). */
@@ -168,6 +181,10 @@ fun FlashDeckScreen(
     // bài vừa bị ẩn hoặc đã xoá thì quay lại danh sách
     LaunchedEffect(deck) { val d = vm.deck(deck); if (d == null) onBack() else ui = d }
     val d = ui
+    val context = LocalContext.current
+    val picked = remember(d, skipped) { d?.let { WordPick.picked(it.words, skipped) }.orEmpty().mapTo(HashSet()) { it.id } }
+    // bài bị sửa làm lựa chọn cũ hết hiệu lực thì quên hẳn, kẻo thêm từ lại là các ô tự bỏ tick
+    LaunchedEffect(d) { if (d != null && skipped.isNotEmpty() && picked.size == d.words.size) onSkip(emptySet()) }
 
     fun closePreparing() {
         preparing = false
@@ -189,12 +206,13 @@ fun FlashDeckScreen(
     Column(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         // tên bài của chủ đề là câu dài: tiêu đề chỉ một dòng nên để ở dòng phụ
         val number = d?.number
+        val count = d?.let { if (picked.size < it.words.size) "Học ${picked.size}/${it.words.size} từ" else "${it.words.size} từ" }
         GradientHeader(
             if (number != null) "Bài $number" else d?.title ?: "Flash card",
             when {
                 d == null -> "Đang tải…"
-                number != null -> "${d.words.size} từ · ${d.title}"
-                else -> "${d.words.size} từ · xem qua rồi chọn cách luyện"
+                number != null -> "$count · ${d.title}"
+                else -> "$count · xem qua rồi chọn cách luyện"
             },
             onBack = onBack,
         )
@@ -206,7 +224,15 @@ fun FlashDeckScreen(
                     TextButton({ confirmDelete = true }) { Text("Xoá bài", color = MaterialTheme.colorScheme.error) }
                 }
             }
-            item { WordTable(d.words) }
+            val canSkip = WordPick.canSkip(d.words)
+            if (canSkip) item { PickHint(anySkipped = picked.size < d.words.size, onSelectAll = { onSkip(emptySet()) }) }
+            item {
+                WordTable(d.words, picked, canSkip) { id ->
+                    val next = WordPick.toggle(d.words, skipped, id)
+                    if (next != null) onSkip(next)
+                    else Toast.makeText(context, "Cần giữ ít nhất ${WordPick.MIN} từ để học", Toast.LENGTH_SHORT).show()
+                }
+            }
         }
         if (d != null) BottomActions {
             if (deck is FlashDeck.Mine) {
@@ -253,22 +279,43 @@ fun FlashDeckScreen(
     )
 }
 
+/** Lời nhắc trên bảng từ và nút "Chọn tất cả". */
 @Composable
-private fun WordTable(words: List<VocabEntry>) {
+private fun PickHint(anySkipped: Boolean, onSelectAll: () -> Unit) {
+    Row(Modifier.fillMaxWidth().padding(bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            "Bỏ tick từ bạn không muốn học, giữ ít nhất ${WordPick.MIN} từ.", Modifier.weight(1f),
+            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        // nút ẩn vẫn giữ chỗ để bảng không nhảy khi nó hiện ra
+        TextButton(onSelectAll, if (anySkipped) Modifier else Modifier.alpha(0f).clearAndSetSemantics {}, enabled = anySkipped) { Text("Chọn tất cả") }
+    }
+}
+
+/** Bề rộng cột ô tick, dùng chung cho tiêu đề và các dòng để hai cột chữ thẳng nhau. */
+private val CheckColumn = 34.dp
+
+@Composable
+private fun WordTable(words: List<VocabEntry>, picked: Set<Int>, canSkip: Boolean, onToggle: (id: Int) -> Unit) {
     AppCard {
         Column {
             Row(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.primary).padding(horizontal = 14.dp, vertical = 12.dp)) {
+                if (canSkip) Spacer(Modifier.width(CheckColumn))
                 Text("Tiếng Anh", Modifier.weight(1f), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.ExtraBold, color = Color.White)
                 Text("Nghĩa", Modifier.weight(1f).padding(start = 10.dp), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.ExtraBold, color = Color.White)
             }
             val stripe = MaterialTheme.colorScheme.primary.copy(alpha = 0.10f)
             words.forEachIndexed { i, w ->
+                val on = w.id in picked
+                val tick = if (canSkip) Modifier.toggleable(on, role = Role.Checkbox) { onToggle(w.id) }.heightIn(min = 48.dp) else Modifier
+                val faded = if (on) Modifier else Modifier.alpha(0.4f)
                 Row(
-                    Modifier.fillMaxWidth().background(if (i % 2 == 1) stripe else Color.Transparent).padding(horizontal = 14.dp, vertical = 12.dp),
+                    Modifier.fillMaxWidth().background(if (i % 2 == 1) stripe else Color.Transparent).then(tick).padding(horizontal = 14.dp, vertical = 12.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(w.word, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
-                    Text(w.meaning, Modifier.weight(1f).padding(start = 10.dp), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    if (canSkip) Box(Modifier.width(CheckColumn)) { Checkbox(on, onCheckedChange = null) }
+                    Text(w.word, Modifier.weight(1f).then(faded), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
+                    Text(w.meaning, Modifier.weight(1f).padding(start = 10.dp).then(faded), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         }
