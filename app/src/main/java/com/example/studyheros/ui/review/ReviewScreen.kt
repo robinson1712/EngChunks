@@ -36,6 +36,24 @@ import com.example.studyheros.ui.components.ScreenPadding
 import com.example.studyheros.ui.components.SecondaryButton
 import com.example.studyheros.ui.components.flipCardMinHeight
 
+/*
+ * MÀN: "Ôn hôm nay" hoặc "Ôn từ bạn chọn" (lần lượt từng thẻ, tự chấm nhớ hay chưa)
+ *
+ * AI MỞ MÀN NÀY
+ *  - Màn Ôn tập, nút "Ôn ngay {n} thẻ" hoặc "Ôn {n} từ đã chọn": AppRoot.
+ *  - Màn Chọn từ, nút "Ôn {n} từ đã chọn": AppRoot.
+ *  - Bấm thông báo nhắc ôn khi app chưa mở: MainActivity truyền startOnReview cho AppRoot.
+ * Dữ liệu lấy và ghi qua ReviewViewModel -> ReviewRepository -> bảng vocab_progress, progress, day_xp.
+ *
+ * THAO TÁC TRÊN MÀN       | CHẠY GÌ            | KẾT QUẢ
+ * "🔊  Nghe"              | speak              | Đọc từ, không lưu gì
+ * "Hiện nghĩa"            | vm.reveal          | Lật nghĩa, chưa lưu gì
+ * "Chưa nhớ" / "Đã nhớ"   | vm.answer          | Ghi lịch ôn mới và XP, sang thẻ sau
+ * "Ôn tiếp"               | vm.restart         | Lấy phiên mới gồm các thẻ đến hạn còn lại
+ * "Ôn lại lượt nữa"       | vm.restart         | Ôn lại các từ tự chọn
+ * "Về Ôn tập"             | onBack             | Về màn Ôn tập
+ * Nút quay lại            | onBack             | Về màn Ôn tập; các thẻ đã chấm vẫn được lưu
+ */
 /** Một phiên ôn của nhánh [mode]: lần lượt từng thẻ/từ, tự chấm nhớ/chưa nhớ rồi cập nhật lịch ôn. */
 @Composable
 fun ReviewScreen(mode: ReviewMode, onBack: () -> Unit, modifier: Modifier = Modifier) {
@@ -51,6 +69,7 @@ fun ReviewScreen(mode: ReviewMode, onBack: () -> Unit, modifier: Modifier = Modi
 
     val minHeight = flipCardMinHeight(240.dp)
     Column(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+        // [Nút quay lại] -> onBack
         GradientHeader(title, if (queue.isEmpty()) "Không có thẻ cần ôn" else "Thẻ ${minOf(index + 1, queue.size)}/${queue.size}", onBack = onBack)
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = ScreenPadding, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
             when {
@@ -83,6 +102,7 @@ fun ReviewScreen(mode: ReviewMode, onBack: () -> Unit, modifier: Modifier = Modi
                                 color = if (revealed) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                                 fontWeight = if (revealed) FontWeight.SemiBold else FontWeight.Normal, textAlign = TextAlign.Center,
                             )
+                            // [Nút "Nghe"] -> speak: đọc từ tiếng Anh
                             FilledTonalButton({ speak(item.text) }) { Text("🔊  Nghe") }
                         }
                     }
@@ -91,11 +111,16 @@ fun ReviewScreen(mode: ReviewMode, onBack: () -> Unit, modifier: Modifier = Modi
         }
         BottomActions {
             if (!ui.done) {
+                // [Nút "Hiện nghĩa"] -> vm.reveal; hiện khi chưa lật
                 if (!revealed) PrimaryButton("Hiện nghĩa", vm::reveal)
+                // [Nút "Chưa nhớ" / "Đã nhớ"] -> vm.answer(false / true); hiện sau khi lật
                 else RecallButtons(vm::answer)
             } else {
+                // [Nút "Ôn tiếp"] -> vm.restart; hết phiên mà còn thẻ đến hạn
                 if (ui.remaining > 0) PrimaryButton("Ôn tiếp", vm::restart)
+                // [Nút "Ôn lại lượt nữa"] -> vm.restart; chỉ ở nhánh từ tự chọn
                 else if (queue.isNotEmpty() && mode == ReviewMode.PICKED) PrimaryButton("Ôn lại lượt nữa", vm::restart)
+                // [Nút "Về Ôn tập"] -> onBack
                 SecondaryButton("Về Ôn tập", onBack)
             }
         }

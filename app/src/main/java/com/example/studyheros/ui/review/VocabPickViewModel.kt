@@ -31,6 +31,9 @@ data class PickFilter(val tab: PickTab, val query: String, val seed: Long)
 data class VocabPickUiState(val shown: List<ReviewItem>, val picked: Set<Int>, val learnedCount: Int)
 
 /** Chọn từ vựng muốn ôn: trong từ đã học, từ mới app gợi ý, hoặc tìm trong bộ từ. */
+// PHỤC VỤ MÀN: Chọn từ muốn ôn (VocabPickScreen)
+// GỌI: VocabRepository lấy bộ từ; ScheduleStore lấy lịch ôn; VocabPickStore đọc, ghi từ đã chọn
+// STATE: filter = mục đang xem, chữ đang tìm, seed; state = danh sách hiện ra, các từ đã chọn, số từ đã học
 @OptIn(ExperimentalCoroutinesApi::class)
 class VocabPickViewModel(app: Application) : AndroidViewModel(app) {
     private val picks = VocabPickStore(app)
@@ -52,11 +55,15 @@ class VocabPickViewModel(app: Application) : AndroidViewModel(app) {
             VocabPickUiState(shown, picked.filterTo(HashSet()) { it in words }, schedules.keys.count { it in words })
         }.flowOn(Dispatchers.IO).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
+    // Gọi khi: chạm một trong ba ô mục | Đọc: không | Ghi: không (đổi filter)
     fun setTab(t: PickTab) { _filter.value = _filter.value.copy(tab = t, query = "") }
+    // Gọi khi: gõ vào ô tìm | Đọc: không | Ghi: không (đổi filter)
     fun setQuery(q: String) { _filter.value = _filter.value.copy(query = q) }
+    // Gọi khi: nút "Đổi gợi ý" | Đọc: không | Ghi: không (đổi seed)
     fun moreSuggestions() { _filter.value = _filter.value.copy(seed = _filter.value.seed + 1_000_003) }
 
     /** Chọn/bỏ chọn; [onFull] được gọi khi đã đủ số từ tối đa. */
+    // Gọi khi: chạm thẻ từ hoặc ô tick | Đọc: VocabPickStore | Ghi: VocabPickStore, bảng vocab_picks
     fun toggle(id: Int, onFull: () -> Unit) = viewModelScope.launch { if (!picks.toggle(id)) onFull() }
 
     private companion object { const val SEARCH_LIMIT = 50 }

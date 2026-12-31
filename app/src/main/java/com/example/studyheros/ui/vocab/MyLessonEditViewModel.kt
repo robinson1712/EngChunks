@@ -23,6 +23,9 @@ import java.util.UUID
 data class MyLessonDraft(val id: String, val isNew: Boolean, val title: String, val rows: List<MyLessonForm.Row>)
 
 /** Thêm/sửa một bài học tự tạo; giữ nội dung đang nhập khi xoay màn hình. */
+// PHỤC VỤ MÀN: MyLessonEditScreen
+// GỌI: MyLessonStore để đọc và lưu bài; PhraseRepository (qua PhraseHinter, ExampleAsker) để hỏi Gemini; AiStore để biết đã đồng ý chưa
+// STATE: draft = bản đang nhập (chưa lưu); submitted = đã bấm Lưu; hint = gợi ý cụm của một dòng; asking = trạng thái viết câu theo dòng
 class MyLessonEditViewModel(app: Application) : AndroidViewModel(app) {
     private val store = MyLessonStore(app)
     private var original: MyLessonDraft? = null
@@ -55,6 +58,7 @@ class MyLessonEditViewModel(app: Application) : AndroidViewModel(app) {
 
     val changed get() = _draft.value != original
 
+    // Gọi khi: mở màn (chỉ lần đầu) | Đọc: MyLessonStore.get | Ghi: không
     fun start(lessonId: String?) {
         if (started) return
         started = true
@@ -67,8 +71,10 @@ class MyLessonEditViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    // Gọi khi: gõ tên bài | Ghi: chỉ bản nháp
     fun setTitle(v: String) = edit { it.copy(title = v) }
 
+    // Gọi khi: sửa một ô của dòng | Ghi: chỉ bản nháp
     fun setRow(row: MyLessonForm.Row) {
         val old = _draft.value?.rows?.firstOrNull { it.id == row.id }
         // câu đang hỏi là của từ cũ, hoặc người học đã tự viết: bỏ lượt hỏi
@@ -77,32 +83,40 @@ class MyLessonEditViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /** Người học gõ ô tiếng Anh: ngừng gõ thì gợi ý cụm từ chứa từ đó (xem [PhraseHinter]). */
+    // Gọi khi: gõ ô "Tiếng Anh" | Ghi: chỉ bản nháp; từ đang gõ có thể được gửi cho Gemini
     fun setWord(row: MyLessonForm.Row, word: String) {
         setRow(row.copy(word = word))
         if (canAsk) hinter.typed(row.id, word)
     }
 
     /** Chọn một cụm gợi ý: điền cả từ, nghĩa, câu và nghĩa câu. */
+    // Gọi khi: bấm một cụm gợi ý | Ghi: chỉ bản nháp
     fun pick(rowId: Int, phrase: Phrase) {
         asker.clear(rowId)
         setRow(MyLessonForm.Row(rowId, phrase.text, phrase.meaning, phrase.example, phrase.exampleVi))
         hinter.clear()
     }
 
+    // Gọi khi: bấm "✨ Gợi ý câu" hoặc thử lại | Gửi: từ và nghĩa của dòng | Ghi: chỉ bản nháp
     fun suggestExample(row: MyLessonForm.Row) = asker.ask(row.id, Phrase(MyLessonForm.clean(row.word), MyLessonForm.clean(row.meaning)))
 
     private fun fillExample(rowId: Int, found: Phrase) = edit { d ->
         d.copy(rows = d.rows.map { if (it.id == rowId) it.copy(example = found.example, exampleVi = found.exampleVi) else it })
     }
 
+    // Gọi khi: bấm "✨ Gợi ý cụm", "Thử lại" hoặc vừa đồng ý | Gửi: từ đang gõ
     fun askHint() = hinter.ask()
 
+    // Gọi khi: bấm "Để sau" ở hộp thoại hỏi từ gợi ý cụm | Ghi: không
     fun declineHint() = hinter.decline()
 
+    // Gọi khi: bấm "Để sau" ở hộp thoại hỏi từ nút viết câu | Ghi: không
     fun declineExample(rowId: Int) = asker.clear(rowId)
 
+    // Gọi khi: bấm "＋  Thêm từ" | Ghi: chỉ bản nháp
     fun addRow() = edit { d -> if (d.rows.size >= MyLessonForm.MAX_WORDS) d else d.copy(rows = d.rows + newRow()) }
 
+    // Gọi khi: bấm "Xoá" ở một từ | Ghi: chỉ bản nháp
     fun removeRow(id: Int) {
         hinter.clear(id)
         asker.clear(id)
@@ -110,6 +124,7 @@ class MyLessonEditViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /** Lưu bài; trả về id bài, hoặc null nếu còn lỗi. */
+    // Gọi khi: bấm "Lưu bài học" | Ghi: MyLessonStore.save (my_lessons, my_words)
     suspend fun save(): String? {
         val d = _draft.value ?: return null
         _submitted.value = true

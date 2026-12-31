@@ -30,6 +30,10 @@ data class ReviewUiState(
 }
 
 /** Một phiên ôn: lấy danh sách của nhánh một lần khi mở màn, chấm nhớ/chưa nhớ rồi ghi lịch ôn mới và XP. */
+// PHỤC VỤ MÀN: phiên ôn (ReviewScreen)
+// GỌI: ReviewRepository để lấy danh sách thẻ, ghi lịch ôn và XP
+// STATE: queue = các thẻ của phiên, index = thẻ đang xem, revealed = đã lật nghĩa chưa,
+//        remaining, xp, changed, writing: xem ReviewUiState ở trên; state null = đang tải
 class ReviewViewModel(app: Application) : AndroidViewModel(app) {
     private val repo = ReviewRepository(app)
     private var mode: ReviewMode? = null
@@ -41,9 +45,11 @@ class ReviewViewModel(app: Application) : AndroidViewModel(app) {
     val state: StateFlow<ReviewUiState?> = _state.asStateFlow()
 
     /** Bắt đầu phiên; gọi lại khi xoay màn hình thì giữ phiên đang ôn. */
+    // Gọi khi: màn phiên ôn mở ra | Đọc: qua restart | Ghi: không
     fun start(m: ReviewMode) { if (mode == null) { mode = m; restart() } }
 
     /** Lấy danh sách mới: các thẻ đến hạn còn lại, hoặc ôn lại các từ đã chọn. */
+    // Gọi khi: mở phiên, nút "Ôn tiếp" hoặc "Ôn lại lượt nữa" | Đọc: ReviewRepository.queue | Ghi: không
     fun restart() {
         val m = mode ?: return
         _state.value = null
@@ -56,8 +62,11 @@ class ReviewViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    // Gọi khi: nút "Hiện nghĩa" | Đọc: không | Ghi: không (chỉ đổi state)
     fun reveal() { _state.update { it?.copy(revealed = true) } }
 
+    // Gọi khi: nút "Chưa nhớ" hoặc "Đã nhớ" | Đọc: state | Ghi: ReviewRepository.answer (vocab_progress, progress, day_xp)
+    // Màn sang thẻ sau ngay, việc ghi chạy nền phía sau
     fun answer(remembered: Boolean) {
         val s = _state.value ?: return
         val item = s.current ?: return

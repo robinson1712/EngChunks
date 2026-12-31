@@ -39,6 +39,9 @@ sealed interface PracticePrep {
 }
 
 /** Chuẩn bị câu cho Ôn luyện toàn diện; nằm ở ViewModel để xoay màn hình không phải hỏi Gemini lại. */
+// PHỤC VỤ MÀN: hộp thoại "Ôn luyện toàn diện" ở màn bộ từ (FlashDeckScreen)
+// GỌI: PhraseRepository.examples để nhờ Gemini viết câu; MyLessonStore.addExamples để ghi vào bảng my_words
+// STATE: prep = đang rảnh, đang viết, viết xong hay dừng vì lỗi
 class FullPracticeViewModel(app: Application) : AndroidViewModel(app) {
     private val store = MyLessonStore(app)
     /** Không có cấu hình Firebase thì ẩn nút nhờ Gemini viết. */
@@ -48,6 +51,7 @@ class FullPracticeViewModel(app: Application) : AndroidViewModel(app) {
     val prep: StateFlow<PracticePrep> = _prep.asStateFlow()
 
     /** Nhờ Gemini viết câu cho [missing] rồi lưu vào bài [lessonId]; đang viết thì bỏ qua. */
+    // Gọi khi: bấm "✨ Để Gemini viết câu" hoặc thử lại | Ghi: MyLessonStore.addExamples sau mỗi nhóm
     fun write(lessonId: String, missing: List<VocabEntry>) {
         if (writing?.isActive == true) return
         _prep.value = PracticePrep.Writing(0, missing.size)
@@ -60,12 +64,28 @@ class FullPracticeViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /** Đóng hộp thoại: huỷ lượt đang viết (câu đã lưu vẫn giữ) và về [PracticePrep.Idle]. */
+    // Gọi khi: đóng hộp thoại, bấm "Để sau", hoặc đủ từ và vào luyện luôn | Ghi: không
     fun reset() {
         writing?.cancel()
         _prep.value = PracticePrep.Idle
     }
 }
 
+/*
+ * MÀN: Hộp thoại "Ôn luyện toàn diện"
+ *
+ * AI MỞ
+ *  - FlashDeckScreen, khi bấm "🎯  Ôn luyện toàn diện" mà bài tự tạo chưa đủ từ hoặc còn từ chưa có câu.
+ * Không tự đọc ghi gì: nhận số liệu và các hàm xử lý từ FlashDeckScreen.
+ *
+ * THAO TÁC TRONG HỘP THOẠI            | CHẠY GÌ     | KẾT QUẢ
+ * "Sửa bài để thêm từ"                | onEdit      | sang màn sửa bài
+ * "✨ Để Gemini viết câu"             | onWrite     | viết câu cho từ còn thiếu
+ * "Thử lại" / hộp thoại đồng ý        | onWrite, onDecline | hỏi lại, hoặc bỏ lượt viết
+ * "Luyện với n từ đã có câu"          | onStart     | vào chuỗi trò chơi
+ * "Sửa bài để tự viết câu"            | onEdit      | sang màn sửa bài
+ * "Đóng", Back, chạm ra ngoài         | onDismiss   | đóng, huỷ lượt đang viết
+ */
 /**
  * Hộp thoại khi chưa vào Ôn luyện toàn diện của bài tự tạo được ngay: chưa đủ từ, hoặc còn từ chưa có câu dùng được.
  * Đọc lại số liệu sau mỗi lần viết câu.
@@ -89,6 +109,7 @@ fun FullPracticeDialog(
     val ready = total - missing
     val tooFew = total < min
     AlertDialog(
+        // [Back hoặc chạm ra ngoài] -> onDismiss
         onDismissRequest = onDismiss,
         title = { Text("Ôn luyện toàn diện") },
         text = {
@@ -99,21 +120,27 @@ fun FullPracticeDialog(
                     if (ready < min) Text("Cần ít nhất $min từ có câu để bắt đầu.")
                 }
                 when {
+                    // [Nút "Sửa bài để thêm từ"] -> onEdit; khi bài chưa đủ số từ
                     tooFew -> TextButton(onEdit) { Text("Sửa bài để thêm từ") }
                     prep is PracticePrep.Writing -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
                         Text("Đang viết câu… ${prep.done}/${prep.total} từ")
                     }
                     else -> {
+                        // [Nút "Thử lại", "Đồng ý", "Để sau"] nằm trong PhraseHintMessage -> onWrite hoặc onDecline
                         if (prep is PracticePrep.Stopped && onWrite != null) PhraseHintMessage(prep.reason, onWrite, onDecline)
                         if (prep == PracticePrep.Written && onWrite != null) Text("Gemini chưa viết được câu cho $missing từ, thử lại hoặc tự viết.")
+                        // [Nút "✨ Để Gemini viết câu"] -> onWrite; ẩn khi không còn từ thiếu hoặc không có Firebase
                         onWrite?.let { TextButton(it) { Text("✨ Để Gemini viết câu") } }
+                        // [Nút "Luyện với n từ đã có câu"] -> onStart
                         if (ready >= min) TextButton(onStart) { Text("Luyện với $ready từ đã có câu") }
+                        // [Nút "Sửa bài để tự viết câu"] -> onEdit
                         TextButton(onEdit) { Text("Sửa bài để tự viết câu") }
                     }
                 }
             }
         },
+        // [Nút "Đóng"] -> onDismiss
         confirmButton = { TextButton(onDismiss) { Text("Đóng") } },
     )
 }

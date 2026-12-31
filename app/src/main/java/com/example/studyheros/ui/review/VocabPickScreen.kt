@@ -42,6 +42,21 @@ import com.example.studyheros.ui.components.PrimaryButton
 import com.example.studyheros.ui.components.ScreenPadding
 import com.example.studyheros.ui.components.TileShape
 
+/*
+ * MÀN: Chọn từ muốn ôn (đánh dấu các từ cho nhánh "Từ bạn chọn", tối đa ReviewPlan.MAX_PICKS từ)
+ *
+ * AI MỞ MÀN NÀY
+ *  - Màn Ôn tập, nút "Chọn từ" hoặc "Chọn thêm / bỏ bớt": AppRoot.
+ * Danh sách lấy từ VocabPickViewModel. Chọn tới đâu lưu ngay vào bảng vocab_picks, không có nút Lưu.
+ *
+ * THAO TÁC TRÊN MÀN                          | CHẠY GÌ            | KẾT QUẢ
+ * Ô "Tìm từ hoặc nghĩa"                      | vm.setQuery        | Danh sách thành kết quả tìm
+ * "Đã học (n)" / "Từ mới gợi ý" / "Đã chọn (n)" | vm.setTab       | Đổi danh sách, xoá ô tìm
+ * "Đổi gợi ý"                                | vm.moreSuggestions | Đổi 30 từ mới gợi ý
+ * Chạm thẻ từ hoặc ô tick                    | vm.toggle          | Chọn hoặc bỏ chọn, lưu ngay; đủ số tối đa thì báo Toast
+ * "Ôn {n} từ đã chọn"                        | onStart            | Mở phiên "Ôn từ bạn chọn"
+ * Nút quay lại                               | onBack             | Về màn Ôn tập
+ */
 /** Chọn từ vựng muốn ôn: từ đã học, từ mới app gợi ý, hoặc tìm trong bộ từ. Chọn tới đâu lưu tới đó. */
 @Composable
 fun VocabPickScreen(onStart: () -> Unit, onBack: () -> Unit, modifier: Modifier = Modifier) {
@@ -53,8 +68,10 @@ fun VocabPickScreen(onStart: () -> Unit, onBack: () -> Unit, modifier: Modifier 
     val searching = filter.query.isNotBlank()
 
     Column(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).imePadding()) {
+        // [Nút quay lại] -> onBack
         GradientHeader("Chọn từ muốn ôn", "Đã chọn ${picked.size}/${ReviewPlan.MAX_PICKS} từ", onBack = onBack)
         OutlinedTextField(
+            // [Ô "Tìm từ hoặc nghĩa"] -> vm.setQuery
             filter.query, vm::setQuery, Modifier.fillMaxWidth().padding(horizontal = ScreenPadding), singleLine = true, shape = TileShape,
             placeholder = { Text("Tìm từ hoặc nghĩa") }, leadingIcon = { Text("🔍") },
         )
@@ -62,10 +79,12 @@ fun VocabPickScreen(onStart: () -> Unit, onBack: () -> Unit, modifier: Modifier 
             Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = ScreenPadding, vertical = 4.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically,
         ) {
+            // [Ba ô "Đã học (n)", "Từ mới gợi ý", "Đã chọn (n)"] -> vm.setTab
             @Composable fun tab(t: PickTab, label: String) = FilterChip(!searching && filter.tab == t, { vm.setTab(t) }, { Text(label) })
             tab(PickTab.LEARNED, "Đã học (${ui?.learnedCount ?: 0})")
             tab(PickTab.NEW, "Từ mới gợi ý")
             tab(PickTab.PICKED, "Đã chọn (${picked.size})")
+            // [Nút "Đổi gợi ý"] -> vm.moreSuggestions; chỉ hiện ở mục "Từ mới gợi ý" khi không tìm kiếm
             if (!searching && filter.tab == PickTab.NEW) TextButton(vm::moreSuggestions) { Text("Đổi gợi ý") }
         }
         val shown = ui?.shown
@@ -85,6 +104,7 @@ fun VocabPickScreen(onStart: () -> Unit, onBack: () -> Unit, modifier: Modifier 
                 val toggle: () -> Unit = {
                     vm.toggle(w.id) { Toast.makeText(context, "Chỉ chọn được tối đa ${ReviewPlan.MAX_PICKS} từ", Toast.LENGTH_SHORT).show() }
                 }
+                // [Chạm thẻ từ] -> vm.toggle
                 AppCard(Modifier.clickable(onClick = toggle), border = if (on) BorderStroke(2.dp, MaterialTheme.colorScheme.primary) else null) {
                     Row(Modifier.padding(start = 16.dp, end = 4.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
@@ -95,11 +115,13 @@ fun VocabPickScreen(onStart: () -> Unit, onBack: () -> Unit, modifier: Modifier 
                                 style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary,
                             )
                         }
+                        // [Ô tick] -> vm.toggle, giống chạm cả thẻ
                         Checkbox(on, { toggle() })
                     }
                 }
             }
         }
+        // [Nút "Ôn {n} từ đã chọn"] -> onStart; bấm được khi đã chọn ít nhất một từ
         BottomActions { PrimaryButton("Ôn ${picked.size} từ đã chọn", onStart, enabled = picked.isNotEmpty()) }
     }
 }

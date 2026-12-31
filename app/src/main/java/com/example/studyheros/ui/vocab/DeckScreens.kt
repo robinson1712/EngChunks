@@ -61,6 +61,17 @@ import com.example.studyheros.ui.theme.Blue600
 import com.example.studyheros.ui.theme.Teal500
 import kotlinx.coroutines.launch
 
+/*
+ * MÀN: Ôn theo chủ đề (danh sách chủ đề)
+ *
+ * AI MỞ MÀN NÀY
+ *  - Thẻ "Ôn theo chủ đề" ở màn Flash card: AppRoot (Screen.FlashTopics).
+ * Lấy chủ đề và tiến độ qua VocabViewModel; không ghi gì.
+ *
+ * THAO TÁC TRÊN MÀN    | CHẠY GÌ     | KẾT QUẢ
+ * Thẻ một chủ đề       | onOpen(id)  | sang danh sách bài của chủ đề
+ * Mũi tên quay lại     | onBack      | về màn Flash card
+ */
 /** Ôn theo chủ đề: danh sách chủ đề kèm số bài và số từ đã học. */
 @Composable
 fun FlashTopicsScreen(onOpen: (topicId: String) -> Unit, onBack: () -> Unit, modifier: Modifier = Modifier, vm: VocabViewModel = viewModel()) {
@@ -71,12 +82,25 @@ fun FlashTopicsScreen(onOpen: (topicId: String) -> Unit, onBack: () -> Unit, mod
     val words = remember(topics) { topics.flatMap { it.words }.distinctBy { it.id }.size }
 
     Column(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+        // [Mũi tên quay lại] -> onBack (về Flash card)
         GradientHeader("Ôn theo chủ đề", "${topics.size} chủ đề · ${topics.sumOf { it.lessons }} bài · $words từ", onBack = onBack)
+        // [Thẻ chủ đề] -> onOpen(id chủ đề); chỗ bấm thật nằm trong DeckList
         val rows = topics.map { t -> DeckRow(t.id, t.icon, t.title, t.words, note = "${t.lessons} bài") { onOpen(t.id) } }
         DeckList(rows, progress, Modifier.weight(1f))
     }
 }
 
+/*
+ * MÀN: Các bài của một chủ đề (tiêu đề là tên chủ đề)
+ *
+ * AI MỞ MÀN NÀY
+ *  - Bấm một chủ đề ở "Ôn theo chủ đề": AppRoot (Screen.FlashLessons).
+ * Lấy bài và tiến độ qua VocabViewModel; không ghi gì. Chủ đề không còn bài nào thì tự gọi onBack.
+ *
+ * THAO TÁC TRÊN MÀN    | CHẠY GÌ       | KẾT QUẢ
+ * Thẻ một bài          | onOpen(deck)  | sang màn bộ từ của bài
+ * Mũi tên quay lại     | onBack        | về danh sách chủ đề
+ */
 /** Các bài của một chủ đề, mỗi bài là một bộ từ để luyện. */
 @Composable
 fun FlashLessonsScreen(topicId: String, onOpen: (FlashDeck) -> Unit, onBack: () -> Unit, modifier: Modifier = Modifier, vm: VocabViewModel = viewModel()) {
@@ -88,13 +112,27 @@ fun FlashLessonsScreen(topicId: String, onOpen: (FlashDeck) -> Unit, onBack: () 
     LaunchedEffect(topicId) { if (decks.isEmpty()) onBack() }
 
     Column(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+        // [Mũi tên quay lại] -> onBack (về danh sách chủ đề)
         GradientHeader(topic?.title ?: "Flash card", "${decks.size} bài · ${topic?.words?.size ?: 0} từ", onBack = onBack)
         // giữ số bài trên huy hiệu cả khi đã thuộc hết, để còn biết là bài nào
+        // [Thẻ một bài] -> onOpen(deck); chỗ bấm thật nằm trong DeckList
         val rows = decks.map { d -> DeckRow(d.deck.encode(), d.icon, d.title, d.words, keepIcon = true) { onOpen(d.deck) } }
         DeckList(rows, progress, Modifier.weight(1f))
     }
 }
 
+/*
+ * MÀN: Bài học của bạn (danh sách bài tự tạo)
+ *
+ * AI MỞ MÀN NÀY
+ *  - Thẻ "Bài học của bạn" ở màn Flash card: AppRoot (Screen.MyLessons).
+ * Đọc bài qua VocabViewModel.myDecks (MyLessonStore); không ghi gì.
+ *
+ * THAO TÁC TRÊN MÀN    | CHẠY GÌ       | KẾT QUẢ
+ * Thẻ một bài          | onOpen(deck)  | sang màn bộ từ (có Sửa bài, Xoá bài)
+ * "＋  Thêm bài học"   | onAdd         | sang màn thêm bài
+ * Mũi tên quay lại     | onBack        | về màn Flash card
+ */
 /** Bài học của bạn: các bài tự tạo và nút thêm bài mới. */
 @Composable
 fun MyLessonsScreen(onOpen: (FlashDeck) -> Unit, onAdd: () -> Unit, onBack: () -> Unit, modifier: Modifier = Modifier, vm: VocabViewModel = viewModel()) {
@@ -104,12 +142,14 @@ fun MyLessonsScreen(onOpen: (FlashDeck) -> Unit, onAdd: () -> Unit, onBack: () -
     val d = decks
 
     Column(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+        // [Mũi tên quay lại] -> onBack (về Flash card)
         GradientHeader("Bài học của bạn", if (d == null) "Đang tải…" else "${d.size} bài · ${d.sumOf { it.words.size }} từ", onBack = onBack)
         when {
             d == null -> Loading(Modifier.weight(1f))
             d.isEmpty() -> Box(Modifier.weight(1f).fillMaxWidth()) {
                 EmptyState("📝", "Chưa có bài học nào", "Bấm “Thêm bài học”, nhập các từ bạn muốn nhớ rồi luyện bằng nối từ hoặc gõ chữ.")
             }
+            // [Thẻ một bài] -> onOpen(deck); chỗ bấm thật nằm trong DeckList
             else -> DeckList(d.map { DeckRow(it.deck.encode(), it.icon, it.title, it.words) { onOpen(it.deck) } }, progress, Modifier.weight(1f))
         }
         BottomActions {
@@ -117,6 +157,7 @@ fun MyLessonsScreen(onOpen: (FlashDeck) -> Unit, onAdd: () -> Unit, onBack: () -
                 "Bạn chưa đăng nhập: bài học sẽ bị xoá khi mở lại app.",
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error, textAlign = TextAlign.Center,
             )
+            // [Nút "＋  Thêm bài học"] -> onAdd
             PrimaryButton("＋  Thêm bài học", onAdd)
         }
     }
@@ -135,6 +176,7 @@ private fun DeckList(rows: List<DeckRow>, progress: Map<Int, SpacedRepetition.Sc
             val learned = d.words.count { it.id in progress }
             val mastered = d.words.count { progress[it.id]?.mastered == true }
             val done = d.words.isNotEmpty() && mastered == d.words.size
+            // [Thẻ chủ đề hoặc bài] -> onClick của dòng (ba màn danh sách ở trên dùng chung)
             AppCard(Modifier.clickable(onClick = d.onClick)) {
                 Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                     IconBadge(if (done && !d.keepIcon) "✓" else d.icon, if (done) Teal500 else Blue600)
@@ -156,6 +198,28 @@ private fun DeckList(rows: List<DeckRow>, progress: Map<Int, SpacedRepetition.Sc
 /** Cách luyện một bộ từ. */
 enum class DeckMode { MATCH, TYPING, FLIP }
 
+/*
+ * MÀN: Bộ từ (tiêu đề "Bài n" hoặc tên bài tự tạo): bảng từ và các cách luyện
+ *
+ * AI MỞ MÀN NÀY
+ *  - Bấm một bài trong chủ đề hoặc trong "Bài học của bạn": AppRoot (Screen.Deck).
+ *  - Lưu xong ở màn thêm/sửa bài, hoặc bấm "Về bài học" sau khi ôn luyện toàn diện: AppRoot.
+ * Đọc bộ từ qua VocabViewModel.deck. Từ bỏ tick do AppRoot giữ (skipped), không ghi database.
+ *
+ * THAO TÁC TRÊN MÀN             | CHẠY GÌ                        | KẾT QUẢ
+ * Một dòng từ (ô tick)          | WordPick.toggle, onSkip        | bỏ hoặc tick lại từ (bài trên 3 từ)
+ * "Chọn tất cả"                 | onSkip(rỗng)                   | tick lại mọi từ
+ * "Nối từ" / "🔗  Nối từ"       | onMode(MATCH)                  | sang VocabMatchScreen
+ * "Gõ chữ" / "⌨️  Gõ chữ"       | onMode(TYPING)                 | sang VocabTypingScreen
+ * "Lật thẻ" / "🃏  Lật thẻ"     | onMode(FLIP)                   | sang VocabFlashcardScreen
+ * "🎯  Ôn luyện toàn diện"      | onPractice hoặc mở hộp thoại   | vào chuỗi trò chơi, hoặc hỏi viết câu còn thiếu
+ * "Sửa bài" (bài tự tạo)        | onEdit                         | sang màn sửa bài
+ * "Xoá bài" (bài tự tạo)        | confirmDelete = true           | hỏi "Xoá bài học?"
+ * "Xoá" trong hộp thoại         | vm.deleteLesson, onDeleted     | xoá bài, về danh sách
+ * "Hủy" hoặc chạm ra ngoài      | confirmDelete = false          | đóng hộp thoại
+ * Mũi tên quay lại              | onBack                         | về danh sách bài
+ * Hộp thoại "Ôn luyện toàn diện": xem bảng trong FullPracticeDialog.kt.
+ */
 /** Một bài của chủ đề hoặc một bài học tự tạo: xem danh sách từ rồi chọn cách luyện; bài tự tạo có thêm Ôn luyện toàn diện và nút Sửa/Xoá. */
 @Composable
 fun FlashDeckScreen(
@@ -214,19 +278,24 @@ fun FlashDeckScreen(
                 number != null -> "$count · ${d.title}"
                 else -> "$count · xem qua rồi chọn cách luyện"
             },
+            // [Mũi tên quay lại] -> onBack (về danh sách bài)
             onBack = onBack,
         )
         if (d == null) Loading(Modifier.weight(1f))
         else LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(horizontal = ScreenPadding, vertical = 8.dp)) {
             if (deck is FlashDeck.Mine) item {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                    // [Nút "Sửa bài"] -> onEdit; chỉ bài tự tạo
                     TextButton({ onEdit(deck.lessonId) }) { Text("Sửa bài") }
+                    // [Nút "Xoá bài"] -> mở hộp thoại "Xoá bài học?"; chỉ bài tự tạo
                     TextButton({ confirmDelete = true }) { Text("Xoá bài", color = MaterialTheme.colorScheme.error) }
                 }
             }
             val canSkip = WordPick.canSkip(d.words)
+            // [Nút "Chọn tất cả"] -> onSkip(rỗng); bài trên 3 từ mới có dòng nhắc này
             if (canSkip) item { PickHint(anySkipped = picked.size < d.words.size, onSelectAll = { onSkip(emptySet()) }) }
             item {
+                // [Dòng từ / ô tick] -> WordPick.toggle; null = bỏ thêm thì còn dưới mức tối thiểu nên chỉ báo Toast
                 WordTable(d.words, picked, canSkip) { id ->
                     val next = WordPick.toggle(d.words, skipped, id)
                     if (next != null) onSkip(next)
@@ -236,20 +305,27 @@ fun FlashDeckScreen(
         }
         if (d != null) BottomActions {
             if (deck is FlashDeck.Mine) {
+                // [Nút "🎯  Ôn luyện toàn diện"] -> đủ từ và từ nào cũng có câu thì onPractice ngay, không thì mở FullPracticeDialog
                 PrimaryButton("🎯  Ôn luyện toàn diện", {
                     if (d.words.size >= FullPractice.MIN_WORDS && FullPractice.missing(d.words).isEmpty()) onPractice(deck.lessonId)
                     else preparing = true
                 })
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    // [Nút "Nối từ"] -> onMode(MATCH); hàng ba nút này dành cho bài tự tạo
                     SecondaryButton("Nối từ", { onMode(DeckMode.MATCH) }, Modifier.weight(1f))
+                    // [Nút "Gõ chữ"] -> onMode(TYPING)
                     SecondaryButton("Gõ chữ", { onMode(DeckMode.TYPING) }, Modifier.weight(1f))
+                    // [Nút "Lật thẻ"] -> onMode(FLIP)
                     SecondaryButton("Lật thẻ", { onMode(DeckMode.FLIP) }, Modifier.weight(1f))
                 }
             } else {
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    // [Nút "🔗  Nối từ"] -> onMode(MATCH); bài của chủ đề
                     PrimaryButton("🔗  Nối từ", { onMode(DeckMode.MATCH) }, Modifier.weight(1f))
+                    // [Nút "⌨️  Gõ chữ"] -> onMode(TYPING)
                     PrimaryButton("⌨️  Gõ chữ", { onMode(DeckMode.TYPING) }, Modifier.weight(1f))
                 }
+                // [Nút "🃏  Lật thẻ"] -> onMode(FLIP)
                 SecondaryButton("🃏  Lật thẻ", { onMode(DeckMode.FLIP) })
             }
         }
@@ -270,12 +346,15 @@ fun FlashDeckScreen(
     }
 
     if (confirmDelete && d != null && deck is FlashDeck.Mine) AlertDialog(
+        // [Chạm ra ngoài hoặc Back] -> đóng hộp thoại, không xoá
         onDismissRequest = { confirmDelete = false },
         title = { Text("Xoá bài học?") },
         text = { Text("“${d.title}” và ${d.words.size} từ trong bài sẽ bị xoá.") },
         confirmButton = {
+            // [Nút "Xoá"] -> vm.deleteLesson, onDeleted (bỏ lượt ôn dở của bài), rồi onBack
             TextButton({ confirmDelete = false; scope.launch { vm.deleteLesson(deck.lessonId); onDeleted(deck.lessonId); onBack() } }) { Text("Xoá", color = MaterialTheme.colorScheme.error) }
         },
+        // [Nút "Hủy"] -> đóng hộp thoại
         dismissButton = { TextButton({ confirmDelete = false }) { Text("Hủy") } },
     )
 }
@@ -289,6 +368,7 @@ private fun PickHint(anySkipped: Boolean, onSelectAll: () -> Unit) {
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         // nút ẩn vẫn giữ chỗ để bảng không nhảy khi nó hiện ra
+        // [Nút "Chọn tất cả"] -> onSelectAll; chỉ bấm được khi đang có từ bị bỏ
         TextButton(onSelectAll, if (anySkipped) Modifier else Modifier.alpha(0f).clearAndSetSemantics {}, enabled = anySkipped) { Text("Chọn tất cả") }
     }
 }
@@ -308,6 +388,7 @@ private fun WordTable(words: List<VocabEntry>, picked: Set<Int>, canSkip: Boolea
             val stripe = MaterialTheme.colorScheme.primary.copy(alpha = 0.10f)
             words.forEachIndexed { i, w ->
                 val on = w.id in picked
+                // [Cả dòng từ] bấm -> onToggle(id); ô Checkbox chỉ để hiển thị
                 val tick = if (canSkip) Modifier.toggleable(on, role = Role.Checkbox) { onToggle(w.id) }.heightIn(min = 48.dp) else Modifier
                 val faded = if (on) Modifier else Modifier.alpha(0.4f)
                 Row(

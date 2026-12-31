@@ -44,6 +44,19 @@ class VocabMode(val icon: String, val title: String, val description: String, va
 
 private val ModeAccents = listOf(Blue600, Amber500)
 
+/*
+ * MÀN: Flash card (chọn nguồn từ để ôn, xem thống kê mức nhớ)
+ *
+ * AI MỞ MÀN NÀY
+ *  - Tab "Flash card" ở thanh dưới, hoặc Trang chủ (onOpenVocab): AppRoot (Screen.Vocab).
+ * Lấy từ và tiến độ qua VocabViewModel; màn này không ghi gì. Danh sách lựa chọn (modes) do AppRoot truyền vào.
+ *
+ * THAO TÁC TRÊN MÀN       | CHẠY GÌ                         | KẾT QUẢ
+ * "Ôn theo chủ đề"        | m.onClick (Screen.FlashTopics)  | sang danh sách chủ đề
+ * "Bài học của bạn"       | m.onClick (Screen.MyLessons)    | sang danh sách bài tự tạo
+ * Mũi tên quay lại        | onBack                          | về Trang chủ
+ * Hai thẻ lựa chọn chỉ bấm được khi đã đếm được ít nhất 1 từ.
+ */
 /** Flash card: chọn ôn theo chủ đề hoặc bài học của bạn, kèm số liệu tiến độ. */
 @Composable
 fun VocabHubScreen(modes: List<VocabMode>, onBack: () -> Unit, modifier: Modifier = Modifier, vm: VocabViewModel = viewModel()) {
@@ -58,12 +71,14 @@ fun VocabHubScreen(modes: List<VocabMode>, onBack: () -> Unit, modifier: Modifie
     val due = progress.values.count { SpacedRepetition.isDue(it, today) }
 
     Column(modifier.fillMaxSize()) {
+        // [Mũi tên quay lại] -> onBack (về Trang chủ)
         GradientHeader("Flash card", if (total == 0) "Đang tải…" else "$total từ · ${progress.size} đã học · $due cần ôn", onBack = onBack)
         Column(
             Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = ScreenPadding, vertical = 8.dp).navigationBarsPadding(),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             modes.forEachIndexed { i, m ->
+                // [Thẻ "Ôn theo chủ đề" / "Bài học của bạn"] -> m.onClick; chỉ bấm được khi total > 0
                 AppCard(Modifier.clickable(enabled = total > 0, onClick = m.onClick)) {
                     Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                         IconBadge(m.icon, ModeAccents[i % ModeAccents.size], 48.dp)

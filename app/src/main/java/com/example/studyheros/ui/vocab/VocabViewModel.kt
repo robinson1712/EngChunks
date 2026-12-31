@@ -37,6 +37,10 @@ private const val PAIRS = 5
  * Màn học chỉ lưu id vào saved state; nội dung giữ ở [loaded] nên xoay màn không đọc lại database, và từ bị gỡ
  * giữa phiên (đồng bộ) không làm lệch vị trí đang học.
  */
+// PHỤC VỤ MÀN: VocabHubScreen, FlashTopicsScreen, FlashLessonsScreen, MyLessonsScreen, FlashDeckScreen,
+//              VocabFlashcardScreen, VocabTypingScreen, VocabMatchScreen
+// GỌI: ContentRepository, VocabRepository, MyLessonStore để lấy từ; ScheduleStore để đọc và ghi lịch ôn; ProgressStore ghi streak
+// STATE: không có StateFlow, mỗi màn gọi hàm rồi tự giữ kết quả
 class VocabViewModel(app: Application) : AndroidViewModel(app) {
     val today: LocalDate = LocalDate.now(XpStreak.VN)
     private val schedules = ScheduleStore(app)
@@ -46,11 +50,14 @@ class VocabViewModel(app: Application) : AndroidViewModel(app) {
     /** Khách bị xoá dữ liệu mỗi lần mở app nên cần báo trước khi tạo bài. */
     val isGuest: Boolean = !AccountStorage.canSaveHistory(app)
 
+    // Gọi khi: mở màn Flash card, tìm từ cùng nghĩa, nạp lại phiên | Đọc: cụm chủ đề và bảng my_words
     suspend fun all(): List<VocabEntry> = withContext(Dispatchers.IO) { VocabRepository.all(getApplication()) }
 
+    // Gọi khi: mở màn Flash card và các màn danh sách | Đọc: bảng vocab_progress
     suspend fun progress(): Map<Int, SpacedRepetition.Schedule> = withContext(Dispatchers.IO) { schedules.all() }
 
     /** Các chủ đề người học thấy. */
+    // Gọi khi: mở "Ôn theo chủ đề" hoặc danh sách bài | Đọc: nội dung đang có trong ContentRepository
     fun topics(): List<TopicUi> {
         val content = ContentRepository.snapshot.value
         return content.topics.map { t ->
@@ -59,6 +66,7 @@ class VocabViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /** Các bài đang xuất bản của chủ đề, theo thứ tự ở Trang chủ; rỗng nếu chủ đề đã ẩn. */
+    // Gọi khi: mở một chủ đề | Đọc: nội dung đang có trong ContentRepository
     fun lessonDecks(topicId: String): List<DeckUi> {
         val content = ContentRepository.snapshot.value
         return content.questions(topicId).mapIndexed { i, q ->
@@ -66,36 +74,43 @@ class VocabViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    // Gọi khi: mở "Bài học của bạn" | Đọc: bảng my_lessons, my_words
     suspend fun myDecks(): List<DeckUi> = lessons.all().map(::toDeck)
 
     /** null nếu bài đã bị ẩn hoặc đã xoá. */
+    // Gọi khi: mở màn một bộ từ, đóng hộp thoại "Ôn luyện toàn diện", bắt đầu phiên luyện | Đọc: nội dung chủ đề hoặc my_lessons
     suspend fun deck(deck: FlashDeck): DeckUi? = when (deck) {
         is FlashDeck.OfLesson -> ContentRepository.snapshot.value.question(deck.questionId)
             ?.let { q -> lessonDecks(q.topicId).firstOrNull { it.deck == deck } }
         is FlashDeck.Mine -> lessons.get(deck.lessonId)?.let(::toDeck)
     }
 
+    // Gọi khi: bấm "Xoá" trong hộp thoại "Xoá bài học?" | Ghi: MyLessonStore.delete (my_lessons, my_words)
     suspend fun deleteLesson(id: String) = lessons.delete(id)
 
     private fun toDeck(l: MyLesson) = DeckUi(FlashDeck.Mine(l.id), "📝", l.title, l.words)
 
     /** Các từ của một phiên mới; [skipped] = id các từ của bài mà người học bỏ tick (xem [WordPick]). */
+    // Gọi khi: mở màn "Gõ chữ" hoặc "Lật thẻ" (Nối từ gọi qua rounds) | Trả: từ đã tick, xáo thứ tự
     suspend fun session(deck: FlashDeck, skipped: Set<Int>): List<VocabEntry> =
         WordPick.picked(deck(deck)?.words.orEmpty(), skipped).shuffled().also(::keep)
 
     /** Các vòng nối từ của một phiên mới. */
+    // Gọi khi: mở màn "Nối từ" | Trả: các vòng nối, mỗi vòng tối đa PAIRS cặp
     suspend fun rounds(deck: FlashDeck, skipped: Set<Int>): List<List<VocabEntry>> = Vocab.rounds(session(deck, skipped), PAIRS)
 
     /**
      * Lấy lại các từ của phiên đang học theo [ids] (đúng thứ tự, có thể lặp). Chỉ đọc database khi tiến trình vừa bị
      * kill; từ không còn thì bị bỏ nên màn hình phải chỉnh vị trí theo số từ còn lại.
      */
+    // Gọi khi: ba màn luyện được dựng lại (xoay màn hình) | Đọc: bộ nhớ loaded, thiếu mới đọc lại database
     suspend fun words(ids: List<Int>): List<VocabEntry> {
         if (!ids.all { it in loaded }) keep(all())
         return ids.mapNotNull { loaded[it] }
     }
 
     /** Với mỗi từ: các từ khác cùng nghĩa, gõ chúng cũng đúng. */
+    // Gọi khi: mở màn "Gõ chữ" | Đọc: mọi từ, để chấp nhận cả từ khác cùng nghĩa
     suspend fun sameMeaning(words: List<VocabEntry>): Map<Int, List<VocabEntry>> {
         val byMeaning = all().groupBy { it.meaning }
         return words.associate { w -> w.id to byMeaning[w.meaning].orEmpty().filter { it.id != w.id } }
@@ -105,6 +120,8 @@ class VocabViewModel(app: Application) : AndroidViewModel(app) {
      * Ghi kết quả ôn; chạy ở phạm vi app để rời màn ngay vẫn kịp lưu. Một bộ từ có thể luyện nhiều lần trong ngày nên từ đã sai
      * hôm nay thì vẫn ở lại Ôn tập (xem [SpacedRepetition.drill]).
      */
+    // Gọi khi: chấm thẻ (Lật thẻ), "Kiểm tra" hoặc "Hiện đáp án" (Gõ chữ), nối sai hoặc xong vòng (Nối từ)
+    // Ghi: lịch ôn (bảng vocab_progress); streak hôm nay (progress, day_xp), khách thì không ghi streak
     fun review(words: List<VocabEntry>, recall: Recall) {
         if (words.isEmpty()) return
         AppScope.launch {
