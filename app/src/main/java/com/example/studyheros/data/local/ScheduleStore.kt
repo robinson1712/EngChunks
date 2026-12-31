@@ -13,6 +13,10 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 
 /** Lịch ôn của tài khoản hiện tại (bảng vocab_progress), khoá là id từ (xem [com.example.studyheros.domain.VocabIds]). */
+// AI GỌI: LessonViewModel, ChunkPickerViewModel, VocabViewModel, ReviewHubViewModel, VocabPickViewModel, ReviewRepository, LockScreenWorker
+//         (OldCardImport và Migration10To11 chỉ mượn hai hàm đổi kiểu saved, toEntity)
+// ĐỌC/GHI: bảng vocab_progress (Room); UserSync đồng bộ bảng này lên Firestore khi đã đăng nhập
+// LUẬT DÙNG (domain): SpacedRepetition (tính lịch mới từ lịch cũ và kết quả trả lời)
 class ScheduleStore(context: Context) {
     private val db = AppDatabase.get(context)
     private val dao = db.user()

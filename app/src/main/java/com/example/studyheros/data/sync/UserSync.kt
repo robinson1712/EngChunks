@@ -47,6 +47,11 @@ import com.example.studyheros.data.repository.UserRepository
  * Mất mạng thì dữ liệu vẫn lưu trên máy và được gửi ở lần sau.
  * Lần đầu của một tài khoản trên máy còn đọc users/{uid}/cards của Sổ tay cũ để lấy lại lịch ôn ([OldCardImport]); không ghi vào đó.
  */
+// AI GỌI: AppStartup (watch), MainActivity (có mạng), UserRepository (đăng nhập xong), LeaderboardViewModel (trước khi tải bảng),
+//         ProfileViewModel (nút "Đồng bộ")
+// ĐỌC/GHI: Room session_results, vocab_progress, progress, day_xp, meta, thêm my_lessons và my_words khi chuyển thẻ cũ;
+//          Firestore users/{uid} cùng results, vocab, days, cards (chỉ đọc); leaderboard/{tuần}/entries/{uid}
+// LUẬT DÙNG: UserSyncMerge (gộp hai phía)
 object UserSync {
     private const val TAG = "UserSync"
     private const val BATCH = 400
@@ -98,6 +103,7 @@ object UserSync {
         // mất mạng giữa chừng thì lệnh ghi Firestore chờ mãi: giới hạn thời gian để nhả khoá, phần đã ghi vẫn nằm
         // trong hàng đợi của Firestore và tự gửi khi có mạng
         runCatching { withTimeout(SYNC_TIMEOUT_MS) {
+            // bước 1: đọc máy chủ
             // hồ sơ phải có trước (rules chỉ cho tạo hồ sơ đủ trường)
             if (!UserRepository.profileSynced) UserRepository.ensureProfile(app, account).getOrThrow()
             val user = db.collection("users").document(uid)
@@ -122,6 +128,7 @@ object UserSync {
             val remoteProgress = progressOf(userSnap)
             val merged = UserSyncMerge.progress(localProgress, remoteProgress).let { p -> p.copy(dayXp = p.dayXp + days.toLocal) }
 
+            // bước 2: gộp xong thì ghi vào Room; tạm tắt theo dõi để lần ghi này không hẹn đồng bộ nữa
             quietUntil = Long.MAX_VALUE
             room.withTransaction {
                 dao.insertResults(results.toLocal)
@@ -135,6 +142,7 @@ object UserSync {
             }
             if (offline) error("offline")
 
+            // bước 3: gửi phần máy chủ còn thiếu
             val now = System.currentTimeMillis()
             // tính lại sau khi ghi để gồm cả dòng vừa chuyển từ thẻ cũ
             val vocabToRemote = UserSyncMerge.vocab(dao.vocabProgress(owner), remoteVocab).toRemote

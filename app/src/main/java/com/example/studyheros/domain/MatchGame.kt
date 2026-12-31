@@ -17,9 +17,13 @@ fun meaningOwner(chunks: List<Chunk>, picked: String, tapped: String): String {
  * Có [resetFrom] thì từ lần sai thứ [resetFrom] trở đi, mỗi lần sai đều xoá các cặp đã nối đúng; null = không xoá.
  */
 data class MatchState(val total: Int, val matched: Set<String> = emptySet(), val mistakes: Int = 0, val resetFrom: Int? = null) {
+    // Xong khi số cặp đúng bằng tổng số cặp
     val done get() = matched.size == total
+    // Tên có chữ "Hint" nhưng ở đây chỉ xét số lần sai; gợi ý được màn hình kiểm tra riêng
     val correctWithoutHint get() = mistakes == 0
 
+    // Chấm một cặp: cụm đã nối thì giữ nguyên; đúng thì thêm vào matched;
+    // sai thì tăng mistakes, và từ lần sai thứ resetFrom trở đi xoá hết cặp đã nối
     fun answer(chunkId: String, meaningOfChunkId: String) =
         if (chunkId in matched) this
         else if (chunkId == meaningOfChunkId) copy(matched = matched + chunkId)

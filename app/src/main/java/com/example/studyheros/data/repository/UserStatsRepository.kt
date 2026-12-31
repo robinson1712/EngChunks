@@ -25,6 +25,9 @@ data class UserStats(
 )
 
 /** Số liệu của tài khoản hiện tại; khách luôn là 0 vì không được lưu streak/XP. */
+// AI GỌI: HomeViewModel, ProfileViewModel
+// ĐỌC/GHI: chỉ đọc, qua ProgressStore (bảng progress, day_xp) và SessionStore (bảng lesson_session)
+// LUẬT DÙNG (domain): Progress và XpStreak (streak, XP tuần), StudyCalendar (ngày đã học)
 object UserStatsRepository {
     fun observe(context: Context, today: LocalDate = LocalDate.now(XpStreak.VN)): Flow<UserStats> =
         combine(ProgressStore(context).observe(), SessionStore(context).observe()) { p, s -> stats(p, today, s?.questionId) }

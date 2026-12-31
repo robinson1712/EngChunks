@@ -2,7 +2,7 @@ package com.example.studyheros.domain
 
 import com.example.studyheros.domain.model.Chunk
 
-/** Kết quả một lượt học, lưu lại để tính XP/lịch ôn. */
+/** Kết quả một lượt học, lưu lại làm lịch sử. */
 data class SessionResult(
     val questionId: String,
     /** Các câu mẫu người học đã đọc (chữ nhận dạng được), nối liền nhau. */

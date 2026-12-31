@@ -24,6 +24,10 @@ import com.example.studyheros.data.local.seed.SeedUpgrade
  * [SeedData] vào database. Màn hình đọc [snapshot] (bản sao trong bộ nhớ) nên không phải chờ truy vấn khi vẽ;
  * mỗi lần dữ liệu đổi (vd. tải bài mới từ Firestore) thì [refresh] để màn hình vẽ lại.
  */
+// AI GỌI: AppStartup (load), ContentSync (load, snapshot, refresh), AppRoot, HomeViewModel, LessonViewModel, QuestionPickerViewModel,
+//         VocabViewModel, VocabRepository, PhraseRepository, UserStatsRepository (đọc nội dung)
+// ĐỌC/GHI: ContentDao, bảng topics, questions, chunks, meta (seed_version); không gọi Firestore
+// LUẬT DÙNG (domain): ContentSnapshot (lọc bài người học được thấy)
 object ContentRepository {
     private const val SEED_KEY = "seed_version"
 
@@ -32,7 +36,7 @@ object ContentRepository {
     val snapshot: StateFlow<ContentSnapshot> = _snapshot.asStateFlow()
 
     private val _loaded = MutableStateFlow(false)
-    /** Đã đọc nội dung từ database (MainActivity chờ cờ này trước khi mở app). */
+    /** Đã đọc nội dung từ database (chặn [load] nạp lần hai; MainActivity chờ AppStartup.ready, không chờ cờ này). */
     val loaded: StateFlow<Boolean> = _loaded.asStateFlow()
 
     private val mutex = Mutex()

@@ -7,6 +7,9 @@ import com.example.studyheros.domain.SessionResult
 import java.util.UUID
 
 /** Lịch sử lượt học của tài khoản hiện tại (bảng session_results). Khách không được lưu. */
+// AI GỌI: LessonViewModel.finish (add), LegacyPrefsImport (toEntity)
+// ĐỌC/GHI: bảng session_results (Room); UserSync đồng bộ lên users/{uid}/results (nó đọc thẳng DAO, không qua lớp này)
+// LUẬT DÙNG (domain): SessionResult (một lượt đã học xong)
 class SessionResultStore(private val context: Context) {
     private val dao = AppDatabase.get(context).user()
     private val owner = AccountStorage.owner(context)

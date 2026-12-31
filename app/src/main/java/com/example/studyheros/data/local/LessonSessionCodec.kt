@@ -7,6 +7,8 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 /** Chuyển kết quả các bài và tiến độ trong bài sang chuỗi để lưu vào một dòng của bảng lesson_session. */
+// AI GỌI: SessionStore
+// ĐỌC/GHI: không tự chạm database, chỉ đổi qua lại giữa object và chuỗi
 object LessonSessionCodec {
     fun encodeRun(r: LessonRun): Pair<String, String> =
         r.games.joinToString(",") { when (it) { true -> "1"; false -> "0"; null -> "" } } to r.scores.joinToString(",") { it?.toString().orEmpty() }

@@ -8,6 +8,8 @@ import com.example.studyheros.domain.model.LessonStatus
 import com.example.studyheros.domain.model.Question
 import com.example.studyheros.domain.model.Topic
 
+/* Ba bảng nội dung bài học: topics, questions, chunks. Mỗi Entity đổi qua lại với model ở domain bằng of() và toModel(). */
+
 @Entity(tableName = "topics")
 data class TopicEntity(
     @PrimaryKey val id: String,

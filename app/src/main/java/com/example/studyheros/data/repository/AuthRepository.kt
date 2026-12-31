@@ -36,6 +36,10 @@ class AuthNotConfigured : Exception()
  * Đăng nhập Google hoặc email/mật khẩu qua Firebase Authentication. Đăng nhập là tuỳ chọn: người dùng có thể học ở chế độ khách;
  * chỉ tài khoản đã đăng nhập mới được lưu lịch sử học tập và streak (xem [AccountStorage]).
  */
+// AI GỌI: MainActivity và AppStartup (khởi tạo, chọn màn đầu), AuthViewModel (đăng nhập, đăng ký, khách), ProfileViewModel (đăng xuất);
+//         AccountStorage, UserStatsRepository, UserSync, AppViewModel, HomeViewModel, LeaderboardViewModel (đọc account)
+// ĐỌC/GHI: Firebase Authentication, SharedPreferences "auth" (cờ guest); tài khoản đổi thì báo UserRepository
+// LUẬT DÙNG (domain): Account (tài khoản hoặc khách), AuthForm (đổi mã lỗi sang tiếng Việt)
 object AuthRepository {
     /** Tài khoản hiện tại; Compose tự vẽ lại khi đổi. */
     var account by mutableStateOf(Account.GUEST)
@@ -50,6 +54,7 @@ object AuthRepository {
 
     private var initialized = false
 
+    // đọc tài khoản đang đăng nhập và nghe thay đổi; gọi nhiều lần chỉ chạy một lần
     @Synchronized
     fun ensureInit(context: Context) {
         if (initialized) return

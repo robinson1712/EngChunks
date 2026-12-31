@@ -8,6 +8,7 @@ import androidx.room.Transaction
 import androidx.room.Upsert
 import kotlinx.coroutines.flow.Flow
 
+/** Đọc ghi dữ liệu học tập; mọi câu lệnh lọc theo owner để tài khoản này không thấy dữ liệu của tài khoản khác. */
 @Dao
 interface UserDao {
     // ---- lịch sử lượt học

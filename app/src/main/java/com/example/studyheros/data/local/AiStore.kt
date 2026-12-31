@@ -23,6 +23,9 @@ private val Context.aiDataStore: DataStore<Preferences> by preferencesDataStore(
  * Lựa chọn đồng ý gửi chữ cho Google và số lượt đã hỏi Gemini trong ngày. Của máy chứ không theo tài khoản; tệp DataStore riêng
  * "ai_suggest", không chung với "settings", để loại khỏi bản sao lưu lên Google (xem res/xml/backup_rules.xml, data_extraction_rules.xml).
  */
+// AI GỌI: PhraseRepository, AiConsentViewModel, MyLessonEditViewModel, AppStartup (deleteOldKeys)
+// ĐỌC/GHI: tệp DataStore "ai_suggest" trên máy; không lên Firestore
+// LUẬT DÙNG (domain): AiUsage (đếm lượt trong ngày)
 class AiStore(private val context: Context) {
     private val ds get() = context.applicationContext.aiDataStore
 

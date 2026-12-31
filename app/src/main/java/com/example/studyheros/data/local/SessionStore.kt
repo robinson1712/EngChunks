@@ -12,6 +12,9 @@ import kotlinx.coroutines.flow.map
  * Lượt học đang dở của tài khoản hiện tại (bảng lesson_session, mỗi tài khoản một dòng). Rời bài về Trang chủ thì vẫn giữ
  * để hiện thẻ "Tiếp tục bài đang học"; học xong (màn kết quả) thì xoá.
  */
+// AI GỌI: LessonViewModel (load, save, clear), UserStatsRepository (observe, cho thẻ học tiếp ở Trang chủ), LegacyPrefsImport (toEntity)
+// ĐỌC/GHI: bảng lesson_session (Room), chỉ ở trên máy, không lên Firestore
+// LUẬT DÙNG (domain): LessonSession (dữ liệu của một lượt đang dở)
 class SessionStore(context: Context) {
     private val dao = AppDatabase.get(context).user()
     private val owner = AccountStorage.owner(context)

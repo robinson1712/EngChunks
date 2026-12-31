@@ -16,6 +16,9 @@ import java.util.UUID
  * Meta [metaKey] của một tài khoản giữ id các thẻ đã có trên máy (ngăn cách bằng dấu phẩy) cho tới khi thẻ trên máy chủ đã đọc xong
  * thì thành [DONE].
  */
+// AI GỌI: LegacyPrefsImport, UserSync (thẻ trên Firestore); Migration10To11 chỉ dùng metaKey
+// ĐỌC/GHI: bảng vocab_progress, my_lessons, my_words, meta
+// LUẬT DÙNG (domain): OldNotebook (cách chuyển thẻ Sổ tay cũ)
 internal object OldCardImport {
     const val DONE = "done"
 
