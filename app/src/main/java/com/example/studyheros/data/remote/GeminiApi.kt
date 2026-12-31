@@ -22,7 +22,7 @@ import kotlinx.coroutines.ensureActive
 
 /**
  * Gọi Gemini qua Firebase AI Logic: app gửi tới Firebase kèm mã App Check, Firebase gọi Gemini, nên app không giữ khoá nào.
- * Cần bật AI Logic trong Firebase Console và đăng ký App Check (xem README). Chỉ gọi khi [Cloud.available].
+ * Project dùng để gọi là [Cloud.aiApp]. Cần bật AI Logic trong Firebase Console của project đó và đăng ký App Check (xem README). Chỉ gọi khi [Cloud.available].
  */
 object GeminiApi {
     private const val TAG = "GeminiApi"
@@ -43,7 +43,7 @@ object GeminiApi {
 
     /** Gọi Gemini, yêu cầu trả về mảng JSON các đối tượng có [fields] (tên và kiểu). */
     private suspend fun generate(instruction: String, prompt: String, fields: Map<String, Schema>): GeminiReply = try {
-        val model = Firebase.ai(backend = GenerativeBackend.googleAI()).generativeModel(
+        val model = Firebase.ai(app = Cloud.aiApp(), backend = GenerativeBackend.googleAI()).generativeModel(
             modelName = MODEL,
             generationConfig = generationConfig {
                 temperature = 0.3f
