@@ -16,7 +16,7 @@ import com.example.studyheros.data.repository.AuthRepository
 
 /**
  * Dữ liệu học tập lưu theo tài khoản: bảng trong database có cột owner ("u_<uid>" hoặc "guest").
- * Khách bị xoá dữ liệu mỗi lần mở app, nên thẻ/từ vựng của khách chỉ sống trong phiên; lịch sử bài nói, XP và streak của khách không ghi.
+ * Khách bị xoá dữ liệu mỗi lần mở app, nên từ vựng của khách chỉ sống trong phiên; lịch sử bài nói, XP và streak của khách không ghi.
  */
 object AccountStorage {
     /** Chủ sở hữu dữ liệu của tài khoản hiện tại. */
@@ -30,7 +30,7 @@ object AccountStorage {
         val db = AppDatabase.get(context)
         val g = AccountScope.GUEST_SUFFIX
         db.withTransaction {
-            db.user().run { clearCards(g); clearResults(g); clearVocabProgress(g); clearVocabPicks(g); clearMyLessons(g); clearMyWords(g); clearProgress(g); clearDayXp(g); clearLessonSession(g) }
+            db.user().run { clearResults(g); clearVocabProgress(g); clearVocabPicks(g); clearMyLessons(g); clearMyWords(g); clearProgress(g); clearDayXp(g); clearLessonSession(g) }
         }
     }
 

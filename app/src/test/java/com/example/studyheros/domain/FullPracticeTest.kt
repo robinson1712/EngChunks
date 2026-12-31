@@ -1,5 +1,6 @@
 package com.example.studyheros.domain
 
+import com.example.studyheros.domain.model.Chunk
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -17,6 +18,14 @@ class FullPracticeTest {
     // AC-5
     @Test fun acceptsASentenceThatContainsTheWord() {
         assertTrue(FullPractice.fits("break the ice", "A joke can break the ice."))
+    }
+
+    // cụm của chủ đề có thể khớp câu bằng biến thể, nhưng câu phải còn chữ ngoài cụm
+    @Test fun aChunkMayFitThroughItsVariant() {
+        fun chunk(example: String, vararg variants: String) = Chunk("w1", "work", "take a break", "nghỉ", example, variants = variants.toList())
+        assertTrue(FullPractice.fits(chunk("He took a break.", "took a break")))
+        assertFalse(FullPractice.fits(chunk("He took a break.")))
+        assertFalse(FullPractice.fits(chunk("Took a break.", "took a break")))
     }
 
     // AC-5
@@ -190,35 +199,5 @@ class FullPracticeTest {
     // AC-19
     @Test fun dropsTheRunWhenASelectedWordChangesItsSentenceMeaning() {
         assertFalse(FullPractice.keeps(selected, before, after(iceBreaker.copy(exampleVi = "Khác."), takeBreak)))
-    }
-
-    // AC-17
-    @Test fun remembersFromAnAverageOfFifty() {
-        assertEquals(50, FullPractice.PASS)
-        assertEquals(true, FullPractice.remembered(listOf(50, 50, 50, 50)))
-        assertEquals(true, FullPractice.remembered(listOf(100, 0)))
-        assertEquals(true, FullPractice.remembered(listOf(50, 51)))
-    }
-
-    // AC-17
-    @Test fun forgetsBelowFifty() {
-        assertEquals(false, FullPractice.remembered(listOf(49, 49, 49, 49)))
-        assertEquals(false, FullPractice.remembered(listOf(48, 49)))
-    }
-
-    // AC-17: bài trượt là 0 điểm (tính cả thì trung bình 45, bỏ đi thì thành 90)
-    @Test fun countsAFailedGameAsZero() {
-        assertEquals(false, FullPractice.remembered(listOf(0, 90, null, null)))
-    }
-
-    // AC-17: bài bỏ qua không tính (nếu tính 0 thì trung bình chỉ 15)
-    @Test fun ignoresSkippedGames() {
-        assertEquals(true, FullPractice.remembered(listOf(null, 60, null, null)))
-        assertEquals(false, FullPractice.remembered(listOf(null, null, null, 49)))
-    }
-
-    // AC-17
-    @Test fun recordsNothingWhenEveryGameIsSkipped() {
-        assertNull(FullPractice.remembered(listOf(null, null, null, null)))
     }
 }

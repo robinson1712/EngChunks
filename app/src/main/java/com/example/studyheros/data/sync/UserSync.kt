@@ -9,11 +9,15 @@ import androidx.compose.runtime.setValue
 import androidx.room.InvalidationTracker
 import androidx.room.withTransaction
 import com.example.studyheros.data.local.db.AppDatabase
-import com.example.studyheros.data.local.db.CardEntity
+import com.example.studyheros.data.local.db.MetaEntity
 import com.example.studyheros.data.local.db.DayXpEntity
 import com.example.studyheros.data.local.db.SessionResultEntity
 import com.example.studyheros.data.local.db.VocabProgressEntity
 import com.example.studyheros.domain.AccountScope
+import com.example.studyheros.domain.OldCard
+import com.example.studyheros.domain.OldNotebook
+import com.example.studyheros.domain.SavedSchedule
+import com.example.studyheros.domain.SpacedRepetition
 import com.example.studyheros.domain.Progress
 import com.google.firebase.firestore.DocumentReference
 import com.google.firebase.firestore.DocumentSnapshot
@@ -29,17 +33,19 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.time.LocalDate
 import com.example.studyheros.core.AppScope
+import com.example.studyheros.data.local.OldCardImport
 import com.example.studyheros.data.local.ProgressStore
 import com.example.studyheros.data.remote.Cloud
 import com.example.studyheros.data.repository.AuthRepository
 import com.example.studyheros.data.repository.UserRepository
 
 /**
- * Đồng bộ dữ liệu học tập của tài khoản đã đăng nhập với Firestore: sổ tay, lịch sử lượt học, tiến độ từ vựng,
+ * Đồng bộ dữ liệu học tập của tài khoản đã đăng nhập với Firestore: lịch sử lượt học, tiến độ từ vựng,
  * XP theo ngày, streak/XP (users/{uid}) và điểm tuần trên bảng xếp hạng (leaderboard/{tuần}/entries/{uid}).
  * Mỗi lần đồng bộ: đọc máy chủ → gộp theo [UserSyncMerge] → ghi phần mới vào Room → gửi phần máy chủ còn thiếu.
  * Chạy khi đăng nhập, khi có mạng lại, và vài giây sau mỗi lần dữ liệu trên máy đổi (theo dõi bảng Room).
  * Mất mạng thì dữ liệu vẫn lưu trên máy và được gửi ở lần sau.
+ * Lần đầu của một tài khoản trên máy còn đọc users/{uid}/cards của Sổ tay cũ để lấy lại lịch ôn ([OldCardImport]); không ghi vào đó.
  */
 object UserSync {
     private const val TAG = "UserSync"
@@ -67,7 +73,7 @@ object UserSync {
         if (watching) return
         watching = true
         val app = context.applicationContext
-        AppDatabase.get(app).invalidationTracker.addObserver(object : InvalidationTracker.Observer(arrayOf("cards", "session_results", "vocab_progress", "progress", "day_xp")) {
+        AppDatabase.get(app).invalidationTracker.addObserver(object : InvalidationTracker.Observer(arrayOf("session_results", "vocab_progress", "progress", "day_xp")) {
             override fun onInvalidated(tables: Set<String>) {
                 if (System.currentTimeMillis() > quietUntil) request(app)
             }
@@ -95,7 +101,7 @@ object UserSync {
             // hồ sơ phải có trước (rules chỉ cho tạo hồ sơ đủ trường)
             if (!UserRepository.profileSynced) UserRepository.ensureProfile(app, account).getOrThrow()
             val user = db.collection("users").document(uid)
-            val snaps = listOf("cards", "results", "vocab", "days").associateWith { user.collection(it).get().await() }
+            val snaps = listOf("results", "vocab", "days").associateWith { user.collection(it).get().await() }
             val userSnap = user.get().await()
             val offline = userSnap.metadata.isFromCache || snaps.values.any { it.metadata.isFromCache }
 
@@ -103,10 +109,14 @@ object UserSync {
             val room = AppDatabase.get(app)
             val dao = room.user()
             val store = ProgressStore(app)
+            val cardsKey = OldCardImport.metaKey(owner)
+            // thẻ chỉ đọc một lần nên phải đợi bản từ máy chủ: bộ nhớ đệm có thể thiếu
+            val oldCards = if (room.content().meta(cardsKey) == OldCardImport.DONE) null
+            else user.collection("cards").get().await().takeUnless { offline || it.metadata.isFromCache }
 
-            val cards = UserSyncMerge.cards(dao.cardsWithDeleted(owner), snaps.getValue("cards").documents.mapNotNull { cardOf(owner, it) })
             val results = UserSyncMerge.results(dao.results(owner), snaps.getValue("results").documents.mapNotNull { resultOf(owner, it) })
-            val vocab = UserSyncMerge.vocab(dao.vocabProgress(owner), snaps.getValue("vocab").documents.mapNotNull { vocabOf(owner, it) })
+            val remoteVocab = snaps.getValue("vocab").documents.mapNotNull { vocabOf(owner, it) }
+            val vocab = UserSyncMerge.vocab(dao.vocabProgress(owner), remoteVocab)
             val localProgress = store.progress()
             val days = UserSyncMerge.days(localProgress.dayXp, snaps.getValue("days").documents.mapNotNull(::dayOf).toMap())
             val remoteProgress = progressOf(userSnap)
@@ -114,24 +124,28 @@ object UserSync {
 
             quietUntil = Long.MAX_VALUE
             room.withTransaction {
-                dao.upsertCards(cards.toLocal)
                 dao.insertResults(results.toLocal)
                 dao.upsertVocabProgress(vocab.toLocal)
+                if (oldCards != null) {
+                    OldCardImport.import(room, owner, oldCards.documents.mapNotNull(::oldCardOf))
+                    room.content().setMeta(MetaEntity(cardsKey, OldCardImport.DONE))
+                }
                 dao.upsertDayXp(days.toLocal.map { (d, xp) -> DayXpEntity(owner, d.toString(), xp) })
                 if (merged != localProgress) store.save(merged)
             }
             if (offline) error("offline")
 
             val now = System.currentTimeMillis()
-            val ops = cards.toRemote.map { c -> { b: com.google.firebase.firestore.WriteBatch -> b.set(user.collection("cards").document(c.id), cardMap(c)); Unit } } +
-                results.toRemote.map { r -> { b: com.google.firebase.firestore.WriteBatch -> b.set(user.collection("results").document(r.id), resultMap(r)); Unit } } +
-                vocab.toRemote.map { v -> { b: com.google.firebase.firestore.WriteBatch -> b.set(user.collection("vocab").document(v.vocabId.toString()), vocabMap(v)); Unit } } +
+            // tính lại sau khi ghi để gồm cả dòng vừa chuyển từ thẻ cũ
+            val vocabToRemote = UserSyncMerge.vocab(dao.vocabProgress(owner), remoteVocab).toRemote
+            val ops = results.toRemote.map { r -> { b: com.google.firebase.firestore.WriteBatch -> b.set(user.collection("results").document(r.id), resultMap(r)); Unit } } +
+                vocabToRemote.map { v -> { b: com.google.firebase.firestore.WriteBatch -> b.set(user.collection("vocab").document(v.vocabId.toString()), vocabMap(v)); Unit } } +
                 days.toRemote.map { (d, xp) -> { b: com.google.firebase.firestore.WriteBatch -> b.set(user.collection("days").document(d.toString()), mapOf("xp" to xp, "updatedAt" to now)); Unit } }
             ops.chunked(BATCH).forEach { part -> db.batch().also { b -> part.forEach { it(b) } }.commit().await() }
 
             pushProgress(user, remoteProgress, merged, now)
             pushLeaderboard(db, uid, account.displayName, account.photoUrl, merged, now)
-            Log.i(TAG, "Đồng bộ xong: về máy ${cards.toLocal.size + results.toLocal.size + vocab.toLocal.size + days.toLocal.size}, lên máy chủ ${ops.size}")
+            Log.i(TAG, "Đồng bộ xong: về máy ${results.toLocal.size + vocab.toLocal.size + days.toLocal.size}, lên máy chủ ${ops.size}")
             lastSyncedAt = now
             error = null
         } }.onFailure {
@@ -176,16 +190,15 @@ object UserSync {
         }
     }
 
-    private fun cardMap(c: CardEntity) = mapOf(
-        "text" to c.text, "meaning" to c.meaning, "topicId" to c.topicId, "example" to c.example, "level" to c.level,
-        "nextReview" to c.nextReview, "mastered" to c.mastered, "updatedAt" to c.updatedAt, "deleted" to c.deleted,
-    )
-
-    private fun cardOf(owner: String, d: DocumentSnapshot): CardEntity? = runCatching {
-        CardEntity(
-            owner, d.id, d.getString("text")!!, d.getString("meaning").orEmpty(), d.getString("topicId").orEmpty(), d.getString("example").orEmpty(),
-            (d.getLong("level") ?: 0).toInt(), d.getString("nextReview")!!, d.getBoolean("mastered") == true, d.getLong("updatedAt") ?: 0, d.getBoolean("deleted") == true,
-        )
+    /** Thẻ trên máy chủ của Sổ tay cũ; null nếu đã xoá hoặc hỏng. */
+    private fun oldCardOf(d: DocumentSnapshot): OldCard? = runCatching {
+        if (d.getBoolean("deleted") == true) return null
+        val next = d.getString("nextReview")!!
+        val saved = if (next == OldNotebook.NEVER) null else runCatching {
+            val schedule = SpacedRepetition.Schedule((d.getLong("level") ?: 0).toInt(), LocalDate.parse(next), d.getBoolean("mastered") == true)
+            SavedSchedule(schedule, d.getLong("updatedAt") ?: 0)
+        }.getOrNull()
+        OldCard(d.id, d.getString("text")!!, d.getString("meaning").orEmpty(), d.getString("example").orEmpty(), saved)
     }.getOrNull()
 
     private fun resultMap(r: SessionResultEntity) = mapOf(

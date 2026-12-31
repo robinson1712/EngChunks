@@ -25,6 +25,7 @@ import com.example.studyheros.domain.model.Chunk
 import com.example.studyheros.domain.GameProgress
 import com.example.studyheros.domain.LessonScore
 import com.example.studyheros.domain.MatchState
+import com.example.studyheros.domain.Recall
 import com.example.studyheros.domain.meaningOwner
 import com.example.studyheros.domain.HintState
 import com.example.studyheros.ui.components.AppProgress
@@ -53,8 +54,8 @@ fun MatchGameScreen(
     /** Tiến độ đã lưu để mở lại đúng chỗ; [onProgress] nhận tiến độ mới sau mỗi lần chạm. */
     progress: GameProgress = GameProgress(),
     onProgress: ((GameProgress) -> Unit)? = null,
-    /** Gọi ngay mỗi lần nối sai với id cụm đang chọn ở cột trái; null = không cần biết sai ở cụm nào. */
-    onMistake: ((chunkId: String) -> Unit)? = null,
+    /** Gọi ngay mỗi lần nối với id cụm đang chọn ở cột trái và kết quả; null = không cần biết kết quả từng cụm. */
+    onAnswer: ((chunkId: String, recall: Recall) -> Unit)? = null,
 ) {
     val meanings = remember(chunks) { chunks.shuffled(java.util.Random(chunks.joinToString { it.id }.hashCode().toLong())) }
     var state by remember { mutableStateOf(MatchState(chunks.size, progress.matched.filter { id -> chunks.any { it.id == id } }.toSet(), progress.mistakes, resetFrom)) }
@@ -93,10 +94,8 @@ fun MatchGameScreen(
                         if (m.id in state.matched) return@Tile
                         val owner = meaningOwner(chunks, p, m.id)
                         state = state.answer(p, owner)
-                        if (p != owner) {
-                            wrong = p to m.id
-                            onMistake?.invoke(p)
-                        }
+                        if (p != owner) wrong = p to m.id
+                        onAnswer?.invoke(p, Recall.of(correct = p == owner, hintUsed = hints.level(p) > 0))
                         picked = null
                     }
                 }

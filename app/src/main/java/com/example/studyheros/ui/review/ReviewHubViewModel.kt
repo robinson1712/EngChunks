@@ -6,7 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.studyheros.data.local.SettingsStore
 import com.example.studyheros.data.repository.ReviewRepository
 import com.example.studyheros.data.repository.VocabPickStore
-import com.example.studyheros.data.repository.VocabProgressStore
+import com.example.studyheros.data.local.ScheduleStore
 import com.example.studyheros.data.repository.VocabRepository
 import com.example.studyheros.domain.ReviewItem
 import com.example.studyheros.domain.ReviewPlan
@@ -30,11 +30,12 @@ class ReviewHubViewModel(app: Application) : AndroidViewModel(app) {
     val today: LocalDate = LocalDate.now(XpStreak.VN)
 
     val state: StateFlow<ReviewHubUiState?> = combine(
-        ReviewRepository(app).observeQueue(today), VocabProgressStore(app).observe(), VocabPickStore(app).observe(), SettingsStore(app).data,
-    ) { queue, progress, picks, settings ->
-        val words = VocabRepository.all(app).associateBy { it.id }
-        val top = queue.ifEmpty { ReviewPlan.byRetention(words, progress.filterValues { !it.mastered }, today) }.take(TOP)
-        ReviewHubUiState(queue.size, top, picks.count { it in words }, settings.lockVocabEnabled)
+        ReviewRepository(app).observeQueue(today), ScheduleStore(app).observe(), VocabPickStore(app).observe(), SettingsStore(app).data,
+    ) { queue, schedules, picks, settings ->
+        val words = VocabRepository.all(app)
+        val top = queue.ifEmpty { ReviewPlan.byRetention(words, schedules.filterValues { !it.mastered }, today) }.take(TOP)
+        val ids = words.mapTo(HashSet()) { it.id }
+        ReviewHubUiState(queue.size, top, picks.count { it in ids }, settings.lockVocabEnabled)
     }.flowOn(Dispatchers.IO).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     private companion object { const val TOP = 5 }

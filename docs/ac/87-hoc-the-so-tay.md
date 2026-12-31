@@ -1,5 +1,9 @@
 # AC việc 87: Học thẻ trong Sổ tay
 
+> Hết hiệu lực: Sổ tay đã bỏ ở [việc 90](90-bo-so-tay.md).
+
+> Đã thay một phần bởi [việc 88](88-moi-tu-mot-lich-on.md), bộ luật lịch ôn chung: AC-12, AC-13 (sai thì lùi một mức), AC-23 (chấm từng từ), AC-27 (từ có tiến độ Flash card thì ghi cả hai nơi).
+
 Gộp từ bản của lead (26 mục) và bản của coder (27 mục), viết độc lập. Quy trình: [AI_WORKFLOW.md](../AI_WORKFLOW.md). Coder đã phản biện một lượt (AC-2, 3, 9, 16, 18, 19, 20, 21, 22, 25 sửa theo góp ý).
 
 Hai bản khác nhau ở bốn chỗ:

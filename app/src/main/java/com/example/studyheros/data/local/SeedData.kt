@@ -1,17 +1,29 @@
 package com.example.studyheros.data.local
 
+import com.example.studyheros.data.local.seed.c
+import com.example.studyheros.data.local.seed.familyChunks
+import com.example.studyheros.data.local.seed.foodChunks
+import com.example.studyheros.data.local.seed.freeChunks
+import com.example.studyheros.data.local.seed.healthChunks
+import com.example.studyheros.data.local.seed.homeChunks
+import com.example.studyheros.data.local.seed.shoppingChunks
+import com.example.studyheros.data.local.seed.techChunks
+import com.example.studyheros.data.local.seed.travelChunks
+import com.example.studyheros.data.local.seed.weatherChunks
+import com.example.studyheros.data.local.seed.workChunks
 import com.example.studyheros.domain.model.Chunk
 import com.example.studyheros.domain.model.ContentSnapshot
 import com.example.studyheros.domain.model.Question
 import com.example.studyheros.domain.model.Topic
 
-// shortcut: 20 chunks per topic, 10 suggested per question; in-memory seed instead of Firestore; upgrade when Firestore is wired.
+/** Bài mẫu: 10 chủ đề × 10 bài × 10 cụm, không cụm nào nằm ở hai bài nên cả app có 1000 cụm khác nhau. */
 object SeedData {
     /**
      * Tăng khi đổi bài mẫu để máy đã cài nạp thêm (bài đã có không bị ghi đè).
      * 2: tên bài đổi từ câu hỏi sang câu khẳng định, xem ContentDao.renameAskedQuestions.
+     * 3: mỗi bài có 10 cụm riêng (trước đó 10 bài dùng chung 20 cụm), xem SeedUpgrade.
      */
-    const val VERSION = 2
+    const val VERSION = 3
 
     /** Nội dung mẫu dưới dạng [ContentSnapshot], dùng trước khi database nạp xong. */
     fun snapshot() = ContentSnapshot(topics, questions, chunks)
@@ -29,10 +41,8 @@ object SeedData {
         Topic("weather", "Thời tiết và môi trường", "🌦️", 10),
     )
 
-    private fun c(id: String, t: String, text: String, meaning: String, ex: String, vi: String, vararg v: String) =
-        Chunk(id, t, text, meaning, ex, v.toList(), vi)
-
-    val chunks = listOf(
+    /** Cụm 1–20 của mỗi chủ đề, có từ bản mẫu đầu: giữ nguyên id vì tiến độ của người học lưu theo id. */
+    private val firstChunks = listOf(
         c("w1", "work", "play an important role", "đóng vai trò quan trọng", "Teachers play an important role in our lives.", "Giáo viên đóng vai trò quan trọng trong cuộc sống của chúng ta."),
         c("w2", "work", "stay focused", "giữ sự tập trung", "I use a timer to stay focused.", "Tôi dùng đồng hồ hẹn giờ để giữ sự tập trung."),
         c("w3", "work", "meet the deadline", "kịp hạn chót", "We worked late to meet the deadline.", "Chúng tôi làm việc muộn để kịp hạn chót."),
@@ -235,110 +245,113 @@ object SeedData {
         c("we20", "weather", "natural disasters", "thiên tai", "Vietnam often has natural disasters like storms.", "Việt Nam thường gặp thiên tai như bão."),
     )
 
-    /** Một bài học: tên bài là câu khẳng định, gợi ý 10 cụm cùng chủ đề; [n] là số thứ tự cụm, mã cụm = [p] + số. */
-    private fun q(id: String, t: String, text: String, p: String, vararg n: Int) = Question(id, t, text, n.map { "$p$it" })
+    val chunks: List<Chunk> = firstChunks + workChunks + homeChunks + freeChunks + familyChunks + travelChunks + foodChunks +
+        healthChunks + techChunks + shoppingChunks + weatherChunks
+
+    /** Một bài học: tên bài là câu khẳng định, 10 cụm riêng gồm cụm [a], [b] trong 20 cụm đầu và 8 cụm [new]; mã cụm = [p] + số. */
+    private fun q(id: String, t: String, text: String, p: String, a: Int, b: Int, new: IntRange) = Question(id, t, text, (listOf(a, b) + new).map { "$p$it" })
 
     // thứ tự bài học theo vị trí trong danh sách
     val questions = listOf(
-        q("w-1", "work", "My studies and my job are important to me.", "w", 1, 2, 5, 7, 9, 12, 13, 15, 16, 20),
-        q("w-2", "work", "I can handle a tight deadline.", "w", 3, 4, 8, 6, 2, 11, 14, 18, 13, 17),
-        q("w-3", "work", "I look forward to many things at work and school.", "w", 10, 5, 6, 1, 9, 4, 16, 19, 20, 17),
-        q("w-4", "work", "I keep up with new things.", "w", 12, 7, 8, 9, 5, 10, 16, 13, 17, 2),
-        q("w-5", "work", "I enjoy working in a team.", "w", 6, 1, 5, 2, 7, 3, 18, 13, 16, 11),
-        q("w-6", "work", "I manage my time well every day.", "w", 8, 2, 4, 3, 11, 5, 17, 14, 13, 18),
-        q("w-7", "work", "Starting a new school or job was hard for me.", "w", 9, 7, 12, 8, 5, 6, 18, 2, 16, 13),
-        q("w-8", "work", "I once made a mistake at school.", "w", 7, 3, 11, 5, 9, 6, 18, 13, 15, 8),
-        q("w-9", "work", "I stay focused when I study.", "w", 2, 4, 8, 5, 10, 12, 15, 17, 13, 18),
-        q("w-10", "work", "I have clear plans for my future career.", "w", 10, 5, 1, 12, 6, 9, 16, 17, 19, 20),
-        q("h-1", "home", "I love the place I grew up in.", "h", 1, 3, 4, 10, 11, 9, 13, 14, 20, 8),
-        q("h-2", "home", "My hometown is famous for many things.", "h", 2, 4, 5, 8, 10, 12, 17, 18, 14, 11),
-        q("h-3", "home", "I miss my hometown.", "h", 5, 6, 7, 9, 1, 3, 20, 18, 10, 13),
-        q("h-4", "home", "I would love to show a friend around my town.", "h", 12, 2, 8, 11, 7, 4, 17, 18, 5, 14),
-        q("h-5", "home", "My hometown is a great place to live.", "h", 4, 11, 8, 10, 2, 1, 14, 15, 13, 16),
-        q("h-6", "home", "I like many things about my hometown.", "h", 10, 11, 8, 5, 9, 2, 16, 18, 20, 13),
-        q("h-7", "home", "My hometown has changed a lot since I was a child.", "h", 1, 9, 6, 7, 4, 11, 19, 14, 15, 17),
-        q("h-8", "home", "I would like to live in my hometown in the future.", "h", 7, 11, 8, 10, 6, 5, 16, 15, 13, 20),
-        q("h-9", "home", "I have good memories from my childhood.", "h", 9, 1, 8, 3, 7, 12, 18, 13, 20, 5),
-        q("h-10", "home", "I recommend the food from my hometown.", "h", 5, 2, 3, 12, 10, 7, 17, 18, 14, 20),
-        q("f-1", "free", "I enjoy my free time.", "f", 1, 3, 4, 5, 6, 8, 13, 14, 18, 12),
-        q("f-2", "free", "I spend my weekends with friends.", "f", 2, 10, 5, 9, 1, 4, 15, 19, 20, 7),
-        q("f-3", "free", "I have tried some new hobbies lately.", "f", 11, 7, 3, 1, 9, 6, 16, 17, 15, 14),
-        q("f-4", "free", "I relax after a long day.", "f", 8, 12, 6, 5, 4, 3, 13, 16, 18, 1),
-        q("f-5", "free", "I like many kinds of music.", "f", 6, 3, 8, 1, 2, 12, 17, 20, 18, 10),
-        q("f-6", "free", "I enjoy both staying at home and going out.", "f", 12, 2, 4, 8, 5, 10, 19, 15, 13, 20),
-        q("f-7", "free", "I would like to take up a new hobby.", "f", 11, 7, 3, 1, 17, 16, 15, 14, 20, 13),
-        q("f-8", "free", "I had a lot of fun in my free time as a child.", "f", 9, 4, 2, 1, 5, 11, 17, 20, 13, 15),
-        q("f-9", "free", "I like watching movies.", "f", 5, 3, 12, 2, 8, 10, 19, 20, 18, 1),
-        q("f-10", "free", "I stay in touch with my old friends.", "f", 10, 2, 1, 4, 7, 5, 18, 19, 20, 15),
-        q("fa-1", "family", "My family means a lot to me.", "fa", 7, 8, 1, 2, 12, 9, 14, 20, 15, 13),
-        q("fa-2", "family", "I am very close to my family.", "fa", 1, 9, 6, 2, 4, 3, 20, 17, 14, 13),
-        q("fa-3", "family", "We do many things together as a family.", "fa", 5, 4, 10, 11, 6, 8, 15, 16, 18, 20),
-        q("fa-4", "family", "My family members help each other.", "fa", 3, 11, 9, 1, 12, 5, 16, 17, 15, 18),
-        q("fa-5", "family", "I look like my parents.", "fa", 2, 12, 8, 7, 1, 6, 20, 14, 13, 19),
-        q("fa-6", "family", "I like living in a big family.", "fa", 8, 7, 4, 1, 10, 9, 16, 18, 14, 13),
-        q("fa-7", "family", "I celebrate special days with my family.", "fa", 10, 5, 4, 6, 8, 12, 15, 18, 16, 20),
-        q("fa-8", "family", "Everyone does the housework in my home.", "fa", 11, 3, 9, 5, 1, 12, 16, 19, 13, 14),
-        q("fa-9", "family", "I have learned a lot from my parents.", "fa", 12, 9, 2, 3, 6, 11, 17, 18, 19, 16),
-        q("fa-10", "family", "I spend enough time with my family.", "fa", 4, 5, 6, 10, 1, 3, 15, 16, 20, 13),
-        q("tr-1", "travel", "I like travelling.", "tr", 1, 12, 5, 4, 9, 7, 13, 19, 20, 8),
-        q("tr-2", "travel", "I always prepare well for a trip.", "tr", 2, 3, 7, 10, 1, 12, 14, 16, 15, 17),
-        q("tr-3", "travel", "I have visited a beautiful place.", "tr", 8, 11, 9, 4, 5, 6, 13, 18, 19, 15),
-        q("tr-4", "travel", "I once had a problem while travelling.", "tr", 6, 10, 2, 3, 9, 1, 14, 17, 15, 16),
-        q("tr-5", "travel", "I would like to travel to many places in the future.", "tr", 12, 8, 11, 9, 5, 1, 20, 19, 13, 14),
-        q("tr-6", "travel", "I prefer travelling with others.", "tr", 1, 9, 7, 6, 4, 10, 20, 16, 15, 13),
-        q("tr-7", "travel", "I save money when I travel.", "tr", 7, 2, 5, 9, 3, 12, 16, 15, 18, 17),
-        q("tr-8", "travel", "I like taking photos when I travel.", "tr", 4, 11, 8, 9, 1, 5, 13, 19, 18, 20),
-        q("tr-9", "travel", "My country has many places worth seeing.", "tr", 8, 11, 5, 9, 4, 7, 13, 18, 19, 16),
-        q("tr-10", "travel", "My last holiday was wonderful.", "tr", 1, 10, 2, 6, 4, 5, 19, 17, 18, 15),
-        q("fo-1", "food", "I like many kinds of food.", "fo", 9, 4, 6, 10, 12, 1, 13, 14, 15, 19),
-        q("fo-2", "food", "I enjoy both eating out and cooking at home.", "fo", 1, 2, 8, 11, 12, 10, 15, 19, 16, 20),
-        q("fo-3", "food", "I try to eat healthily.", "fo", 3, 5, 12, 2, 7, 6, 15, 18, 17, 14),
-        q("fo-4", "food", "My country has many traditional dishes.", "fo", 9, 10, 4, 11, 7, 3, 19, 16, 13, 15),
-        q("fo-5", "food", "I can cook.", "fo", 2, 11, 10, 9, 3, 8, 19, 15, 20, 14),
-        q("fo-6", "food", "Breakfast is an important meal for me.", "fo", 5, 3, 4, 2, 7, 12, 17, 15, 1, 13),
-        q("fo-7", "food", "I like sweet food.", "fo", 6, 10, 9, 3, 12, 7, 17, 18, 16, 20),
-        q("fo-8", "food", "I often order food online.", "fo", 8, 12, 1, 2, 4, 10, 17, 16, 13, 7),
-        q("fo-9", "food", "Street food is popular in my country.", "fo", 4, 10, 1, 9, 12, 7, 13, 17, 20, 14),
-        q("fo-10", "food", "Young people eat too much fast food.", "fo", 12, 3, 8, 2, 5, 1, 17, 18, 15, 20),
-        q("he-1", "health", "I do many things to stay healthy.", "he", 1, 2, 6, 10, 5, 3, 14, 20, 11, 9),
-        q("he-2", "health", "I can deal with stress.", "he", 4, 11, 6, 3, 1, 9, 18, 19, 17, 13),
-        q("he-3", "health", "I was sick recently, but I am better now.", "he", 7, 8, 12, 5, 3, 11, 13, 15, 19, 14),
-        q("he-4", "health", "A healthy lifestyle takes effort.", "he", 10, 9, 2, 4, 5, 1, 14, 17, 16, 18),
-        q("he-5", "health", "I like doing sports.", "he", 1, 6, 2, 11, 10, 5, 20, 16, 19, 14),
-        q("he-6", "health", "I get enough sleep.", "he", 3, 4, 9, 10, 1, 12, 17, 19, 18, 13),
-        q("he-7", "health", "I take care of myself when I catch a cold.", "he", 7, 8, 5, 3, 12, 11, 15, 19, 13, 14),
-        q("he-8", "health", "I want to cut down on unhealthy food.", "he", 9, 10, 2, 5, 1, 4, 14, 16, 20, 18),
-        q("he-9", "health", "I like exercising outdoors.", "he", 11, 6, 1, 2, 4, 5, 20, 16, 18, 10),
-        q("he-10", "health", "Students can stay healthy during exams.", "he", 3, 4, 5, 11, 9, 7, 17, 18, 19, 14),
-        q("te-1", "tech", "I use my phone every day.", "te", 6, 2, 1, 10, 9, 3, 13, 14, 18, 19),
-        q("te-2", "tech", "Technology has changed my life.", "te", 7, 4, 8, 5, 1, 12, 14, 15, 16, 20),
-        q("te-3", "tech", "People use technology too much.", "te", 3, 11, 6, 2, 12, 7, 17, 18, 13, 20),
-        q("te-4", "tech", "I use many useful apps.", "te", 5, 9, 4, 8, 2, 11, 13, 14, 16, 15),
-        q("te-5", "tech", "I could live without my phone for a day.", "te", 3, 10, 6, 9, 4, 1, 14, 18, 2, 19),
-        q("te-6", "tech", "I use the internet for studying.", "te", 8, 1, 5, 7, 12, 11, 15, 16, 17, 18),
-        q("te-7", "tech", "Social media has good and bad sides.", "te", 2, 4, 11, 3, 6, 7, 13, 17, 20, 18),
-        q("te-8", "tech", "I keep in touch with my friends online.", "te", 4, 9, 1, 5, 2, 10, 14, 13, 16, 20),
-        q("te-9", "tech", "Older people in my family use technology too.", "te", 12, 9, 7, 5, 8, 4, 14, 17, 19, 16),
-        q("te-10", "tech", "My phone sometimes runs out of battery.", "te", 10, 9, 3, 6, 1, 11, 14, 18, 4, 19),
-        q("sh-1", "shopping", "I enjoy shopping.", "sh", 1, 5, 10, 6, 3, 9, 14, 18, 19, 20),
-        q("sh-2", "shopping", "I like shopping both online and in stores.", "sh", 2, 6, 12, 7, 10, 3, 16, 17, 20, 15),
-        q("sh-3", "shopping", "I save money when I shop.", "sh", 8, 4, 3, 12, 11, 9, 13, 15, 18, 19),
-        q("sh-4", "shopping", "I bought something nice recently.", "sh", 3, 4, 7, 11, 6, 2, 14, 20, 15, 16),
-        q("sh-5", "shopping", "I usually go shopping with my family.", "sh", 1, 10, 5, 6, 3, 7, 19, 13, 14, 18),
-        q("sh-6", "shopping", "I often buy things on sale.", "sh", 4, 3, 12, 11, 8, 9, 15, 18, 20, 13),
-        q("sh-7", "shopping", "I once bought something I did not need.", "sh", 11, 4, 9, 3, 2, 8, 18, 17, 14, 13),
-        q("sh-8", "shopping", "I have a favourite way to pay when I shop.", "sh", 7, 2, 1, 10, 8, 12, 16, 15, 19, 18),
-        q("sh-9", "shopping", "My home is close to a shopping mall.", "sh", 10, 1, 5, 4, 9, 6, 14, 19, 20, 3),
-        q("sh-10", "shopping", "Buying clothes online is convenient.", "sh", 2, 6, 12, 3, 9, 7, 16, 17, 20, 14),
-        q("we-1", "weather", "The weather in my hometown changes a lot.", "we", 1, 2, 10, 12, 3, 4, 13, 14, 15, 20),
-        q("we-2", "weather", "I have many things to do on rainy days.", "we", 3, 4, 2, 12, 10, 9, 13, 19, 15, 14),
-        q("we-3", "weather", "Pollution is a problem in my area.", "we", 5, 6, 9, 11, 8, 1, 16, 17, 18, 7),
-        q("we-4", "weather", "Everyone can help protect the environment.", "we", 11, 7, 8, 9, 6, 5, 17, 18, 16, 20),
-        q("we-5", "weather", "I have a favourite season.", "we", 12, 10, 1, 2, 4, 3, 14, 13, 19, 15),
-        q("we-6", "weather", "I love going out on a sunny day.", "we", 10, 12, 1, 4, 9, 3, 14, 15, 17, 19),
-        q("we-7", "weather", "I recycle at home.", "we", 7, 11, 8, 6, 5, 9, 18, 17, 16, 4),
-        q("we-8", "weather", "Climate change affects my country.", "we", 6, 1, 2, 5, 11, 8, 16, 20, 13, 17),
-        q("we-9", "weather", "I often use public transport.", "we", 9, 5, 8, 3, 11, 4, 18, 16, 19, 13),
-        q("we-10", "weather", "I save energy at home.", "we", 8, 7, 11, 4, 6, 1, 18, 16, 17, 9),
+        q("w-1", "work", "My studies and my job are important to me.", "w", 1, 15, 21..28),
+        q("w-2", "work", "I can handle a tight deadline.", "w", 3, 14, 29..36),
+        q("w-3", "work", "I look forward to many things at work and school.", "w", 10, 19, 37..44),
+        q("w-4", "work", "I keep up with new things.", "w", 12, 16, 45..52),
+        q("w-5", "work", "I enjoy working in a team.", "w", 6, 13, 53..60),
+        q("w-6", "work", "I manage my time well every day.", "w", 8, 4, 61..68),
+        q("w-7", "work", "Starting a new school or job was hard for me.", "w", 9, 18, 69..76),
+        q("w-8", "work", "I once made a mistake at school.", "w", 7, 11, 77..84),
+        q("w-9", "work", "I stay focused when I study.", "w", 2, 5, 85..92),
+        q("w-10", "work", "I have clear plans for my future career.", "w", 17, 20, 93..100),
+        q("h-1", "home", "I love the place I grew up in.", "h", 1, 11, 21..28),
+        q("h-2", "home", "My hometown is famous for many things.", "h", 2, 17, 29..36),
+        q("h-3", "home", "I miss my hometown.", "h", 5, 6, 37..44),
+        q("h-4", "home", "I would love to show a friend around my town.", "h", 12, 14, 45..52),
+        q("h-5", "home", "My hometown is a great place to live.", "h", 16, 4, 53..60),
+        q("h-6", "home", "I like many things about my hometown.", "h", 10, 8, 61..68),
+        q("h-7", "home", "My hometown has changed a lot since I was a child.", "h", 19, 15, 69..76),
+        q("h-8", "home", "I would like to live in my hometown in the future.", "h", 7, 13, 77..84),
+        q("h-9", "home", "I have good memories from my childhood.", "h", 9, 20, 85..92),
+        q("h-10", "home", "I recommend the food from my hometown.", "h", 18, 3, 93..100),
+        q("f-1", "free", "I enjoy my free time.", "f", 1, 13, 21..28),
+        q("f-2", "free", "I spend my weekends with friends.", "f", 2, 15, 29..36),
+        q("f-3", "free", "I have tried some new hobbies lately.", "f", 7, 16, 37..44),
+        q("f-4", "free", "I relax after a long day.", "f", 8, 4, 45..52),
+        q("f-5", "free", "I like many kinds of music.", "f", 6, 17, 53..60),
+        q("f-6", "free", "I enjoy both staying at home and going out.", "f", 12, 14, 61..68),
+        q("f-7", "free", "I would like to take up a new hobby.", "f", 11, 3, 69..76),
+        q("f-8", "free", "I had a lot of fun in my free time as a child.", "f", 9, 20, 77..84),
+        q("f-9", "free", "I like watching movies.", "f", 5, 19, 85..92),
+        q("f-10", "free", "I stay in touch with my old friends.", "f", 10, 18, 93..100),
+        q("fa-1", "family", "My family means a lot to me.", "fa", 12, 18, 21..28),
+        q("fa-2", "family", "I am very close to my family.", "fa", 1, 6, 29..36),
+        q("fa-3", "family", "We do many things together as a family.", "fa", 4, 15, 37..44),
+        q("fa-4", "family", "My family members help each other.", "fa", 16, 9, 45..52),
+        q("fa-5", "family", "I look like my parents.", "fa", 2, 20, 53..60),
+        q("fa-6", "family", "I like living in a big family.", "fa", 8, 7, 61..68),
+        q("fa-7", "family", "I celebrate special days with my family.", "fa", 10, 14, 69..76),
+        q("fa-8", "family", "Everyone does the housework in my home.", "fa", 11, 3, 77..84),
+        q("fa-9", "family", "I have learned a lot from my parents.", "fa", 17, 19, 85..92),
+        q("fa-10", "family", "I spend enough time with my family.", "fa", 5, 13, 93..100),
+        q("tr-1", "travel", "I like travelling.", "tr", 1, 9, 21..28),
+        q("tr-2", "travel", "I always prepare well for a trip.", "tr", 3, 2, 29..36),
+        q("tr-3", "travel", "I have visited a beautiful place.", "tr", 11, 19, 37..44),
+        q("tr-4", "travel", "I once had a problem while travelling.", "tr", 6, 14, 45..52),
+        q("tr-5", "travel", "I would like to travel to many places in the future.", "tr", 12, 5, 53..60),
+        q("tr-6", "travel", "I prefer travelling with others.", "tr", 20, 10, 61..68),
+        q("tr-7", "travel", "I save money when I travel.", "tr", 7, 16, 69..76),
+        q("tr-8", "travel", "I like taking photos when I travel.", "tr", 4, 18, 77..84),
+        q("tr-9", "travel", "My country has many places worth seeing.", "tr", 8, 13, 85..92),
+        q("tr-10", "travel", "My last holiday was wonderful.", "tr", 15, 17, 93..100),
+        q("fo-1", "food", "I like many kinds of food.", "fo", 9, 13, 21..28),
+        q("fo-2", "food", "I enjoy both eating out and cooking at home.", "fo", 1, 2, 29..36),
+        q("fo-3", "food", "I try to eat healthily.", "fo", 3, 15, 37..44),
+        q("fo-4", "food", "My country has many traditional dishes.", "fo", 16, 19, 45..52),
+        q("fo-5", "food", "I can cook.", "fo", 11, 20, 53..60),
+        q("fo-6", "food", "Breakfast is an important meal for me.", "fo", 5, 7, 61..68),
+        q("fo-7", "food", "I like sweet food.", "fo", 6, 17, 69..76),
+        q("fo-8", "food", "I often order food online.", "fo", 8, 14, 77..84),
+        q("fo-9", "food", "Street food is popular in my country.", "fo", 4, 10, 85..92),
+        q("fo-10", "food", "Young people eat too much fast food.", "fo", 12, 18, 93..100),
+        q("he-1", "health", "I do many things to stay healthy.", "he", 2, 5, 21..28),
+        q("he-2", "health", "I can deal with stress.", "he", 4, 18, 29..36),
+        q("he-3", "health", "I was sick recently, but I am better now.", "he", 8, 12, 37..44),
+        q("he-4", "health", "A healthy lifestyle takes effort.", "he", 10, 16, 45..52),
+        q("he-5", "health", "I like doing sports.", "he", 1, 20, 53..60),
+        q("he-6", "health", "I get enough sleep.", "he", 3, 19, 61..68),
+        q("he-7", "health", "I take care of myself when I catch a cold.", "he", 7, 15, 69..76),
+        q("he-8", "health", "I want to cut down on unhealthy food.", "he", 9, 14, 77..84),
+        q("he-9", "health", "I like exercising outdoors.", "he", 6, 11, 85..92),
+        q("he-10", "health", "Students can stay healthy during exams.", "he", 17, 13, 93..100),
+        q("te-1", "tech", "I use my phone every day.", "te", 2, 1, 21..28),
+        q("te-2", "tech", "Technology has changed my life.", "te", 7, 16, 29..36),
+        q("te-3", "tech", "People use technology too much.", "te", 3, 6, 37..44),
+        q("te-4", "tech", "I use many useful apps.", "te", 5, 9, 45..52),
+        q("te-5", "tech", "I could live without my phone for a day.", "te", 18, 11, 53..60),
+        q("te-6", "tech", "I use the internet for studying.", "te", 8, 15, 61..68),
+        q("te-7", "tech", "Social media has good and bad sides.", "te", 17, 13, 69..76),
+        q("te-8", "tech", "I keep in touch with my friends online.", "te", 4, 14, 77..84),
+        q("te-9", "tech", "Older people in my family use technology too.", "te", 12, 20, 85..92),
+        q("te-10", "tech", "My phone sometimes runs out of battery.", "te", 10, 19, 93..100),
+        q("sh-1", "shopping", "I enjoy shopping.", "sh", 1, 5, 21..28),
+        q("sh-2", "shopping", "I like shopping both online and in stores.", "sh", 2, 6, 29..36),
+        q("sh-3", "shopping", "I save money when I shop.", "sh", 8, 12, 37..44),
+        q("sh-4", "shopping", "I bought something nice recently.", "sh", 3, 14, 45..52),
+        q("sh-5", "shopping", "I usually go shopping with my family.", "sh", 19, 13, 53..60),
+        q("sh-6", "shopping", "I often buy things on sale.", "sh", 4, 15, 61..68),
+        q("sh-7", "shopping", "I once bought something I did not need.", "sh", 11, 18, 69..76),
+        q("sh-8", "shopping", "I have a favourite way to pay when I shop.", "sh", 7, 9, 77..84),
+        q("sh-9", "shopping", "My home is close to a shopping mall.", "sh", 10, 20, 85..92),
+        q("sh-10", "shopping", "Buying clothes online is convenient.", "sh", 16, 17, 93..100),
+        q("we-1", "weather", "The weather in my hometown changes a lot.", "we", 1, 15, 21..28),
+        q("we-2", "weather", "I have many things to do on rainy days.", "we", 2, 13, 29..36),
+        q("we-3", "weather", "Pollution is a problem in my area.", "we", 5, 16, 37..44),
+        q("we-4", "weather", "Everyone can help protect the environment.", "we", 11, 17, 45..52),
+        q("we-5", "weather", "I have a favourite season.", "we", 12, 14, 53..60),
+        q("we-6", "weather", "I love going out on a sunny day.", "we", 10, 19, 61..68),
+        q("we-7", "weather", "I recycle at home.", "we", 7, 18, 69..76),
+        q("we-8", "weather", "Climate change affects my country.", "we", 6, 20, 77..84),
+        q("we-9", "weather", "I often use public transport.", "we", 9, 3, 85..92),
+        q("we-10", "weather", "I save energy at home.", "we", 8, 4, 93..100),
     ).mapIndexed { i, q -> q.copy(order = i) }
 }

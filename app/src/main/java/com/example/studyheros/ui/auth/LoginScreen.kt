@@ -96,7 +96,7 @@ fun LoginScreen(modifier: Modifier = Modifier, vm: AuthViewModel = viewModel()) 
         }
         GoogleSignInButton(vm = vm)
         Text(
-            "Đăng nhập để lưu lịch sử học tập, sổ tay và chuỗi streak.",
+            "Đăng nhập để lưu lịch sử học tập, lịch ôn và chuỗi streak.",
             Modifier.padding(top = 12.dp), style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         TextButton(vm::continueAsGuest, Modifier.padding(top = 12.dp)) { Text("Học với tư cách khách") }

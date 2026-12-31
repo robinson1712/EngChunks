@@ -27,11 +27,12 @@ class VocabTest {
         assertTrue(r.all { it.size <= 3 && it.map { w -> w.meaning }.toSet().size == it.size })
     }
 
-    @Test fun flashcardsAreTheDistinctChunksOfTenTopics() {
+    // AC-1, AC-20
+    @Test fun flashcardsAreTheThousandDistinctChunksOfTenTopics() {
         val s = SeedData.snapshot()
         assertEquals(10, s.topics.size)
-        assertTrue(s.topics.all { s.topicChunks(it.id).size == 20 })
-        assertEquals(200, s.flashcardChunks().size)
+        s.topics.forEach { assertEquals(it.id, 100, s.topicChunks(it.id).size) }
+        assertEquals(1000, s.flashcardChunks().size)
     }
 
     @Test fun chunkIdsAreUniqueStableAndApartFromOldWordList() {
@@ -42,10 +43,12 @@ class VocabTest {
         repeat(100) { assertTrue(VocabIds.newOwn() > ids.max()) }
     }
 
-    @Test fun chunkEntrySharesNotebookCardWithLesson() {
-        val c = SeedData.chunks.first()
-        val today = java.time.LocalDate.of(2026, 12, 29)
-        assertEquals(Notebook.fromChunk(c, today), Notebook.fromVocab(VocabEntry.of(c), today))
+    // việc 84, AC-17
+    @Test fun onlyAnOwnWordHasAReviewIdInItsChunkId() {
+        val own = VocabIds.newOwn()
+        assertEquals(own, VocabIds.ownOf(VocabEntry(own, "hot dog", "xúc xích").toChunk().id))
+        assertTrue(SeedData.chunks.all { VocabIds.ownOf(it.id) == null })
+        assertEquals(null, VocabIds.ownOf(""))
     }
 }
 

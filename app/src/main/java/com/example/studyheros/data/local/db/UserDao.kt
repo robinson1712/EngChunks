@@ -10,35 +10,6 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface UserDao {
-    // ---- sổ tay
-    @Query("SELECT * FROM cards WHERE owner = :owner AND deleted = 0 ORDER BY updatedAt DESC")
-    fun observeCards(owner: String): Flow<List<CardEntity>>
-
-    @Query("SELECT * FROM cards WHERE owner = :owner AND deleted = 0 ORDER BY updatedAt DESC")
-    suspend fun cards(owner: String): List<CardEntity>
-
-    /** Thẻ đến hạn ôn: chưa thuộc và ngày ôn không sau [today]. */
-    @Query("SELECT * FROM cards WHERE owner = :owner AND deleted = 0 AND mastered = 0 AND nextReview <= :today ORDER BY nextReview, id")
-    suspend fun dueCards(owner: String, today: String): List<CardEntity>
-
-    @Query("SELECT id FROM cards WHERE owner = :owner AND deleted = 0 AND mastered = 0 AND nextReview <= :today ORDER BY nextReview, id")
-    fun observeDueIds(owner: String, today: String): Flow<List<String>>
-
-    @Query("SELECT EXISTS(SELECT 1 FROM cards WHERE owner = :owner AND id = :id AND deleted = 0)")
-    fun observeHasCard(owner: String, id: String): Flow<Boolean>
-
-    /** Mọi thẻ kể cả đã xoá (để đồng bộ việc xoá). */
-    @Query("SELECT * FROM cards WHERE owner = :owner")
-    suspend fun cardsWithDeleted(owner: String): List<CardEntity>
-
-    @Query("SELECT * FROM cards WHERE owner = :owner AND id = :id")
-    suspend fun card(owner: String, id: String): CardEntity?
-
-    @Upsert suspend fun upsertCards(items: List<CardEntity>)
-
-    @Query("UPDATE cards SET deleted = 1, updatedAt = :at WHERE owner = :owner AND id = :id")
-    suspend fun markCardDeleted(owner: String, id: String, at: Long)
-
     // ---- lịch sử lượt học
     @Query("SELECT * FROM session_results WHERE owner = :owner ORDER BY createdAt")
     suspend fun results(owner: String): List<SessionResultEntity>
@@ -52,6 +23,9 @@ interface UserDao {
 
     @Query("SELECT * FROM vocab_progress WHERE owner = :owner")
     fun observeVocabProgress(owner: String): Flow<List<VocabProgressEntity>>
+
+    @Query("SELECT * FROM vocab_progress WHERE owner = :owner AND vocabId = :id")
+    suspend fun vocabProgressOf(owner: String, id: Int): VocabProgressEntity?
 
     @Upsert suspend fun upsertVocabProgress(items: List<VocabProgressEntity>)
 
@@ -138,7 +112,6 @@ interface UserDao {
     @Query("DELETE FROM lesson_session WHERE owner = :owner") suspend fun clearLessonSession(owner: String)
 
     // ---- khách: xoá mỗi lần mở app
-    @Query("DELETE FROM cards WHERE owner = :owner") suspend fun clearCards(owner: String)
     @Query("DELETE FROM session_results WHERE owner = :owner") suspend fun clearResults(owner: String)
     @Query("DELETE FROM vocab_progress WHERE owner = :owner") suspend fun clearVocabProgress(owner: String)
     @Query("DELETE FROM vocab_picks WHERE owner = :owner") suspend fun clearVocabPicks(owner: String)

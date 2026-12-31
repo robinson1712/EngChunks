@@ -17,11 +17,12 @@ import com.example.studyheros.domain.model.ContentSnapshot
 import com.example.studyheros.domain.model.Question
 import com.example.studyheros.domain.model.Topic
 import com.example.studyheros.data.local.SeedData
+import com.example.studyheros.data.local.seed.SeedUpgrade
 
 /**
  * Nội dung bài học. Nguồn gốc là database Room (bảng topics/questions/chunks); lần đầu mở app thì nạp dữ liệu mẫu
  * [SeedData] vào database. Màn hình đọc [snapshot] (bản sao trong bộ nhớ) nên không phải chờ truy vấn khi vẽ;
- * mỗi lần dữ liệu đổi (admin sửa bài, tải từ Firestore) thì [refresh] để màn hình vẽ lại.
+ * mỗi lần dữ liệu đổi (vd. tải bài mới từ Firestore) thì [refresh] để màn hình vẽ lại.
  */
 object ContentRepository {
     private const val SEED_KEY = "seed_version"
@@ -63,6 +64,10 @@ object ContentRepository {
         val questions = SeedData.questions.map(QuestionEntity::of)
         dao.insertQuestionsIfMissing(questions)
         dao.renameAskedQuestions(questions)
+        // bài đã có trong database không được nạp đè nên danh sách cụm cũ phải đổi riêng
+        dao.upsertQuestions(dao.questions().mapNotNull { q ->
+            SeedUpgrade.chunkIds(q.id, q.chunkIds).takeIf { it != q.chunkIds }?.let { q.copy(chunkIds = it) }
+        })
         dao.setMeta(MetaEntity(SEED_KEY, SeedData.VERSION.toString()))
     }
 

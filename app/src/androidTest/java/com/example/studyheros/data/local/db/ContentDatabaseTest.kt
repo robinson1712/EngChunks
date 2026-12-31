@@ -12,6 +12,7 @@ import org.junit.runner.RunWith
 import com.example.studyheros.domain.model.LessonStatus
 import com.example.studyheros.domain.model.Question
 import com.example.studyheros.data.local.SeedData
+import com.example.studyheros.data.local.seed.SeedUpgrade
 import com.example.studyheros.data.repository.ContentRepository
 
 @RunWith(AndroidJUnit4::class)
@@ -32,7 +33,7 @@ class ContentDatabaseTest {
         assertEquals(SeedData.questions.first().chunkIds, db.content().questions().first { it.id == SeedData.questions.first().id }.chunkIds)
     }
 
-    @Test fun seedDoesNotOverwriteAdminEdits() = runTest {
+    @Test fun seedDoesNotOverwriteLocalEdits() = runTest {
         val dao = db.content()
         ContentRepository.seedIfNeeded(dao)
         val q = dao.questions().first()
@@ -58,14 +59,101 @@ class ContentDatabaseTest {
         assertEquals(LessonStatus.HIDDEN, after["w-2"]!!.status)
     }
 
-    @Test fun statusUpdateAndDelete() = runTest {
+    /** Máy đang ở bản mẫu 2: chỉ có 200 cụm cũ, bài mẫu dùng danh sách cũ. */
+    private suspend fun installVersion2() {
         val dao = db.content()
-        dao.upsertQuestions(listOf(QuestionEntity.of(Question("n-1", "work", "New?", listOf("w1"), LessonStatus.DRAFT))))
-        assertEquals(1, dao.countByStatus(LessonStatus.DRAFT))
-        dao.setQuestionStatus("n-1", LessonStatus.PUBLISHED, 5)
-        assertEquals(0, dao.countByStatus(LessonStatus.DRAFT))
-        assertEquals(5, dao.questions().single().updatedAt)
-        dao.deleteQuestion("n-1")
-        assertEquals(0, dao.questions().size)
+        ContentRepository.seedIfNeeded(dao)
+        dao.upsertQuestions(dao.questions().map { q -> q.copy(chunkIds = SeedUpgrade.oldChunkIds(q.id)!!) })
+        deleteNewChunks()
+        dao.setMeta(MetaEntity("seed_version", "2"))
+    }
+
+    /** Xoá 800 cụm số 21–100 bằng SQL, vì bản mẫu 2 chưa có chúng. */
+    private fun deleteNewChunks() {
+        val sql = db.openHelper.writableDatabase
+        val table = sql.query("SELECT name FROM sqlite_master WHERE type = 'table' AND name LIKE '%chunk%'").use { c ->
+            buildList { while (c.moveToNext()) add(c.getString(0)) }.single()
+        }
+        SeedData.chunks.filter { it.id.dropWhile(Char::isLetter).toInt() > 20 }
+            .forEach { sql.execSQL("DELETE FROM `$table` WHERE id = ?", arrayOf<Any>(it.id)) }
+    }
+
+    // AC-14
+    @Test fun upgradeFromVersion2AddsTheChunksAndMovesUntouchedLessonsToTheNewLists() = runTest {
+        val dao = db.content()
+        installVersion2()
+        assertEquals(200, dao.chunks().size)
+        val edited = dao.questions().first { it.id == "w-2" }.copy(text = "My own title.", status = LessonStatus.HIDDEN, updatedAt = 1234)
+        dao.upsertQuestions(listOf(edited))
+
+        ContentRepository.seedIfNeeded(dao)
+
+        assertEquals(1000, dao.chunks().size)
+        val after = dao.questions().associateBy { it.id }
+        SeedData.questions.forEach { assertEquals(it.id, it.chunkIds, after[it.id]!!.chunkIds) }
+        assertEquals(edited.copy(chunkIds = SeedData.questions.first { it.id == "w-2" }.chunkIds), after["w-2"])
+    }
+
+    // AC-15
+    @Test fun upgradeKeepsChangedLists() = runTest {
+        val dao = db.content()
+        installVersion2()
+        val questions = dao.questions().associateBy { it.id }
+        val chosen = listOf(
+            questions["w-1"]!!.let { it.copy(chunkIds = it.chunkIds.reversed()) },
+            questions["h-1"]!!.let { it.copy(chunkIds = it.chunkIds.dropLast(1), updatedAt = 99) },
+            // updatedAt = 0 nhưng danh sách đã khác mẫu cũ
+            questions["f-1"]!!.let { it.copy(chunkIds = it.chunkIds.take(5), updatedAt = 0) },
+        )
+        dao.upsertQuestions(chosen)
+
+        ContentRepository.seedIfNeeded(dao)
+
+        val after = dao.questions().associateBy { it.id }
+        chosen.forEach { assertEquals(it.id, it, after[it.id]) }
+    }
+
+    // AC-14: chạy lại lần nữa không đổi gì
+    @Test fun runningTheUpgradeAgainChangesNothing() = runTest {
+        val dao = db.content()
+        installVersion2()
+        ContentRepository.seedIfNeeded(dao)
+        val questions = dao.questions().associateBy { it.id }
+        val chunks = dao.chunks().associateBy { it.id }
+
+        ContentRepository.seedIfNeeded(dao)
+        assertEquals(questions, dao.questions().associateBy { it.id })
+        assertEquals(chunks, dao.chunks().associateBy { it.id })
+
+        dao.setMeta(MetaEntity("seed_version", "2"))
+        ContentRepository.seedIfNeeded(dao)
+        assertEquals(questions, dao.questions().associateBy { it.id })
+        assertEquals(chunks, dao.chunks().associateBy { it.id })
+    }
+
+    // việc 91, AC-10: dòng còn status DRAFT của bản cũ đọc thành HIDDEN, không crash
+    @Test fun aStoredDraftRowIsReadAsHidden() = runTest {
+        val dao = db.content()
+        dao.upsertQuestions(listOf("n-1", "n-2").map { QuestionEntity.of(Question(it, "work", "New?", listOf("w1"), LessonStatus.PUBLISHED)) })
+        db.openHelper.writableDatabase.execSQL("UPDATE questions SET status = 'DRAFT' WHERE id = ?", arrayOf<Any>("n-1"))
+
+        val after = dao.questions().associateBy { it.id }
+
+        assertEquals(LessonStatus.HIDDEN, after["n-1"]!!.status)
+        assertEquals(LessonStatus.PUBLISHED, after["n-2"]!!.status)
+    }
+
+    // việc 91, AC-12: bài xuất bản tự soạn vẫn còn trên máy sau khi nạp lại dữ liệu mẫu
+    @Test fun aSelfWrittenPublishedLessonStaysAfterSeeding() = runTest {
+        val dao = db.content()
+        ContentRepository.seedIfNeeded(dao)
+        dao.upsertQuestions(listOf(QuestionEntity.of(Question("n-1", "work", "My own lesson.", listOf("w1"), LessonStatus.PUBLISHED))))
+        dao.setMeta(MetaEntity("seed_version", "0"))
+
+        ContentRepository.seedIfNeeded(dao)
+
+        val own = dao.questions().first { it.id == "n-1" }
+        assertEquals("My own lesson.", own.text)
+        assertEquals(LessonStatus.PUBLISHED, own.status)
     }
 }

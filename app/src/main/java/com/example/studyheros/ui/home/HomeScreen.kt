@@ -53,7 +53,6 @@ fun HomeScreen(
     onOpenTopic: (topicId: String) -> Unit,
     onContinue: () -> Unit,
     onOpenProfile: () -> Unit,
-    onOpenNotebook: () -> Unit,
     onOpenReview: () -> Unit,
     onOpenVocab: () -> Unit,
     onOpenLeaderboard: () -> Unit,
@@ -61,7 +60,7 @@ fun HomeScreen(
 ) {
     val vm: HomeViewModel = viewModel()
     val today = vm.today
-    // vẽ lại khi database đổi (học xong, ôn thẻ, admin xuất bản/ẩn bài)
+    // vẽ lại khi database đổi (học xong, ôn thẻ, tải bài mới)
     val ui = vm.state.collectAsState().value ?: return
     val stats = ui.stats
     val due = ui.due
@@ -109,7 +108,6 @@ fun HomeScreen(
             Row(Modifier.height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 QuickAction("Aa", "Flash card", "Học theo chủ đề", Blue600, onOpenVocab, Modifier.weight(1f).fillMaxHeight())
                 QuickAction("🔁", "Ôn tập", if (due > 0) "$due thẻ đến hạn" else "Đã ôn xong", Teal500, onOpenReview, Modifier.weight(1f).fillMaxHeight())
-                QuickAction("📒", "Sổ tay", "Cụm đã lưu", Amber500, onOpenNotebook, Modifier.weight(1f).fillMaxHeight())
             }
 
             AppCard(Modifier.clickable(onClick = onOpenLeaderboard)) {

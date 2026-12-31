@@ -42,7 +42,7 @@ import com.example.studyheros.ui.components.PrimaryButton
 import com.example.studyheros.ui.components.ScreenPadding
 import com.example.studyheros.ui.components.TileShape
 
-/** Chọn từ vựng muốn ôn: từ đã học, từ mới app gợi ý, hoặc tìm trong cả bộ từ. Chọn tới đâu lưu tới đó. */
+/** Chọn từ vựng muốn ôn: từ đã học, từ mới app gợi ý, hoặc tìm trong bộ từ. Chọn tới đâu lưu tới đó. */
 @Composable
 fun VocabPickScreen(onStart: () -> Unit, onBack: () -> Unit, modifier: Modifier = Modifier) {
     val vm: VocabPickViewModel = viewModel()
@@ -56,7 +56,7 @@ fun VocabPickScreen(onStart: () -> Unit, onBack: () -> Unit, modifier: Modifier 
         GradientHeader("Chọn từ muốn ôn", "Đã chọn ${picked.size}/${ReviewPlan.MAX_PICKS} từ", onBack = onBack)
         OutlinedTextField(
             filter.query, vm::setQuery, Modifier.fillMaxWidth().padding(horizontal = ScreenPadding), singleLine = true, shape = TileShape,
-            placeholder = { Text("Tìm từ hoặc nghĩa trong cả bộ từ") }, leadingIcon = { Text("🔍") },
+            placeholder = { Text("Tìm từ hoặc nghĩa") }, leadingIcon = { Text("🔍") },
         )
         Row(
             Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = ScreenPadding, vertical = 4.dp),
@@ -79,8 +79,8 @@ fun VocabPickScreen(onStart: () -> Unit, onBack: () -> Unit, modifier: Modifier 
         } else LazyColumn(
             Modifier.weight(1f), contentPadding = PaddingValues(horizontal = ScreenPadding, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            items(shown.orEmpty(), key = { it.vocab!!.id }) { item ->
-                val w = item.vocab!!
+            items(shown.orEmpty(), key = { it.word.id }) { item ->
+                val w = item.word
                 val on = w.id in picked
                 val toggle: () -> Unit = {
                     vm.toggle(w.id) { Toast.makeText(context, "Chỉ chọn được tối đa ${ReviewPlan.MAX_PICKS} từ", Toast.LENGTH_SHORT).show() }

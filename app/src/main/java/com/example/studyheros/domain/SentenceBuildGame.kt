@@ -27,6 +27,16 @@ data class SentenceBuildState(
         else -> copy(mistakes = mistakes + 1)
     }
 
+    /**
+     * Kết quả của cụm đang ghép sau lần chạm vừa đưa [before] thành trạng thái này (AC-21 việc 88): vừa bị tính một lỗi, hoặc xếp xong
+     * mà có dùng gợi ý thì chưa chắc; xếp xong không gợi ý thì nhớ; còn lại null.
+     */
+    fun recallAfter(before: SentenceBuildState, hintUsed: Boolean): Recall? = when {
+        scoredMistakes > before.scoredMistakes -> Recall.SHAKY
+        solved && !before.solved -> Recall.of(correct = true, hintUsed)
+        else -> null
+    }
+
     fun next() = copy(index = index + 1, placed = emptyList())
     val last get() = index == chunks.lastIndex
 }

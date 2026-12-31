@@ -23,6 +23,7 @@ import com.example.studyheros.domain.GameProgress
 import com.example.studyheros.domain.FillBlankState
 import com.example.studyheros.domain.HintState
 import com.example.studyheros.domain.LessonScore
+import com.example.studyheros.domain.Recall
 import com.example.studyheros.ui.common.rememberSpeaker
 import com.example.studyheros.ui.components.AppCard
 import com.example.studyheros.ui.components.AppProgress
@@ -53,6 +54,8 @@ fun FillBlankGameScreen(
     /** Tiến độ đã lưu để mở lại đúng câu đang làm; [onProgress] nhận tiến độ mới sau mỗi lần chọn. */
     progress: GameProgress = GameProgress(),
     onProgress: ((GameProgress) -> Unit)? = null,
+    /** Gọi ngay mỗi lần chọn đáp án với id cụm đang hỏi và kết quả. */
+    onAnswer: ((chunkId: String, recall: Recall) -> Unit)? = null,
 ) {
     var state by remember { mutableStateOf(FillBlankState(chunks, progress.index.coerceIn(0, chunks.lastIndex), progress.mistakes, progress.solved)) }
     var wrong by remember { mutableStateOf<String?>(null) }
@@ -95,6 +98,8 @@ fun FillBlankGameScreen(
                 ChoiceTile(o.text, tile, onClick = {
                     // điền đúng thì đọc to cụm vừa chọn; nút loa trên ô để nghe lại
                     if (o.id == state.current.id) speak(o.text) else wrong = o.id
+                    val asked = state.current.id
+                    onAnswer?.invoke(asked, Recall.of(correct = o.id == asked, hintUsed = hints.level(asked) > 0))
                     state = state.pick(o.id)
                 }, Modifier.fillMaxWidth(), enabled = !state.solved && !failed, onSpeak = if (tile == TileState.Correct) ({ speak(o.text) }) else null)
             }

@@ -4,7 +4,7 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.studyheros.data.repository.VocabPickStore
-import com.example.studyheros.data.repository.VocabProgressStore
+import com.example.studyheros.data.local.ScheduleStore
 import com.example.studyheros.data.repository.VocabRepository
 import com.example.studyheros.domain.ReviewItem
 import com.example.studyheros.domain.ReviewPlan
@@ -30,7 +30,7 @@ data class PickFilter(val tab: PickTab, val query: String, val seed: Long)
 
 data class VocabPickUiState(val shown: List<ReviewItem>, val picked: Set<Int>, val learnedCount: Int)
 
-/** Chọn từ vựng muốn ôn: trong từ đã học, từ mới app gợi ý, hoặc tìm trong cả bộ từ. */
+/** Chọn từ vựng muốn ôn: trong từ đã học, từ mới app gợi ý, hoặc tìm trong bộ từ. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class VocabPickViewModel(app: Application) : AndroidViewModel(app) {
     private val picks = VocabPickStore(app)
@@ -39,17 +39,17 @@ class VocabPickViewModel(app: Application) : AndroidViewModel(app) {
     private val _filter = MutableStateFlow(PickFilter(PickTab.LEARNED, "", today.toEpochDay()))
     val filter: StateFlow<PickFilter> = _filter.asStateFlow()
 
-    val state: StateFlow<VocabPickUiState?> = combine(_filter, VocabProgressStore(app).observe(), picks.observe(), ::Triple)
-        .mapLatest { (f, progress, picked) ->
+    val state: StateFlow<VocabPickUiState?> = combine(_filter, ScheduleStore(app).observe(), picks.observe(), ::Triple)
+        .mapLatest { (f, schedules, picked) ->
             val all = VocabRepository.all(app)
             val words = all.associateBy { it.id }
             val shown = when {
-                f.query.isNotBlank() -> Vocab.search(all, f.query, SEARCH_LIMIT).map { ReviewItem(null, it, progress[it.id]) }
-                f.tab == PickTab.LEARNED -> ReviewPlan.byRetention(words, progress, today)
-                f.tab == PickTab.NEW -> ReviewPlan.suggestNew(all, progress.keys, f.seed).map { ReviewItem(null, it, null) }
-                else -> picked.mapNotNull { words[it] }.map { ReviewItem(null, it, progress[it.id]) }
+                f.query.isNotBlank() -> Vocab.search(all, f.query, SEARCH_LIMIT).map { ReviewItem(it, schedules[it.id]) }
+                f.tab == PickTab.LEARNED -> ReviewPlan.byRetention(all, schedules, today)
+                f.tab == PickTab.NEW -> ReviewPlan.suggestNew(all, schedules.keys, f.seed).map { ReviewItem(it, null) }
+                else -> picked.mapNotNull { words[it] }.map { ReviewItem(it, schedules[it.id]) }
             }
-            VocabPickUiState(shown, picked.toSet(), progress.keys.count { it in words })
+            VocabPickUiState(shown, picked.filterTo(HashSet()) { it in words }, schedules.keys.count { it in words })
         }.flowOn(Dispatchers.IO).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     fun setTab(t: PickTab) { _filter.value = _filter.value.copy(tab = t, query = "") }

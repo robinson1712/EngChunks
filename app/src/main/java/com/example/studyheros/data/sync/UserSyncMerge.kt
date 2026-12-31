@@ -1,6 +1,5 @@
 package com.example.studyheros.data.sync
 
-import com.example.studyheros.data.local.db.CardEntity
 import com.example.studyheros.data.local.db.SessionResultEntity
 import com.example.studyheros.data.local.db.VocabProgressEntity
 import com.example.studyheros.domain.Progress
@@ -22,28 +21,22 @@ data class Diff<T>(val toLocal: List<T>, val toRemote: List<T>)
 
 /**
  * Luật gộp dữ liệu học tập giữa máy và Firestore (dùng khi đăng nhập trên máy mới, học trên nhiều máy, học lúc mất mạng):
- * - thẻ sổ tay, tiến độ từ vựng: bản có updatedAt lớn hơn thắng; thẻ đã xoá cũng là một bản (deleted) nên việc xoá được đồng bộ;
- * - số lần sai không có trên máy chủ: nhận bản từ máy chủ mà vẫn ở mức 0 và chưa thuộc thì giữ số đang có trên máy, lên mức rồi thì về 0;
+ * - tiến độ từ vựng: bản có updatedAt lớn hơn thắng;
+ * - số lần sai không có trên máy chủ: nhận bản từ máy chủ mà chưa thuộc, mức không cao hơn và ngày ôn không muộn hơn trên máy thì giữ
+ *   số đang có trên máy, còn lại về 0; ngày bắt đầu mức cũng chỉ có trên máy, giữ khi cùng mức và chưa thuộc;
  * - lịch sử lượt học: chỉ thêm, hợp hai phía theo id;
  * - XP theo ngày: lấy số lớn hơn mỗi ngày;
  * - streak: theo phía học gần nhất; XP tổng và kỷ lục: lấy số lớn hơn; XP tuần: cùng tuần lấy lớn hơn, khác tuần lấy tuần mới hơn.
  */
 object UserSyncMerge {
-    fun cards(local: List<CardEntity>, remote: List<CardEntity>): Diff<CardEntity> {
-        val diff = byUpdatedAt(local, remote, CardEntity::id, CardEntity::updatedAt)
-        val mine = local.associateBy { it.id }
-        return diff.copy(toLocal = diff.toLocal.map { r ->
-            val kept = mine[r.id]?.takeIf { r.level == 0 && !r.mastered }
-            r.copy(lapses = kept?.lapses ?: 0, lapsedAt = kept?.lapsedAt)
-        })
-    }
-
     fun vocab(local: List<VocabProgressEntity>, remote: List<VocabProgressEntity>): Diff<VocabProgressEntity> {
         val diff = byUpdatedAt(local, remote, { it.vocabId.toString() }, VocabProgressEntity::updatedAt)
         val mine = local.associateBy { it.vocabId }
         return diff.copy(toLocal = diff.toLocal.map { r ->
-            val kept = mine[r.vocabId]?.takeIf { r.level == 0 && !r.mastered }
-            r.copy(lapses = kept?.lapses ?: 0, lapsedAt = kept?.lapsedAt)
+            val old = mine[r.vocabId]
+            val kept = old?.takeIf { !r.mastered && r.level <= it.level && r.nextReview <= it.nextReview }
+            val since = old?.takeIf { !r.mastered && !it.mastered && r.level == it.level }?.levelSince
+            r.copy(lapses = kept?.lapses ?: 0, lapsedAt = kept?.lapsedAt, levelSince = since)
         })
     }
 

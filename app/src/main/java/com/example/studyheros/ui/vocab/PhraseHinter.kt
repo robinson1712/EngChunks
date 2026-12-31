@@ -26,7 +26,7 @@ internal fun failureHint(r: PhraseRepository.Result): PhraseHint? = when (r) {
 data class RowHint(val rowId: Int, val query: String, val hint: PhraseHint)
 
 /**
- * Hỏi gợi ý cụm từ khi người học ngừng gõ, dùng chung cho Bài học của bạn và Sổ tay.
+ * Hỏi gợi ý cụm từ khi người học ngừng gõ, dùng cho Bài học của bạn.
  *
  * Luồng: [typed] → từ đã có trong [cached] thì dùng luôn, chưa có thì chờ [TYPING_PAUSE_MS] rồi hỏi [suggest] → lọc bằng [choices] → [hint].
  * Mỗi lúc chỉ có một lượt hỏi và một dòng có gợi ý. Form chỉ có một ô thì dùng một [RowHint.rowId] cố định.

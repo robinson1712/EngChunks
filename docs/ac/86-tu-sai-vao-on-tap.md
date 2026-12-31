@@ -1,5 +1,9 @@
 # AC việc 86: Từ sai trong Flash card vào Ôn tập, độ nhớ tính theo số lần sai
 
+> Sổ tay đã bỏ ở [việc 90](90-bo-so-tay.md); các ý nhắc tới thẻ Sổ tay không còn.
+
+> Đã thay một phần bởi [việc 88](88-moi-tu-mot-lich-on.md), bộ luật lịch ôn chung: AC-1 tới AC-6, AC-14, AC-20, AC-25, AC-26 và dòng "Chấm Flash card cập nhật luôn thẻ sổ tay" trong bảng. Công thức độ nhớ và thứ tự ôn giữ nguyên.
+
 Gộp từ bản của lead và bản của coder (23 mục), viết độc lập. Quy trình: [AI_WORKFLOW.md](../AI_WORKFLOW.md).
 
 ## Nguyên nhân

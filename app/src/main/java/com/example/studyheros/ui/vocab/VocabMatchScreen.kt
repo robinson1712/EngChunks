@@ -32,7 +32,7 @@ import com.example.studyheros.ui.games.MatchGameScreen
  * còn lại là nhớ (từ đã sai trong vòng vẫn ở lại Ôn tập, xem SpacedRepetition.drill).
  */
 @Composable
-fun VocabMatchScreen(deck: FlashDeck, onBack: () -> Unit, modifier: Modifier = Modifier, vm: VocabViewModel = viewModel()) {
+fun VocabMatchScreen(deck: FlashDeck, skipped: Set<Int>, onBack: () -> Unit, modifier: Modifier = Modifier, vm: VocabViewModel = viewModel()) {
     var rounds by remember { mutableStateOf<List<List<VocabEntry>>?>(null) }
     // giữ khi xoay màn hình: id theo từng vòng, vòng đang chơi và tiến độ trong vòng
     var roundIds by rememberSaveable { mutableStateOf<List<List<Int>>?>(null) }
@@ -43,9 +43,9 @@ fun VocabMatchScreen(deck: FlashDeck, onBack: () -> Unit, modifier: Modifier = M
     var hints by rememberSaveable { mutableStateOf(emptyMap<String, Int>()) }
     LaunchedEffect(Unit) {
         val saved = roundIds
-        var picked = saved?.map { vm.words(deck, it) } ?: vm.rounds(deck)
+        var picked = saved?.map { vm.words(it) } ?: vm.rounds(deck, skipped)
         if (saved != null) {
-            // bỏ vòng không còn thẻ nào và lùi số vòng tương ứng
+            // bỏ vòng không còn từ nào và lùi số vòng tương ứng
             if (picked.getOrNull(round)?.isEmpty() == true) { matched = emptyList(); mistakes = 0; hints = emptyMap() }
             round = picked.take(round).count { it.isNotEmpty() }
         }
@@ -71,13 +71,11 @@ fun VocabMatchScreen(deck: FlashDeck, onBack: () -> Unit, modifier: Modifier = M
                     matched = emptyList(); mistakes = 0; hints = emptyMap()
                 },
                 resetFrom = MatchState.RESET_FROM,
-                onMistake = { id -> vm.review(r[shown].filter { it.id.toString() == id }, Recall.FORGOT) },
+                // nhớ và chưa chắc ghi một lần lúc xong vòng, chỉ lần sai là ghi ngay
+                onAnswer = { id, recall -> if (recall == Recall.FORGOT) vm.review(r[shown].filter { it.id.toString() == id }, recall) },
                 modifier = modifier,
                 progress = GameProgress(matched = matched, mistakes = mistakes, hints = hints),
-                onProgress = {
-                    if (deck is FlashDeck.Cards && matched.isEmpty() && it.matched.isNotEmpty()) vm.markStudied()
-                    matched = it.matched; mistakes = it.mistakes; hints = it.hints
-                },
+                onProgress = { matched = it.matched; mistakes = it.mistakes; hints = it.hints },
             )
         }
         else -> Column(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {

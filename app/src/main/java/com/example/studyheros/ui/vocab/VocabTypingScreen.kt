@@ -65,7 +65,7 @@ private const val REVEAL_GUARD_MS = 600L
  * Lịch ôn ghi ngay lúc kiểm tra hoặc hiện đáp án, không đợi sang từ sau, để thoát giữa chừng không mất lần sai.
  */
 @Composable
-fun VocabTypingScreen(deck: FlashDeck, onBack: () -> Unit, modifier: Modifier = Modifier, vm: VocabViewModel = viewModel()) {
+fun VocabTypingScreen(deck: FlashDeck, skipped: Set<Int>, onBack: () -> Unit, modifier: Modifier = Modifier, vm: VocabViewModel = viewModel()) {
     var session by remember { mutableStateOf<TypingSession?>(null) }
     // giữ khi xoay màn hình: id các từ của phiên, từ đang làm, chữ đang gõ và kết quả/gợi ý của từ đó
     var ids by rememberSaveable { mutableStateOf<List<Int>?>(null) }
@@ -77,7 +77,7 @@ fun VocabTypingScreen(deck: FlashDeck, onBack: () -> Unit, modifier: Modifier = 
     var remembered by rememberSaveable { mutableIntStateOf(0) }
     LaunchedEffect(Unit) {
         val saved = ids
-        val words = if (saved == null) vm.session(deck) else vm.words(deck, saved)
+        val words = if (saved == null) vm.session(deck, skipped) else vm.words(saved)
         if (saved != null && words.size != saved.size) {
             val left = words.mapTo(HashSet()) { it.id }
             // từ đang làm đã mất: bỏ chữ đã gõ và trạng thái của nó
@@ -85,7 +85,7 @@ fun VocabTypingScreen(deck: FlashDeck, onBack: () -> Unit, modifier: Modifier = 
             index = saved.take(index).count { it in left }
         }
         ids = words.map { it.id }
-        session = TypingSession(words, vm.sameMeaning(deck, words))
+        session = TypingSession(words, vm.sameMeaning(words))
     }
     val s = session
     val done = s != null && index >= s.words.size
@@ -152,8 +152,6 @@ fun VocabTypingScreen(deck: FlashDeck, onBack: () -> Unit, modifier: Modifier = 
                     TypingResult.REVEALED -> Feedback("Đáp án: ${e.word}", Rose500)
                     TypingResult.WAITING -> {}
                 }
-                // thẻ đang học đã nằm trong sổ tay, bấm nút này sẽ bỏ lưu nó
-                if (result.done && e.cardId == null) SaveToNotebookButton(e, Modifier.align(Alignment.CenterHorizontally))
                 if (!result.done) HintBar(e.toChunk(), hints, { hintLevels = it.levels })
             } else if (done && s!!.words.isEmpty()) {
                 EmptyState("🃏", "Không còn từ để học")

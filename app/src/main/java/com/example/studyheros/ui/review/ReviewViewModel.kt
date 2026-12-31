@@ -17,9 +17,13 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 
-/** [remaining] = số thẻ đến hạn chưa vào phiên này; [xp] = XP đã nhận trong phiên. */
+/**
+ * [remaining] = số thẻ đến hạn chưa vào phiên này; [xp] = XP đã nhận trong phiên; [changed] = đã có từ đổi lịch;
+ * [writing] = số lần chấm chưa ghi xong.
+ */
 data class ReviewUiState(
     val queue: List<ReviewItem>, val index: Int = 0, val revealed: Boolean = false, val remaining: Int = 0, val xp: Int = 0,
+    val changed: Boolean = false, val writing: Int = 0,
 ) {
     val done get() = index >= queue.size
     val current get() = queue.getOrNull(index)
@@ -60,16 +64,18 @@ class ReviewViewModel(app: Application) : AndroidViewModel(app) {
         // từ tự chọn mà chưa nhớ thì gặp lại một lần nữa ở cuối phiên
         val again = mode == ReviewMode.PICKED && !remembered && s.queue.drop(s.index + 1).none { it.text == item.text }
             && s.queue.take(s.index).none { it.text == item.text }
-        val repeated = s.queue.take(s.index).any { it.id == item.id }
+        val repeated = s.queue.take(s.index).any { it.word.id == item.word.id }
         // app gợi ý: từ chưa nhớ vẫn đến hạn nên tính vào số còn lại
         val left = if (mode == ReviewMode.SMART && !remembered) s.remaining + 1 else s.remaining
-        _state.value = s.copy(queue = if (again) s.queue + item else s.queue, index = s.index + 1, revealed = false, remaining = left)
+        _state.value = s.copy(
+            queue = if (again) s.queue + item else s.queue, index = s.index + 1, revealed = false, remaining = left, writing = s.writing + 1,
+        )
         // ghi ở phạm vi app để rời màn ngay sau khi bấm vẫn lưu đủ
         val previous = lastWrite
         lastWrite = AppScope.launch {
             previous?.join()
-            val xp = repo.answer(item, remembered, today, again = repeated)
-            _state.update { it?.copy(xp = it.xp + xp) }
+            val result = repo.answer(item, remembered, today, again = repeated)
+            _state.update { it?.copy(xp = it.xp + result.xp, changed = it.changed || result.changed, writing = it.writing - 1) }
         }
     }
 }

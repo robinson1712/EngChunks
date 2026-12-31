@@ -69,7 +69,7 @@ import java.time.format.DateTimeFormatter
 import java.time.YearMonth
 
 @Composable
-fun ProfileScreen(onBack: () -> Unit, modifier: Modifier = Modifier, onOpenAdmin: () -> Unit = {}) {
+fun ProfileScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
     val context = LocalContext.current
 
     val vm: ProfileViewModel = viewModel()
@@ -163,8 +163,9 @@ fun ProfileScreen(onBack: () -> Unit, modifier: Modifier = Modifier, onOpenAdmin
                     SettingRow(
                         "🔄", Fun.Green, "Đồng bộ dữ liệu",
                         when {
-                            vm.userSyncing -> "Đang đồng bộ sổ tay, lịch sử, XP…"
+                            vm.userSyncing -> "Đang đồng bộ lịch ôn, lịch sử, XP…"
                             vm.userSyncError != null -> vm.userSyncError!!
+                            vm.cloudError != null -> vm.cloudError!!
                             syncedAt != null -> "Đã đồng bộ lúc " + SyncTimeFormat.format(Instant.ofEpochMilli(syncedAt).atZone(XpStreak.VN))
                             else -> "Lưu trên máy này, sẽ đồng bộ khi kết nối được máy chủ"
                         },
@@ -172,19 +173,6 @@ fun ProfileScreen(onBack: () -> Unit, modifier: Modifier = Modifier, onOpenAdmin
                         TextButton(enabled = !vm.userSyncing, onClick = { vm.syncNow() }) { Text("Đồng bộ") }
                     }
                     RowDivider()
-                    SettingRow(
-                        if (vm.isAdmin) "🛡" else "🎓", if (vm.isAdmin) Fun.Purple else Fun.Blue,
-                        "Vai trò: ${vm.role.label}",
-                        vm.profileStatus,
-                    )
-                    RowDivider()
-                    if (vm.isAdmin) {
-                        SettingRow(
-                            "🛠", Fun.Purple, "Quản lý bài học", "Thêm, sửa, xuất bản hoặc ẩn bài học và cụm từ",
-                            modifier = Modifier.clickable(onClick = onOpenAdmin),
-                        ) { Text("›", style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
-                        RowDivider()
-                    }
                     SettingRow(
                         "🚪", Fun.Red, "Đăng xuất", modifier = Modifier.clickable(onClick = vm::signOut),
                         titleColor = Fun.Red,
