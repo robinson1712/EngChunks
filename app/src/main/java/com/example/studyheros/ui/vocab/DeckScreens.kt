@@ -261,10 +261,11 @@ fun FlashDeckScreen(
             total = d.words.size,
             missing = missing.size,
             prep = prep,
-            onWrite = if (missing.isEmpty()) null else ({ practice.write(deck.lessonId, missing) }),
+            onWrite = if (missing.isEmpty() || !practice.canAsk) null else ({ practice.write(deck.lessonId, missing) }),
             onStart = { closePreparing(); onPractice(deck.lessonId) },
             onEdit = { closePreparing(); onEdit(deck.lessonId) },
             onDismiss = ::closePreparing,
+            onDecline = practice::reset,
         )
     }
 

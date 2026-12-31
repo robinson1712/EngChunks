@@ -74,14 +74,19 @@ class ExampleAskerTest {
         assertEquals(emptyList<Pair<Int, Phrase>>(), fake.filled)
     }
 
-    // AC-7
-    @Test fun reportsAMissingKey() {
-        assertReports(PhraseRepository.Result.NoKey, PhraseHint.NoKey)
+    // AC-5 (việc 93)
+    @Test fun reportsMissingConsent() {
+        assertReports(PhraseRepository.Result.NoConsent, PhraseHint.NoConsent)
     }
 
-    // AC-7
-    @Test fun reportsBadKeys() {
-        assertReports(PhraseRepository.Result.BadKeys, PhraseHint.BadKeys)
+    // AC-18 (việc 93)
+    @Test fun reportsTheDailyLimit() {
+        assertReports(PhraseRepository.Result.DailyLimit, PhraseHint.DailyLimit)
+    }
+
+    // AC-21 (việc 93)
+    @Test fun reportsAnUnverifiedDevice() {
+        assertReports(PhraseRepository.Result.NotVerified, PhraseHint.NotVerified)
     }
 
     // AC-7
@@ -265,10 +270,18 @@ class ExampleAskerTest {
         assertEquals(listOf(10), run.progress)
     }
 
+    // AC-20 (việc 93)
+    @Test fun runningOutOfTurnsMidwayKeepsTheSentencesAlreadyWritten() = runTest {
+        val run = write(entries(23)) { call, words -> if (call == 0) allWritten(words) else PhraseRepository.Result.DailyLimit }
+        assertEquals(PhraseHint.DailyLimit, run.result)
+        assertEquals(2, run.asked.size)
+        assertEquals(listOf((1..10).toList()), run.saved.map { it.keys.toList().sorted() })
+    }
+
     // AC-7, AC-11
     @Test fun anErrorOnTheFirstGroupSavesNothing() = runTest {
-        val run = write(entries(3)) { _, _ -> PhraseRepository.Result.NoKey }
-        assertEquals(PhraseHint.NoKey, run.result)
+        val run = write(entries(3)) { _, _ -> PhraseRepository.Result.NoConsent }
+        assertEquals(PhraseHint.NoConsent, run.result)
         assertEquals(emptyList<Map<Int, Phrase>>(), run.saved)
     }
 

@@ -1,74 +1,125 @@
 package com.example.studyheros.data.repository
 
 import android.content.Context
-import com.example.studyheros.data.local.GeminiKeyStore
+import com.example.studyheros.data.local.AiStore
 import com.example.studyheros.data.remote.Cloud
 import com.example.studyheros.data.remote.GeminiApi
 import com.example.studyheros.domain.ExampleSuggest
 import com.example.studyheros.domain.GeminiReply
 import com.example.studyheros.domain.Phrase
+import com.example.studyheros.domain.PhraseCache
 import com.example.studyheros.domain.PhraseSuggest
 import com.example.studyheros.domain.Vocab
+import com.example.studyheros.domain.XpStreak
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+import java.io.File
+import java.io.IOException
+import java.time.LocalDate
 
-/** Gợi ý cụm từ khi thêm từ vào bài học tự tạo, hỏi Gemini bằng khoá trong cài đặt. */
+/**
+ * Gợi ý cụm từ và câu ví dụ cho bài học tự tạo, hỏi Gemini. Mọi lượt hỏi đi qua đây theo thứ tự: gợi ý đã lưu, mạng, đồng ý,
+ * số lượt trong ngày, rồi mới gửi (AC-6 việc 93); nơi gọi chỉ việc hiện [Result].
+ */
 object PhraseRepository {
     sealed interface Result {
         data class Found(val phrases: List<Phrase>) : Result
-        data object NoKey : Result
-        /** Không khoá nào dùng được. */
-        data object BadKeys : Result
+        /** Người học chưa đồng ý gửi chữ cho Google; chưa gửi gì. */
+        data object NoConsent : Result
+        /** Máy này đã dùng hết lượt hôm nay. */
+        data object DailyLimit : Result
+        /** App Check không xác nhận được máy này. */
+        data object NotVerified : Result
+        /** Hết hạn mức của Google, dùng chung cho cả app. */
         data object NoQuota : Result
         data object Offline : Result
         data object Failed : Result
     }
 
-    private const val CACHE = 200
+    private const val FILE = "phrases.json"
 
-    // từ đã hỏi thì dùng lại kết quả tới khi app tắt, đỡ tốn lượt gọi
-    private val cache = object : LinkedHashMap<String, List<Phrase>>(16, 0.75f, true) {
-        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, List<Phrase>>?) = size > CACHE
+    private val lock = Any()
+    private var cache = PhraseCache()
+    /** Những gì nhớ trước khi đọc xong tệp, để tệp không đè mất. */
+    private val early = LinkedHashMap<String, List<Phrase>>()
+    private var loaded = false
+    private val file = Mutex()
+
+    /** App có cấu hình Firebase không; không có thì ẩn mọi nút hỏi Gemini (AC-4). */
+    fun available(context: Context): Boolean = Cloud.available(context)
+
+    /** Đọc các gợi ý đã lưu ở lần mở app trước vào bộ nhớ, chỉ đọc tệp một lần. Tệp nằm ở cacheDir nên không vào bản sao lưu. */
+    suspend fun load(context: Context): Unit = file.withLock {
+        if (synchronized(lock) { loaded }) return@withLock
+        val stored = withContext(Dispatchers.IO) {
+            PhraseCache.decode(try { cacheFile(context).takeIf { it.exists() }?.readText() } catch (e: IOException) { null })
+        }
+        synchronized(lock) {
+            early.forEach { (query, phrases) -> stored[query] = phrases }
+            early.clear()
+            cache = stored
+            loaded = true
+        }
     }
 
-    /** Khoá chạy được gần nhất: lần sau dùng luôn, khỏi thử lại các khoá hỏng đứng trước. */
-    @Volatile private var lastGood: String? = null
+    fun cached(query: String): List<Phrase>? = synchronized(lock) { cache[query] }
 
-    fun cached(query: String): List<Phrase>? = synchronized(cache) { cache[Vocab.normalize(query)] }
-
-    internal fun remember(query: String, phrases: List<Phrase>) = synchronized(cache) { cache[Vocab.normalize(query)] = phrases }
+    /** Chỉ nhớ trong bộ nhớ, không ghi tệp. */
+    internal fun remember(query: String, phrases: List<Phrase>): Unit = synchronized(lock) {
+        cache[query] = phrases
+        if (!loaded) early[Vocab.normalize(query)] = phrases
+    }
 
     suspend fun suggest(context: Context, query: String): Result {
+        load(context)
         cached(query)?.let { return Result.Found(it) }
-        val result = ask(context, { GeminiApi.phrases(it, query) }, PhraseSuggest::parse)
-        if (result is Result.Found) remember(query, result.phrases)
+        val result = ask(context, { GeminiApi.phrases(query) }, PhraseSuggest::parse)
+        if (result is Result.Found) {
+            remember(query, result.phrases)
+            save(context)
+        }
         return result
     }
 
-    /** Hỏi lần lượt các khoá trong cài đặt; [read] đọc câu trả lời, null = không đọc được. */
-    private suspend fun ask(context: Context, call: suspend (key: String) -> GeminiReply, read: (String) -> List<Phrase>?): Result {
-        val keys = GeminiKeyStore(context).current().sortedByDescending { it == lastGood }
-        if (keys.isEmpty()) return Result.NoKey
-        if (!Cloud.online(context)) return Result.Offline
-        for (key in keys) when (val r = call(key)) {
-            is GeminiReply.Ok -> {
-                lastGood = key
-                return read(r.text)?.let(Result::Found) ?: Result.Failed
-            }
-            GeminiReply.BadKey, GeminiReply.NoFreeTier -> continue // khoá hỏng: sang khoá kế tiếp
-            GeminiReply.NoQuota -> return Result.NoQuota // hạn mức tính theo project nên không nhảy khoá để lách
-            GeminiReply.Failed -> return Result.Failed
-        }
-        return Result.BadKeys
-    }
-
     /**
-     * Viết câu ví dụ cho [words] (tối đa [com.example.studyheros.domain.ExampleSuggest.BATCH] từ mỗi lượt). [Result.Found] chỉ gồm
-     * các từ có câu dùng được, cùng [Phrase.text] và [Phrase.meaning] với lúc hỏi. Cách chọn khoá và báo lỗi như [suggest].
+     * Viết câu ví dụ cho [words] (tối đa [ExampleSuggest.BATCH] từ mỗi lượt). [Result.Found] chỉ gồm các từ có câu dùng được,
+     * cùng [Phrase.text] và [Phrase.meaning] với lúc hỏi. Các bước kiểm tra và báo lỗi như [suggest].
      */
     suspend fun examples(context: Context, words: List<Phrase>): Result =
-        ask(context, { GeminiApi.examples(it, words) }) { ExampleSuggest.parse(it, words) }
+        ask(context, { GeminiApi.examples(words) }) { ExampleSuggest.parse(it, words) }
 
-    /** Gọi thử một khoá (tốn một lượt); null khi máy đang ngoại tuyến. */
-    suspend fun check(context: Context, key: String): GeminiReply? = if (Cloud.online(context)) GeminiApi.phrases(key, "dog") else null
+    /** Xét mạng, đồng ý, số lượt rồi mới gửi; [read] đọc câu trả lời, null = không đọc được. */
+    private suspend fun ask(context: Context, call: suspend () -> GeminiReply, read: (String) -> List<Phrase>?): Result {
+        if (!available(context)) return Result.Failed
+        if (!Cloud.online(context)) return Result.Offline
+        val store = AiStore(context)
+        try {
+            if (!store.consent.first()) return Result.NoConsent
+            // trừ trước khi gửi: lượt bị huỷ hay lỗi giữa chừng vẫn tốn hạn mức chung
+            if (!store.takeTurn(LocalDate.now(XpStreak.VN))) return Result.DailyLimit
+        } catch (e: IOException) {
+            return Result.Failed
+        }
+        return when (val reply = call()) {
+            is GeminiReply.Ok -> read(reply.text)?.let(Result::Found) ?: Result.Failed
+            GeminiReply.NoQuota -> Result.NoQuota
+            GeminiReply.NotVerified -> Result.NotVerified
+            GeminiReply.Failed -> Result.Failed
+        }
+    }
+
+    private suspend fun save(context: Context) = file.withLock {
+        // lấy nội dung trong khoá tệp để lượt ghi sau cùng luôn là bản mới nhất
+        val json = synchronized(lock) { cache.encode() }
+        withContext(Dispatchers.IO) {
+            try { cacheFile(context).writeText(json) } catch (e: IOException) { /* mất bản lưu thì lần sau hỏi lại */ }
+        }
+    }
+
+    private fun cacheFile(context: Context) = File(context.applicationContext.cacheDir, FILE)
 
     /** Các cụm app đã dạy trong các chủ đề đang hiện, không gợi ý lại: bài học tự tạo là để thêm từ ngoài app. */
     fun taught(): List<String> = ContentRepository.snapshot.value.flashcardChunks().map { it.text }

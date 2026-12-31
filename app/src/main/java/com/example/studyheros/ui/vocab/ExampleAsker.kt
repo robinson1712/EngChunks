@@ -14,7 +14,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /**
- * Hỏi câu ví dụ cho từng dòng của form bài học khi người học bấm "Gợi ý câu". Khác [PhraseHinter]: không tự hỏi khi gõ,
+ * Hỏi câu ví dụ cho từng dòng của form bài học khi người học bấm "Gợi ý câu". Khác [PhraseHinter]: không lưu kết quả,
  * và nhiều dòng hỏi cùng lúc được, mỗi dòng nhận câu của chính nó.
  *
  * @param scope phạm vi của ViewModel: rời màn thì các lượt đang hỏi tự huỷ.

@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Android 12+: khoá Gemini người dùng dán (GeminiKeyStore) không được lên bản sao lưu Google. -->
+<!-- Android 12+: không đưa lên bản sao lưu Google đồng ý và số lượt gợi ý AI (AiStore, của riêng máy này),
+     cùng tệp khoá Gemini bản cũ để lại (có thể bị sao lưu trước khi app kịp xoá). -->
 <data-extraction-rules>
     <cloud-backup>
         <exclude domain="file" path="datastore/gemini_keys.preferences_pb" />
+        <exclude domain="file" path="datastore/ai_suggest.preferences_pb" />
     </cloud-backup>
 </data-extraction-rules>

@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import com.example.studyheros.data.local.AccountStorage
+import com.example.studyheros.data.local.AiStore
 import com.example.studyheros.data.local.LegacyPrefsImport
 import com.example.studyheros.data.remote.Cloud
 import com.example.studyheros.data.repository.AuthRepository
@@ -34,6 +35,7 @@ object AppStartup {
         ReminderWorker.schedule(app)
         LockPageService.sync(app)
         AccountStorage.wipeGuestData(app)
+        AiStore.deleteOldKeys(app)
         LegacyPrefsImport.runOnce(app)
         ContentRepository.load(app)
         UserSync.watch(app)

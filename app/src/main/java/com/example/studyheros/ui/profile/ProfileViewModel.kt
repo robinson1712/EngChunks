@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.studyheros.data.repository.AuthRepository
+import com.example.studyheros.data.repository.PhraseRepository
 import com.example.studyheros.data.repository.UserRepository
 import com.example.studyheros.data.sync.ContentSync
 import com.example.studyheros.data.sync.UserSync
@@ -29,6 +30,8 @@ import java.time.LocalDate
 class ProfileViewModel(app: Application) : AndroidViewModel(app) {
     private val settingsStore = SettingsStore(app)
     val today: LocalDate = LocalDate.now(XpStreak.VN)
+    /** Không có cấu hình Firebase thì ẩn mục Gợi ý AI. */
+    val aiAvailable = PhraseRepository.available(app)
 
     val stats: StateFlow<UserStats?> = UserStatsRepository.observe(app, today).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 

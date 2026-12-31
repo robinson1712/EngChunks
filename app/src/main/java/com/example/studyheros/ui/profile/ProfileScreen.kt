@@ -135,7 +135,7 @@ fun ProfileScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                 LockVocabRows(settings.lockVocabEnabled, settings.lockPageEnabled, settings.lockVocabMinutes, settings.lockVocabSource, vm)
             }
 
-            SettingsGroup("Gợi ý AI") { GeminiKeyRows() }
+            if (vm.aiAvailable) SettingsGroup("Gợi ý AI") { AiRows() }
 
             SettingsGroup("Giao diện") { AppearanceRows() }
 

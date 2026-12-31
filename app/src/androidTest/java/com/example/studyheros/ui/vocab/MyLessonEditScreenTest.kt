@@ -40,6 +40,7 @@ class MyLessonEditScreenTest {
     private fun examples() = rule.onAllNodes(hasSetTextAction() and hasText("Câu ví dụ"))
     private fun exampleMeanings() = rule.onAllNodes(hasSetTextAction() and hasText("Nghĩa của câu"))
 
+    // việc 93, AC-14
     @Test fun pickingSuggestionFillsWordAndMeaning() {
         words()[0].performTextInput("dog")
         rule.waitUntilAtLeastOneExists(hasText("walk the dog"))
@@ -49,7 +50,7 @@ class MyLessonEditScreenTest {
         rule.onNodeWithText("walk the dog").assertDoesNotExist()
     }
 
-    // việc 84, AC-1, AC-2
+    // việc 84, AC-1, AC-2; việc 93, AC-23
     @Test fun pickingSuggestionFillsTheSentenceToo() {
         examples().assertCountEquals(0) // dòng trống chỉ có hai ô
         words()[0].performTextInput("dog")
@@ -80,14 +81,25 @@ class MyLessonEditScreenTest {
         assert(!saved)
     }
 
+    // việc 93, AC-15
     @Test fun phraseTaughtInTopicsIsNotSuggested() {
         words()[0].performTextInput("focus")
         rule.waitUntilAtLeastOneExists(hasText("lose focus"))
         rule.onAllNodesWithText("stay focused").fetchSemanticsNodes().let { assert(it.isEmpty()) }
     }
 
+    // việc 93, AC-15
     @Test fun saysWhenThereIsNothingToSuggest() {
         words()[0].performTextInput("zzz")
         rule.waitUntilAtLeastOneExists(hasText("Không có cụm nào để gợi ý cho từ này."))
+        rule.onNodeWithText("✨ Gợi ý cụm").assertDoesNotExist()
+    }
+
+    // việc 93, AC-10. Cần build có google-services.json. Không bấm nút vì sẽ gọi mạng.
+    @Test fun wordWithoutStoredSuggestionsOffersTheAskButton() {
+        rule.onNodeWithText("✨ Gợi ý cụm").assertDoesNotExist()
+        words()[0].performTextInput("qzvx lantern")
+        rule.waitUntilAtLeastOneExists(hasText("✨ Gợi ý cụm"))
+        rule.onNodeWithText("✨ Gợi ý cụm").assertExists()
     }
 }
