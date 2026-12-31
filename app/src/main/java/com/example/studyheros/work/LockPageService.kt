@@ -87,10 +87,13 @@ class LockPageService : Service() {
         /** Quyền "Hiển thị trên ứng dụng khác": Android bắt buộc để mở màn hình khi app đang ở nền. */
         fun allowed(context: Context): Boolean = Settings.canDrawOverlays(context)
 
-        /** Bật/tắt service theo cài đặt. */
+        /**
+         * Bật/tắt service theo cài đặt. Chưa có quyền [allowed] vẫn bật: người dùng sang Cài đặt cấp quyền xong có thể bấm nút nguồn
+         * luôn mà không quay lại app, khi đó app ở nền nên không bật service được nữa. Quyền được xem lại mỗi lần tắt màn hình.
+         */
         suspend fun sync(context: Context) {
             val intent = Intent(context, LockPageService::class.java)
-            if (!SettingsStore(context).current().lockPageEnabled || !allowed(context)) {
+            if (!SettingsStore(context).current().lockPageEnabled) {
                 context.stopService(intent)
                 return
             }
