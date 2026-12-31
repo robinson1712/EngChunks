@@ -1,6 +1,7 @@
 package com.example.studyheros.data.repository
 
 import android.content.Context
+import com.example.studyheros.domain.FullPractice
 import com.example.studyheros.domain.Progress
 import com.example.studyheros.domain.StudyCalendar
 import com.example.studyheros.domain.XpStreak
@@ -28,10 +29,10 @@ object UserStatsRepository {
     fun observe(context: Context, today: LocalDate = LocalDate.now(XpStreak.VN)): Flow<UserStats> =
         combine(ProgressStore(context).observe(), SessionStore(context).observe()) { p, s -> stats(p, today, s?.questionId) }
 
-    /** [lessonQuestionId]: câu hỏi của lượt học đang dở (bỏ qua nếu câu đã bị ẩn/xoá). */
+    /** [lessonQuestionId]: câu hỏi của lượt học đang dở (bỏ qua nếu câu đã bị ẩn/xoá; bài tự tạo thì nơi hiển thị tự đọc từ database). */
     fun stats(p: Progress, today: LocalDate, lessonQuestionId: String? = null): UserStats {
         val account = AuthRepository.account
-        val current = lessonQuestionId?.takeIf { ContentRepository.question(it) != null }
+        val current = lessonQuestionId?.takeIf { FullPractice.lessonId(it) != null || ContentRepository.question(it) != null }
         return UserStats(account.displayName, account.isGuest, p.streakOn(today), p.bestStreakOn(today), p.lastStudy, p.weeklyXpOn(today), p.totalXp, currentQuestionId = current, studyDays = StudyCalendar.studyDays(p))
     }
 }

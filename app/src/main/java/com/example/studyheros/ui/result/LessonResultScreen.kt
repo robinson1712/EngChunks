@@ -39,7 +39,7 @@ private val LESSONS = listOf("🔗" to "Nối cụm với nghĩa", "✏️" to "
 
 /** Tổng kết điểm 4 bài của một lượt học. [scores] theo thứ tự [LESSONS]; null = bỏ qua. */
 @Composable
-fun LessonResultScreen(lesson: String, scores: List<Int?>, onHome: () -> Unit, onNextQuestion: () -> Unit, modifier: Modifier = Modifier) {
+fun LessonResultScreen(lesson: String, scores: List<Int?>, onHome: () -> Unit, onNextQuestion: () -> Unit, modifier: Modifier = Modifier, nextLabel: String = "Học bài khác") {
     val average = LessonScore.average(scores)
     Column(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         GradientHeader("Kết quả bài học", lesson)
@@ -80,7 +80,7 @@ fun LessonResultScreen(lesson: String, scores: List<Int?>, onHome: () -> Unit, o
             )
         }
         BottomActions {
-            PrimaryButton("Học bài khác", onNextQuestion)
+            PrimaryButton(nextLabel, onNextQuestion)
             SecondaryButton("Về trang chủ", onHome)
         }
     }

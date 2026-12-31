@@ -9,7 +9,8 @@ data class SpeechScore(val wrong: Int, val total: Int, val percent: Int, val gra
 object SpeechScorer {
     private class Token(val range: IntRange, val norm: String)
 
-    private fun tokens(s: String) = Regex("\\S+").findAll(s)
+    // gạch nối cũng tách chữ: bộ nhận dạng thường viết "well known" cho "well-known"
+    private fun tokens(s: String) = Regex("[^\\s\\-–]+").findAll(s)
         .map { Token(it.range, it.value.lowercase().replace(Regex("[^a-z0-9']"), "")) }
         .filter { it.norm.isNotEmpty() }.toList()
 

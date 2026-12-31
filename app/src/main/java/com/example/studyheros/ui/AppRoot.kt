@@ -20,6 +20,9 @@ import androidx.compose.runtime.key
 import com.example.studyheros.ui.common.ScreenScope
 import com.example.studyheros.domain.AccountScope
 import com.example.studyheros.domain.FlashDeck
+import com.example.studyheros.domain.FullPractice
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 import com.example.studyheros.domain.GameProgress
 import com.example.studyheros.domain.LessonSession
 import com.example.studyheros.domain.LessonStep
@@ -174,6 +177,9 @@ private fun screenSaver(hasQuestion: (String) -> Boolean) = androidx.compose.run
     restore = { mutableStateOf(screenFromRoute(it, hasQuestion)) },
 )
 
+/** Màn bài tự tạo ứng với [questionId] của lượt học; null nếu là câu hỏi của chủ đề. */
+private fun ownDeck(questionId: String): Screen? = FullPractice.lessonId(questionId)?.let { Screen.Deck(FlashDeck.Mine(it)) }
+
 private fun backTarget(s: Screen): Screen = when (s) {
     is Screen.VocabFlash -> Screen.Deck(s.deck)
     is Screen.VocabMatch -> Screen.Deck(s.deck)
@@ -183,6 +189,9 @@ private fun backTarget(s: Screen): Screen = when (s) {
     Screen.FlashTopics, Screen.MyLessons -> Screen.Vocab
     is Screen.ReviewSession, Screen.VocabPick -> Screen.Review
     Screen.Leaderboard -> Screen.Home
+    // Ôn luyện toàn diện mở từ bài tự tạo nên lùi về đúng bài đó
+    is Screen.Chunks -> ownDeck(s.questionId) ?: Screen.Home
+    is Screen.Result -> ownDeck(s.questionId) ?: Screen.Home
     Screen.Admin -> Screen.Profile
     is Screen.AdminEdit -> Screen.Admin
     else -> Screen.Home
@@ -217,7 +226,8 @@ fun AppRoot(startOnReview: Boolean = false) {
 @Composable
 private fun AppContent(app: AppViewModel, lesson: LessonViewModel, startOnReview: Boolean) {
     val session by lesson.session.collectAsState()
-    val hasQuestion = app::hasQuestion
+    val hasQuestion: (String) -> Boolean = { lesson.question(it) != null }
+    val scope = rememberCoroutineScope()
     // tắt app giữa bài thì mở lại đúng bài; đã rời bài về Trang chủ thì mở Trang chủ (có thẻ tiếp tục)
     // rememberSaveable: xoay màn hình vẫn ở đúng màn đang mở
     var screen by androidx.compose.runtime.saveable.rememberSaveable(saver = screenSaver(hasQuestion)) {
@@ -244,11 +254,11 @@ private fun AppContent(app: AppViewModel, lesson: LessonViewModel, startOnReview
         is Screen.Build -> s.questionId
         is Screen.Speak -> s.questionId
         else -> null
-    }?.let(app::question)
+    }?.let(lesson::question)
     if (screen.encode() != null && lessonQuestion == null) { LaunchedEffect(Unit) { screen = Screen.Home }; return }
     // màn quản lý chỉ dành cho admin (bị bỏ quyền khi đang mở thì về Hồ sơ)
     if ((screen is Screen.Admin || screen is Screen.AdminEdit) && !app.isAdmin) { LaunchedEffect(Unit) { screen = Screen.Profile }; return }
-    fun picked(ids: List<String>) = app.chunks(lessonQuestion!!, ids)
+    fun picked(ids: List<String>) = lesson.chunks(lessonQuestion!!, ids)
     // tiến độ trong bài: chỉ dùng khi lượt dở đúng là bài đang mở
     fun progressFor(step: LessonStep) = session?.takeIf { it.step == step && it.questionId == lessonQuestion?.id }?.progress ?: GameProgress()
 
@@ -289,7 +299,7 @@ private fun AppContent(app: AppViewModel, lesson: LessonViewModel, startOnReview
         )
         Screen.FlashTopics -> FlashTopicsScreen(onOpen = { screen = Screen.Deck(it) }, onBack = { screen = backTarget(s) })
         Screen.MyLessons -> MyLessonsScreen(onOpen = { screen = Screen.Deck(it) }, onAdd = { screen = Screen.MyLessonEdit() }, onBack = { screen = backTarget(s) })
-        is Screen.MyLessonEdit -> MyLessonEditScreen(s.lessonId, onSaved = { screen = Screen.Deck(FlashDeck.Mine(it)) }, onBack = { screen = backTarget(s) })
+        is Screen.MyLessonEdit -> MyLessonEditScreen(s.lessonId, onSaved = { lesson.myLessonChanged(it); screen = Screen.Deck(FlashDeck.Mine(it)) }, onBack = { screen = backTarget(s) })
         is Screen.Deck -> FlashDeckScreen(
             deck = s.deck,
             onMode = {
@@ -300,6 +310,8 @@ private fun AppContent(app: AppViewModel, lesson: LessonViewModel, startOnReview
                 }
             },
             onEdit = { screen = Screen.MyLessonEdit(it) },
+            onPractice = { id -> scope.launch { if (lesson.openMine(id)) screen = Screen.Chunks(FullPractice.questionId(id)) } },
+            onDeleted = lesson::myLessonChanged,
             onBack = { screen = backTarget(s) },
         )
         is Screen.VocabFlash -> VocabFlashcardScreen(s.deck, onBack = { screen = backTarget(s) })
@@ -312,8 +324,8 @@ private fun AppContent(app: AppViewModel, lesson: LessonViewModel, startOnReview
         )
         is Screen.Chunks -> ChunkPickerScreen(
             question = lessonQuestion!!,
-            chunks = app.chunks(lessonQuestion),
-            onBack = { screen = Screen.Questions(lessonQuestion.topicId) },
+            chunks = lesson.chunks(lessonQuestion),
+            onBack = { screen = ownDeck(s.questionId) ?: Screen.Questions(lessonQuestion.topicId) },
             onContinue = { val ids = it.map { c -> c.id }; lesson.startGames(s.questionId, ids); screen = Screen.Match(s.questionId, ids) },
         )
         is Screen.Match -> MatchGameScreen(
@@ -352,12 +364,16 @@ private fun AppContent(app: AppViewModel, lesson: LessonViewModel, startOnReview
                 onProgress = { lesson.saveProgress(LessonStep.SPEAK, it) },
             )
         }
-        is Screen.Result -> LessonResultScreen(
-            lesson = app.question(s.questionId)?.text.orEmpty(),
-            scores = s.scores,
-            onHome = { screen = Screen.Home },
-            onNextQuestion = { screen = Screen.Questions(app.question(s.questionId)?.topicId) },
-        )
+        is Screen.Result -> {
+            val deck = ownDeck(s.questionId)
+            LessonResultScreen(
+                lesson = lesson.question(s.questionId)?.text ?: if (deck != null) "Bài học của bạn" else "",
+                scores = s.scores,
+                onHome = { screen = Screen.Home },
+                onNextQuestion = { screen = deck ?: Screen.Questions(lesson.question(s.questionId)?.topicId) },
+                nextLabel = if (deck != null) "Về bài học" else "Học bài khác",
+            )
+        }
     }
     }
     } }

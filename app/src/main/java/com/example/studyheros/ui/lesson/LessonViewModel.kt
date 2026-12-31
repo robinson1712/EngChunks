@@ -6,10 +6,18 @@ import androidx.lifecycle.viewModelScope
 import com.example.studyheros.core.AppScope
 import com.example.studyheros.data.local.CardStore
 import com.example.studyheros.domain.model.Chunk
+import com.example.studyheros.domain.model.Question
 import com.example.studyheros.data.repository.ContentRepository
 import com.example.studyheros.data.local.ProgressStore
 import com.example.studyheros.data.local.SessionResultStore
 import com.example.studyheros.data.local.SessionStore
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import com.example.studyheros.data.local.MyLessonStore
+import com.example.studyheros.data.repository.VocabProgressStore
+import com.example.studyheros.domain.FullPractice
+import com.example.studyheros.domain.VocabIds
 import com.example.studyheros.domain.GameProgress
 import com.example.studyheros.domain.LessonSession
 import com.example.studyheros.domain.LessonStep
@@ -31,6 +39,10 @@ import java.time.LocalDate
 class LessonViewModel(app: Application) : AndroidViewModel(app) {
     private val store = SessionStore(app)
     private val writes = Mutex()
+    private val lessons = MyLessonStore(app)
+
+    /** Bài tự tạo đang luyện cùng các cụm của nó; là state để màn đang hiện vẽ lại khi đổi. */
+    private var mine by mutableStateOf<Pair<Question, List<Chunk>>?>(null)
 
     private val _session = MutableStateFlow<LessonSession?>(null)
     val session: StateFlow<LessonSession?> = _session.asStateFlow()
@@ -42,7 +54,12 @@ class LessonViewModel(app: Application) : AndroidViewModel(app) {
     init {
         viewModelScope.launch {
             // bài đã bị ẩn/xoá thì bỏ lượt dở
-            _session.value = store.load()?.takeIf { ContentRepository.question(it.questionId) != null }
+            _session.value = store.load()?.takeIf { s ->
+                val lessonId = FullPractice.lessonId(s.questionId) ?: return@takeIf ContentRepository.question(s.questionId) != null
+                val l = lessons.get(lessonId) ?: return@takeIf false
+                mine = FullPractice.question(l) to FullPractice.chunks(l)
+                playable(s, FullPractice.chunks(l))
+            }
             _loaded.value = true
         }
     }
@@ -51,6 +68,48 @@ class LessonViewModel(app: Application) : AndroidViewModel(app) {
         _session.value = s
         // ghi theo đúng thứ tự thay đổi; dùng phạm vi app để vừa bấm xong tắt app vẫn kịp lưu
         AppScope.launch { writes.withLock { if (s == null) store.clear() else store.save(s) } }
+    }
+
+    /** Câu hỏi đang mở được: của chủ đề, hoặc bài tự tạo đang luyện dở (xem [openMine]). null nếu bài đã ẩn hay đã xoá. */
+    fun question(id: String): Question? =
+        if (FullPractice.lessonId(id) == null) ContentRepository.question(id) else mine?.first?.takeIf { it.id == id }
+
+    /** Các cụm của [question]; có [ids] thì chỉ lấy cụm đã chọn, giữ thứ tự trong câu hỏi. */
+    fun chunks(question: Question, ids: List<String>? = null): List<Chunk> {
+        val own = mine?.takeIf { it.first.id == question.id }
+        val all = own?.second ?: ContentRepository.chunks(question)
+        return if (ids == null) all else all.filter { it.id in ids }
+    }
+
+    /** Lượt dở của bài tự tạo còn chơi được với [chunks] hiện có. */
+    private fun playable(s: LessonSession, chunks: List<Chunk>) =
+        if (s.chunkIds.isEmpty()) chunks.size >= FullPractice.MIN_WORDS else s.chunkIds.all { id -> chunks.any { it.id == id } }
+
+    /**
+     * Vào Ôn luyện toàn diện của bài tự tạo [lessonId]: đọc bài từ database rồi bắt đầu lượt mới ở màn chọn từ.
+     * false (và giữ nguyên lượt dở cũ) nếu bài không còn hoặc chưa đủ [com.example.studyheros.domain.FullPractice.MIN_WORDS] từ luyện được.
+     */
+    suspend fun openMine(lessonId: String): Boolean {
+        val l = lessons.get(lessonId) ?: return false
+        val chunks = FullPractice.chunks(l)
+        if (chunks.size < FullPractice.MIN_WORDS) return false
+        mine = FullPractice.question(l) to chunks
+        openQuestion(FullPractice.questionId(lessonId))
+        return true
+    }
+
+    /** Bài tự tạo [lessonId] vừa được sửa hoặc xoá: bỏ lượt dở của bài đó nếu không học tiếp được (xem [com.example.studyheros.domain.FullPractice.keeps]). */
+    fun myLessonChanged(lessonId: String) {
+        val questionId = FullPractice.questionId(lessonId)
+        if (_session.value?.questionId != questionId) return
+        viewModelScope.launch {
+            val l = lessons.get(lessonId)
+            val s = _session.value?.takeIf { it.questionId == questionId } ?: return@launch
+            val after = l?.let(FullPractice::chunks).orEmpty()
+            val before = mine?.second.orEmpty()
+            if (l != null && FullPractice.keeps(s.chunkIds, before, after) && playable(s, after)) mine = FullPractice.question(l) to after
+            else update(null)
+        }
     }
 
     /** Mở màn chọn cụm cho một câu hỏi (bắt đầu lượt mới). */
@@ -86,6 +145,7 @@ class LessonViewModel(app: Application) : AndroidViewModel(app) {
 
     /**
      * Xong bài nói ([readings] là lời đọc từng câu mẫu, trống nếu bỏ qua): lưu lịch sử, cộng XP, thêm cụm vào sổ tay rồi xoá lượt dở. Trả về điểm 4 bài cho màn kết quả.
+     * Bài tự tạo thì không thêm vào sổ tay mà cập nhật lịch ôn của các từ đã chọn, và lịch sử không giữ lời đọc.
      */
     fun finish(readings: List<String>, speakScore: Int?, picked: List<Chunk>): List<Int?> {
         val s = _session.value ?: return emptyList()
@@ -93,10 +153,20 @@ class LessonViewModel(app: Application) : AndroidViewModel(app) {
         val today = LocalDate.now(XpStreak.VN)
         val result = SessionRules.result(s.questionId, readings.joinToString(" "), picked, run.gameResults, today.toString(), run.scores)
         val app = getApplication<Application>()
+        val own = FullPractice.lessonId(s.questionId) != null
         AppScope.launch {
-            CardStore(app).addChunks(picked, today)
-            SessionResultStore(app).add(result)
-            ProgressStore(app).record(result.xp, today)
+            if (own) {
+                // lịch sử được đồng bộ lên máy chủ còn bài tự tạo chỉ ở trên máy
+                SessionResultStore(app).add(result.copy(transcript = ""))
+                val remembered = FullPractice.remembered(run.scores)
+                // review tự ghi XP và streak
+                if (remembered != null) VocabProgressStore(app).review(picked.mapNotNull { VocabIds.ownOf(it.id) }, remembered, today, practice = true, xp = result.xp)
+                else ProgressStore(app).record(result.xp, today)
+            } else {
+                CardStore(app).addChunks(picked, today)
+                SessionResultStore(app).add(result)
+                ProgressStore(app).record(result.xp, today)
+            }
         }
         update(null)
         return run.scores
