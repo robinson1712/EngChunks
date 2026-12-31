@@ -34,6 +34,9 @@ object VocabIds {
     /** CRC32 chứ không dùng hashCode: id cụm rất ngắn ("w1", "te12") nên hashCode bị trùng. */
     fun ofChunk(chunkId: String): Int = CHUNK or (CRC32().apply { update(chunkId.toByteArray()) }.value.toInt() and MASK)
 
+    /** Id của từ tự thêm khi nó đi qua chuỗi trò chơi dưới dạng cụm ([VocabEntry.toChunk]); null nếu [chunkId] là cụm của chủ đề. */
+    fun ownOf(chunkId: String): Int? = chunkId.toIntOrNull()?.takeIf { it >= OWN }
+
     fun newOwn(): Int = OWN or (kotlin.random.Random.nextInt() and MASK)
 }
 
