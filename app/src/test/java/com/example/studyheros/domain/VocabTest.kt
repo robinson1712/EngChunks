@@ -27,11 +27,12 @@ class VocabTest {
         assertTrue(r.all { it.size <= 3 && it.map { w -> w.meaning }.toSet().size == it.size })
     }
 
-    @Test fun flashcardsAreTheDistinctChunksOfTenTopics() {
+    // AC-1, AC-20
+    @Test fun flashcardsAreTheThousandDistinctChunksOfTenTopics() {
         val s = SeedData.snapshot()
         assertEquals(10, s.topics.size)
-        assertTrue(s.topics.all { s.topicChunks(it.id).size == 20 })
-        assertEquals(200, s.flashcardChunks().size)
+        s.topics.forEach { assertEquals(it.id, 100, s.topicChunks(it.id).size) }
+        assertEquals(1000, s.flashcardChunks().size)
     }
 
     @Test fun chunkIdsAreUniqueStableAndApartFromOldWordList() {

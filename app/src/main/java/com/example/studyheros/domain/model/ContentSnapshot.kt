@@ -37,4 +37,14 @@ class ContentSnapshot(topics: List<Topic>, questions: List<Question>, chunks: Li
     fun flashcardChunks(): List<Chunk> = topics.flatMap { topicChunks(it.id) }.distinctBy { it.id }
 
     fun chunks(question: Question): List<Chunk> = question.chunkIds.mapNotNull { chunkById[it] }
+
+    /**
+     * Các cụm [ids] đã chọn cho một lượt học của [question]: cụm thuộc bài theo thứ tự trong bài, rồi tới cụm bài không còn dùng
+     * (danh sách cụm của bài vừa đổi khi lượt đang dở) theo thứ tự trong [ids]. Cụm không còn trong database thì bỏ.
+     */
+    fun picked(question: Question, ids: List<String>): List<Chunk> {
+        val chosen = ids.toSet()
+        val inLesson = question.chunkIds.filter { it in chosen }
+        return (inLesson + ids).distinct().mapNotNull { chunkById[it] }
+    }
 }

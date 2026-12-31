@@ -1,5 +1,6 @@
 package com.example.studyheros.data.remote
 
+import com.example.studyheros.data.local.seed.SeedUpgrade
 import com.example.studyheros.domain.model.Chunk
 import com.example.studyheros.domain.model.ContentSnapshot
 import com.example.studyheros.domain.model.LessonStatus
@@ -21,7 +22,7 @@ object ContentDocs {
         val text = d["text"] as? String ?: return null
         val chunkIds = strings(d["chunkIds"]).ifEmpty { return null }
         return Question(
-            id, topicId, text, chunkIds, status(d["status"]) ?: return null, num(d["order"]),
+            id, topicId, text, SeedUpgrade.chunkIds(id, chunkIds), status(d["status"]) ?: return null, num(d["order"]),
             d["hint"] as? String ?: "", d["sampleAnswer"] as? String ?: "", num(d["updatedAt"]).toLong(),
         )
     }
