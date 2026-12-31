@@ -10,9 +10,19 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="8b117efc-f4fd-4215-aaf3-e3d0ff816211" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/.idea/.name" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/.name" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/misc.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/misc.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/caches/deviceStreaming.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/caches/deviceStreaming.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/vcs.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/vcs.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/README.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/build.gradle.kts" beforeDir="false" afterPath="$PROJECT_DIR$/app/build.gradle.kts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/src/androidTest/java/com/example/studyheros/ui/vocab/MyLessonEditScreenTest.kt" beforeDir="false" afterPath="$PROJECT_DIR$/app/src/androidTest/java/com/example/studyheros/ui/vocab/MyLessonEditScreenTest.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/src/debug/java/com/example/studyheros/data/remote/AppCheckSetup.kt" beforeDir="false" afterPath="$PROJECT_DIR$/app/src/debug/java/com/example/studyheros/data/remote/AppCheckSetup.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/src/main/java/com/example/studyheros/ui/common/AiConsent.kt" beforeDir="false" afterPath="$PROJECT_DIR$/app/src/main/java/com/example/studyheros/ui/common/AiConsent.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/src/main/java/com/example/studyheros/ui/vocab/MyLessonEditViewModel.kt" beforeDir="false" afterPath="$PROJECT_DIR$/app/src/main/java/com/example/studyheros/ui/vocab/MyLessonEditViewModel.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/src/main/java/com/example/studyheros/ui/vocab/PhraseHinter.kt" beforeDir="false" afterPath="$PROJECT_DIR$/app/src/main/java/com/example/studyheros/ui/vocab/PhraseHinter.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/src/test/java/com/example/studyheros/ui/vocab/PhraseHinterTest.kt" beforeDir="false" afterPath="$PROJECT_DIR$/app/src/test/java/com/example/studyheros/ui/vocab/PhraseHinterTest.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/docs/TASKS.md" beforeDir="false" afterPath="$PROJECT_DIR$/docs/TASKS.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/docs/ac/93-gemini-firebase-ai-logic.md" beforeDir="false" afterPath="$PROJECT_DIR$/docs/ac/93-gemini-firebase-ai-logic.md" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -60,6 +70,7 @@
   <component name="PropertiesComponent"><![CDATA[{
   "keyToString": {
     "Android App.app.executor": "Run",
+    "CidrDebugProfileConversion": "true",
     "ModuleVcsDetector.initialDetectionPerformed": "true",
     "RunOnceActivity.ShowReadmeOnStart": "true",
     "RunOnceActivity.cidr.known.project.marker": "true",
@@ -67,7 +78,7 @@
     "RunOnceActivity.readMode.enableVisualFormatting": "true",
     "cf.first.check.clang-format": "false",
     "cidr.known.project.marker": "true",
-    "git-widget-placeholder": "main",
+    "git-widget-placeholder": "feature/94-apk-demo-token-chung",
     "kotlin-language-version-configured": "true"
   }
 }]]></component>
