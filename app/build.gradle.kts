@@ -61,6 +61,9 @@ android {
             // Bản debug có thể nối Firestore Emulator trên máy tính (xem firebase/README.md):
             //   adb reverse tcp:8080 tcp:8080 && ./gradlew installDebug -PfirestoreEmulator=127.0.0.1:8080
             buildConfigField("String", "FIRESTORE_EMULATOR", "\"${providers.gradleProperty("firestoreEmulator").getOrElse("")}\"")
+            // APK demo dùng chung một debug token App Check cho mọi máy (xem README, mục "APK demo"):
+            //   ./gradlew assembleDebug -PaiDebugToken=<token>
+            buildConfigField("String", "AI_DEBUG_TOKEN", "\"${providers.gradleProperty("aiDebugToken").getOrElse("")}\"")
         }
         release {
             buildConfigField("String", "FIRESTORE_EMULATOR", "\"\"")
