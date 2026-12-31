@@ -95,7 +95,7 @@ class MyLessonEditScreenTest {
         rule.onNodeWithText("✨ Gợi ý cụm").assertDoesNotExist()
     }
 
-    // việc 93, AC-10. Cần build có google-services.json. Không bấm nút vì sẽ gọi mạng.
+    // việc 93, AC-10. Cần build có google-services.json và máy chưa đồng ý gửi chữ. Không bấm nút vì sẽ gọi mạng.
     @Test fun wordWithoutStoredSuggestionsOffersTheAskButton() {
         rule.onNodeWithText("✨ Gợi ý cụm").assertDoesNotExist()
         words()[0].performTextInput("qzvx lantern")
