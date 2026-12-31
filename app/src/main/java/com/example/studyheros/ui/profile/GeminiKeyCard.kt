@@ -35,8 +35,8 @@ fun GeminiKeyRows() {
 
     SettingRow(
         "🔑", Fun.Yellow, "Khoá Gemini",
-        if (keys.isEmpty()) "Dán khoá để được gợi ý cụm từ khi thêm bài học hoặc thẻ Sổ tay và viết câu ví dụ (chữ bạn gõ, từ và nghĩa trong bài học được gửi tới Google)"
-        else "${keys.size} khoá, chỉ lưu trên máy này; khoá trên cùng hỏng thì dùng khoá kế tiếp. Chữ bạn gõ khi thêm bài học hoặc thẻ Sổ tay, và từ cùng nghĩa trong bài học khi nhờ viết câu, được gửi tới Google",
+        if (keys.isEmpty()) "Dán khoá để được gợi ý cụm từ khi thêm bài học hoặc thẻ Sổ tay và viết câu ví dụ (chữ bạn gõ, từ và nghĩa trong bài học hoặc thẻ Sổ tay được gửi tới Google)"
+        else "${keys.size} khoá, chỉ lưu trên máy này; khoá trên cùng hỏng thì dùng khoá kế tiếp. Chữ bạn gõ khi thêm bài học hoặc thẻ Sổ tay, và từ cùng nghĩa trong bài học hoặc thẻ Sổ tay khi nhờ viết câu, được gửi tới Google",
     ) { TextButton({ vm.setDraft("") }, enabled = keys.size < GeminiKeys.MAX) { Text("Thêm") } }
     keys.forEach { key ->
         RowDivider()
@@ -78,7 +78,7 @@ private fun KeyDialog(text: String, onChange: (String?) -> Unit, onSave: () -> U
                     keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, keyboardType = KeyboardType.Password),
                 )
                 Text(
-                    "Khoá chỉ lưu trên máy này. Từ bạn gõ khi thêm bài học hoặc thêm thẻ Sổ tay sẽ được gửi tới Google để lấy gợi ý; khi nhờ viết câu thì từ và nghĩa trong bài học cũng được gửi.",
+                    "Khoá chỉ lưu trên máy này. Từ bạn gõ khi thêm bài học hoặc thêm thẻ Sổ tay sẽ được gửi tới Google để lấy gợi ý; khi nhờ viết câu thì từ và nghĩa trong bài học hoặc thẻ Sổ tay cũng được gửi.",
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 TextButton({ uri.openUri(KEY_PAGE) }) { Text("Lấy khoá ở Google AI Studio") }

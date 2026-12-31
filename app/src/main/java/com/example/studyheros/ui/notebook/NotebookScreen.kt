@@ -66,43 +66,28 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.UUID
 
-/** Sổ tay: danh sách thẻ, tìm kiếm, lọc chủ đề/trạng thái, tự thêm/sửa/xóa thẻ. */
+/**
+ * Sổ tay: danh sách thẻ, tìm kiếm, lọc chủ đề/trạng thái, tự thêm/sửa/xóa thẻ, và vào Học thẻ.
+ *
+ * @param onStudy bấm "Học thẻ", nhận bộ lọc đang đặt.
+ * @param initialFilter bộ lọc lúc mở màn, để lùi từ màn chọn thẻ về thì bộ lọc còn nguyên.
+ */
 @Composable
-fun NotebookScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
+fun NotebookScreen(onBack: () -> Unit, onStudy: (NotebookFilter) -> Unit, modifier: Modifier = Modifier, initialFilter: NotebookFilter = NotebookFilter()) {
     val vm: NotebookViewModel = viewModel()
+    // đặt trước khi đọc state để lần vẽ đầu đã đúng bộ lọc
+    remember(vm) { vm.start(initialFilter) }
     val ui = vm.state.collectAsState().value ?: return
     val cards = ui.cards
-    val query = ui.filter.query
-    val topic = ui.filter.topicId
-    val status = ui.filter.status
     // id thẻ đang sửa ("" = thẻ mới) / đang hỏi xoá; giữ khi xoay màn hình để form không bị đóng
     var editingId by rememberSaveable { mutableStateOf<String?>(null) }
     var deletingId by rememberSaveable { mutableStateOf<String?>(null) }
     val snapshot = vm.content.collectAsState().value
-    val topics = snapshot.topics
     val shown = ui.shown
 
     Column(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         GradientHeader("Sổ tay", "${cards.size} thẻ", onBack = onBack)
-        Column(Modifier.padding(top = 8.dp, bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedTextField(
-                query, vm::setQuery, placeholder = { Text("Tìm cụm hoặc nghĩa") }, leadingIcon = { Text("🔍") }, singleLine = true,
-                shape = TileShape, modifier = Modifier.fillMaxWidth().padding(horizontal = ScreenPadding),
-                colors = OutlinedTextFieldDefaults.colors(
-                    unfocusedContainerColor = MaterialTheme.colorScheme.surface, focusedContainerColor = MaterialTheme.colorScheme.surface,
-                    unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
-                ),
-            )
-            Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = ScreenPadding), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilterChip(status == null && !ui.filter.dueOnly, { vm.setStatus(null); vm.setDueOnly(false) }, { Text("Tất cả") })
-                FilterChip(ui.filter.dueOnly, { vm.setDueOnly(!ui.filter.dueOnly) }, { Text("⏰ Đến hạn (${ui.dueCount})") })
-                CardStatus.entries.forEach { s -> FilterChip(status == s, { vm.setStatus(if (status == s) null else s) }, { Text(s.label) }) }
-                Box(Modifier.padding(horizontal = 4.dp).size(1.dp, 32.dp).background(MaterialTheme.colorScheme.outlineVariant).align(Alignment.CenterVertically))
-                FilterChip(topic == null, { vm.setTopic(null) }, { Text("Mọi chủ đề") })
-                FilterChip(topic == Notebook.VOCAB_TOPIC, { vm.setTopic(if (topic == Notebook.VOCAB_TOPIC) null else Notebook.VOCAB_TOPIC) }, { Text("📚 Từ vựng") })
-                topics.forEach { t -> FilterChip(topic == t.id, { vm.setTopic(if (topic == t.id) null else t.id) }, { Text(t.emoji + " " + t.name) }) }
-            }
-        }
+        NotebookFilters(ui, snapshot, vm)
         if (shown.isEmpty()) {
             Box(Modifier.weight(1f).fillMaxWidth()) {
                 if (cards.isEmpty()) EmptyState("📒", "Sổ tay còn trống", "Học một bài để tự lưu cụm từ, bấm “Lưu vào sổ tay” khi học từ vựng, hoặc bấm “Thêm thẻ” để tự tạo.")
@@ -133,7 +118,10 @@ fun NotebookScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
             }
         }
         BottomActions {
-            PrimaryButton("＋  Thêm thẻ", { vm.clearHint(); editingId = "" })
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                if (cards.isNotEmpty()) PrimaryButton("🎯  Học thẻ", { vm.clearHint(); onStudy(ui.filter) }, Modifier.weight(1f))
+                PrimaryButton("＋  Thêm thẻ", { vm.clearHint(); editingId = "" }, Modifier.weight(1f))
+            }
         }
     }
 
@@ -161,8 +149,34 @@ fun NotebookScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
     }
 }
 
+/** Ô tìm và hàng chip lọc thẻ, dùng chung cho Sổ tay và màn chọn thẻ để học. */
+@Composable
+internal fun NotebookFilters(ui: NotebookUiState, snapshot: ContentSnapshot, vm: NotebookViewModel) {
+    val topic = ui.filter.topicId
+    val status = ui.filter.status
+    Column(Modifier.padding(top = 8.dp, bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        OutlinedTextField(
+            ui.filter.query, vm::setQuery, placeholder = { Text("Tìm cụm hoặc nghĩa") }, leadingIcon = { Text("🔍") }, singleLine = true,
+            shape = TileShape, modifier = Modifier.fillMaxWidth().padding(horizontal = ScreenPadding),
+            colors = OutlinedTextFieldDefaults.colors(
+                unfocusedContainerColor = MaterialTheme.colorScheme.surface, focusedContainerColor = MaterialTheme.colorScheme.surface,
+                unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
+            ),
+        )
+        Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = ScreenPadding), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FilterChip(status == null && !ui.filter.dueOnly, { vm.setStatus(null); vm.setDueOnly(false) }, { Text("Tất cả") })
+            FilterChip(ui.filter.dueOnly, { vm.setDueOnly(!ui.filter.dueOnly) }, { Text("⏰ Đến hạn (${ui.dueCount})") })
+            CardStatus.entries.forEach { s -> FilterChip(status == s, { vm.setStatus(if (status == s) null else s) }, { Text(s.label) }) }
+            Box(Modifier.padding(horizontal = 4.dp).size(1.dp, 32.dp).background(MaterialTheme.colorScheme.outlineVariant).align(Alignment.CenterVertically))
+            FilterChip(topic == null, { vm.setTopic(null) }, { Text("Mọi chủ đề") })
+            FilterChip(topic == Notebook.VOCAB_TOPIC, { vm.setTopic(if (topic == Notebook.VOCAB_TOPIC) null else Notebook.VOCAB_TOPIC) }, { Text("📚 Từ vựng") })
+            snapshot.topics.forEach { t -> FilterChip(topic == t.id, { vm.setTopic(if (topic == t.id) null else t.id) }, { Text(t.emoji + " " + t.name) }) }
+        }
+    }
+}
+
 /** Tên chủ đề của thẻ: chủ đề bài học, Từ vựng, hoặc thẻ tự thêm. */
-private fun topicLabel(topicId: String, snapshot: ContentSnapshot) = when (topicId) {
+internal fun topicLabel(topicId: String, snapshot: ContentSnapshot) = when (topicId) {
     "" -> "✍️ Tự thêm"
     Notebook.VOCAB_TOPIC -> "📚 Từ vựng"
     else -> snapshot.topic(topicId)?.let { it.emoji + " " + it.name } ?: "Chủ đề khác"
@@ -170,7 +184,7 @@ private fun topicLabel(topicId: String, snapshot: ContentSnapshot) = when (topic
 
 private val DayFormat = DateTimeFormatter.ofPattern("dd/MM")
 
-private fun reviewLabel(c: Flashcard, today: LocalDate) = when {
+internal fun reviewLabel(c: Flashcard, today: LocalDate) = when {
     c.schedule.isNew -> "chưa học"
     c.schedule.mastered -> "đã thuộc, không cần ôn"
     !c.schedule.nextReview.isAfter(today) -> "cần ôn hôm nay"
@@ -184,7 +198,7 @@ private fun reviewLabel(c: Flashcard, today: LocalDate) = when {
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun CardForm(
+internal fun CardForm(
     card: Flashcard, cards: List<Flashcard>, snapshot: ContentSnapshot, hint: PhraseHint?,
     onTextTyped: (String) -> Unit, onRetryHint: () -> Unit, onPicked: () -> Unit,
     onDismiss: () -> Unit, onSave: (Flashcard) -> Unit,

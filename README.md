@@ -13,6 +13,7 @@
 - Luyện nói: đọc to câu mẫu của từng cụm, nhận dạng giọng nói và chấm % từ đúng; bấm micro là ghi âm luôn để nghe lại (nghe lại cần Android 13+).
 - Màn Kết quả: điểm từng bài và điểm trung bình.
 - Sổ tay cụm (thêm/sửa/xoá, câu ví dụ, chủ đề, lọc thẻ đến hạn; thêm thẻ thì gõ một từ, Gemini gợi ý các cụm kèm nghĩa, bấm để điền, cần khoá Gemini).
+  - **🎯 Học thẻ**: chọn 4–6 thẻ rồi **Gõ chữ**, **Nối từ** hoặc **Ôn luyện toàn diện** (nối, điền, ghép câu, luyện nói), không phải chờ đến hạn; kết quả ghi thẳng vào lịch ôn của thẻ, sai thì hiện ngay trong Ôn tập. Thẻ chưa có câu ví dụ thì nhờ Gemini viết hoặc tự viết trước khi vào Ôn luyện toàn diện.
 - Ôn tập 2 nhánh: **App gợi ý** (từ vừa sai trong Flash card và từ, cụm đến hạn; từ hay sai xếp trước, độ nhớ tính theo số lần sai và số ngày chưa ôn) và **Từ mình chọn** (từ đã học muốn ôn kỹ hơn, hoặc từ mới app gợi ý; danh sách chọn chỉ lưu trên máy).
 - **Flash card**, 2 lựa chọn: **Ôn theo chủ đề** (cụm của 10 chủ đề) và **Bài học của bạn** (tự thêm bài học, mỗi bài tối đa 50 từ, chỉ lưu trên máy; gõ một từ thì Gemini gợi ý các cụm chứa từ đó kèm nghĩa, ví dụ dog → hot dog, bấm để điền; cần dán khoá Gemini trong Hồ sơ → Gợi ý AI); mỗi từ có thể kèm một câu ví dụ (tự gõ, lấy theo cụm gợi ý hoặc bấm "Gợi ý câu"); luyện bằng nối từ, gõ chữ, lật thẻ (vuốt trái/phải để tới/lui) hoặc **Ôn luyện toàn diện**: chọn 3–6 từ đã có câu rồi nối, điền, ghép câu, luyện nói như bài học theo chủ đề. Học từ trên màn hình khoá bằng trang toàn màn hình (bấm nút nguồn là thấy, vuốt trái/phải để đổi từ, vuốt lên để mở khoá), thông báo hoặc widget (Hiện nghĩa, Đã nhớ, Chưa nhớ, Từ khác).
 - XP, chuỗi ngày học, **Xếp hạng tuần** (top 20 và hạng của mình).
@@ -77,7 +78,7 @@ Mọi tính năng trên máy chạy được ngay; các bước sau bật phần
 
 Chưa làm các bước này thì app vẫn chạy: dữ liệu lưu trên máy, Hồ sơ hiện "Chưa kết nối được máy chủ".
 
-**Gợi ý cụm từ bằng Gemini** không cần Firebase: tạo khoá ở [Google AI Studio](https://aistudio.google.com/api-keys) trong project có Free tier, rồi dán vào Hồ sơ → Gợi ý AI → Thêm (dán được nhiều khoá; khoá hỏng thì app dùng khoá kế tiếp, hết hạn mức thì phải chờ). Khoá chỉ lưu trên máy đã dán, không nằm trong repo hay APK và không vào bản sao lưu Google; không commit khoá. Từ đang gõ khi thêm bài học hoặc thêm thẻ Sổ tay được gửi tới Google; khi nhờ viết câu ví dụ thì từ và nghĩa trong bài học cũng được gửi. Chưa có khoá thì vẫn tự nhập từ như thường.
+**Gợi ý cụm từ bằng Gemini** không cần Firebase: tạo khoá ở [Google AI Studio](https://aistudio.google.com/api-keys) trong project có Free tier, rồi dán vào Hồ sơ → Gợi ý AI → Thêm (dán được nhiều khoá; khoá hỏng thì app dùng khoá kế tiếp, hết hạn mức thì phải chờ). Khoá chỉ lưu trên máy đã dán, không nằm trong repo hay APK và không vào bản sao lưu Google; không commit khoá. Từ đang gõ khi thêm bài học hoặc thêm thẻ Sổ tay được gửi tới Google; khi nhờ viết câu ví dụ thì từ và nghĩa trong bài học hoặc của thẻ Sổ tay cũng được gửi. Chưa có khoá thì vẫn tự nhập từ như thường.
 
 Thử với **Firestore Emulator** (không đụng dữ liệu thật): xem mục "Chạy app với Firestore Emulator" trong [firebase/README.md](firebase/README.md).
 
@@ -96,7 +97,7 @@ Thử với **Firestore Emulator** (không đụng dữ liệu thật): xem mụ
 3. Chọn chủ đề → bài học → chọn 3 cụm → chơi 3 trò chơi.
 4. Luyện nói: đọc to 3 câu mẫu, xem điểm và chữ đọc sai, bấm Nghe lại.
 5. Màn Kết quả: điểm 4 bài.
-6. Sổ tay: thêm thẻ có câu ví dụ và chủ đề, thử thêm trùng, lọc Đến hạn; Ôn tập một lượt.
+6. Sổ tay: thêm thẻ có câu ví dụ và chủ đề, thử thêm trùng, lọc Đến hạn; Học thẻ với 4 thẻ, cố ý gõ sai một từ rồi mở Ôn tập xem từ đó; Ôn tập một lượt.
 7. Flash card: ôn một chủ đề bằng nối từ; thêm một bài học của bạn (gõ "dog", chọn "hot dog" trong gợi ý) rồi luyện gõ chữ.
 8. Xếp hạng tuần: hạng của mình, đổi Tuần này/Tuần trước; tắt mạng rồi mở lại vẫn thấy dữ liệu gần nhất.
 9. Hồ sơ: giờ nhắc, nhắc giữ chuỗi, giao diện tối, Đồng bộ dữ liệu.

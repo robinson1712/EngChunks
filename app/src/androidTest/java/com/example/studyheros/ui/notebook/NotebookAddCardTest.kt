@@ -49,7 +49,7 @@ class NotebookAddCardTest {
         )
         PhraseRepository.remember("zqxtaught", listOf(Phrase("Stay focused!", "giữ sự tập trung")))
         PhraseRepository.remember("zqxempty", emptyList())
-        rule.setContent { NotebookScreen(onBack = {}) }
+        rule.setContent { NotebookScreen(onBack = {}, onStudy = {}) }
         openDialog()
     }
 

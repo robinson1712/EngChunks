@@ -108,9 +108,13 @@ fun GradientHeader(title: String, subtitle: String, modifier: Modifier = Modifie
     Spacer(Modifier.height(12.dp))
 }
 
+/** Màn hình thấp: điện thoại xoay ngang. */
+@Composable
+fun isShortScreen(): Boolean = LocalConfiguration.current.screenHeightDp < 480
+
 /** Chiều cao tối thiểu của thẻ ghi nhớ: [normal] ở màn dọc, thấp hơn khi điện thoại xoay ngang để thấy trọn thẻ. */
 @Composable
-fun flipCardMinHeight(normal: Dp): Dp = if (LocalConfiguration.current.screenHeightDp < 480) 112.dp else normal
+fun flipCardMinHeight(normal: Dp): Dp = if (isShortScreen()) 112.dp else normal
 
 /** Thẻ phẳng, viền mảnh, bo 20dp: nền chung cho mọi khối nội dung. */
 @Composable
