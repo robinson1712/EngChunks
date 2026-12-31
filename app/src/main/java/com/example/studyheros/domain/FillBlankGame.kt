@@ -20,12 +20,21 @@ data class FillBlankState(val chunks: List<Chunk>, val index: Int = 0, val mista
 
     companion object {
         fun blank(c: Chunk): String {
-            val forms = ChunkMatcher.variantsOf(c).sortedByDescending { it.length }
-            for (f in forms) {
-                val r = Regex("\\b" + Regex.escape(f) + "\\b", RegexOption.IGNORE_CASE)
-                if (r.containsMatchIn(c.example)) return r.replaceFirst(c.example, "____")
-            }
-            return c.example
+            // ChunkMatcher chỉ giữ a-z, 0-9: cụm có ký hiệu hay chữ khác (C++, café) mà chia dạng thì ra "c", "caf"
+            val plain = c.text.all { it in 'a'..'z' || it in 'A'..'Z' || it in '0'..'9' || it in " '’-" }
+            val forms = (if (plain) ChunkMatcher.variantsOf(c) else c.variants.toSet()) + c.text.trim()
+            val alternatives = forms.filter { it.isNotBlank() }.sortedByDescending { it.length }.joinToString("|", transform = ::pattern)
+            if (alternatives.isEmpty()) return c.example
+            // không dùng \b vì cụm có thể kết thúc bằng ký hiệu
+            val r = Regex("(?<![\\p{L}\\p{N}])(?:$alternatives)(?![\\p{L}\\p{N}])", RegexOption.IGNORE_CASE)
+            return r.replace(c.example, "____")
         }
+
+        // thoát đủ mọi ký tự vì regex của Android (ICU) hiểu {} trong lớp ký tự khác máy ảo Java
+        private val SPECIAL = Regex("[\\\\\\^\$.|?*+()\\[\\]\\{\\}]")
+
+        /** [form] thành mẫu regex: nháy thẳng và nháy cong coi như nhau, khoảng trắng dài ngắn đều khớp. */
+        private fun pattern(form: String) = form.replace(SPECIAL) { "\\" + it.value }
+            .replace(Regex("['’]"), "['’]").replace(Regex(" +"), "\\\\s+")
     }
 }

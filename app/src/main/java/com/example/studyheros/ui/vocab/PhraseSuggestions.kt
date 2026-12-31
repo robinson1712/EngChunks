@@ -56,13 +56,22 @@ fun PhraseSuggestions(hint: PhraseHint, onPick: (Phrase) -> Unit, onRetry: () ->
                     }
                 }
             }
-            PhraseHint.None -> Note("Không có cụm nào để gợi ý cho từ này.")
-            PhraseHint.NoKey -> Note("Muốn được gợi ý cụm từ: dán khoá Gemini trong Hồ sơ, mục Gợi ý AI.")
-            PhraseHint.BadKeys -> Retry("Khoá Gemini không dùng được, kiểm tra trong Hồ sơ, mục Gợi ý AI.", onRetry)
-            PhraseHint.NoQuota -> Retry("Hết lượt gợi ý miễn phí, thử lại sau.", onRetry)
-            PhraseHint.Offline -> Retry("Cần có mạng để gợi ý cụm từ.", onRetry)
-            PhraseHint.Failed -> Retry("Chưa lấy được gợi ý, bạn vẫn tự nhập được.", onRetry)
+            else -> PhraseHintMessage(hint, onRetry)
         }
+    }
+}
+
+/** Câu báo khi không có gì để đưa ra, dùng chung cho gợi ý cụm và viết câu; đang tìm hay đã tìm thấy thì không hiện gì. */
+@Composable
+internal fun PhraseHintMessage(hint: PhraseHint, onRetry: () -> Unit) {
+    when (hint) {
+        PhraseHint.Loading, is PhraseHint.Found -> Unit
+        PhraseHint.None -> Note("Không có cụm nào để gợi ý cho từ này.")
+        PhraseHint.NoKey -> Note("Muốn được gợi ý: dán khoá Gemini trong Hồ sơ, mục Gợi ý AI.")
+        PhraseHint.BadKeys -> Retry("Khoá Gemini không dùng được, kiểm tra trong Hồ sơ, mục Gợi ý AI.", onRetry)
+        PhraseHint.NoQuota -> Retry("Hết lượt gợi ý miễn phí, thử lại sau.", onRetry)
+        PhraseHint.Offline -> Retry("Cần có mạng để lấy gợi ý.", onRetry)
+        PhraseHint.Failed -> Retry("Chưa lấy được gợi ý, bạn vẫn tự nhập được.", onRetry)
     }
 }
 

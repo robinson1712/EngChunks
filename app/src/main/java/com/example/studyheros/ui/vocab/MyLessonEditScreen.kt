@@ -10,6 +10,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.CircularProgressIndicator
+import com.example.studyheros.domain.FullPractice
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -57,6 +60,7 @@ fun MyLessonEditScreen(lessonId: String?, onSaved: (lessonId: String) -> Unit, o
     val scope = rememberCoroutineScope()
     val list = rememberLazyListState()
     val hint by vm.hint.collectAsState()
+    val asking by vm.asking.collectAsState()
     var confirmLeave by rememberSaveable { mutableStateOf(false) }
     val d = vm.draft.collectAsState().value ?: return
     val errors = MyLessonForm.validate(d.title, d.rows)
@@ -92,6 +96,11 @@ fun MyLessonEditScreen(lessonId: String?, onSaved: (lessonId: String) -> Unit, o
                             if (rowHint != null) PhraseSuggestions(rowHint, onPick = { vm.pick(r.id, it); meaning.requestFocus() }, onRetry = vm::retryHint)
                         }
                         Field(r.meaning, { vm.setRow(r.copy(meaning = it)) }, "Nghĩa tiếng Việt", e?.meaning, Modifier.focusRequester(meaning))
+                        if (!r.blank) {
+                            Field(r.example, { vm.setRow(r.copy(example = it)) }, "Câu ví dụ", e?.example, lines = EXAMPLE_LINES)
+                            ExampleHelp(r, asking[r.id], onAsk = { vm.suggestExample(r) })
+                            Field(r.exampleVi, { vm.setRow(r.copy(exampleVi = it)) }, "Nghĩa của câu", e?.exampleVi, lines = EXAMPLE_LINES)
+                        }
                     }
                 }
             }
@@ -124,10 +133,26 @@ fun MyLessonEditScreen(lessonId: String?, onSaved: (lessonId: String) -> Unit, o
     )
 }
 
+/** Dưới ô câu: nút nhờ Gemini viết khi chưa có câu dùng được, vòng quay khi đang hỏi, hoặc lý do không lấy được. */
 @Composable
-private fun Field(value: String, onChange: (String) -> Unit, label: String, error: String?, modifier: Modifier = Modifier) {
+private fun ExampleHelp(row: MyLessonForm.Row, state: PhraseHint?, onAsk: () -> Unit) {
+    when {
+        state == PhraseHint.Loading -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            CircularProgressIndicator(Modifier.size(14.dp), strokeWidth = 2.dp)
+            Text("Đang viết câu…", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        state != null -> PhraseHintMessage(state, onAsk)
+        row.word.isNotBlank() && !FullPractice.fits(MyLessonForm.clean(row.word), MyLessonForm.clean(row.example)) ->
+            TextButton(onAsk) { Text("✨ Gợi ý câu") }
+    }
+}
+
+@Composable
+private fun Field(value: String, onChange: (String) -> Unit, label: String, error: String?, modifier: Modifier = Modifier, lines: Int = 1) {
     OutlinedTextField(
-        value, onChange, modifier.fillMaxWidth(), label = { Text(label) }, singleLine = true, isError = error != null,
+        value, onChange, modifier.fillMaxWidth(), label = { Text(label) }, singleLine = lines == 1, maxLines = lines, isError = error != null,
         supportingText = error?.let { { Text(it) } }, keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
     )
 }
+
+private const val EXAMPLE_LINES = 3

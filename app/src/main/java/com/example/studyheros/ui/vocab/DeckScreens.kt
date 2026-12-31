@@ -20,6 +20,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import com.example.studyheros.domain.FullPractice
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -116,15 +118,45 @@ private fun DeckList(decks: List<DeckUi>, progress: Map<Int, SpacedRepetition.Sc
 /** Cách luyện một bộ từ. */
 enum class DeckMode { MATCH, TYPING, FLIP }
 
-/** Một chủ đề hoặc một bài học tự tạo: xem danh sách từ rồi chọn cách luyện; bài tự tạo có thêm nút Sửa/Xoá. */
+/** Một chủ đề hoặc một bài học tự tạo: xem danh sách từ rồi chọn cách luyện; bài tự tạo có thêm Ôn luyện toàn diện và nút Sửa/Xoá. */
 @Composable
-fun FlashDeckScreen(deck: FlashDeck, onMode: (DeckMode) -> Unit, onEdit: (lessonId: String) -> Unit, onBack: () -> Unit, modifier: Modifier = Modifier, vm: VocabViewModel = viewModel()) {
+fun FlashDeckScreen(
+    deck: FlashDeck,
+    onMode: (DeckMode) -> Unit,
+    onEdit: (lessonId: String) -> Unit,
+    /** Vào chuỗi trò chơi của bài tự tạo (bài đã đủ từ luyện được). */
+    onPractice: (lessonId: String) -> Unit,
+    onDeleted: (lessonId: String) -> Unit,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+    vm: VocabViewModel = viewModel(),
+    practice: FullPracticeViewModel = viewModel(),
+) {
     var ui by remember { mutableStateOf<DeckUi?>(null) }
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
+    var preparing by rememberSaveable { mutableStateOf(false) }
+    val prep by practice.prep.collectAsState()
     val scope = rememberCoroutineScope()
     // chủ đề vừa bị ẩn hoặc bài đã xoá thì quay lại danh sách
     LaunchedEffect(deck) { val d = vm.deck(deck); if (d == null) onBack() else ui = d }
     val d = ui
+
+    fun closePreparing() {
+        preparing = false
+        practice.reset()
+        scope.launch { vm.deck(deck)?.let { ui = it } } // hiện các câu vừa viết
+    }
+    // viết xong một lượt thì đọc lại bài; đủ từ thì vào luôn
+    LaunchedEffect(prep) {
+        if (deck !is FlashDeck.Mine || prep !is PracticePrep.Written && prep !is PracticePrep.Stopped) return@LaunchedEffect
+        val fresh = vm.deck(deck) ?: return@LaunchedEffect
+        ui = fresh
+        if (prep is PracticePrep.Written && FullPractice.ready(fresh.words).size >= FullPractice.MIN_WORDS) {
+            preparing = false
+            practice.reset()
+            onPractice(deck.lessonId)
+        }
+    }
 
     Column(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         GradientHeader(d?.title ?: "Flash card", if (d == null) "Đang tải…" else "${d.words.size} từ · xem qua rồi chọn cách luyện", onBack = onBack)
@@ -139,12 +171,37 @@ fun FlashDeckScreen(deck: FlashDeck, onMode: (DeckMode) -> Unit, onEdit: (lesson
             item { WordTable(d.words) }
         }
         if (d != null) BottomActions {
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                PrimaryButton("🔗  Nối từ", { onMode(DeckMode.MATCH) }, Modifier.weight(1f))
-                PrimaryButton("⌨️  Gõ chữ", { onMode(DeckMode.TYPING) }, Modifier.weight(1f))
+            if (deck is FlashDeck.Mine) {
+                PrimaryButton("🎯  Ôn luyện toàn diện", {
+                    if (d.words.size >= FullPractice.MIN_WORDS && FullPractice.missing(d.words).isEmpty()) onPractice(deck.lessonId)
+                    else preparing = true
+                })
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    SecondaryButton("Nối từ", { onMode(DeckMode.MATCH) }, Modifier.weight(1f))
+                    SecondaryButton("Gõ chữ", { onMode(DeckMode.TYPING) }, Modifier.weight(1f))
+                    SecondaryButton("Lật thẻ", { onMode(DeckMode.FLIP) }, Modifier.weight(1f))
+                }
+            } else {
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    PrimaryButton("🔗  Nối từ", { onMode(DeckMode.MATCH) }, Modifier.weight(1f))
+                    PrimaryButton("⌨️  Gõ chữ", { onMode(DeckMode.TYPING) }, Modifier.weight(1f))
+                }
+                SecondaryButton("🃏  Lật thẻ", { onMode(DeckMode.FLIP) })
             }
-            SecondaryButton("🃏  Lật thẻ", { onMode(DeckMode.FLIP) })
         }
+    }
+
+    if (preparing && d != null && deck is FlashDeck.Mine) {
+        val missing = FullPractice.missing(d.words)
+        FullPracticeDialog(
+            total = d.words.size,
+            missing = missing.size,
+            prep = prep,
+            onWrite = if (missing.isEmpty()) null else ({ practice.write(deck.lessonId, missing) }),
+            onStart = { closePreparing(); onPractice(deck.lessonId) },
+            onEdit = { closePreparing(); onEdit(deck.lessonId) },
+            onDismiss = ::closePreparing,
+        )
     }
 
     if (confirmDelete && d != null && deck is FlashDeck.Mine) AlertDialog(
@@ -152,7 +209,7 @@ fun FlashDeckScreen(deck: FlashDeck, onMode: (DeckMode) -> Unit, onEdit: (lesson
         title = { Text("Xoá bài học?") },
         text = { Text("“${d.title}” và ${d.words.size} từ trong bài sẽ bị xoá.") },
         confirmButton = {
-            TextButton({ confirmDelete = false; scope.launch { vm.deleteLesson(deck.lessonId); onBack() } }) { Text("Xoá", color = MaterialTheme.colorScheme.error) }
+            TextButton({ confirmDelete = false; scope.launch { vm.deleteLesson(deck.lessonId); onDeleted(deck.lessonId); onBack() } }) { Text("Xoá", color = MaterialTheme.colorScheme.error) }
         },
         dismissButton = { TextButton({ confirmDelete = false }) { Text("Hủy") } },
     )

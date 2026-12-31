@@ -6,15 +6,18 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.LocalDate
+import java.time.LocalTime
 import kotlin.random.Random
 
 class ReviewPlanTest {
     private val today = LocalDate.of(2026, 12, 27)
+    private val time = LocalTime.of(9, 30)
     private fun word(id: Int, w: String = "w$id") = VocabEntry(id, w, "nghĩa $id")
     private val words = (0 until 20).associateWith { word(it) }
     private fun s(level: Int, next: Long, mastered: Boolean = false) = SpacedRepetition.Schedule(level, today.plusDays(next), mastered)
     private fun card(id: String, next: Long) = Flashcard(id, id, "nghĩa", "", s(0, next))
 
+    // AC-10
     @Test fun muc_nho_giam_dan_va_con_80_phan_tram_khi_den_han() {
         assertEquals(1.0, ForgettingCurve.retention(s(2, 7), today), 1e-9) // vừa ôn hôm nay
         for (lv in 0..3) assertEquals(0.8, ForgettingCurve.retention(s(lv, 0), today), 1e-9)
@@ -64,11 +67,15 @@ class ReviewPlanTest {
         assertFalse(a.any { it.id in setOf(1, 2, 3) })
     }
 
+    // AC-1, AC-3, AC-5
     @Test fun on_them_khong_day_lich_khi_chua_den_han() {
         val fresh = s(1, 2)
-        assertEquals(fresh, SpacedRepetition.practice(fresh, true, today))
-        assertEquals(SpacedRepetition.initial(today), SpacedRepetition.practice(fresh, false, today))
-        assertEquals(2, SpacedRepetition.practice(s(1, 0), true, today).level)
+        assertEquals(fresh, SpacedRepetition.practice(fresh, Recall.REMEMBERED, today, time))
+        assertEquals(
+            SpacedRepetition.Schedule(0, today, false, 1, today.atTime(time)),
+            SpacedRepetition.practice(fresh, Recall.FORGOT, today, time),
+        )
+        assertEquals(2, SpacedRepetition.practice(s(1, 0), Recall.REMEMBERED, today, time).level)
     }
 
     @Test fun man_hinh_khoa_lay_tu_dang_hoc_roi_moi_tu_moi() {

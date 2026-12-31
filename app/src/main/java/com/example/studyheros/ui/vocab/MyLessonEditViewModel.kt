@@ -9,10 +9,7 @@ import com.example.studyheros.domain.MyLesson
 import com.example.studyheros.domain.MyLessonForm
 import com.example.studyheros.domain.Phrase
 import com.example.studyheros.domain.PhraseSuggest
-import com.example.studyheros.domain.Vocab
 import com.example.studyheros.domain.VocabIds
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -21,9 +18,6 @@ import kotlinx.coroutines.launch
 import java.util.UUID
 
 data class MyLessonDraft(val id: String, val isNew: Boolean, val title: String, val rows: List<MyLessonForm.Row>)
-
-/** Gợi ý cụm từ đang hiện ở dòng [rowId], ứng với từ [query]. */
-data class RowHint(val rowId: Int, val query: String, val hint: PhraseHint)
 
 /** Thêm/sửa một bài học tự tạo; giữ nội dung đang nhập khi xoay màn hình. */
 class MyLessonEditViewModel(app: Application) : AndroidViewModel(app) {
@@ -39,11 +33,14 @@ class MyLessonEditViewModel(app: Application) : AndroidViewModel(app) {
     private val _submitted = MutableStateFlow(false)
     val submitted: StateFlow<Boolean> = _submitted.asStateFlow()
 
-    private val _hint = MutableStateFlow<RowHint?>(null)
-    val hint: StateFlow<RowHint?> = _hint.asStateFlow()
-    private var asking: Job? = null
-    /** Dòng và từ đang chờ hoặc đã hỏi: gõ thêm khoảng trắng hay đổi hoa/thường thì không hỏi lại. */
-    private var asked: Pair<Int, String>? = null
+    private val hinter = PhraseHinter(
+        viewModelScope, PhraseRepository::cached, { PhraseRepository.suggest(getApplication(), it) },
+    ) { rowId, found -> PhraseSuggest.choices(found, PhraseRepository.taught(), rowId, _draft.value?.rows.orEmpty()) }
+    val hint: StateFlow<RowHint?> = hinter.hint
+
+    private val asker = ExampleAsker(viewModelScope, { PhraseRepository.examples(getApplication(), it) }, ::fillExample)
+    /** Trạng thái "Gợi ý câu" theo id dòng. */
+    val asking: StateFlow<Map<Int, PhraseHint>> = asker.state
 
     val changed get() = _draft.value != original
 
@@ -53,7 +50,7 @@ class MyLessonEditViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             val l = lessonId?.let { store.get(it) }
             val d = if (l == null) MyLessonDraft(UUID.randomUUID().toString(), true, "", List(FIRST_ROWS) { newRow() })
-            else MyLessonDraft(l.id, false, l.title, l.words.map { MyLessonForm.Row(it.id, it.word, it.meaning) })
+            else MyLessonDraft(l.id, false, l.title, l.words.map { MyLessonForm.Row(it.id, it.word, it.meaning, it.example, it.exampleVi) })
             original = d
             _draft.value = d
         }
@@ -61,57 +58,39 @@ class MyLessonEditViewModel(app: Application) : AndroidViewModel(app) {
 
     fun setTitle(v: String) = edit { it.copy(title = v) }
 
-    fun setRow(row: MyLessonForm.Row) = edit { d -> d.copy(rows = d.rows.map { if (it.id == row.id) row else it }) }
+    fun setRow(row: MyLessonForm.Row) {
+        val old = _draft.value?.rows?.firstOrNull { it.id == row.id }
+        // câu đang hỏi là của từ cũ, hoặc người học đã tự viết: bỏ lượt hỏi
+        if (old != null && (old.word != row.word || old.example != row.example || old.exampleVi != row.exampleVi)) asker.clear(row.id)
+        edit { d -> d.copy(rows = d.rows.map { if (it.id == row.id) row else it }) }
+    }
 
-    /** Người học gõ ô tiếng Anh: ngừng gõ [TYPING_PAUSE_MS] thì tìm cụm từ chứa từ đó. */
+    /** Người học gõ ô tiếng Anh: ngừng gõ thì tìm cụm từ chứa từ đó (xem [PhraseHinter]). */
     fun setWord(row: MyLessonForm.Row, word: String) {
         setRow(row.copy(word = word))
-        val query = PhraseSuggest.query(word)
-        val key = query?.let { row.id to Vocab.normalize(it) }
-        if (key != null && key == asked) return
-        clearHint()
-        if (query == null) return
-        asked = key
-        ask(row.id, query, if (PhraseRepository.cached(query) != null) 0 else TYPING_PAUSE_MS)
+        hinter.typed(row.id, word)
     }
 
-    /** Chọn một cụm gợi ý: điền cả ô tiếng Anh và ô nghĩa. */
+    /** Chọn một cụm gợi ý: điền cả từ, nghĩa, câu và nghĩa câu. */
     fun pick(rowId: Int, phrase: Phrase) {
-        setRow(MyLessonForm.Row(rowId, phrase.text, phrase.meaning))
-        clearHint()
+        asker.clear(rowId)
+        setRow(MyLessonForm.Row(rowId, phrase.text, phrase.meaning, phrase.example, phrase.exampleVi))
+        hinter.clear()
     }
 
-    fun retryHint() { _hint.value?.let { ask(it.rowId, it.query, 0) } }
+    fun suggestExample(row: MyLessonForm.Row) = asker.ask(row.id, Phrase(MyLessonForm.clean(row.word), MyLessonForm.clean(row.meaning)))
 
-    private fun ask(rowId: Int, query: String, wait: Long) {
-        asking?.cancel()
-        asking = viewModelScope.launch {
-            delay(wait)
-            _hint.value = RowHint(rowId, query, PhraseHint.Loading)
-            val hint = when (val r = PhraseRepository.suggest(getApplication(), query)) {
-                is PhraseRepository.Result.Found ->
-                    PhraseSuggest.choices(r.phrases, PhraseRepository.taught(), rowId, _draft.value?.rows.orEmpty())
-                        .let { if (it.isEmpty()) PhraseHint.None else PhraseHint.Found(it) }
-                PhraseRepository.Result.NoKey -> PhraseHint.NoKey
-                PhraseRepository.Result.BadKeys -> PhraseHint.BadKeys
-                PhraseRepository.Result.NoQuota -> PhraseHint.NoQuota
-                PhraseRepository.Result.Offline -> PhraseHint.Offline
-                PhraseRepository.Result.Failed -> PhraseHint.Failed
-            }
-            _hint.value = RowHint(rowId, query, hint)
-        }
+    private fun fillExample(rowId: Int, found: Phrase) = edit { d ->
+        d.copy(rows = d.rows.map { if (it.id == rowId) it.copy(example = found.example, exampleVi = found.exampleVi) else it })
     }
 
-    private fun clearHint() {
-        asking?.cancel()
-        asked = null
-        _hint.value = null
-    }
+    fun retryHint() = hinter.retry()
 
     fun addRow() = edit { d -> if (d.rows.size >= MyLessonForm.MAX_WORDS) d else d.copy(rows = d.rows + newRow()) }
 
     fun removeRow(id: Int) {
-        if (asked?.first == id) clearHint()
+        hinter.clear(id)
+        asker.clear(id)
         edit { d -> d.copy(rows = d.rows.filterNot { it.id == id }) }
     }
 
@@ -133,6 +112,5 @@ class MyLessonEditViewModel(app: Application) : AndroidViewModel(app) {
 
     private companion object {
         const val FIRST_ROWS = 3
-        const val TYPING_PAUSE_MS = 1_000L
     }
 }

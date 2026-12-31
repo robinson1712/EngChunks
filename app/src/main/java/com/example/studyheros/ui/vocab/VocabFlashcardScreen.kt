@@ -32,6 +32,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.studyheros.domain.FlashDeck
 import com.example.studyheros.domain.FlashRun
+import com.example.studyheros.domain.Recall
 import com.example.studyheros.domain.VocabEntry
 import androidx.compose.ui.text.font.FontStyle
 import com.example.studyheros.ui.common.rememberSpeaker
@@ -62,7 +63,7 @@ fun VocabFlashcardScreen(deck: FlashDeck, onBack: () -> Unit, modifier: Modifier
     val speak = rememberSpeaker()
     LaunchedEffect(Unit) {
         val saved = run
-        val loaded = if (saved == null) vm.session(deck) else vm.words(saved.ids)
+        val loaded = if (saved == null) vm.session(deck) else vm.words(deck, saved.ids)
         val byId = loaded.associateBy { it.id }
         // thẻ đã mất thì lùi vị trí theo số thẻ còn lại đứng trước, không nhảy qua thẻ khác
         if (saved != null && loaded.size != saved.ids.size) {
@@ -145,7 +146,7 @@ fun VocabFlashcardScreen(deck: FlashDeck, onBack: () -> Unit, modifier: Modifier
                     // đọc lại run: bấm đúp trước khi vẽ lại không được ghi lịch ôn hai lần
                     val now = run
                     if (now != null && now.grades[index] == null) {
-                        vm.review(listOf(cards.getValue(now.ids[index])), ok)
+                        vm.review(listOf(cards.getValue(now.ids[index])), Recall.of(ok))
                         run = now.grade(index, ok)
                         next()
                     }

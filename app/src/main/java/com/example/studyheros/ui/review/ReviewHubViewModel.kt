@@ -19,20 +19,23 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import java.time.LocalDate
 
-/** [due] = số thẻ/từ sắp quên; [weakest] = vài từ đã học dễ quên nhất; [picked] = số từ tự chọn. */
-data class ReviewHubUiState(val due: Int, val weakest: List<ReviewItem>, val picked: Int, val lockScreenOn: Boolean)
+/**
+ * [due] = số thẻ/từ cần ôn; [top] = vài mục hiện ở thẻ "App gợi ý": còn mục cần ôn thì là các mục đầu của phiên sắp ôn,
+ * hết thì là các từ chưa thuộc có độ nhớ thấp nhất; [picked] = số từ tự chọn.
+ */
+data class ReviewHubUiState(val due: Int, val top: List<ReviewItem>, val picked: Int, val lockScreenOn: Boolean)
 
 /** Màn Ôn tập: số liệu của hai nhánh, tự cập nhật khi database đổi. */
 class ReviewHubViewModel(app: Application) : AndroidViewModel(app) {
     val today: LocalDate = LocalDate.now(XpStreak.VN)
 
     val state: StateFlow<ReviewHubUiState?> = combine(
-        ReviewRepository(app).observeDueCount(today), VocabProgressStore(app).observe(), VocabPickStore(app).observe(), SettingsStore(app).data,
-    ) { due, progress, picks, settings ->
+        ReviewRepository(app).observeQueue(today), VocabProgressStore(app).observe(), VocabPickStore(app).observe(), SettingsStore(app).data,
+    ) { queue, progress, picks, settings ->
         val words = VocabRepository.all(app).associateBy { it.id }
-        val weakest = ReviewPlan.byRetention(words, progress.filterValues { !it.mastered }, today).take(WEAKEST)
-        ReviewHubUiState(due, weakest, picks.count { it in words }, settings.lockVocabEnabled)
+        val top = queue.ifEmpty { ReviewPlan.byRetention(words, progress.filterValues { !it.mastered }, today) }.take(TOP)
+        ReviewHubUiState(queue.size, top, picks.count { it in words }, settings.lockVocabEnabled)
     }.flowOn(Dispatchers.IO).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
-    private companion object { const val WEAKEST = 5 }
+    private companion object { const val TOP = 5 }
 }

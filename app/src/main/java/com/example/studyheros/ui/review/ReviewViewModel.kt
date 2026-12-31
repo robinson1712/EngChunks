@@ -9,6 +9,7 @@ import com.example.studyheros.domain.ReviewItem
 import com.example.studyheros.domain.ReviewMode
 import com.example.studyheros.domain.ReviewPlan
 import com.example.studyheros.domain.XpStreak
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -28,6 +29,8 @@ data class ReviewUiState(
 class ReviewViewModel(app: Application) : AndroidViewModel(app) {
     private val repo = ReviewRepository(app)
     private var mode: ReviewMode? = null
+    /** Lần ghi gần nhất; các lần ghi nối đuôi nhau nên đợi nó là đợi hết. */
+    private var lastWrite: Job? = null
     val today: LocalDate = LocalDate.now(XpStreak.VN)
 
     private val _state = MutableStateFlow<ReviewUiState?>(null)
@@ -41,6 +44,8 @@ class ReviewViewModel(app: Application) : AndroidViewModel(app) {
         val m = mode ?: return
         _state.value = null
         viewModelScope.launch {
+            // lấy danh sách trước khi ghi xong thì thiếu từ vừa bấm "Chưa nhớ"
+            lastWrite?.join()
             val all = repo.queue(m, today)
             val session = if (m == ReviewMode.SMART) all.take(ReviewPlan.SESSION_SIZE) else all
             _state.value = ReviewUiState(session, remaining = all.size - session.size)
@@ -55,10 +60,15 @@ class ReviewViewModel(app: Application) : AndroidViewModel(app) {
         // từ tự chọn mà chưa nhớ thì gặp lại một lần nữa ở cuối phiên
         val again = mode == ReviewMode.PICKED && !remembered && s.queue.drop(s.index + 1).none { it.text == item.text }
             && s.queue.take(s.index).none { it.text == item.text }
-        _state.value = s.copy(queue = if (again) s.queue + item else s.queue, index = s.index + 1, revealed = false)
+        val repeated = s.queue.take(s.index).any { it.id == item.id }
+        // app gợi ý: từ chưa nhớ vẫn đến hạn nên tính vào số còn lại
+        val left = if (mode == ReviewMode.SMART && !remembered) s.remaining + 1 else s.remaining
+        _state.value = s.copy(queue = if (again) s.queue + item else s.queue, index = s.index + 1, revealed = false, remaining = left)
         // ghi ở phạm vi app để rời màn ngay sau khi bấm vẫn lưu đủ
-        AppScope.launch {
-            val xp = repo.answer(item, remembered, today)
+        val previous = lastWrite
+        lastWrite = AppScope.launch {
+            previous?.join()
+            val xp = repo.answer(item, remembered, today, again = repeated)
             _state.update { it?.copy(xp = it.xp + xp) }
         }
     }

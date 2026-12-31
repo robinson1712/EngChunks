@@ -1,5 +1,6 @@
 package com.example.studyheros.data.local.db
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
@@ -23,6 +24,9 @@ data class CardEntity(
     val mastered: Boolean,
     val updatedAt: Long,
     val deleted: Boolean = false,
+    /** Số lần sai chưa gỡ và lần sai gần nhất (ISO, giờ Việt Nam). Chỉ lưu trên máy này: Security Rules chưa cho gửi hai trường này. */
+    @ColumnInfo(defaultValue = "0") val lapses: Int = 0,
+    val lapsedAt: String? = null,
 )
 
 /** Một lượt học đã xong. [gameResults]/[scores] lưu dạng "1,0,1" và "100,-1,87" (-1 = bỏ qua). */
@@ -49,6 +53,9 @@ data class VocabProgressEntity(
     val nextReview: String,
     val mastered: Boolean,
     val updatedAt: Long,
+    /** Như [CardEntity.lapses] và [CardEntity.lapsedAt]. */
+    @ColumnInfo(defaultValue = "0") val lapses: Int = 0,
+    val lapsedAt: String? = null,
 )
 
 /** Từ vựng người học tự chọn để ôn (nhánh "Từ bạn chọn" và màn hình khoá). Chỉ lưu trên máy này, không đồng bộ. */
@@ -68,6 +75,9 @@ data class MyWordEntity(
     val position: Int,
     val word: String,
     val meaning: String,
+    /** Câu ví dụ và nghĩa câu cho Ôn luyện toàn diện; trống = chưa có câu (mọi từ thêm trước v8). */
+    @ColumnInfo(defaultValue = "") val example: String = "",
+    @ColumnInfo(defaultValue = "") val exampleVi: String = "",
 )
 
 /** Streak và XP của một tài khoản. */

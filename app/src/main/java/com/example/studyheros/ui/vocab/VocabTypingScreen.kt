@@ -1,5 +1,6 @@
 package com.example.studyheros.ui.vocab
 
+import android.os.SystemClock
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -9,6 +10,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
@@ -26,6 +29,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import com.example.studyheros.domain.FlashDeck
 import com.example.studyheros.domain.HintState
+import com.example.studyheros.domain.TypingResult
 import com.example.studyheros.domain.Vocab
 import com.example.studyheros.domain.VocabEntry
 import androidx.compose.foundation.rememberScrollState
@@ -46,49 +50,79 @@ import com.example.studyheros.ui.components.TileShape
 import com.example.studyheros.ui.components.HintBar
 import com.example.studyheros.ui.theme.Rose500
 import com.example.studyheros.ui.theme.Teal500
+import kotlinx.coroutines.delay
 
 private class TypingSession(val words: List<VocabEntry>, val sameMeaning: Map<Int, List<VocabEntry>>)
 
-/** Gõ chữ: thấy nghĩa, gõ từ tiếng Anh. Đúng ngay lần đầu và không dùng gợi ý mới tính là nhớ. */
+/** Thời gian để đọc đáp án của từ gõ sai trước khi tự sang từ tiếp theo. */
+private const val SHOW_ANSWER_MS = 2_000L
+
+/** Từ vừa hiện chưa lâu bằng chừng này thì bỏ qua "Hiện đáp án": nút nằm đúng chỗ "Từ tiếp theo" của từ trước nên dễ bấm nhầm. */
+private const val REVEAL_GUARD_MS = 600L
+
+/**
+ * Gõ chữ: thấy nghĩa, gõ từ tiếng Anh, mỗi từ chỉ trả lời một lần. Đúng và không dùng gợi ý mới tính là nhớ.
+ * Lịch ôn ghi ngay lúc kiểm tra hoặc hiện đáp án, không đợi sang từ sau, để thoát giữa chừng không mất lần sai.
+ */
 @Composable
 fun VocabTypingScreen(deck: FlashDeck, onBack: () -> Unit, modifier: Modifier = Modifier, vm: VocabViewModel = viewModel()) {
     var session by remember { mutableStateOf<TypingSession?>(null) }
-    // giữ khi xoay màn hình: id các từ của phiên, từ đang làm, chữ đang gõ và số lần nhầm/gợi ý của từ đó
+    // giữ khi xoay màn hình: id các từ của phiên, từ đang làm, chữ đang gõ và kết quả/gợi ý của từ đó
     var ids by rememberSaveable { mutableStateOf<List<Int>?>(null) }
     var index by rememberSaveable { mutableIntStateOf(0) }
     var input by rememberSaveable { mutableStateOf("") }
-    var mistakes by rememberSaveable { mutableIntStateOf(0) }
-    var solved by rememberSaveable { mutableStateOf(false) }
-    var gaveUp by rememberSaveable { mutableStateOf(false) }
+    var result by rememberSaveable { mutableStateOf(TypingResult.WAITING) }
     var hintLevels by rememberSaveable { mutableStateOf(emptyMap<String, Int>()) }
     val hints = HintState(hintLevels)
     var remembered by rememberSaveable { mutableIntStateOf(0) }
     LaunchedEffect(Unit) {
         val saved = ids
-        val words = if (saved == null) vm.session(deck) else vm.words(saved)
+        val words = if (saved == null) vm.session(deck) else vm.words(deck, saved)
         if (saved != null && words.size != saved.size) {
             val left = words.mapTo(HashSet()) { it.id }
             // từ đang làm đã mất: bỏ chữ đã gõ và trạng thái của nó
-            if (saved.getOrNull(index) !in left) { input = ""; mistakes = 0; solved = false; gaveUp = false; hintLevels = emptyMap() }
+            if (saved.getOrNull(index) !in left) { input = ""; result = TypingResult.WAITING; hintLevels = emptyMap() }
             index = saved.take(index).count { it in left }
         }
         ids = words.map { it.id }
-        session = TypingSession(words, vm.sameMeaning(words))
+        session = TypingSession(words, vm.sameMeaning(deck, words))
     }
     val s = session
     val done = s != null && index >= s.words.size
+    val shownAt = remember(index) { SystemClock.uptimeMillis() }
 
-    fun check() {
-        val e = s!!.words[index]
-        if (Vocab.isCorrect(input, e, s.sameMeaning[e.id].orEmpty())) solved = true else mistakes++
+    // chỉ được gọi khi từ chưa xong, và kết quả được giữ khi xoay màn hình, nên mỗi từ chỉ ghi một lần
+    fun finish(e: VocabEntry, to: TypingResult) {
+        result = to
+        to.recall(hints.anyUsed)?.let { vm.review(listOf(e), it) }
     }
 
+    fun check() {
+        val e = s?.words?.getOrNull(index) ?: return
+        if (result.done) return
+        finish(e, result.answer(Vocab.isCorrect(input, e, s.sameMeaning[e.id].orEmpty())))
+    }
+
+    fun reveal() {
+        val e = s?.words?.getOrNull(index) ?: return
+        if (result.done) return
+        finish(e, result.reveal())
+    }
+
+    // bấm hai lần hoặc bấm đúng lúc tự sang: lần gọi sau gặp từ mới chưa trả lời nên bị bỏ qua
     fun next() {
-        val e = s!!.words[index]
-        val ok = solved && mistakes == 0 && !hints.anyUsed
-        vm.review(listOf(e), ok)
-        if (ok) remembered++
-        index++; input = ""; mistakes = 0; solved = false; gaveUp = false; hintLevels = emptyMap()
+        if (s?.words?.getOrNull(index) == null) return
+        if (!result.done) return
+        if (result.remembered(hints.anyUsed)) remembered++
+        index++; input = ""; result = TypingResult.WAITING; hintLevels = emptyMap()
+    }
+
+    // khoá có s vì sau khi xoay màn hình phiên được nạp lại, có index để hai từ sai liên tiếp vẫn hẹn lại
+    LaunchedEffect(s, index, result) {
+        if (s != null && result.movesOn) {
+            delay(SHOW_ANSWER_MS)
+            next()
+        }
     }
 
     Column(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
@@ -104,7 +138,7 @@ fun VocabTypingScreen(deck: FlashDeck, onBack: () -> Unit, modifier: Modifier = 
                 }
                 OutlinedTextField(
                     input, { input = it }, Modifier.fillMaxWidth(), placeholder = { Text("Gõ từ tiếng Anh…") }, singleLine = true,
-                    enabled = !solved && !gaveUp, isError = mistakes > 0 && !solved, shape = TileShape,
+                    enabled = !result.done, isError = result.done && result != TypingResult.RIGHT, shape = TileShape,
                     textStyle = MaterialTheme.typography.titleMedium,
                     colors = OutlinedTextFieldDefaults.colors(
                         unfocusedContainerColor = MaterialTheme.colorScheme.surface, focusedContainerColor = MaterialTheme.colorScheme.surface,
@@ -112,38 +146,43 @@ fun VocabTypingScreen(deck: FlashDeck, onBack: () -> Unit, modifier: Modifier = 
                     ),
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done), keyboardActions = KeyboardActions(onDone = { if (input.isNotBlank()) check() }),
                 )
-                when {
-                    solved -> Feedback("✅  Chính xác: ${e.word}", Teal500)
-                    gaveUp -> Feedback("Đáp án: ${e.word}", Rose500)
-                    mistakes > 0 -> Feedback("Chưa đúng, thử lại (nhầm $mistakes lần)", Rose500)
+                when (result) {
+                    TypingResult.RIGHT -> Feedback("✅  Chính xác: ${e.word}", Teal500)
+                    TypingResult.WRONG -> Feedback("Chưa đúng. Đáp án: ${e.word}", Rose500)
+                    TypingResult.REVEALED -> Feedback("Đáp án: ${e.word}", Rose500)
+                    TypingResult.WAITING -> {}
                 }
-                if (solved || gaveUp) SaveToNotebookButton(e, Modifier.align(Alignment.CenterHorizontally))
-                if (!solved && !gaveUp) HintBar(e.toChunk(), hints, { hintLevels = it.levels })
+                // thẻ đang học đã nằm trong sổ tay, bấm nút này sẽ bỏ lưu nó
+                if (result.done && e.cardId == null) SaveToNotebookButton(e, Modifier.align(Alignment.CenterHorizontally))
+                if (!result.done) HintBar(e.toChunk(), hints, { hintLevels = it.levels })
             } else if (done && s!!.words.isEmpty()) {
                 EmptyState("🃏", "Không còn từ để học")
             } else if (done) {
-                EmptyState("🎉", "Hoàn thành", "Bạn nhớ $remembered/${s!!.words.size} từ ngay lần đầu.")
+                EmptyState("🎉", "Hoàn thành", "Bạn nhớ $remembered/${s!!.words.size} từ.")
             }
         }
         BottomActions {
             when {
                 s == null -> {}
                 done -> PrimaryButton("Xong", onBack)
-                solved || gaveUp -> PrimaryButton(if (index == s.words.lastIndex) "Hoàn thành" else "Từ tiếp theo", ::next)
+                result.done -> PrimaryButton(if (index == s.words.lastIndex) "Hoàn thành" else "Từ tiếp theo", ::next)
                 else -> {
                     PrimaryButton("Kiểm tra", ::check, enabled = input.isNotBlank())
-                    SecondaryButton("Hiện đáp án", { gaveUp = true; mistakes++ })
+                    SecondaryButton("Hiện đáp án", { if (SystemClock.uptimeMillis() - shownAt > REVEAL_GUARD_MS) reveal() })
                 }
             }
         }
     }
 }
 
-/** Dòng báo đúng/sai nền nhạt theo [color]. */
+/** Dòng báo đúng/sai nền nhạt theo [color], tự cuộn vào tầm nhìn khi hiện ra. */
 @Composable
 private fun Feedback(text: String, color: androidx.compose.ui.graphics.Color) {
+    // màn hình ngang: đáp án nằm dưới mép màn hình mà từ gõ sai thì tự sang sau 2 giây, nên phải cuộn tới ngay
+    val view = remember { BringIntoViewRequester() }
+    LaunchedEffect(text) { view.bringIntoView() }
     Text(
-        text, Modifier.fillMaxWidth().clip(TileShape).background(color.copy(alpha = 0.12f)).padding(horizontal = 16.dp, vertical = 12.dp),
+        text, Modifier.fillMaxWidth().bringIntoViewRequester(view).clip(TileShape).background(color.copy(alpha = 0.12f)).padding(horizontal = 16.dp, vertical = 12.dp),
         color = color, fontWeight = FontWeight.Bold,
     )
 }

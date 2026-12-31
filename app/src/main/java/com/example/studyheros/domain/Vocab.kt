@@ -11,12 +11,16 @@ import java.util.zip.CRC32
 data class VocabEntry(
     val id: Int, val word: String, val meaning: String,
     val example: String = "", val chunkId: String? = null, val topicId: String = "",
+    /** Nghĩa tiếng Việt của cả câu [example]. */
+    val exampleVi: String = "",
+    /** Id thẻ khi từ này là một thẻ đang học trong Sổ tay: kết quả ghi vào lịch của thẻ, còn [id] chỉ là vị trí trong lượt học. */
+    val cardId: String? = null,
 ) {
     /** Dạng cụm để dùng chung trò nối và gợi ý của phần bài học. */
-    fun toChunk() = Chunk(id.toString(), topicId, word, meaning, example.ifEmpty { word })
+    fun toChunk() = Chunk(id.toString(), topicId, word, meaning, example.ifEmpty { word }, exampleVi = exampleVi)
 
     companion object {
-        fun of(c: Chunk) = VocabEntry(VocabIds.ofChunk(c.id), c.text, c.meaning, c.example, c.id, c.topicId)
+        fun of(c: Chunk) = VocabEntry(VocabIds.ofChunk(c.id), c.text, c.meaning, c.example, c.id, c.topicId, c.exampleVi)
     }
 }
 
@@ -33,6 +37,9 @@ object VocabIds {
 
     /** CRC32 chứ không dùng hashCode: id cụm rất ngắn ("w1", "te12") nên hashCode bị trùng. */
     fun ofChunk(chunkId: String): Int = CHUNK or (CRC32().apply { update(chunkId.toByteArray()) }.value.toInt() and MASK)
+
+    /** Id của từ tự thêm khi nó đi qua chuỗi trò chơi dưới dạng cụm ([VocabEntry.toChunk]); null nếu [chunkId] là cụm của chủ đề. */
+    fun ownOf(chunkId: String): Int? = chunkId.toIntOrNull()?.takeIf { it >= OWN }
 
     fun newOwn(): Int = OWN or (kotlin.random.Random.nextInt() and MASK)
 }

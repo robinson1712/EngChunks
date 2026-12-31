@@ -20,6 +20,9 @@ import androidx.compose.runtime.key
 import com.example.studyheros.ui.common.ScreenScope
 import com.example.studyheros.domain.AccountScope
 import com.example.studyheros.domain.FlashDeck
+import com.example.studyheros.domain.FullPractice
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 import com.example.studyheros.domain.GameProgress
 import com.example.studyheros.domain.LessonSession
 import com.example.studyheros.domain.LessonStep
@@ -40,6 +43,9 @@ import com.example.studyheros.ui.games.FillBlankGameScreen
 import com.example.studyheros.ui.games.MatchGameScreen
 import com.example.studyheros.ui.games.SentenceBuildGameScreen
 import com.example.studyheros.ui.notebook.NotebookScreen
+import com.example.studyheros.ui.notebook.CardPickScreen
+import com.example.studyheros.ui.notebook.NotebookFilter
+import com.example.studyheros.domain.CardStudy
 import com.example.studyheros.ui.profile.ProfileScreen
 import com.example.studyheros.ui.review.ReviewHubScreen
 import com.example.studyheros.ui.review.ReviewScreen
@@ -62,6 +68,8 @@ sealed interface Screen {
     data object Home : Screen
     data object Profile : Screen
     data object Notebook : Screen
+    /** Học thẻ trong Sổ tay: chọn thẻ và cách học; [ids] = thẻ chọn sẵn. */
+    data class CardPick(val ids: List<String> = emptyList()) : Screen
     /** Ôn tập: chọn nhánh app gợi ý hoặc từ tự chọn. */
     data object Review : Screen
     data class ReviewSession(val mode: ReviewMode) : Screen
@@ -122,6 +130,7 @@ fun Screen.route(): String = encode() ?: when (this) {
     Screen.Home -> "Home"
     Screen.Profile -> "Profile"
     Screen.Notebook -> "Notebook"
+    is Screen.CardPick -> "CardPick|${ids.joinToString(",")}"
     Screen.Review -> "Review"
     is Screen.ReviewSession -> "ReviewSession|${mode.name}"
     Screen.VocabPick -> "VocabPick"
@@ -149,6 +158,7 @@ fun screenFromRoute(r: String, hasQuestion: (String) -> Boolean): Screen {
     return when (p[0]) {
         "Profile" -> Screen.Profile
         "Notebook" -> Screen.Notebook
+        "CardPick" -> Screen.CardPick(arg.split(',').filter { it.isNotEmpty() })
         "Review" -> Screen.Review
         "ReviewSession" -> Screen.ReviewSession(ReviewMode.of(arg))
         "VocabPick" -> Screen.VocabPick
@@ -174,15 +184,39 @@ private fun screenSaver(hasQuestion: (String) -> Boolean) = androidx.compose.run
     restore = { mutableStateOf(screenFromRoute(it, hasQuestion)) },
 )
 
+/** Màn bài tự tạo ứng với [questionId] của lượt học; null nếu là câu hỏi của chủ đề. */
+private fun ownDeck(questionId: String): Screen? = FullPractice.lessonId(questionId)?.let { Screen.Deck(FlashDeck.Mine(it)) }
+
+/** Màn chọn cách học của [deck]: thẻ Sổ tay thì về màn chọn thẻ với đúng các thẻ đó. */
+private fun deckHome(deck: FlashDeck): Screen = if (deck is FlashDeck.Cards) Screen.CardPick(deck.ids) else Screen.Deck(deck)
+
+/** Màn thuộc luồng học thẻ: còn ở trong luồng này thì giữ bộ lọc Sổ tay để lùi về. */
+private fun Screen.inCardStudy(): Boolean = when (this) {
+    is Screen.CardPick -> true
+    is Screen.VocabMatch -> deck is FlashDeck.Cards
+    is Screen.VocabTyping -> deck is FlashDeck.Cards
+    is Screen.Match -> questionId == CardStudy.QUESTION_ID
+    is Screen.FillBlank -> questionId == CardStudy.QUESTION_ID
+    is Screen.Build -> questionId == CardStudy.QUESTION_ID
+    is Screen.Speak -> questionId == CardStudy.QUESTION_ID
+    else -> false
+}
+
 private fun backTarget(s: Screen): Screen = when (s) {
-    is Screen.VocabFlash -> Screen.Deck(s.deck)
-    is Screen.VocabMatch -> Screen.Deck(s.deck)
-    is Screen.VocabTyping -> Screen.Deck(s.deck)
+    is Screen.VocabFlash -> deckHome(s.deck)
+    is Screen.VocabMatch -> deckHome(s.deck)
+    is Screen.VocabTyping -> deckHome(s.deck)
+    is Screen.CardPick -> Screen.Notebook
+    // thẻ đã được chọn ở Sổ tay nên trò đầu lùi về đó, không qua màn chọn cụm của chủ đề
+    is Screen.Match -> if (s.questionId == CardStudy.QUESTION_ID) Screen.CardPick(s.chunkIds) else Screen.Home
     is Screen.Deck -> if (s.deck is FlashDeck.Mine) Screen.MyLessons else Screen.FlashTopics
     is Screen.MyLessonEdit -> s.lessonId?.let { Screen.Deck(FlashDeck.Mine(it)) } ?: Screen.MyLessons
     Screen.FlashTopics, Screen.MyLessons -> Screen.Vocab
     is Screen.ReviewSession, Screen.VocabPick -> Screen.Review
     Screen.Leaderboard -> Screen.Home
+    // Ôn luyện toàn diện mở từ bài tự tạo nên lùi về đúng bài đó
+    is Screen.Chunks -> ownDeck(s.questionId) ?: Screen.Home
+    is Screen.Result -> if (s.questionId == CardStudy.QUESTION_ID) Screen.Notebook else ownDeck(s.questionId) ?: Screen.Home
     Screen.Admin -> Screen.Profile
     is Screen.AdminEdit -> Screen.Admin
     else -> Screen.Home
@@ -217,7 +251,8 @@ fun AppRoot(startOnReview: Boolean = false) {
 @Composable
 private fun AppContent(app: AppViewModel, lesson: LessonViewModel, startOnReview: Boolean) {
     val session by lesson.session.collectAsState()
-    val hasQuestion = app::hasQuestion
+    val hasQuestion: (String) -> Boolean = { lesson.question(it) != null }
+    val scope = rememberCoroutineScope()
     // tắt app giữa bài thì mở lại đúng bài; đã rời bài về Trang chủ thì mở Trang chủ (có thẻ tiếp tục)
     // rememberSaveable: xoay màn hình vẫn ở đúng màn đang mở
     var screen by androidx.compose.runtime.saveable.rememberSaveable(saver = screenSaver(hasQuestion)) {
@@ -227,6 +262,9 @@ private fun AppContent(app: AppViewModel, lesson: LessonViewModel, startOnReview
     val inLesson = screen is Screen.Match || screen is Screen.FillBlank || screen is Screen.Build || screen is Screen.Speak
     LaunchedEffect(inLesson) { if (inLesson) lesson.markStudiedToday() }
     LaunchedEffect(screen) { lesson.setInLesson(screen.encode() != null) }
+    // bộ lọc Sổ tay lúc bấm "Học thẻ"; rời luồng học thẻ sang chỗ khác thì mở Sổ tay với bộ lọc mới như thường
+    var notebookFilter by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(NotebookFilter()) }
+    LaunchedEffect(screen) { if (screen != Screen.Notebook && !screen.inCardStudy()) notebookFilter = NotebookFilter() }
     BackHandler(enabled = screen !is Screen.Home) { screen = backTarget(screen) }
     val tabs = listOf(
         Tab(Screen.Home, "Trang chủ", R.drawable.ic_home, Color(0xFF3B82F6)),
@@ -244,11 +282,11 @@ private fun AppContent(app: AppViewModel, lesson: LessonViewModel, startOnReview
         is Screen.Build -> s.questionId
         is Screen.Speak -> s.questionId
         else -> null
-    }?.let(app::question)
+    }?.let(lesson::question)
     if (screen.encode() != null && lessonQuestion == null) { LaunchedEffect(Unit) { screen = Screen.Home }; return }
     // màn quản lý chỉ dành cho admin (bị bỏ quyền khi đang mở thì về Hồ sơ)
     if ((screen is Screen.Admin || screen is Screen.AdminEdit) && !app.isAdmin) { LaunchedEffect(Unit) { screen = Screen.Profile }; return }
-    fun picked(ids: List<String>) = app.chunks(lessonQuestion!!, ids)
+    fun picked(ids: List<String>) = lesson.chunks(lessonQuestion!!, ids)
     // tiến độ trong bài: chỉ dùng khi lượt dở đúng là bài đang mở
     fun progressFor(step: LessonStep) = session?.takeIf { it.step == step && it.questionId == lessonQuestion?.id }?.progress ?: GameProgress()
 
@@ -271,7 +309,19 @@ private fun AppContent(app: AppViewModel, lesson: LessonViewModel, startOnReview
         Screen.Profile -> ProfileScreen(onBack = { screen = Screen.Home }, onOpenAdmin = { screen = Screen.Admin })
         Screen.Admin -> AdminScreen(onBack = { screen = Screen.Profile }, onEdit = { screen = Screen.AdminEdit(it) })
         is Screen.AdminEdit -> LessonEditScreen(s.questionId, onDone = { screen = Screen.Admin })
-        Screen.Notebook -> NotebookScreen(onBack = { screen = Screen.Home })
+        Screen.Notebook -> NotebookScreen(
+            onBack = { screen = Screen.Home },
+            onStudy = { notebookFilter = it; screen = Screen.CardPick() },
+            initialFilter = notebookFilter,
+        )
+        is Screen.CardPick -> CardPickScreen(
+            initialFilter = notebookFilter,
+            initialPicked = s.ids,
+            onTyping = { screen = Screen.VocabTyping(FlashDeck.Cards(it)) },
+            onMatch = { screen = Screen.VocabMatch(FlashDeck.Cards(it)) },
+            onPractice = { ids -> scope.launch { if (lesson.openCards(ids)) screen = Screen.Match(CardStudy.QUESTION_ID, ids) } },
+            onBack = { screen = backTarget(s) },
+        )
         Screen.Review -> ReviewHubScreen(
             onStart = { screen = Screen.ReviewSession(it) },
             onPick = { screen = Screen.VocabPick },
@@ -289,7 +339,7 @@ private fun AppContent(app: AppViewModel, lesson: LessonViewModel, startOnReview
         )
         Screen.FlashTopics -> FlashTopicsScreen(onOpen = { screen = Screen.Deck(it) }, onBack = { screen = backTarget(s) })
         Screen.MyLessons -> MyLessonsScreen(onOpen = { screen = Screen.Deck(it) }, onAdd = { screen = Screen.MyLessonEdit() }, onBack = { screen = backTarget(s) })
-        is Screen.MyLessonEdit -> MyLessonEditScreen(s.lessonId, onSaved = { screen = Screen.Deck(FlashDeck.Mine(it)) }, onBack = { screen = backTarget(s) })
+        is Screen.MyLessonEdit -> MyLessonEditScreen(s.lessonId, onSaved = { lesson.myLessonChanged(it); screen = Screen.Deck(FlashDeck.Mine(it)) }, onBack = { screen = backTarget(s) })
         is Screen.Deck -> FlashDeckScreen(
             deck = s.deck,
             onMode = {
@@ -300,6 +350,8 @@ private fun AppContent(app: AppViewModel, lesson: LessonViewModel, startOnReview
                 }
             },
             onEdit = { screen = Screen.MyLessonEdit(it) },
+            onPractice = { id -> scope.launch { if (lesson.openMine(id)) screen = Screen.Chunks(FullPractice.questionId(id)) } },
+            onDeleted = lesson::myLessonChanged,
             onBack = { screen = backTarget(s) },
         )
         is Screen.VocabFlash -> VocabFlashcardScreen(s.deck, onBack = { screen = backTarget(s) })
@@ -312,13 +364,17 @@ private fun AppContent(app: AppViewModel, lesson: LessonViewModel, startOnReview
         )
         is Screen.Chunks -> ChunkPickerScreen(
             question = lessonQuestion!!,
-            chunks = app.chunks(lessonQuestion),
-            onBack = { screen = Screen.Questions(lessonQuestion.topicId) },
+            chunks = lesson.chunks(lessonQuestion),
+            onBack = { screen = ownDeck(s.questionId) ?: Screen.Questions(lessonQuestion.topicId) },
             onContinue = { val ids = it.map { c -> c.id }; lesson.startGames(s.questionId, ids); screen = Screen.Match(s.questionId, ids) },
         )
         is Screen.Match -> MatchGameScreen(
             chunks = picked(s.chunkIds),
-            onBack = { lesson.goTo(LessonStep.CHUNKS); screen = Screen.Chunks(s.questionId) },
+            // lượt học thẻ giữ nguyên tiến độ để Trang chủ còn "Tiếp tục"
+            onBack = {
+                if (s.questionId == CardStudy.QUESTION_ID) screen = backTarget(s)
+                else { lesson.goTo(LessonStep.CHUNKS); screen = Screen.Chunks(s.questionId) }
+            },
             onFinish = { ok, score -> lesson.finishGame(0, ok, score, LessonStep.FILL_BLANK); screen = Screen.FillBlank(s.questionId, s.chunkIds) },
             onSkip = { lesson.skip(0, LessonStep.FILL_BLANK); screen = Screen.FillBlank(s.questionId, s.chunkIds) },
             failAfter = LessonScore.MAX_MISTAKES,
@@ -352,12 +408,17 @@ private fun AppContent(app: AppViewModel, lesson: LessonViewModel, startOnReview
                 onProgress = { lesson.saveProgress(LessonStep.SPEAK, it) },
             )
         }
-        is Screen.Result -> LessonResultScreen(
-            lesson = app.question(s.questionId)?.text.orEmpty(),
-            scores = s.scores,
-            onHome = { screen = Screen.Home },
-            onNextQuestion = { screen = Screen.Questions(app.question(s.questionId)?.topicId) },
-        )
+        is Screen.Result -> {
+            val deck = ownDeck(s.questionId)
+            val cards = s.questionId == CardStudy.QUESTION_ID
+            LessonResultScreen(
+                lesson = if (cards) CardStudy.TITLE else lesson.question(s.questionId)?.text ?: if (deck != null) "Bài học của bạn" else "",
+                scores = s.scores,
+                onHome = { screen = Screen.Home },
+                onNextQuestion = { screen = if (cards) Screen.Notebook else deck ?: Screen.Questions(lesson.question(s.questionId)?.topicId) },
+                nextLabel = if (cards) "Về Sổ tay" else if (deck != null) "Về bài học" else "Học bài khác",
+            )
+        }
     }
     }
     } }

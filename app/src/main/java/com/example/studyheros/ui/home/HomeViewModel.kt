@@ -3,7 +3,10 @@ package com.example.studyheros.ui.home
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.studyheros.data.local.MyLessonStore
 import com.example.studyheros.data.repository.AuthRepository
+import com.example.studyheros.domain.CardStudy
+import com.example.studyheros.domain.FullPractice
 import com.example.studyheros.domain.Account
 import com.example.studyheros.data.repository.ContentRepository
 import com.example.studyheros.data.repository.ReviewRepository
@@ -35,6 +38,11 @@ class HomeViewModel(app: Application) : AndroidViewModel(app) {
     val state: StateFlow<HomeUiState?> = combine(
         UserStatsRepository.observe(app, today), ReviewRepository(app).observeDueCount(today), ContentRepository.snapshot,
     ) { stats, due, content ->
-        HomeUiState(stats, due, stats.currentQuestionId?.let(content::question), content.topics, content.topics.associate { it.id to content.questions(it.id).size })
+        val current = stats.currentQuestionId?.let { id ->
+            if (id == CardStudy.QUESTION_ID) return@let CardStudy.question(emptyList())
+            val lessonId = FullPractice.lessonId(id) ?: return@let content.question(id)
+            MyLessonStore(app).get(lessonId)?.let(FullPractice::question)
+        }
+        HomeUiState(stats, due, current, content.topics, content.topics.associate { it.id to content.questions(it.id).size })
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 }
