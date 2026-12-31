@@ -20,7 +20,7 @@ Hai bản khác nhau ở ba chỗ:
 - **AC-4** Khi đang chờ câu mà người học đổi từ, đổi câu hoặc xoá dòng thì câu trả về bị bỏ. Hai dòng cùng hỏi thì dòng nào nhận câu của dòng đó.
 - **AC-5** Khi Lưu mà câu không chứa từ, chỉ gồm đúng từ đó, hoặc dài quá 200 ký tự thì báo lỗi ngay dưới ô câu và không lưu; nghĩa câu quá 200 ký tự cũng vậy. Có nghĩa câu mà câu trống thì báo lỗi ở ô câu. So không phân biệt hoa/thường; động từ đầu cụm được chia đều (take/takes/taking) như ở chủ đề.
 - **AC-6** Khi từ có gạch nối, dấu nháy, ký hiệu hoặc viết hoa (well-known, o'clock, C++) và câu chứa đúng từ đó thì câu dùng được và trò Điền che được từ. Từ xuất hiện nhiều lần trong câu thì che hết, không để lộ đáp án. Cụm trong dữ liệu mẫu của các chủ đề vẫn che đúng một chỗ như trước.
-- **AC-7** Khi chưa có khoá, khoá hỏng, hết lượt, mất mạng lỗi khác hoặc Gemini viết câu không dùng được lúc hỏi câu thì báo dưới ô câu bằng đúng câu báo của gợi ý cụm (có "Thử lại", trừ khi chưa có khoá); vẫn tự gõ và Lưu được.
+- **AC-7** Khi chưa có khoá, khoá hỏng, hết lượt, mất mạng lỗi khác hoặc Gemini viết câu không dùng được lúc hỏi câu thì báo dưới ô câu bằng đúng câu báo của gợi ý cụm (có "Thử lại", trừ khi chưa có khoá); vẫn tự gõ và Lưu được. *(Phần khoá và các câu báo đã thay ở [việc 93](93-gemini-firebase-ai-logic.md).)*
 
 ## Nút Ôn luyện toàn diện
 - **AC-8** Khi mở một bài tự tạo thì có nút "🎯 Ôn luyện toàn diện" cùng ba cách luyện cũ; bộ từ của chủ đề không có nút này.

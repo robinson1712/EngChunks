@@ -68,6 +68,13 @@ fun MyLessonEditScreen(lessonId: String?, onSaved: (lessonId: String) -> Unit, o
     fun leave() { if (vm.changed) confirmLeave = true else onBack() }
     BackHandler { leave() }
 
+    // hộp thoại xin đồng ý nằm trong dòng đang chờ: xoay màn hình mà dòng đó ra ngoài vùng vẽ thì phải cuộn tới, không thì mất hộp thoại
+    val waiting = hint?.takeIf { it.hint == PhraseHint.NoConsent }?.rowId ?: asking.entries.firstOrNull { it.value == PhraseHint.NoConsent }?.key
+    LaunchedEffect(waiting) {
+        val at = d.rows.indexOfFirst { it.id == waiting } + 1 // mục 0 là tên bài
+        if (at > 0 && list.layoutInfo.visibleItemsInfo.none { it.index == at }) list.scrollToItem(at)
+    }
+
     Column(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).imePadding()) {
         GradientHeader(if (d.isNew) "Thêm bài học" else "Sửa bài học", "${d.rows.count { !it.blank }}/${MyLessonForm.MAX_WORDS} từ", onBack = ::leave)
         LazyColumn(
@@ -93,12 +100,12 @@ fun MyLessonEditScreen(lessonId: String?, onSaved: (lessonId: String) -> Unit, o
                         LaunchedEffect(rowHint) { if (rowHint != null && typing) word.bringIntoView() }
                         Column(Modifier.bringIntoViewRequester(word), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Field(r.word, { vm.setWord(r, it) }, "Tiếng Anh", e?.word, Modifier.onFocusChanged { typing = it.isFocused })
-                            if (rowHint != null) PhraseSuggestions(rowHint, onPick = { vm.pick(r.id, it); meaning.requestFocus() }, onRetry = vm::retryHint)
+                            if (rowHint != null) PhraseSuggestions(rowHint, onPick = { vm.pick(r.id, it); meaning.requestFocus() }, onRetry = vm::askHint, onDecline = vm::declineHint)
                         }
                         Field(r.meaning, { vm.setRow(r.copy(meaning = it)) }, "Nghĩa tiếng Việt", e?.meaning, Modifier.focusRequester(meaning))
                         if (!r.blank) {
                             Field(r.example, { vm.setRow(r.copy(example = it)) }, "Câu ví dụ", e?.example, lines = EXAMPLE_LINES)
-                            ExampleHelp(r, asking[r.id], onAsk = { vm.suggestExample(r) })
+                            ExampleHelp(r, asking[r.id], vm.canAsk, onAsk = { vm.suggestExample(r) }, onDecline = { vm.declineExample(r.id) })
                             Field(r.exampleVi, { vm.setRow(r.copy(exampleVi = it)) }, "Nghĩa của câu", e?.exampleVi, lines = EXAMPLE_LINES)
                         }
                     }
@@ -135,14 +142,14 @@ fun MyLessonEditScreen(lessonId: String?, onSaved: (lessonId: String) -> Unit, o
 
 /** Dưới ô câu: nút nhờ Gemini viết khi chưa có câu dùng được, vòng quay khi đang hỏi, hoặc lý do không lấy được. */
 @Composable
-private fun ExampleHelp(row: MyLessonForm.Row, state: PhraseHint?, onAsk: () -> Unit) {
+private fun ExampleHelp(row: MyLessonForm.Row, state: PhraseHint?, canAsk: Boolean, onAsk: () -> Unit, onDecline: () -> Unit) {
     when {
         state == PhraseHint.Loading -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             CircularProgressIndicator(Modifier.size(14.dp), strokeWidth = 2.dp)
             Text("Đang viết câu…", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        state != null -> PhraseHintMessage(state, onAsk)
-        row.word.isNotBlank() && !FullPractice.fits(MyLessonForm.clean(row.word), MyLessonForm.clean(row.example)) ->
+        state != null -> PhraseHintMessage(state, onAsk, onDecline)
+        canAsk && row.word.isNotBlank() && !FullPractice.fits(MyLessonForm.clean(row.word), MyLessonForm.clean(row.example)) ->
             TextButton(onAsk) { Text("✨ Gợi ý câu") }
     }
 }

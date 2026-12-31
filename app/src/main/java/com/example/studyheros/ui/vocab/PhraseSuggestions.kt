@@ -20,15 +20,21 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.studyheros.domain.AiUsage
 import com.example.studyheros.domain.Phrase
+import com.example.studyheros.ui.common.AiConsentDialog
 
 /** Trạng thái gợi ý cụm từ dưới ô tiếng Anh. */
 sealed interface PhraseHint {
+    /** Chưa hỏi, hiện nút để người học bấm. */
+    data object Ask : PhraseHint
     data object Loading : PhraseHint
     data class Found(val phrases: List<Phrase>) : PhraseHint
     data object None : PhraseHint
-    data object NoKey : PhraseHint
-    data object BadKeys : PhraseHint
+    /** Cần hỏi đồng ý trước khi gửi; hiện hộp thoại. */
+    data object NoConsent : PhraseHint
+    data object DailyLimit : PhraseHint
+    data object NotVerified : PhraseHint
     data object NoQuota : PhraseHint
     data object Offline : PhraseHint
     data object Failed : PhraseHint
@@ -36,9 +42,10 @@ sealed interface PhraseHint {
 
 /** Một hàng cụm vuốt ngang để còn chỗ khi bàn phím đang mở; bấm một cụm thì điền cả cụm lẫn nghĩa. */
 @Composable
-fun PhraseSuggestions(hint: PhraseHint, onPick: (Phrase) -> Unit, onRetry: () -> Unit, modifier: Modifier = Modifier) {
+fun PhraseSuggestions(hint: PhraseHint, onPick: (Phrase) -> Unit, onRetry: () -> Unit, modifier: Modifier = Modifier, onDecline: () -> Unit = {}) {
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         when (hint) {
+            PhraseHint.Ask -> TextButton(onRetry) { Text("✨ Gợi ý cụm") }
             PhraseHint.Loading -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 CircularProgressIndicator(Modifier.size(14.dp), strokeWidth = 2.dp)
                 Note("Đang tìm cụm từ…")
@@ -56,19 +63,21 @@ fun PhraseSuggestions(hint: PhraseHint, onPick: (Phrase) -> Unit, onRetry: () ->
                     }
                 }
             }
-            else -> PhraseHintMessage(hint, onRetry)
+            else -> PhraseHintMessage(hint, onRetry, onDecline)
         }
     }
 }
 
 /** Câu báo khi không có gì để đưa ra, dùng chung cho gợi ý cụm và viết câu; đang tìm hay đã tìm thấy thì không hiện gì. */
 @Composable
-internal fun PhraseHintMessage(hint: PhraseHint, onRetry: () -> Unit) {
+internal fun PhraseHintMessage(hint: PhraseHint, onRetry: () -> Unit, onDecline: () -> Unit) {
     when (hint) {
-        PhraseHint.Loading, is PhraseHint.Found -> Unit
+        PhraseHint.Ask, PhraseHint.Loading, is PhraseHint.Found -> Unit
+        // đồng ý xong thì chạy tiếp đúng việc vừa bấm
+        PhraseHint.NoConsent -> AiConsentDialog(onAgree = onRetry, onDismiss = onDecline)
         PhraseHint.None -> Note("Không có cụm nào để gợi ý cho từ này.")
-        PhraseHint.NoKey -> Note("Muốn được gợi ý: dán khoá Gemini trong Hồ sơ, mục Gợi ý AI.")
-        PhraseHint.BadKeys -> Retry("Khoá Gemini không dùng được, kiểm tra trong Hồ sơ, mục Gợi ý AI.", onRetry)
+        PhraseHint.DailyLimit -> Note("Hôm nay đã dùng hết ${AiUsage.DAILY} lượt gợi ý, mai bạn dùng tiếp nhé.")
+        PhraseHint.NotVerified -> Retry("Máy này chưa được xác nhận nên chưa dùng được gợi ý, bạn vẫn tự nhập được.", onRetry)
         PhraseHint.NoQuota -> Retry("Hết lượt gợi ý miễn phí, thử lại sau.", onRetry)
         PhraseHint.Offline -> Retry("Cần có mạng để lấy gợi ý.", onRetry)
         PhraseHint.Failed -> Retry("Chưa lấy được gợi ý, bạn vẫn tự nhập được.", onRetry)

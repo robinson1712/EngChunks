@@ -1,41 +1,76 @@
 package com.example.studyheros.domain
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
 import org.junit.Test
 
+/** Mã AC trong file này là của việc 93. */
 class GeminiTest {
-    private val a = "AIzaTestKeyNumberOne_000001"
-    private val b = "AQ.TestKeyNumberTwo-000002"
-
-    @Test fun readsAnswerAndSkipsThoughts() {
-        val body = """{"candidates":[{"content":{"parts":[{"thought":true,"text":"hmm"},{"text":"[{\"phrase\":"},{"text":"\"hot dog\"}]"}]}}]}"""
-        assertEquals(GeminiReply.Ok("""[{"phrase":"hot dog"}]"""), GeminiReply.of(200, body))
-        assertEquals(GeminiReply.Failed, GeminiReply.of(200, """{"promptFeedback":{"blockReason":"SAFETY"}}"""))
-        assertEquals(GeminiReply.Failed, GeminiReply.of(200, "không phải JSON"))
+    private fun assertReads(expected: GeminiReply, vararg messages: String?) {
+        for (message in messages) {
+            assertEquals("'$message'", expected, GeminiReply.ofServerError(message))
+        }
     }
 
-    @Test fun tellsBadKeyFromQuotaAndServerErrors() {
-        assertEquals(GeminiReply.BadKey, GeminiReply.of(400, """{"error":{"message":"API key not valid.","details":[{"reason":"API_KEY_INVALID"}]}}"""))
-        assertEquals(GeminiReply.BadKey, GeminiReply.of(403, """{"error":{"status":"PERMISSION_DENIED"}}"""))
-        assertEquals(GeminiReply.NoFreeTier, GeminiReply.of(403, "The Gemini API free tier is not available for this project."))
-        assertEquals(GeminiReply.NoQuota, GeminiReply.of(429, """{"error":{"status":"RESOURCE_EXHAUSTED"}}"""))
-        assertEquals(GeminiReply.Failed, GeminiReply.of(400, """{"error":{"message":"Invalid JSON payload"}}"""))
-        assertEquals(GeminiReply.Failed, GeminiReply.of(503, ""))
-    }
+    // AC-21
+    @Test fun enforcedAppCheckIsNotVerified() = assertReads(
+        GeminiReply.NotVerified,
+        "PERMISSION_DENIED: To access this model, you must enforce Firebase App Check. Learn more: https://firebase.google.com/docs/ai-logic/app-check",
+    )
 
-    @Test fun acceptsOneOrManyPastedKeys() {
-        assertEquals(listOf(a), GeminiKeys.parse("  $a \n"))
-        assertEquals(listOf(a, b), GeminiKeys.parse("$a\n$b,$a"))
-        assertNull(GeminiKeys.parse(" "))
-        assertNull(GeminiKeys.parse("…_dLA"))
-        assertNull(GeminiKeys.parse("$a\nkhoá của tôi"))
-    }
+    // AC-21
+    @Test fun invalidAppCheckTokenIsNotVerified() = assertReads(
+        GeminiReply.NotVerified,
+        "Firebase App Check token is invalid.",
+    )
 
-    @Test fun keepsOrderWithoutDuplicatesUpToLimit() {
-        assertEquals(listOf(a, b), GeminiKeys.add(listOf(a), listOf(a, b)))
-        assertEquals(GeminiKeys.MAX, GeminiKeys.add(emptyList(), List(GeminiKeys.MAX + 3) { "$a$it" }).size)
-    }
+    // AC-21
+    @Test fun appCheckIsRecognisedInAnyLetterCase() = assertReads(
+        GeminiReply.NotVerified,
+        "app check token is invalid",
+        "APP CHECK TOKEN IS INVALID",
+        "App check failed",
+    )
 
-    @Test fun showsOnlyLastFourCharacters() = assertEquals("…0001", GeminiKeys.mask(a))
+    // AC-22
+    @Test fun exceededQuotaIsNoQuota() = assertReads(
+        GeminiReply.NoQuota,
+        "You exceeded your current quota, please check your plan and billing details",
+    )
+
+    // AC-22
+    @Test fun exhaustedResourceIsNoQuota() = assertReads(
+        GeminiReply.NoQuota,
+        "Resource exhausted, please try again later.",
+    )
+
+    // AC-22
+    @Test fun quotaAndExhaustedAreRecognisedInAnyLetterCase() = assertReads(
+        GeminiReply.NoQuota,
+        "QUOTA EXCEEDED",
+        "Quota limit reached",
+        "RESOURCE_EXHAUSTED",
+        "Exhausted",
+    )
+
+    // AC-22: AI Logic chưa bật
+    @Test fun missingAiLogicConfigIsFailed() = assertReads(
+        GeminiReply.Failed,
+        "Firebase AI Logic genai config not found",
+    )
+
+    // AC-21: từ chối mà không nhắc App Check thì dùng câu chung
+    @Test fun otherRefusalsAreFailed() = assertReads(
+        GeminiReply.Failed,
+        "PERMISSION_DENIED: The caller does not have permission.",
+        "Requests to this API firebasevertexai.googleapis.com are blocked.",
+    )
+
+    // AC-22
+    @Test fun missingOrUnknownMessageIsFailed() = assertReads(
+        GeminiReply.Failed,
+        null,
+        "",
+        "   ",
+        "Something went wrong",
+    )
 }

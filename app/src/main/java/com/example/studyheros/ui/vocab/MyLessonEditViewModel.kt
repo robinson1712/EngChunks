@@ -42,6 +42,13 @@ class MyLessonEditViewModel(app: Application) : AndroidViewModel(app) {
     /** Trạng thái "Gợi ý câu" theo id dòng. */
     val asking: StateFlow<Map<Int, PhraseHint>> = asker.state
 
+    /** Không có cấu hình Firebase thì ẩn các nút hỏi Gemini. */
+    val canAsk = PhraseRepository.available(app)
+
+    init {
+        viewModelScope.launch { PhraseRepository.load(getApplication()) }
+    }
+
     val changed get() = _draft.value != original
 
     fun start(lessonId: String?) {
@@ -65,10 +72,10 @@ class MyLessonEditViewModel(app: Application) : AndroidViewModel(app) {
         edit { d -> d.copy(rows = d.rows.map { if (it.id == row.id) row else it }) }
     }
 
-    /** Người học gõ ô tiếng Anh: ngừng gõ thì tìm cụm từ chứa từ đó (xem [PhraseHinter]). */
+    /** Người học gõ ô tiếng Anh: hiện nút gợi ý cụm từ chứa từ đó (xem [PhraseHinter]). */
     fun setWord(row: MyLessonForm.Row, word: String) {
         setRow(row.copy(word = word))
-        hinter.typed(row.id, word)
+        if (canAsk) hinter.typed(row.id, word)
     }
 
     /** Chọn một cụm gợi ý: điền cả từ, nghĩa, câu và nghĩa câu. */
@@ -84,7 +91,11 @@ class MyLessonEditViewModel(app: Application) : AndroidViewModel(app) {
         d.copy(rows = d.rows.map { if (it.id == rowId) it.copy(example = found.example, exampleVi = found.exampleVi) else it })
     }
 
-    fun retryHint() = hinter.retry()
+    fun askHint() = hinter.ask()
+
+    fun declineHint() = hinter.decline()
+
+    fun declineExample(rowId: Int) = asker.clear(rowId)
 
     fun addRow() = edit { d -> if (d.rows.size >= MyLessonForm.MAX_WORDS) d else d.copy(rows = d.rows + newRow()) }
 

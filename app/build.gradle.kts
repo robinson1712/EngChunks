@@ -1,3 +1,5 @@
+import groovy.json.JsonSlurper
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -6,6 +8,33 @@ plugins {
 
 // Chưa có google-services.json thì app vẫn build, chỉ không đăng nhập Google được (học ở chế độ khách).
 if (file("google-services.json").exists()) apply(plugin = libs.plugins.google.services.get().pluginId)
+
+/**
+ * Project Firebase thứ hai chỉ dùng cho Gemini (xem README). Đọc tay thay vì dùng plugin google-services vì plugin chỉ nhận một project.
+ * Không có tệp thì mọi giá trị rỗng và Gemini gọi qua project chính; tệp sai thì dừng build, kẻo app gọi nhầm project.
+ */
+fun aiProject(packageName: String): Map<String, String> {
+    val config = file("google-services-ai.json")
+    val names = listOf("AI_PROJECT_ID", "AI_APP_ID", "AI_API_KEY", "AI_SENDER_ID")
+    if (!config.exists()) return names.associateWith { "" }
+    // lời báo chỉ nêu tên trường: giá trị trong tệp không được lọt vào log build
+    fun fail(why: String): Nothing = throw GradleException("app/${config.name}: $why")
+    fun Any?.child(name: String) = (this as? Map<*, *>)?.get(name)
+    fun required(value: Any?, path: String) = (value as? String)?.takeIf { it.isNotBlank() } ?: fail("thiếu $path")
+
+    val root = runCatching { JsonSlurper().parse(config, "UTF-8") }.getOrNull() ?: fail("không đọc được JSON")
+    val info = root.child("project_info")
+    val client = (root.child("client") as? List<*>).orEmpty()
+        .firstOrNull { it.child("client_info").child("android_client_info").child("package_name") == packageName }
+        ?: fail("thiếu mục client có package_name = $packageName")
+    val values = listOf(
+        required(info.child("project_id"), "project_info.project_id"),
+        required(client.child("client_info").child("mobilesdk_app_id"), "client.client_info.mobilesdk_app_id"),
+        required((client.child("api_key") as? List<*>)?.firstOrNull().child("current_key"), "client.api_key.current_key"),
+        required(info.child("project_number"), "project_info.project_number"),
+    )
+    return names.zip(values).toMap()
+}
 
 android {
     namespace = "com.example.studyheros"
@@ -21,6 +50,10 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        aiProject(applicationId!!).forEach { (name, value) ->
+            buildConfigField("String", name, "\"${value.replace("\\", "\\\\").replace("\"", "\\\"")}\"")
+        }
     }
 
     buildTypes {
@@ -72,6 +105,7 @@ dependencies {
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.auth)
     implementation(libs.firebase.firestore)
+    implementation(libs.firebase.ai)
     debugImplementation(libs.firebase.appcheck.debug)
     releaseImplementation(libs.firebase.appcheck.playintegrity)
     implementation(libs.androidx.credentials)

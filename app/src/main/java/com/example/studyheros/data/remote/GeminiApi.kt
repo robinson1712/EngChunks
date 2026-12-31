@@ -5,65 +5,64 @@ import com.example.studyheros.domain.ExampleSuggest
 import com.example.studyheros.domain.GeminiReply
 import com.example.studyheros.domain.Phrase
 import com.example.studyheros.domain.PhraseSuggest
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
-import org.json.JSONArray
-import org.json.JSONObject
-import java.io.IOException
-import java.net.HttpURLConnection
-import java.net.URL
+import com.google.firebase.Firebase
+import com.google.firebase.ai.ai
+import com.google.firebase.ai.type.APINotConfiguredException
+import com.google.firebase.ai.type.GenerativeBackend
+import com.google.firebase.ai.type.QuotaExceededException
+import com.google.firebase.ai.type.RequestOptions
+import com.google.firebase.ai.type.Schema
+import com.google.firebase.ai.type.ServerException
+import com.google.firebase.ai.type.ServiceDisabledException
+import com.google.firebase.ai.type.content
+import com.google.firebase.ai.type.generationConfig
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 
-/** Gọi thẳng Gemini API bằng khoá người dùng dán trong cài đặt (không qua Firebase). */
+/**
+ * Gọi Gemini qua Firebase AI Logic: app gửi tới Firebase kèm mã App Check, Firebase gọi Gemini, nên app không giữ khoá nào.
+ * Project dùng để gọi là [Cloud.aiApp]. Cần bật AI Logic trong Firebase Console của project đó và đăng ký App Check (xem README). Chỉ gọi khi [Cloud.available].
+ */
 object GeminiApi {
     private const val TAG = "GeminiApi"
     private const val MODEL = "gemini-3.5-flash-lite"
-    private const val URL_GENERATE = "https://generativelanguage.googleapis.com/v1beta/models/$MODEL:generateContent"
-    private const val CONNECT_MS = 5_000
-    private const val READ_MS = 30_000
+    private const val TIMEOUT_MS = 30_000L
 
     /** Hỏi các cụm chứa [query]; câu trả lời là JSON cho [PhraseSuggest.parse]. */
-    suspend fun phrases(key: String, query: String): GeminiReply =
-        generate(key, PhraseSuggest.INSTRUCTION, PhraseSuggest.prompt(query), listOf("phrase", "meaning", "example", "exampleVi").map { it to "STRING" })
+    suspend fun phrases(query: String): GeminiReply = generate(
+        PhraseSuggest.INSTRUCTION, PhraseSuggest.prompt(query),
+        mapOf("phrase" to Schema.string(), "meaning" to Schema.string(), "example" to Schema.string(), "exampleVi" to Schema.string()),
+    )
 
     /** Hỏi câu ví dụ cho [words]; câu trả lời là JSON cho [ExampleSuggest.parse]. */
-    suspend fun examples(key: String, words: List<Phrase>): GeminiReply =
-        generate(key, ExampleSuggest.INSTRUCTION, ExampleSuggest.prompt(words), listOf("n" to "INTEGER", "example" to "STRING", "exampleVi" to "STRING"))
+    suspend fun examples(words: List<Phrase>): GeminiReply = generate(
+        ExampleSuggest.INSTRUCTION, ExampleSuggest.prompt(words),
+        mapOf("n" to Schema.integer(), "example" to Schema.string(), "exampleVi" to Schema.string()),
+    )
 
     /** Gọi Gemini, yêu cầu trả về mảng JSON các đối tượng có [fields] (tên và kiểu). */
-    private suspend fun generate(key: String, instruction: String, prompt: String, fields: List<Pair<String, String>>): GeminiReply = withContext(Dispatchers.IO) {
-        val c = URL(URL_GENERATE).openConnection() as HttpURLConnection
-        try {
-            c.requestMethod = "POST"
-            c.connectTimeout = CONNECT_MS
-            c.readTimeout = READ_MS
-            c.doOutput = true
-            c.setRequestProperty("Content-Type", "application/json; charset=utf-8")
-            c.setRequestProperty("x-goog-api-key", key) // để ở header chứ không ở URL, tránh lộ trong log
-            c.outputStream.use { it.write(body(instruction, prompt, fields).toString().toByteArray()) }
-            val code = c.responseCode
-            val text = (if (code < 400) c.inputStream else c.errorStream)?.bufferedReader()?.use { it.readText() }.orEmpty()
-            GeminiReply.of(code, text).also { if (it !is GeminiReply.Ok) Log.w(TAG, "Gemini trả về $code: ${it::class.simpleName}") }
-        } catch (e: IOException) {
-            Log.w(TAG, "Không gọi được Gemini: ${e::class.simpleName}")
-            GeminiReply.Failed
-        } finally {
-            c.disconnect()
-        }
-    }
-
-    private fun body(instruction: String, prompt: String, fields: List<Pair<String, String>>): JSONObject {
-        fun content(text: String) = JSONObject().put("parts", JSONArray().put(JSONObject().put("text", text)))
-        val properties = JSONObject()
-        fields.forEach { (name, type) -> properties.put(name, JSONObject().put("type", type)) }
-        val item = JSONObject().put("type", "OBJECT").put("properties", properties).put("required", JSONArray(fields.map { it.first }))
-        return JSONObject()
-            .put("systemInstruction", content(instruction))
-            .put("contents", JSONArray().put(content(prompt).put("role", "user")))
-            .put(
-                "generationConfig",
-                // mảng JSON bị cắt giữa chừng thì không đọc được cả câu trả lời nên chừa rộng
-                JSONObject().put("temperature", 0.3).put("maxOutputTokens", 4096).put("responseMimeType", "application/json")
-                    .put("responseSchema", JSONObject().put("type", "ARRAY").put("items", item)),
-            )
+    private suspend fun generate(instruction: String, prompt: String, fields: Map<String, Schema>): GeminiReply = try {
+        val model = Firebase.ai(app = Cloud.aiApp(), backend = GenerativeBackend.googleAI()).generativeModel(
+            modelName = MODEL,
+            generationConfig = generationConfig {
+                temperature = 0.3f
+                maxOutputTokens = 4096 // mảng JSON bị cắt giữa chừng thì không đọc được cả câu trả lời nên chừa rộng
+                responseMimeType = "application/json"
+                responseSchema = Schema.array(Schema.obj(fields))
+            },
+            systemInstruction = content { text(instruction) },
+            requestOptions = RequestOptions(timeoutInMillis = TIMEOUT_MS),
+        )
+        val text = model.generateContent(prompt).text
+        if (text.isNullOrBlank()) GeminiReply.Failed else GeminiReply.Ok(text)
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        currentCoroutineContext().ensureActive() // SDK bọc cả việc huỷ thành lỗi của nó
+        // chỉ lời máy chủ mới được ghi: thông điệp của các lỗi khác có thể kèm nội dung đã gửi hoặc nhận
+        val server = e is ServerException || e is QuotaExceededException || e is ServiceDisabledException || e is APINotConfiguredException
+        Log.w(TAG, "Gemini lỗi ${e::class.simpleName}" + if (server) ": ${e.message?.take(300)}" else "")
+        if (e is QuotaExceededException) GeminiReply.NoQuota else GeminiReply.ofServerError(e.message)
     }
 }

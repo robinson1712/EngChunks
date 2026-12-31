@@ -41,6 +41,8 @@ sealed interface PracticePrep {
 /** Chuẩn bị câu cho Ôn luyện toàn diện; nằm ở ViewModel để xoay màn hình không phải hỏi Gemini lại. */
 class FullPracticeViewModel(app: Application) : AndroidViewModel(app) {
     private val store = MyLessonStore(app)
+    /** Không có cấu hình Firebase thì ẩn nút nhờ Gemini viết. */
+    val canAsk = PhraseRepository.available(app)
     private var writing: Job? = null
     private val _prep = MutableStateFlow<PracticePrep>(PracticePrep.Idle)
     val prep: StateFlow<PracticePrep> = _prep.asStateFlow()
@@ -80,6 +82,8 @@ fun FullPracticeDialog(
     /** Mở bài để thêm từ hoặc tự viết câu. */
     onEdit: () -> Unit,
     onDismiss: () -> Unit,
+    /** Chưa muốn đồng ý gửi chữ: bỏ lượt viết, hộp thoại này vẫn mở. */
+    onDecline: () -> Unit = {},
 ) {
     val min = FullPractice.MIN_WORDS
     val ready = total - missing
@@ -101,7 +105,7 @@ fun FullPracticeDialog(
                         Text("Đang viết câu… ${prep.done}/${prep.total} từ")
                     }
                     else -> {
-                        if (prep is PracticePrep.Stopped && onWrite != null) PhraseHintMessage(prep.reason, onWrite)
+                        if (prep is PracticePrep.Stopped && onWrite != null) PhraseHintMessage(prep.reason, onWrite, onDecline)
                         if (prep == PracticePrep.Written && onWrite != null) Text("Gemini chưa viết được câu cho $missing từ, thử lại hoặc tự viết.")
                         onWrite?.let { TextButton(it) { Text("✨ Để Gemini viết câu") } }
                         if (ready >= min) TextButton(onStart) { Text("Luyện với $ready từ đã có câu") }
