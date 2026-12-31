@@ -16,6 +16,9 @@ import java.time.LocalDate
  * Học thẻ trong Sổ tay ([com.example.studyheros.domain.CardStudy]): lấy nội dung thẻ để chơi và ghi kết quả vào lịch của chính thẻ.
  * Không đụng tới tiến độ từ vựng của Flash card.
  */
+// AI GỌI: VocabViewModel, LessonViewModel, NotebookViewModel, FullPracticeDialog
+// ĐỌC/GHI: CardStore (bảng cards), ProgressStore (bảng progress, day_xp), MyLessonStore (đọc bài tự tạo)
+// LUẬT DÙNG (domain): CardStudy (đổi thẻ thành cụm để chơi); lịch ôn do CardStore tính bằng SpacedRepetition
 class CardStudyRepository(private val context: Context) {
     private val cards = CardStore(context)
 

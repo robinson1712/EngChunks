@@ -36,6 +36,24 @@ import com.example.studyheros.ui.components.TileState
 import com.example.studyheros.ui.components.HintBar
 import kotlinx.coroutines.delay
 
+/*
+ * MÀN: Nối cụm với nghĩa (cột trái là cụm, cột phải là nghĩa)
+ *
+ * AI MỞ MÀN NÀY
+ *  - Bài học: AppRoot (Screen.Match). Kết quả giao cho LessonViewModel -> SessionStore -> bảng lesson_session.
+ *  - "Nối từ" (Flash card, Sổ tay): VocabMatchScreen. Kết quả giao cho VocabViewModel.review
+ *    -> bảng cards (thẻ sổ tay) hoặc vocab_progress (từ vựng).
+ * Màn này KHÔNG tự lưu và không gọi repository: nó chỉ báo ra ngoài qua onProgress, onMistake, onFinish.
+ *
+ * THAO TÁC TRÊN MÀN                  | CHẠY GÌ                    | KẾT QUẢ
+ * Chạm ô cụm (trái)                  | picked = c.id              | ô được chọn, chưa lưu gì
+ * Chạm ô nghĩa (phải)                | state.answer(...)          | đúng: hai ô xanh; sai: hai ô đỏ 0,5 giây, gọi onMistake
+ * "💡 Gợi ý (n/3)"                   | hints.next(...)            | hiện gợi ý cho cụm đang chọn
+ * "Bỏ qua ›" (chỉ khi có onSkip)     | onSkip                     | bỏ bài, sang bài sau
+ * "Tiếp tục" (khi không tính điểm)   | onFinish                   | sang vòng sau
+ * Cửa sổ điểm (chỉ trong bài học)    | onFinish                   | "Tiếp tục" hoặc "Sang bài tiếp theo"
+ * Mũi tên quay lại                   | onBack                     | rời màn
+ */
 /**
  * Trò 1: chạm một cụm bên trái rồi chạm nghĩa tương ứng bên phải. [onFinish] nhận (không nhầm lần nào, điểm bài).
  * Có [failAfter] thì sai đủ số lần đó là trượt bài: báo 0 điểm rồi tự chuyển tiếp.
@@ -56,22 +74,28 @@ fun MatchGameScreen(
     /** Gọi ngay mỗi lần nối sai với id cụm đang chọn ở cột trái; null = không cần biết sai ở cụm nào. */
     onMistake: ((chunkId: String) -> Unit)? = null,
 ) {
+    // Cột phải: nghĩa được xáo thứ tự (cùng bộ cụm thì thứ tự xáo luôn như nhau)
     val meanings = remember(chunks) { chunks.shuffled(java.util.Random(chunks.joinToString { it.id }.hashCode().toLong())) }
+    // state: cặp đã nối đúng và số lần sai, mở lại từ tiến độ đã lưu
     var state by remember { mutableStateOf(MatchState(chunks.size, progress.matched.filter { id -> chunks.any { it.id == id } }.toSet(), progress.mistakes, resetFrom)) }
+    // picked: cụm bên trái đang được chọn
     var picked by rememberSaveable { mutableStateOf<String?>(null) }
     // cặp vừa nối sai (id cụm bên trái, id cụm của nghĩa bên phải): cả hai ô tô đỏ trong chốc lát
     var wrong by remember { mutableStateOf<Pair<String, String>?>(null) }
     var hints by remember { mutableStateOf(HintState(progress.hints)) }
+    // Mỗi lần nối hoặc xem gợi ý: báo tiến độ ra ngoài để nơi mở màn lưu lại
     LaunchedEffect(state, hints) { onProgress?.invoke(GameProgress(matched = state.matched.toList(), mistakes = state.mistakes, hints = hints.levels)) }
     LaunchedEffect(wrong) { if (wrong != null) { delay(500); wrong = null } }
     val scored = failAfter != null
     val failed = scored && LessonScore.failed(state.mistakes) && !state.done
     val showScore = rememberShowScore(scored && (failed || state.done))
+    // [Cửa sổ điểm] chỉ có khi tính điểm (bài học): bấm nút trong cửa sổ -> onFinish
     if (showScore) ScoreDialog("Nối cụm với nghĩa", state.mistakes) {
         onFinish(state.correctWithoutHint && !hints.anyUsed, LessonScore.game(state.mistakes))
     }
 
     Column(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+        // [Mũi tên quay lại] -> onBack
         GradientHeader("Nối cụm với nghĩa", "Chạm cụm bên trái, rồi chạm nghĩa đúng bên phải", onBack = onBack)
         AppProgress(
             state.matched.size / state.total.toFloat(),
@@ -80,6 +104,7 @@ fun MatchGameScreen(
         Row(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 chunks.forEach { c ->
+                    // [Ô cụm, cột trái] chạm -> chỉ chọn cụm, chưa chấm
                     Tile(c.text, matched = c.id in state.matched, selected = picked == c.id, wrong = wrong?.first == c.id) {
                         if (c.id !in state.matched && !failed) picked = c.id
                     }
@@ -87,6 +112,7 @@ fun MatchGameScreen(
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 meanings.forEach { m ->
+                    // [Ô nghĩa, cột phải] chạm -> chấm cặp (cụm đang chọn, nghĩa vừa chạm) bằng MatchState.answer
                     Tile(m.meaning, matched = m.id in state.matched, selected = false, wrong = wrong?.second == m.id) {
                         if (failed) return@Tile
                         val p = picked ?: return@Tile
@@ -110,11 +136,14 @@ fun MatchGameScreen(
                     style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold,
                     modifier = Modifier.padding(bottom = 4.dp),
                 )
+                // [Nút "Tiếp tục"] -> onFinish(không sai và không dùng gợi ý, điểm)
                 PrimaryButton("Tiếp tục", { onFinish(state.correctWithoutHint && !hints.anyUsed, LessonScore.game(state.mistakes)) })
             } else if (!state.done && !failed) {
                 // gợi ý cho cụm đang chọn, nếu chưa chọn thì cho cụm đầu tiên chưa nối
+                // [Nút "💡 Gợi ý"] nằm trong HintBar -> đổi hints
                 chunks.firstOrNull { it.id == picked || (picked == null && it.id !in state.matched) }?.let { HintBar(it, hints, { h -> hints = h }) }
                 if (!scored) MistakeCount(state.mistakes, resetFrom)
+                // [Nút "Bỏ qua ›"] -> onSkip; không truyền onSkip thì không có nút
                 onSkip?.let { com.example.studyheros.ui.components.SkipButton(it) }
             }
         }

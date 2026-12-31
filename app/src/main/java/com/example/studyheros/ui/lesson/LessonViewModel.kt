@@ -152,13 +152,16 @@ class LessonViewModel(app: Application) : AndroidViewModel(app) {
     fun goTo(step: LessonStep) { _session.value?.let { update(it.moveTo(step)) } }
 
     /** Lưu tiến độ trong bài đang làm (câu thứ mấy, cặp đã nối...). */
+    // Gọi khi: màn trò chơi báo onProgress (nối cặp, xem gợi ý...) | Ghi: bảng lesson_session, chỉ khi đúng bước và có thay đổi
     fun saveProgress(step: LessonStep, p: GameProgress) {
         val s = _session.value ?: return
         if (s.step == step && s.progress != p) update(s.copy(progress = p))
     }
 
+    // Gọi khi: làm xong một trò (onFinish) | Ghi: điểm của trò thứ index và bước kế tiếp vào lesson_session
     fun finishGame(index: Int, clean: Boolean, score: Int, next: LessonStep) { _session.value?.let { update(it.finishGame(index, clean, score, next)) } }
 
+    // Gọi khi: bấm "Bỏ qua ›" (onSkip) | Ghi: đánh dấu bỏ trò thứ index và bước kế tiếp vào lesson_session
     fun skip(index: Int, next: LessonStep) { _session.value?.let { update(it.skip(index, next)) } }
 
     /** Vào học là tính streak: bỏ dở giữa chừng vẫn giữ chuỗi ngày. */

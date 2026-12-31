@@ -100,6 +100,8 @@ class VocabViewModel(app: Application) : AndroidViewModel(app) {
      * Ghi kết quả ôn; chạy ở phạm vi app để rời màn ngay vẫn kịp lưu. Một bộ từ có thể luyện nhiều lần trong ngày nên trả lời
      * đúng khi chưa đến hạn không đẩy lịch ôn, và từ đã sai hôm nay thì vẫn ở lại Ôn tập (xem [SpacedRepetition.drill]).
      */
+    // Gọi khi (Nối từ): nối sai (onMistake) hoặc xong vòng (onFinish)
+    // Ghi: thẻ sổ tay -> CardStudyRepository (bảng cards); từ vựng -> VocabProgressStore (bảng vocab_progress)
     fun review(words: List<VocabEntry>, recall: Recall) {
         val (fromCards, rest) = words.partition { it.cardId != null }
         AppScope.launch {
@@ -109,6 +111,7 @@ class VocabViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /** Giữ streak khi mới nối đúng vài cặp thẻ Sổ tay: lịch thẻ chỉ ghi lúc xong vòng hoặc nối sai. */
+    // Gọi khi (Nối từ với thẻ sổ tay): nối đúng cặp đầu tiên | Ghi: ngày học để giữ streak (bảng progress, day_xp); khách không ghi
     fun markStudied() {
         AppScope.launch { ProgressStore(getApplication()).record(0, today) }
     }
