@@ -43,7 +43,8 @@ fun AiConsentDialog(onAgree: () -> Unit, onDismiss: () -> Unit) {
         text = {
             Text(
                 "Để gợi ý, chữ bạn gõ, từ và nghĩa trong bài học được gửi tới Google (Gemini). " +
-                    "Google có thể dùng để cải thiện sản phẩm và có người đọc các nội dung này. Đừng nhập thông tin riêng tư.",
+                    "Google có thể dùng để cải thiện sản phẩm và có người đọc các nội dung này. Đừng nhập thông tin riêng tư.\n\n" +
+                    "Sau khi đồng ý, app tự gửi từ ở ô Tiếng Anh mỗi khi bạn ngừng gõ. Tắt lại được trong Hồ sơ → Gợi ý AI.",
             )
         },
         confirmButton = { TextButton({ vm.set(true, onAgree) }) { Text("Đồng ý") } },

@@ -6,6 +6,7 @@ import com.example.studyheros.domain.PhraseSuggest
 import com.example.studyheros.domain.Vocab
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -29,17 +30,19 @@ data class RowHint(val rowId: Int, val query: String, val hint: PhraseHint)
 /**
  * Gợi ý cụm từ cho từ người học đang gõ, dùng cho Bài học của bạn.
  *
- * Luồng: [typed] → từ đã có trong [cached] thì hiện luôn, chưa có thì hiện nút ([PhraseHint.Ask]) → người học bấm, [ask] mới hỏi
- * [suggest] → lọc bằng [choices] → [hint]. Không bao giờ tự hỏi khi gõ vì cả app dùng chung một hạn mức.
+ * Luồng: [typed] → từ đã có trong [cached] thì hiện luôn; chưa có mà [auto] thì chờ [TYPING_PAUSE_MS] rồi tự hỏi, không thì hiện nút
+ * ([PhraseHint.Ask]) chờ người học bấm ([ask]) → [suggest] → lọc bằng [choices] → [hint].
  * Mỗi lúc chỉ có một lượt hỏi và một dòng có gợi ý. Form chỉ có một ô thì dùng một [RowHint.rowId] cố định.
  *
  * @param scope phạm vi của ViewModel: rời màn thì lượt đang hỏi tự huỷ.
+ * @param auto được tự hỏi khi ngừng gõ không: chỉ khi người học đã đồng ý gửi chữ, để hộp thoại xin đồng ý không tự bật lên lúc đang gõ.
  * @param choices các cụm đáng đưa ra cho dòng `rowId`; đọc nội dung form lúc có kết quả, không phải lúc bắt đầu hỏi.
  */
 class PhraseHinter(
     private val scope: CoroutineScope,
     private val cached: (query: String) -> List<Phrase>?,
     private val suggest: suspend (query: String) -> PhraseRepository.Result,
+    private val auto: () -> Boolean,
     private val choices: (rowId: Int, found: List<Phrase>) -> List<Phrase>,
 ) {
     private val _hint = MutableStateFlow<RowHint?>(null)
@@ -59,7 +62,11 @@ class PhraseHinter(
         if (query == null) return
         asked = key
         val known = cached(query)
-        _hint.value = RowHint(rowId, query, if (known != null) offer(rowId, known) else PhraseHint.Ask)
+        when {
+            known != null -> _hint.value = RowHint(rowId, query, offer(rowId, known))
+            auto() -> ask(rowId, query, TYPING_PAUSE_MS)
+            else -> _hint.value = RowHint(rowId, query, PhraseHint.Ask)
+        }
     }
 
     /**
@@ -69,14 +76,8 @@ class PhraseHinter(
     fun ask() {
         val current = _hint.value ?: return
         if (current.hint == PhraseHint.Loading) return
-        asking?.cancel()
         _hint.value = current.copy(hint = PhraseHint.Loading)
-        asking = scope.launch {
-            val r = suggest(current.query)
-            ensureActive() // lượt đã huỷ thì kết quả không được hiện ra
-            val hint = failureHint(r) ?: offer(current.rowId, (r as PhraseRepository.Result.Found).phrases)
-            _hint.value = current.copy(hint = hint)
-        }
+        ask(current.rowId, current.query, wait = 0)
     }
 
     /** Người học chưa muốn đồng ý gửi chữ: về lại nút hỏi. Không ở [PhraseHint.NoConsent] thì không làm gì. */
@@ -85,7 +86,7 @@ class PhraseHinter(
         if (current.hint == PhraseHint.NoConsent) _hint.value = current.copy(hint = PhraseHint.Ask)
     }
 
-    /** Huỷ lượt đang hỏi và cất nút, gợi ý; gõ lại đúng từ cũ sau đó thì như mới. */
+    /** Huỷ lượt đang chờ hoặc đang hỏi và cất nút, gợi ý; gõ lại đúng từ cũ sau đó thì như mới. */
     fun clear() {
         asking?.cancel()
         asked = null
@@ -95,6 +96,21 @@ class PhraseHinter(
     /** Như [clear] nhưng chỉ khi lượt hiện tại thuộc dòng [rowId] (dòng đó vừa bị xoá). */
     fun clear(rowId: Int) { if (asked?.first == rowId) clear() }
 
+    private fun ask(rowId: Int, query: String, wait: Long) {
+        asking?.cancel()
+        asking = scope.launch {
+            delay(wait)
+            _hint.value = RowHint(rowId, query, PhraseHint.Loading)
+            val r = suggest(query)
+            ensureActive() // lượt đã huỷ thì kết quả không được hiện ra
+            _hint.value = RowHint(rowId, query, failureHint(r) ?: offer(rowId, (r as PhraseRepository.Result.Found).phrases))
+        }
+    }
+
     private fun offer(rowId: Int, found: List<Phrase>): PhraseHint =
         choices(rowId, found).let { if (it.isEmpty()) PhraseHint.None else PhraseHint.Found(it) }
+
+    companion object {
+        const val TYPING_PAUSE_MS = 1_000L
+    }
 }

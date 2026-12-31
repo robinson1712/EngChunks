@@ -31,17 +31,21 @@ Google không cho project chính (`studyheros-2a758`) dùng gói Gemini miễn p
 - **AC-28** Khi có `google-services-ai.json` mà không có `google-services.json` thì app coi như chưa cấu hình Firebase (giống AC-4), không báo nhầm là đã nối máy chủ và không văng.
 - **AC-29** App Check được cài cho cả hai project trước lượt gọi đầu tiên của mỗi project. Bản debug in ra Logcat debug token riêng của từng project.
 - **AC-30** Khi `google-services-ai.json` thiếu trường cần dùng hoặc không có `applicationId` của app thì build dừng và nói rõ tệp nào sai, không tạo ra app gọi nhầm project. `google-services-ai.json` không được đưa lên git.
+- **AC-31** (thêm ở việc 94) Khi build bản debug với `-PaiDebugToken=<token>` thì máy nào cài APK đó cũng dùng token này ở project gọi Gemini, không phải đăng ký từng máy. Build không có tham số này, hoặc bản release, thì APK không chứa token nào.
 
 ## Đồng ý trước khi gửi
-- **AC-5** Khi chưa đồng ý mà bấm một trong ba nút hỏi thì hiện hộp thoại nói rõ: chữ bạn gõ, từ và nghĩa trong bài được gửi tới Google; Google có thể dùng để cải thiện sản phẩm và có người đọc; đừng nhập thông tin riêng tư. Trước khi bấm "Đồng ý" thì không gửi gì.
+- **AC-5** Khi chưa đồng ý mà bấm một trong ba nút hỏi thì hiện hộp thoại nói rõ: chữ bạn gõ, từ và nghĩa trong bài được gửi tới Google; Google có thể dùng để cải thiện sản phẩm và có người đọc; đừng nhập thông tin riêng tư; đồng ý rồi thì app tự gửi mỗi khi ngừng gõ, tắt được trong Hồ sơ. Trước khi bấm "Đồng ý" thì không gửi gì.
 - **AC-6** Khi bấm nút hỏi thì xét lần lượt: gợi ý đã lưu, mạng, đồng ý, số lượt; vướng bước nào thì dừng ở bước đó (mất mạng thì chưa hỏi đồng ý). Khi bấm "Đồng ý" thì lựa chọn được nhớ qua các lần mở app và việc vừa bấm chạy tiếp luôn. Khi bấm "Để sau", Back hoặc bấm ra ngoài thì không gửi, không trừ lượt, nút hỏi hiện lại và lần bấm sau hỏi lại. Xoay màn hình khi hộp thoại đang mở thì hộp thoại và việc đang chờ còn nguyên.
 - **AC-7** Khi mở Hồ sơ thì mục "Gợi ý AI" có công tắc, tắt khi chưa đồng ý. Bật thì hiện đúng hộp thoại ở AC-5, bấm "Đồng ý" mới bật. Tắt thì lần hỏi sau phải đồng ý lại.
 - **AC-8** Lựa chọn đồng ý và số lượt đã dùng là của máy, không theo tài khoản và không vào bản sao lưu Google.
 
-## Gợi ý cụm: bấm mới hỏi
-- **AC-9** Khi gõ ô "Tiếng Anh", dù ngừng bao lâu, thì không gửi gì.
-- **AC-10** Khi người học vừa gõ vào ô của một dòng, chữ hợp lệ (từ 2 ký tự, có chữ cái, không quá 80) và chưa có gợi ý lưu thì dưới ô của riêng dòng đó hiện nút "✨ Gợi ý cụm". Chữ không hợp lệ hoặc ô trống thì không có nút. Mở bài để sửa hay vừa chọn một cụm thì không tự hiện nút.
-- **AC-11** Khi bấm nút thì nút đổi thành "Đang tìm cụm từ…" ngay (bấm nhiều lần cũng chỉ một lượt), rồi hiện tối đa 6 cụm, hoặc "Không có cụm nào để gợi ý cho từ này."
+## Gợi ý cụm: đồng ý rồi thì tự hỏi, chưa thì bấm mới hỏi
+Bản đầu của việc 93 lúc nào cũng phải bấm. Việc 95 đổi theo yêu cầu người dùng: đã đồng ý thì ngừng gõ là tự hỏi.
+
+- **AC-9** Khi chưa đồng ý mà gõ ô "Tiếng Anh", dù ngừng bao lâu, thì không gửi gì và không tự bật hộp thoại.
+- **AC-9b** Khi đã đồng ý, gõ chữ hợp lệ (như AC-10) chưa có gợi ý lưu và ngừng gõ 1 giây thì tự hỏi, hiện như AC-11. Chưa đủ 1 giây mà gõ sang từ khác thì tính lại từ đầu; xoá ô hoặc xoá dòng thì không hỏi. Trong lúc chờ không hiện gì.
+- **AC-10** Khi chưa đồng ý và người học vừa gõ vào ô của một dòng, chữ hợp lệ (từ 2 ký tự, có chữ cái, không quá 80) và chưa có gợi ý lưu thì dưới ô của riêng dòng đó hiện nút "✨ Gợi ý cụm". Chữ không hợp lệ hoặc ô trống thì không có nút. Mở bài để sửa hay vừa chọn một cụm thì không tự hiện nút.
+- **AC-11** Khi bấm nút, hoặc "Thử lại", thì nút đổi thành "Đang tìm cụm từ…" ngay (bấm nhiều lần cũng chỉ một lượt), rồi hiện tối đa 6 cụm, hoặc "Không có cụm nào để gợi ý cho từ này."
 - **AC-12** Khi đổi sang từ khác, xoá dòng, chọn một cụm hoặc rời màn thì gợi ý của từ cũ mất ngay, lượt đang hỏi bị huỷ và kết quả của nó không bao giờ hiện ra. Chỉ đổi hoa/thường, dấu câu, khoảng trắng (`Vocab.normalize` không đổi) thì giữ nguyên. Mỗi lúc chỉ một dòng có nút hoặc gợi ý.
 - **AC-13** Khi xoay màn hình thì nút, gợi ý hoặc lượt đang hỏi giữ nguyên, không hỏi thêm.
 
@@ -51,7 +55,7 @@ Google không cho project chính (`studyheros-2a758`) dùng gói Gemini miễn p
 - **AC-16** Lưu tối đa 200 từ; thêm từ thứ 201 thì bỏ từ lâu không dùng nhất. Kết quả rỗng chỉ nhớ tới khi tắt app. Lượt lỗi thì không lưu. Tệp lưu hỏng thì coi như chưa có gì, app không văng; mục hỏng thì bỏ mục đó.
 
 ## Giới hạn mỗi ngày
-- **AC-17** Mỗi máy được 30 lượt hỏi mỗi ngày, chung cho cả ba nút. Lượt đã gửi đi thì trừ, kể cả khi Google báo lỗi, rớt mạng giữa chừng, quá 30 giây hoặc bị huỷ. Lấy từ chỗ lưu, máy không có mạng lúc bấm hoặc chưa đồng ý thì không gửi, không trừ.
+- **AC-17** Mỗi máy được 30 lượt hỏi mỗi ngày, chung cho cả ba nút và lượt tự hỏi khi ngừng gõ. Lượt đã gửi đi thì trừ, kể cả khi Google báo lỗi, rớt mạng giữa chừng, quá 30 giây hoặc bị huỷ. Lấy từ chỗ lưu, máy không có mạng lúc bấm hoặc chưa đồng ý thì không gửi, không trừ.
 - **AC-18** Khi hết 30 lượt thì không gửi nữa và báo "Hôm nay đã dùng hết 30 lượt gợi ý, mai bạn dùng tiếp nhé." không kèm "Thử lại"; vẫn tự nhập và Lưu được.
 - **AC-19** Sang ngày mới theo giờ Việt Nam thì có lại đủ 30 lượt. Mở lại app hay đổi tài khoản trong ngày thì số lượt đã dùng giữ nguyên. Chỉ khi hôm nay sau ngày đã ghi thì mới đếm lại từ 0; đồng hồ máy bị lùi về trước thì đếm tiếp số cũ và giữ nguyên ngày đã ghi, nên chỉnh lại đúng ngày cũng không có thêm lượt.
 - **AC-20** Khi viết câu cho cả bài mà hết lượt giữa chừng thì giữ các câu đã viết và báo như AC-18 trong hộp thoại.

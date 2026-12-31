@@ -3,6 +3,7 @@ package com.example.studyheros.ui.vocab
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.studyheros.data.local.AiStore
 import com.example.studyheros.data.local.MyLessonStore
 import com.example.studyheros.data.repository.PhraseRepository
 import com.example.studyheros.domain.MyLesson
@@ -11,8 +12,10 @@ import com.example.studyheros.domain.Phrase
 import com.example.studyheros.domain.PhraseSuggest
 import com.example.studyheros.domain.VocabIds
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.util.UUID
@@ -33,8 +36,9 @@ class MyLessonEditViewModel(app: Application) : AndroidViewModel(app) {
     private val _submitted = MutableStateFlow(false)
     val submitted: StateFlow<Boolean> = _submitted.asStateFlow()
 
+    private val consent = AiStore(app).consent.stateIn(viewModelScope, SharingStarted.Eagerly, false)
     private val hinter = PhraseHinter(
-        viewModelScope, PhraseRepository::cached, { PhraseRepository.suggest(getApplication(), it) },
+        viewModelScope, PhraseRepository::cached, { PhraseRepository.suggest(getApplication(), it) }, auto = consent::value,
     ) { rowId, found -> PhraseSuggest.choices(found, PhraseRepository.taught(), rowId, _draft.value?.rows.orEmpty()) }
     val hint: StateFlow<RowHint?> = hinter.hint
 
@@ -72,7 +76,7 @@ class MyLessonEditViewModel(app: Application) : AndroidViewModel(app) {
         edit { d -> d.copy(rows = d.rows.map { if (it.id == row.id) row else it }) }
     }
 
-    /** Người học gõ ô tiếng Anh: hiện nút gợi ý cụm từ chứa từ đó (xem [PhraseHinter]). */
+    /** Người học gõ ô tiếng Anh: ngừng gõ thì gợi ý cụm từ chứa từ đó (xem [PhraseHinter]). */
     fun setWord(row: MyLessonForm.Row, word: String) {
         setRow(row.copy(word = word))
         if (canAsk) hinter.typed(row.id, word)

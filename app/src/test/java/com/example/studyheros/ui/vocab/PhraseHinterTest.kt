@@ -31,6 +31,8 @@ class PhraseHinterTest {
         val cache = HashMap<String, List<Phrase>>()
         /** Cụm mà form đang có, theo dòng. */
         val taken = HashMap<Int, Set<String>>()
+        /** Đã đồng ý gửi chữ cho Google: ngừng gõ là tự hỏi. */
+        var consented = false
 
         val hinter = PhraseHinter(
             scope = scope,
@@ -48,6 +50,7 @@ class PhraseHinterTest {
                     throw e
                 }
             },
+            auto = { consented },
             choices = { rowId, found -> found.filter { it.text !in taken[rowId].orEmpty() } },
         )
     }
@@ -88,7 +91,123 @@ class PhraseHinterTest {
         reply(f, result)
     }
 
-    // ---------- Gõ không gửi gì, chỉ hiện nút ----------
+    // ---------- Đã đồng ý: ngừng gõ 1 giây thì tự hỏi (AC-9b) ----------
+
+    private fun TestScope.consentedFake() = fake().also { it.consented = true }
+
+    // AC-9b
+    @Test fun consentedTypingAsksAtExactlyOneSecond() = runTest {
+        val f = consentedFake()
+        type(f, "dog")
+        pass(999)
+        assertEquals(emptyList<String>(), f.asked)
+        assertNull(f.hinter.hint.value)
+        pass(1)
+        assertEquals(listOf("dog"), f.asked)
+        assertEquals(RowHint(1, "dog", PhraseHint.Loading), f.hinter.hint.value)
+        reply(f, found(dogs))
+        assertEquals(shown(1, "dog", dogs), f.hinter.hint.value)
+    }
+
+    // AC-9b
+    @Test fun eachNewWordRestartsTheWait() = runTest {
+        val f = consentedFake()
+        type(f, "do")
+        pass(999)
+        type(f, "dog")
+        pass(999)
+        assertEquals(emptyList<String>(), f.asked)
+        pass(1)
+        assertEquals(listOf("dog"), f.asked)
+    }
+
+    // AC-9b, AC-12: chỉ thêm khoảng trắng hay đổi hoa/thường thì không tính lại từ đầu, không hỏi thêm
+    @Test fun sameNormalizedTextDoesNotRestartTheWait() = runTest {
+        val f = consentedFake()
+        type(f, "dog")
+        pass(600)
+        type(f, "Dog ")
+        pass(400)
+        assertEquals(1, f.asked.size)
+        reply(f, found(dogs))
+        type(f, "DOG")
+        pass(5_000)
+        assertEquals(1, f.asked.size)
+    }
+
+    // AC-9b
+    @Test fun emptyingOrRemovingTheRowDuringTheWaitAsksNothing() = runTest {
+        val f = consentedFake()
+        type(f, "dog")
+        pass(999)
+        type(f, "")
+        pass(5_000)
+        type(f, "cat", rowId = 2)
+        pass(999)
+        f.hinter.clear(2)
+        pass(5_000)
+        assertEquals(emptyList<String>(), f.asked)
+        assertNull(f.hinter.hint.value)
+    }
+
+    // AC-9b, AC-10
+    @Test fun consentedTypingNeverAsksForTextNotWorthLookingUp() = runTest {
+        val f = consentedFake()
+        for (text in listOf("", "d", "2026", "?!", "a".repeat(81))) {
+            type(f, text)
+            pass(5_000)
+            assertNull("hint for '$text'", f.hinter.hint.value)
+        }
+        assertEquals(emptyList<String>(), f.asked)
+    }
+
+    // AC-14
+    @Test fun consentedCachedWordIsShownAtOnceWithoutAsking() = runTest {
+        val f = consentedFake()
+        f.cache["dog"] = dogs
+        type(f, "dog")
+        assertEquals(shown(1, "dog", dogs), f.hinter.hint.value)
+        pass(5_000)
+        assertEquals(emptyList<String>(), f.asked)
+    }
+
+    // AC-12
+    @Test fun typingAnotherWordCancelsTheAutomaticRequest() = runTest {
+        val f = consentedFake()
+        type(f, "dog")
+        pass(1_000)
+        type(f, "cat")
+        assertEquals(1, f.cancelled)
+        assertNull(f.hinter.hint.value)
+        pass(1_000)
+        reply(f, found(dogs), call = 0)
+        reply(f, found(listOf(catNap)), call = 1)
+        assertEquals(shown(1, "cat", listOf(catNap)), f.hinter.hint.value)
+    }
+
+    // AC-22: "Thử lại" sau lượt tự hỏi thì hỏi ngay, không chờ thêm
+    @Test fun retryAfterAnAutomaticFailureDoesNotWait() = runTest {
+        val f = consentedFake()
+        type(f, "dog")
+        pass(1_000)
+        reply(f, PhraseRepository.Result.Offline)
+        tap(f)
+        assertEquals(listOf("dog", "dog"), f.asked)
+    }
+
+    // AC-6, AC-9b: vừa đồng ý ở từ này thì từ sau tự hỏi
+    @Test fun wordsAfterAgreeingAreAskedAutomatically() = runTest {
+        val f = fake()
+        askFor(f, "dog", PhraseRepository.Result.NoConsent)
+        f.consented = true
+        tap(f)
+        reply(f, found(dogs))
+        type(f, "cat")
+        pass(1_000)
+        assertEquals(listOf("dog", "dog", "cat"), f.asked)
+    }
+
+    // ---------- Chưa đồng ý: gõ không gửi gì, chỉ hiện nút ----------
 
     // AC-9, AC-10
     @Test fun typingShowsTheButtonAndNeverAsksByItself() = runTest {
