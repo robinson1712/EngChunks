@@ -24,6 +24,9 @@ data class CardEntity(
     val mastered: Boolean,
     val updatedAt: Long,
     val deleted: Boolean = false,
+    /** Số lần sai chưa gỡ và lần sai gần nhất (ISO, giờ Việt Nam). Chỉ lưu trên máy này: Security Rules chưa cho gửi hai trường này. */
+    @ColumnInfo(defaultValue = "0") val lapses: Int = 0,
+    val lapsedAt: String? = null,
 )
 
 /** Một lượt học đã xong. [gameResults]/[scores] lưu dạng "1,0,1" và "100,-1,87" (-1 = bỏ qua). */
@@ -50,6 +53,9 @@ data class VocabProgressEntity(
     val nextReview: String,
     val mastered: Boolean,
     val updatedAt: Long,
+    /** Như [CardEntity.lapses] và [CardEntity.lapsedAt]. */
+    @ColumnInfo(defaultValue = "0") val lapses: Int = 0,
+    val lapsedAt: String? = null,
 )
 
 /** Từ vựng người học tự chọn để ôn (nhánh "Từ bạn chọn" và màn hình khoá). Chỉ lưu trên máy này, không đồng bộ. */

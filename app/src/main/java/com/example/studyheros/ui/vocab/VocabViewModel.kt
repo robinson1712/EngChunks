@@ -12,6 +12,7 @@ import com.example.studyheros.data.repository.VocabRepository
 import com.example.studyheros.domain.FlashDeck
 import com.example.studyheros.domain.MyLesson
 import com.example.studyheros.domain.Notebook
+import com.example.studyheros.domain.Recall
 import com.example.studyheros.domain.SpacedRepetition
 import com.example.studyheros.domain.Vocab
 import com.example.studyheros.domain.VocabEntry
@@ -87,10 +88,10 @@ class VocabViewModel(app: Application) : AndroidViewModel(app) {
 
     /**
      * Ghi kết quả ôn; chạy ở phạm vi app để rời màn ngay vẫn kịp lưu. Một bộ từ có thể luyện nhiều lần trong ngày nên trả lời
-     * đúng khi chưa đến hạn không đẩy lịch ôn.
+     * đúng khi chưa đến hạn không đẩy lịch ôn, và từ đã sai hôm nay thì vẫn ở lại Ôn tập (xem [SpacedRepetition.drill]).
      */
-    fun review(words: List<VocabEntry>, correct: Boolean) {
-        AppScope.launch { progressStore.review(words.map { it.id }, correct, today, practice = true) }
+    fun review(words: List<VocabEntry>, recall: Recall) {
+        AppScope.launch { progressStore.review(words.map { it.id }, recall, today, drill = true) }
     }
 
     fun isSaved(entry: VocabEntry): Flow<Boolean> = cards.observeHas(Notebook.vocabId(entry))

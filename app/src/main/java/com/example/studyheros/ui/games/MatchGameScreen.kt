@@ -53,6 +53,8 @@ fun MatchGameScreen(
     /** Tiến độ đã lưu để mở lại đúng chỗ; [onProgress] nhận tiến độ mới sau mỗi lần chạm. */
     progress: GameProgress = GameProgress(),
     onProgress: ((GameProgress) -> Unit)? = null,
+    /** Gọi ngay mỗi lần nối sai với id cụm đang chọn ở cột trái; null = không cần biết sai ở cụm nào. */
+    onMistake: ((chunkId: String) -> Unit)? = null,
 ) {
     val meanings = remember(chunks) { chunks.shuffled(java.util.Random(chunks.joinToString { it.id }.hashCode().toLong())) }
     var state by remember { mutableStateOf(MatchState(chunks.size, progress.matched.filter { id -> chunks.any { it.id == id } }.toSet(), progress.mistakes, resetFrom)) }
@@ -91,7 +93,10 @@ fun MatchGameScreen(
                         if (m.id in state.matched) return@Tile
                         val owner = meaningOwner(chunks, p, m.id)
                         state = state.answer(p, owner)
-                        if (p != owner) wrong = p to m.id
+                        if (p != owner) {
+                            wrong = p to m.id
+                            onMistake?.invoke(p)
+                        }
                         picked = null
                     }
                 }

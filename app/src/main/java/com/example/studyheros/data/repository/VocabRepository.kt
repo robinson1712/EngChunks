@@ -2,6 +2,7 @@ package com.example.studyheros.data.repository
 
 import android.content.Context
 import com.example.studyheros.data.local.db.AppDatabase
+import com.example.studyheros.domain.Recall
 import com.example.studyheros.domain.ReviewPlan
 import com.example.studyheros.domain.SpacedRepetition
 import com.example.studyheros.domain.VocabEntry
@@ -11,6 +12,7 @@ import com.example.studyheros.data.local.db.VocabProgressEntity
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import java.time.LocalDate
+import java.time.LocalDateTime
 import com.example.studyheros.data.local.AccountStorage
 import com.example.studyheros.data.local.MyLessonStore
 import com.example.studyheros.data.local.ProgressStore
@@ -37,9 +39,9 @@ class VocabProgressStore(private val context: Context) {
 
     /**
      * Ghi kết quả ôn một nhóm từ (từ mới bắt đầu từ lịch ban đầu); học từ vựng cũng giữ streak.
-     * [practice] = ôn thêm: đúng khi chưa đến hạn thì không đẩy lịch ôn (xem [SpacedRepetition.practice]).
+     * [drill] = luyện trong Flash card hoặc gặp lại trong cùng phiên ôn (xem [SpacedRepetition.drill]); còn lại theo [SpacedRepetition.practice].
      */
-    suspend fun review(ids: Collection<Int>, correct: Boolean, today: LocalDate, practice: Boolean = false, xp: Int = 0) {
+    suspend fun review(ids: Collection<Int>, recall: Recall, today: LocalDate, drill: Boolean, xp: Int = 0) {
         ProgressStore(context).record(xp, today)
         db.withTransaction {
             val cur = all()
@@ -47,16 +49,20 @@ class VocabProgressStore(private val context: Context) {
             dao.upsertVocabProgress(
                 ids.map { id ->
                     val old = cur[id]
-                    val s = if (practice && old != null) SpacedRepetition.practice(old, correct, today)
-                    else SpacedRepetition.review(old ?: SpacedRepetition.initial(today), correct, today)
-                    VocabProgressEntity(owner, id, s.level, s.nextReview.toString(), s.mastered, now)
+                    val s = when {
+                        old == null -> SpacedRepetition.review(SpacedRepetition.initial(today), recall, today)
+                        drill -> SpacedRepetition.drill(old, recall, today)
+                        else -> SpacedRepetition.practice(old, recall, today)
+                    }
+                    VocabProgressEntity(owner, id, s.level, s.nextReview.toString(), s.mastered, now, s.lapses, s.lapsedAt?.toString())
                 },
             )
         }
     }
 
     companion object {
-        fun toPair(e: VocabProgressEntity) = e.vocabId to SpacedRepetition.Schedule(e.level, LocalDate.parse(e.nextReview), e.mastered)
+        fun toPair(e: VocabProgressEntity) =
+            e.vocabId to SpacedRepetition.Schedule(e.level, LocalDate.parse(e.nextReview), e.mastered, e.lapses, e.lapsedAt?.let(LocalDateTime::parse))
     }
 }
 

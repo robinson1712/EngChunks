@@ -6,11 +6,13 @@ import com.example.studyheros.data.local.db.AppDatabase
 import com.example.studyheros.data.local.db.CardEntity
 import com.example.studyheros.domain.Flashcard
 import com.example.studyheros.domain.Notebook
+import com.example.studyheros.domain.Recall
 import com.example.studyheros.domain.SpacedRepetition
 import com.example.studyheros.domain.VocabEntry
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import java.time.LocalDate
+import java.time.LocalDateTime
 import com.example.studyheros.domain.model.Chunk
 
 /** Thẻ sổ tay của tài khoản hiện tại (bảng cards). Xoá là đánh dấu [CardEntity.deleted] để đồng bộ được việc xoá. */
@@ -28,6 +30,9 @@ class CardStore(context: Context) {
 
     fun observeDueIds(today: LocalDate): Flow<Set<String>> = dao.observeDueIds(owner, today.toString()).map { it.toSet() }
 
+    /** Lịch của một thẻ còn trong sổ tay; null = không có. */
+    suspend fun schedule(id: String): SpacedRepetition.Schedule? = dao.card(owner, id)?.takeUnless { it.deleted }?.let(::toCard)?.schedule
+
     fun observeHas(id: String): Flow<Boolean> = dao.observeHasCard(owner, id)
 
     suspend fun upsert(card: Flashcard) = dao.upsertCards(listOf(toEntity(card)))
@@ -36,11 +41,11 @@ class CardStore(context: Context) {
 
     /**
      * Chấm một thẻ theo lịch đang lưu (không theo bản chụp của phiên học), trả về lịch trước khi chấm;
-     * null = thẻ không còn, không ghi để thẻ đã xoá không sống lại.
+     * null = thẻ không còn, không ghi để thẻ đã xoá không sống lại. [again] = gặp lại trong cùng phiên (xem [SpacedRepetition.drill]).
      */
-    suspend fun review(id: String, remembered: Boolean, today: LocalDate): SpacedRepetition.Schedule? = db.withTransaction {
+    suspend fun review(id: String, recall: Recall, today: LocalDate, again: Boolean = false): SpacedRepetition.Schedule? = db.withTransaction {
         val card = dao.card(owner, id)?.takeUnless { it.deleted }?.let(::toCard) ?: return@withTransaction null
-        val next = SpacedRepetition.practice(card.schedule, remembered, today)
+        val next = if (again) SpacedRepetition.drill(card.schedule, recall, today) else SpacedRepetition.practice(card.schedule, recall, today)
         // lịch không đổi thì không tăng updatedAt, tránh đè bản sửa mới hơn từ máy khác khi đồng bộ
         if (next != card.schedule) upsert(card.copy(schedule = next))
         card.schedule
@@ -60,12 +65,13 @@ class CardStore(context: Context) {
 
     private fun toEntity(c: Flashcard) = CardEntity(
         owner, c.id, c.text, c.meaning, c.topicId, c.example, c.schedule.level, c.schedule.nextReview.toString(), c.schedule.mastered,
-        System.currentTimeMillis(),
+        System.currentTimeMillis(), lapses = c.schedule.lapses, lapsedAt = c.schedule.lapsedAt?.toString(),
     )
 
     companion object {
         fun toCard(e: CardEntity) = Flashcard(
-            e.id, e.text, e.meaning, e.topicId, SpacedRepetition.Schedule(e.level, LocalDate.parse(e.nextReview), e.mastered), e.example,
+            e.id, e.text, e.meaning, e.topicId,
+            SpacedRepetition.Schedule(e.level, LocalDate.parse(e.nextReview), e.mastered, e.lapses, e.lapsedAt?.let(LocalDateTime::parse)), e.example,
         )
     }
 }

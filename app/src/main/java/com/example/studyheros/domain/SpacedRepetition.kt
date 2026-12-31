@@ -1,14 +1,43 @@
 package com.example.studyheros.domain
 
 import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.LocalTime
 
-/** Ngày ôn giãn dần 1 → 3 → 7 → 14; sai hoặc dùng gợi ý thì về 1 ngày; đúng ở mức 14 ngày thì "Đã thuộc". */
+/** Kết quả một lần trả lời, dùng để xếp lịch ôn. */
+enum class Recall {
+    /** Đúng và không dùng gợi ý. */
+    REMEMBERED,
+    /** Đúng nhờ gợi ý, hoặc cả lượt điểm thấp mà không biết sai ở từ nào: phải ôn lại sớm nhưng không tính là một lần sai. */
+    SHAKY,
+    /** Sai, xem đáp án hoặc tự chấm "Chưa nhớ". */
+    FORGOT;
+
+    companion object {
+        fun of(remembered: Boolean): Recall = if (remembered) REMEMBERED else FORGOT
+    }
+}
+
+/**
+ * Ngày ôn giãn dần 1 → 3 → 7 → 14, đúng ở mức 14 ngày thì "Đã thuộc". Sai thì phải ôn lại ngay trong ngày và cộng một lần sai;
+ * mỗi lần ôn đúng gỡ một lần sai, gỡ hết mới lên mức tiếp. AC ở docs/ac/86-tu-sai-vao-on-tap.md.
+ */
 object SpacedRepetition {
     val INTERVALS = listOf(1, 3, 7, 14)
 
-    data class Schedule(val level: Int, val nextReview: LocalDate, val mastered: Boolean = false) {
+    /** Số lần sai tối đa được nhớ: nối sai liên tục trong một vòng cũng chỉ cần chừng này lần ôn đúng là gỡ hết. */
+    const val MAX_LAPSES = 5
+
+    /** [lapses] = số lần sai chưa gỡ (0..[MAX_LAPSES]); [lapsedAt] = lần sai gần nhất theo giờ Việt Nam, null khi không còn lần sai nào. */
+    data class Schedule(
+        val level: Int, val nextReview: LocalDate, val mastered: Boolean = false,
+        val lapses: Int = 0, val lapsedAt: LocalDateTime? = null,
+    ) {
         /** Thẻ của bộ thẻ tự tạo (tính năng đã bỏ) chưa được chấm lần nào (xem [NEW]). */
         val isNew get() = nextReview == NEVER
+
+        /** Lần sai gần nhất (chưa gỡ hết) có phải trong ngày [day] không. */
+        fun lapsedOn(day: LocalDate): Boolean = lapsedAt?.toLocalDate() == day
     }
 
     private val NEVER: LocalDate = LocalDate.of(9999, 12, 31)
@@ -21,22 +50,37 @@ object SpacedRepetition {
 
     fun initial(today: LocalDate) = Schedule(0, today.plusDays(INTERVALS[0].toLong()))
 
-    fun review(s: Schedule, correctWithoutHint: Boolean, today: LocalDate): Schedule = when {
-        !correctWithoutHint -> initial(today)
-        s.level >= INTERVALS.lastIndex -> s.copy(nextReview = today, mastered = true)
-        else -> {
-            val next = s.level + 1
-            Schedule(next, today.plusDays(INTERVALS[next].toLong()))
+    /** Lịch sau một lần trả lời, không xét đã đến hạn hay chưa (AC-1 tới AC-4). [time] = giờ trả lời trong ngày [today], chỉ dùng khi sai. */
+    fun review(s: Schedule, recall: Recall, today: LocalDate, time: LocalTime = LocalTime.now(XpStreak.VN)): Schedule = when (recall) {
+        Recall.FORGOT -> Schedule(0, today, lapses = minOf(s.lapses + 1, MAX_LAPSES), lapsedAt = LocalDateTime.of(today, time))
+        Recall.SHAKY -> initial(today).copy(lapses = s.lapses, lapsedAt = s.lapsedAt)
+        Recall.REMEMBERED -> when {
+            s.lapses > 0 -> {
+                val left = s.lapses - 1
+                initial(today).copy(lapses = left, lapsedAt = s.lapsedAt.takeIf { left > 0 })
+            }
+            s.level >= INTERVALS.lastIndex -> s.copy(nextReview = today, mastered = true)
+            else -> {
+                val next = s.level + 1
+                Schedule(next, today.plusDays(INTERVALS[next].toLong()))
+            }
         }
     }
 
     /**
-     * Ôn thêm (từ tự chọn, màn hình khoá): trả lời đúng khi chưa đến hạn thì giữ nguyên lịch, vì ôn dồn trong một ngày
-     * không có nghĩa là đã nhớ lâu; đến hạn hoặc trả lời sai thì tính như [review].
+     * Ôn thêm (phiên ôn, từ tự chọn, màn hình khoá): nhớ khi chưa đến hạn thì giữ nguyên lịch, vì ôn dồn trong một ngày
+     * không có nghĩa là đã nhớ lâu; các trường hợp khác tính như [review].
      * Thẻ Mới ([NEW]) chưa bao giờ đến hạn nhưng lần chấm đầu vẫn phải tính, nếu không sẽ kẹt ở trạng thái Mới mãi.
      */
-    fun practice(s: Schedule, correct: Boolean, today: LocalDate): Schedule =
-        if (correct && !s.isNew && !isDue(s, today)) s else review(s, correct, today)
+    fun practice(s: Schedule, recall: Recall, today: LocalDate, time: LocalTime = LocalTime.now(XpStreak.VN)): Schedule =
+        if (recall == Recall.REMEMBERED && !s.isNew && !isDue(s, today)) s else review(s, recall, today, time)
+
+    /**
+     * Luyện trong Flash card, hoặc gặp lại từ vừa sai trong cùng một phiên ôn: từ đã sai hôm nay mà giờ làm đúng thì giữ nguyên lịch,
+     * vì vừa thấy đáp án xong; từ vẫn nằm trong Ôn tập. Các trường hợp khác như [practice].
+     */
+    fun drill(s: Schedule, recall: Recall, today: LocalDate, time: LocalTime = LocalTime.now(XpStreak.VN)): Schedule =
+        if (recall != Recall.FORGOT && s.lapsedOn(today)) s else practice(s, recall, today, time)
 
     fun isDue(s: Schedule, today: LocalDate) = !s.mastered && !today.isBefore(s.nextReview)
 }

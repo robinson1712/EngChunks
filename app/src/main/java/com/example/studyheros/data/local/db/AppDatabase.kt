@@ -22,6 +22,7 @@ import com.example.studyheros.domain.VocabIds
  * - Bài học tự tạo theo tài khoản, bỏ bộ từ vựng riêng (v6): Flash card dùng cụm của các chủ đề.
  * - Bỏ bộ thẻ tự tạo (v7), chỉ còn bài học tự tạo; thẻ của các bộ cũ nằm trong bảng cards nên vẫn còn ở sổ tay.
  * - Câu ví dụ cho từ của bài học tự tạo (v8).
+ * - Số lần sai và lúc sai gần nhất của thẻ sổ tay và tiến độ từ vựng (v9).
  * Schema mỗi phiên bản xuất ra thư mục app/schemas; nâng phiên bản bằng migration để không mất dữ liệu.
  */
 @Database(
@@ -30,11 +31,12 @@ import com.example.studyheros.domain.VocabIds
         CardEntity::class, SessionResultEntity::class, VocabProgressEntity::class, ProgressEntity::class, DayXpEntity::class,
         LessonSessionEntity::class, VocabPickEntity::class, MyLessonEntity::class, MyWordEntity::class,
     ],
-    version = 8,
+    version = 9,
     exportSchema = true,
     autoMigrations = [
         AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3), AutoMigration(from = 3, to = 4), AutoMigration(from = 4, to = 5),
         AutoMigration(from = 6, to = 7, spec = AppDatabase.DropDecks::class), AutoMigration(from = 7, to = 8),
+        AutoMigration(from = 8, to = 9),
     ],
 )
 @TypeConverters(Converters::class)

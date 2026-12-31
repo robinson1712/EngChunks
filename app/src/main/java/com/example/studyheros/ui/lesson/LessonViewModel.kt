@@ -21,6 +21,7 @@ import com.example.studyheros.domain.VocabIds
 import com.example.studyheros.domain.GameProgress
 import com.example.studyheros.domain.LessonSession
 import com.example.studyheros.domain.LessonStep
+import com.example.studyheros.domain.Recall
 import com.example.studyheros.domain.SessionRules
 import com.example.studyheros.domain.XpStreak
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -160,7 +161,7 @@ class LessonViewModel(app: Application) : AndroidViewModel(app) {
                 SessionResultStore(app).add(result.copy(transcript = ""))
                 val remembered = FullPractice.remembered(run.scores)
                 // review tự ghi XP và streak
-                if (remembered != null) VocabProgressStore(app).review(picked.mapNotNull { VocabIds.ownOf(it.id) }, remembered, today, practice = true, xp = result.xp)
+                if (remembered != null) VocabProgressStore(app).review(picked.mapNotNull { VocabIds.ownOf(it.id) }, if (remembered) Recall.REMEMBERED else Recall.SHAKY, today, drill = true, xp = result.xp)
                 else ProgressStore(app).record(result.xp, today)
             } else {
                 CardStore(app).addChunks(picked, today)

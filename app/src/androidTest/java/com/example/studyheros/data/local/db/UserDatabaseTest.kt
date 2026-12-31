@@ -119,6 +119,17 @@ class UserDatabaseTest {
         assertEquals(1, v8.count("SELECT COUNT(*) FROM my_lessons"))
     }
 
+    // việc 86, AC-24
+    @Test fun migrateFrom8KeepsSchedulesWithNoLapses() {
+        helper.createDatabase("migrate-test-8", 8).use {
+            it.execSQL("INSERT INTO vocab_progress (owner, vocabId, level, nextReview, mastered, updatedAt) VALUES ('u_a', 7, 2, '2026-12-25', 0, 5)")
+            it.execSQL("INSERT INTO cards (owner, id, text, meaning, topicId, example, level, nextReview, mastered, updatedAt, deleted) VALUES ('u_a', 'c1', 'take off', 'cất cánh', '', '', 3, '2026-12-20', 1, 6, 0)")
+        }
+        val v9 = helper.runMigrationsAndValidate("migrate-test-8", 9, true)
+        assertEquals(1, v9.count("SELECT COUNT(*) FROM vocab_progress WHERE vocabId = 7 AND level = 2 AND nextReview = '2026-12-25' AND updatedAt = 5 AND lapses = 0 AND lapsedAt IS NULL"))
+        assertEquals(1, v9.count("SELECT COUNT(*) FROM cards WHERE id = 'c1' AND level = 3 AND mastered = 1 AND updatedAt = 6 AND lapses = 0 AND lapsedAt IS NULL"))
+    }
+
     // việc 84, AC-11
     @Test fun exampleIsWrittenOnlyToTheSameWordWithoutOne() = runTest {
         val dao = db.user()

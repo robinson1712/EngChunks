@@ -1,6 +1,7 @@
 package com.example.studyheros.domain
 
 import java.time.LocalDate
+import java.time.temporal.ChronoUnit
 import kotlin.random.Random
 
 /** Hai nhánh của phần Ôn tập. */
@@ -36,15 +37,41 @@ object ReviewPlan {
     /** Số từ tự chọn tối đa. */
     const val MAX_PICKS = 50
 
-    /** Nhánh app gợi ý: thẻ đến hạn + từ đã học đến hạn (từ có trong cả hai thì gộp một), dễ quên nhất trước. */
+    /**
+     * Thứ tự cần ôn, gấp nhất trước: từ còn lần sai đứng trước mọi từ chỉ đến hạn theo lịch; trong mỗi nhóm thì độ nhớ thấp trước,
+     * bằng nhau thì sai gần đây hơn đứng trước (AC-11, AC-12).
+     */
+    fun urgency(today: LocalDate): Comparator<SpacedRepetition.Schedule> =
+        compareBy<SpacedRepetition.Schedule> { if (it.lapses > 0) 0 else 1 }
+            .thenBy { ForgettingCurve.retention(it, today) }
+            .thenByDescending { it.lapsedAt }
+
+    /** Lý do hiện dưới tên từ ở màn Ôn tập, ví dụ "Sai 2 lần", "Trễ 3 ngày" (AC-20). */
+    fun reason(s: SpacedRepetition.Schedule, today: LocalDate): String {
+        if (s.lapses >= SpacedRepetition.MAX_LAPSES) return "Sai từ ${SpacedRepetition.MAX_LAPSES} lần"
+        if (s.lapses > 0) return "Sai ${s.lapses} lần"
+        if (s.mastered) return "Đã thuộc"
+        val days = ChronoUnit.DAYS.between(today, s.nextReview)
+        return when {
+            days == 0L -> "Đến hạn hôm nay"
+            days < 0 -> "Trễ ${-days} ngày"
+            else -> "Ôn sau $days ngày"
+        }
+    }
+
+    /** Nhánh app gợi ý: thẻ đến hạn + từ đã học đến hạn, xếp theo [urgency]. Từ có trong cả hai thì gộp một, lấy lịch của bên gấp hơn (AC-14). */
     fun smart(dueCards: List<Flashcard>, words: Map<Int, VocabEntry>, progress: Map<Int, SpacedRepetition.Schedule>, today: LocalDate): List<ReviewItem> {
         val cards = dueCards.associateBy { it.id }
+        val order = urgency(today)
         val vocab = progress.filterValues { SpacedRepetition.isDue(it, today) }.mapNotNull { (id, s) ->
-            words[id]?.let { w -> ReviewItem(cards[Notebook.vocabId(w)], w, s) }
+            words[id]?.let { w ->
+                val card = cards[Notebook.vocabId(w)]
+                ReviewItem(card, w, card?.schedule?.takeIf { order.compare(it, s) < 0 } ?: s)
+            }
         }
         val merged = vocab.mapNotNull { it.card?.id }.toSet()
         return (vocab + dueCards.filter { it.id !in merged }.map { ReviewItem(it, null, it.schedule) })
-            .sortedBy { ForgettingCurve.retention(it.schedule!!, today) }
+            .sortedWith(compareBy(order) { it.schedule!! })
     }
 
     /** Số mục của [smart]; tiến độ của từ không còn trong [words] thì không tính. */
@@ -53,12 +80,12 @@ object ReviewPlan {
         return (dueCardIds + vocab).size
     }
 
-    /** Nhánh tự chọn: từ đến hạn trước (dễ quên nhất đầu tiên), rồi từ mới, rồi các từ còn nhớ theo thứ tự ngẫu nhiên. */
+    /** Nhánh tự chọn: từ đến hạn trước (theo [urgency]), rồi từ mới, rồi các từ còn nhớ theo thứ tự ngẫu nhiên. */
     fun picked(picks: List<VocabEntry>, progress: Map<Int, SpacedRepetition.Schedule>, today: LocalDate, rnd: Random = Random.Default): List<ReviewItem> {
         val items = picks.map { ReviewItem(null, it, progress[it.id]) }
         val (due, rest) = items.partition { it.schedule != null && SpacedRepetition.isDue(it.schedule, today) }
         val (new, known) = rest.partition { it.isNew }
-        return due.sortedBy { ForgettingCurve.retention(it.schedule!!, today) } + new + known.shuffled(rnd)
+        return due.sortedWith(compareBy(urgency(today)) { it.schedule!! }) + new + known.shuffled(rnd)
     }
 
     /** Từ đã học, dễ quên nhất trước. */

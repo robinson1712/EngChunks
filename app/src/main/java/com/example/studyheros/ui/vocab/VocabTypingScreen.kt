@@ -60,7 +60,10 @@ private const val SHOW_ANSWER_MS = 2_000L
 /** Từ vừa hiện chưa lâu bằng chừng này thì bỏ qua "Hiện đáp án": nút nằm đúng chỗ "Từ tiếp theo" của từ trước nên dễ bấm nhầm. */
 private const val REVEAL_GUARD_MS = 600L
 
-/** Gõ chữ: thấy nghĩa, gõ từ tiếng Anh, mỗi từ chỉ trả lời một lần. Đúng và không dùng gợi ý mới tính là nhớ. */
+/**
+ * Gõ chữ: thấy nghĩa, gõ từ tiếng Anh, mỗi từ chỉ trả lời một lần. Đúng và không dùng gợi ý mới tính là nhớ.
+ * Lịch ôn ghi ngay lúc kiểm tra hoặc hiện đáp án, không đợi sang từ sau, để thoát giữa chừng không mất lần sai.
+ */
 @Composable
 fun VocabTypingScreen(deck: FlashDeck, onBack: () -> Unit, modifier: Modifier = Modifier, vm: VocabViewModel = viewModel()) {
     var session by remember { mutableStateOf<TypingSession?>(null) }
@@ -88,19 +91,29 @@ fun VocabTypingScreen(deck: FlashDeck, onBack: () -> Unit, modifier: Modifier = 
     val done = s != null && index >= s.words.size
     val shownAt = remember(index) { SystemClock.uptimeMillis() }
 
+    // chỉ được gọi khi từ chưa xong, và kết quả được giữ khi xoay màn hình, nên mỗi từ chỉ ghi một lần
+    fun finish(e: VocabEntry, to: TypingResult) {
+        result = to
+        to.recall(hints.anyUsed)?.let { vm.review(listOf(e), it) }
+    }
+
     fun check() {
         val e = s?.words?.getOrNull(index) ?: return
         if (result.done) return
-        result = result.answer(Vocab.isCorrect(input, e, s.sameMeaning[e.id].orEmpty()))
+        finish(e, result.answer(Vocab.isCorrect(input, e, s.sameMeaning[e.id].orEmpty())))
+    }
+
+    fun reveal() {
+        val e = s?.words?.getOrNull(index) ?: return
+        if (result.done) return
+        finish(e, result.reveal())
     }
 
     // bấm hai lần hoặc bấm đúng lúc tự sang: lần gọi sau gặp từ mới chưa trả lời nên bị bỏ qua
     fun next() {
-        val e = s?.words?.getOrNull(index) ?: return
+        if (s?.words?.getOrNull(index) == null) return
         if (!result.done) return
-        val ok = result.remembered(hints.anyUsed)
-        vm.review(listOf(e), ok)
-        if (ok) remembered++
+        if (result.remembered(hints.anyUsed)) remembered++
         index++; input = ""; result = TypingResult.WAITING; hintLevels = emptyMap()
     }
 
@@ -154,7 +167,7 @@ fun VocabTypingScreen(deck: FlashDeck, onBack: () -> Unit, modifier: Modifier = 
                 result.done -> PrimaryButton(if (index == s.words.lastIndex) "Hoàn thành" else "Từ tiếp theo", ::next)
                 else -> {
                     PrimaryButton("Kiểm tra", ::check, enabled = input.isNotBlank())
-                    SecondaryButton("Hiện đáp án", { if (SystemClock.uptimeMillis() - shownAt > REVEAL_GUARD_MS) result = result.reveal() })
+                    SecondaryButton("Hiện đáp án", { if (SystemClock.uptimeMillis() - shownAt > REVEAL_GUARD_MS) reveal() })
                 }
             }
         }

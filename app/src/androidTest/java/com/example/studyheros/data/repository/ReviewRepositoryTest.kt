@@ -5,6 +5,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.example.studyheros.data.local.AccountStorage
 import com.example.studyheros.data.local.CardStore
 import com.example.studyheros.domain.AccountScope
+import com.example.studyheros.domain.Recall
 import com.example.studyheros.domain.Flashcard
 import com.example.studyheros.domain.ReviewItem
 import com.example.studyheros.domain.ReviewMode
@@ -72,6 +73,51 @@ class ReviewRepositoryTest {
         val card = add(overdue)
         assertTrue(review.answer(item(card), true, today) > 0)
         assertEquals(0, review.answer(item(card), true, today))
+    }
+
+    // việc 86, AC-1, AC-2, AC-23
+    @Test fun the_bi_sai_van_can_on_trong_ngay_va_chi_co_xp_mot_lan() = runBlocking<Unit> {
+        val before = review.dueCount(today)
+        val card = add(overdue)
+        assertTrue(review.answer(item(card), false, today) > 0)
+        val wrong = load(card)!!.schedule
+        assertEquals(1, wrong.lapses)
+        assertTrue(wrong.lapsedOn(today))
+        assertEquals(before + 1, review.dueCount(today))
+        assertTrue(review.queue(ReviewMode.SMART, today).any { it.id == card.id })
+        assertEquals(0, review.answer(item(card), true, today))
+        assertEquals(at(0, today.plusDays(1)), load(card)!!.schedule)
+        assertEquals(before, review.dueCount(today))
+    }
+
+    // việc 86, AC-6: nhớ ở lượt gặp lại trong cùng phiên thì chưa gỡ lần sai
+    @Test fun gap_lai_trong_cung_phien_khong_go_lan_sai() = runBlocking<Unit> {
+        val card = add(overdue)
+        review.answer(item(card), false, today)
+        val wrong = load(card)!!.schedule
+        review.answer(item(card), true, today, again = true)
+        assertEquals(wrong, load(card)!!.schedule)
+        review.answer(item(card), false, today, again = true)
+        assertEquals(2, load(card)!!.schedule.lapses)
+    }
+
+    // việc 86, AC-6, AC-21, AC-25: từ sai trong Flash card
+    @Test fun tu_sai_trong_flash_card_vao_on_tap_ngay() = runBlocking<Unit> {
+        val progress = VocabProgressStore(context)
+        val dao = com.example.studyheros.data.local.db.AppDatabase.get(context).user()
+        val known = progress.all().keys
+        val words = VocabRepository.all(context).filter { it.id !in known }.take(2)
+        assumeTrue(words.size == 2)
+        val (once, twice) = words
+        progress.review(listOf(once.id), Recall.FORGOT, today, drill = true)
+        repeat(2) { progress.review(listOf(twice.id), Recall.FORGOT, today, drill = true) }
+        progress.review(words.map { it.id }, Recall.REMEMBERED, today, drill = true) // nối đúng lại sau khi sai
+        val shown = review.observeQueue(today).first().mapNotNull { it.vocab?.id }.filter { it == once.id || it == twice.id }
+        assertEquals(listOf(twice.id, once.id), shown)
+        assertEquals(2, progress.schedule(twice.id)!!.lapses)
+        // trả về như chưa sai để lần chạy sau không bị ảnh hưởng: khách thì dữ liệu cũng tự xoá khi mở app
+        dao.upsertVocabProgress(dao.vocabProgress(AccountStorage.owner(context)).filter { it.vocabId == once.id || it.vocabId == twice.id }
+            .map { it.copy(lapses = 0, lapsedAt = null, nextReview = today.plusDays(1).toString()) })
     }
 
     @Test fun cham_the_da_xoa_khong_lam_the_song_lai() = runBlocking<Unit> {

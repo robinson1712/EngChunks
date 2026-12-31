@@ -19,6 +19,13 @@ enum class TypingResult {
     /** Bấm "Hiện đáp án"; từ đã xong thì giữ nguyên kết quả cũ. */
     fun reveal(): TypingResult = if (done) this else REVEALED
 
+    /** Kết quả để xếp lịch ôn: gõ đúng là nhớ, đúng nhờ gợi ý là chưa chắc, gõ sai hoặc xem đáp án là sai; null = chưa trả lời. */
+    fun recall(hintUsed: Boolean): Recall? = when (this) {
+        WAITING -> null
+        RIGHT -> if (hintUsed) Recall.SHAKY else Recall.REMEMBERED
+        WRONG, REVEALED -> Recall.FORGOT
+    }
+
     /** Có tính là nhớ không: gõ đúng và không dùng gợi ý. */
-    fun remembered(hintUsed: Boolean): Boolean = this == RIGHT && !hintUsed
+    fun remembered(hintUsed: Boolean): Boolean = recall(hintUsed) == Recall.REMEMBERED
 }

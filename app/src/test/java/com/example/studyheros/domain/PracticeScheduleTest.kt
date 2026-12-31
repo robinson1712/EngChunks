@@ -5,13 +5,17 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.LocalDate
+import java.time.LocalTime
 
 /** Lịch ôn khi luyện thêm và luật chấm của phần gõ chữ, nối từ. */
 class PracticeScheduleTest {
     private val today = LocalDate.of(2026, 12, 27)
+    private val time = LocalTime.of(9, 30)
     private fun s(level: Int, next: Long, mastered: Boolean = false) = SpacedRepetition.Schedule(level, today.plusDays(next), mastered)
-    private fun practice(x: SpacedRepetition.Schedule, correct: Boolean, on: LocalDate = today) = SpacedRepetition.practice(x, correct, on)
-    private val forgotten = SpacedRepetition.Schedule(0, today.plusDays(1))
+    private fun practice(x: SpacedRepetition.Schedule, correct: Boolean, on: LocalDate = today) =
+        SpacedRepetition.practice(x, Recall.of(correct), on, time)
+    /** AC-1: vừa sai một lần hôm nay. */
+    private val forgotten = SpacedRepetition.Schedule(0, today, false, 1, today.atTime(time))
 
     @Test fun the_moi_khong_den_han_vao_bat_ky_ngay_nao() {
         assertTrue(SpacedRepetition.NEW.isNew)
@@ -26,28 +30,33 @@ class PracticeScheduleTest {
         assertFalse(SpacedRepetition.isDue(s(3, -10, true), today))
     }
 
+    // AC-3
     @Test fun the_moi_nho_len_muc_1_on_sau_3_ngay() {
         val r = practice(SpacedRepetition.NEW, true)
         assertEquals(SpacedRepetition.Schedule(1, today.plusDays(3)), r)
         assertFalse(r.isNew)
     }
 
-    @Test fun the_moi_chua_nho_muc_0_on_ngay_mai() {
+    // AC-1
+    @Test fun the_moi_chua_nho_muc_0_on_ngay_hom_nay() {
         val r = practice(SpacedRepetition.NEW, false)
         assertEquals(forgotten, r)
         assertFalse(r.isNew)
     }
 
+    // AC-3
     @Test fun den_han_nho_len_mot_muc() {
         assertEquals(s(1, 3), practice(s(0, 0), true))
         assertEquals(s(2, 7), practice(s(1, 0), true))
         assertEquals(s(3, 14), practice(s(2, 0), true))
     }
 
+    // AC-3
     @Test fun the_tre_han_tinh_lich_tu_hom_nay() {
         assertEquals(s(2, 7), practice(s(1, -20), true))
     }
 
+    // AC-3
     @Test fun nho_o_muc_14_ngay_thi_da_thuoc() {
         val r = practice(s(3, 0), true)
         assertTrue(r.mastered)
@@ -55,29 +64,35 @@ class PracticeScheduleTest {
         assertFalse(SpacedRepetition.isDue(r, today.plusYears(1)))
     }
 
+    // AC-1
     @Test fun den_han_chua_nho_ve_muc_0() {
         for (level in 0..3) assertEquals(forgotten, practice(s(level, 0), false))
     }
 
+    // AC-5
     @Test fun con_nho_tra_loi_dung_khong_doi_lich() {
         assertEquals(s(2, 4), practice(s(2, 4), true))
         assertEquals(s(3, -5, true), practice(s(3, -5, true), true))
     }
 
-    @Test fun con_nho_chua_nho_ve_muc_0_on_ngay_mai() {
+    // AC-1
+    @Test fun con_nho_chua_nho_ve_muc_0_on_ngay_hom_nay() {
         assertEquals(forgotten, practice(s(2, 4), false))
     }
 
+    // AC-1
     @Test fun da_thuoc_chua_nho_thi_het_thuoc() {
         assertEquals(forgotten, practice(s(3, -5, true), false))
     }
 
-    @Test fun chua_nho_roi_nho_trong_cung_phien_van_on_ngay_mai() {
+    // AC-6: lượt gặp lại trong cùng một phiên tính theo drill
+    @Test fun chua_nho_roi_nho_trong_cung_phien_van_can_on_hom_nay() {
         for (start in listOf(SpacedRepetition.NEW, s(2, 0))) {
-            assertEquals(forgotten, practice(practice(start, false), true))
+            assertEquals(forgotten, SpacedRepetition.drill(practice(start, false), Recall.REMEMBERED, today, time))
         }
     }
 
+    // AC-3
     @Test fun the_di_tu_moi_den_da_thuoc_theo_dung_ngay() {
         var x = practice(SpacedRepetition.NEW, true)
         // ngày ôn: +3, rồi +7 nữa, rồi +14 nữa
