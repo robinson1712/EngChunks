@@ -20,19 +20,31 @@ class SessionCodecTest {
         assertNull(Screen.Profile.encode())
     }
 
+    // AC-10
     @Test fun everyScreenSurvivesRoute() {
-        val topic = FlashDeck.OfTopic("work")
+        val lesson = FlashDeck.OfLesson("w-1")
         val mine = FlashDeck.Mine("a-1")
         val all = listOf(
             Screen.Home, Screen.Profile, Screen.Review, Screen.ReviewSession(ReviewMode.SMART), Screen.ReviewSession(ReviewMode.PICKED), Screen.VocabPick, Screen.Vocab,
-            Screen.FlashTopics, Screen.MyLessons, Screen.MyLessonEdit(), Screen.MyLessonEdit("a-1"), Screen.Deck(topic), Screen.Deck(mine),
-            Screen.VocabFlash(topic), Screen.VocabFlash(mine), Screen.VocabMatch(topic), Screen.VocabMatch(mine), Screen.VocabTyping(topic), Screen.VocabTyping(mine),
+            Screen.FlashTopics, Screen.FlashLessons("work"), Screen.MyLessons, Screen.MyLessonEdit(), Screen.MyLessonEdit("a-1"), Screen.Deck(lesson), Screen.Deck(mine),
+            Screen.VocabFlash(lesson), Screen.VocabFlash(mine), Screen.VocabMatch(lesson), Screen.VocabMatch(mine), Screen.VocabTyping(lesson), Screen.VocabTyping(mine),
             Screen.Questions(), Screen.Questions("home"),
             Screen.Chunks("w-1"), Screen.Build("w-1", listOf("w1")), Screen.Result("w-1", listOf(100, null, 87, 50)),
         )
         all.forEach { assertEquals(it, screenFromRoute(it.route(), known)) }
         assertEquals(Screen.Home, screenFromRoute("junk", known))
         assertEquals(Screen.Vocab, screenFromRoute("VocabMatch|3", known)) // dạng cũ: số bài của bộ từ vựng đã bỏ
+    }
+
+    // AC-10: dạng lưu của bản cũ (topic:<id>) về màn Flash card, không crash
+    @Test fun savedRoutesOfTheOldTopicDeckFallBackToTheFlashCardScreen() {
+        val lesson = FlashDeck.OfLesson("w-1")
+        val screens = listOf(Screen.Deck(lesson), Screen.VocabFlash(lesson), Screen.VocabMatch(lesson), Screen.VocabTyping(lesson))
+        for (s in screens) {
+            // dựng route cũ từ route mới để không phụ thuộc cách ghép tên màn
+            val old = s.route().replace(lesson.encode(), "topic:work")
+            assertEquals(old, Screen.Vocab, screenFromRoute(old, known))
+        }
     }
 
     // việc 90, AC-4: màn của Sổ tay đã bỏ

@@ -19,6 +19,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.key
 import com.example.studyheros.ui.common.ScreenScope
 import com.example.studyheros.domain.AccountScope
+import com.example.studyheros.data.repository.ContentRepository
 import com.example.studyheros.domain.FlashDeck
 import com.example.studyheros.domain.FullPractice
 import androidx.compose.runtime.rememberCoroutineScope
@@ -46,6 +47,7 @@ import com.example.studyheros.ui.review.ReviewScreen
 import com.example.studyheros.ui.review.VocabPickScreen
 import com.example.studyheros.ui.vocab.DeckMode
 import com.example.studyheros.ui.vocab.FlashDeckScreen
+import com.example.studyheros.ui.vocab.FlashLessonsScreen
 import com.example.studyheros.ui.vocab.FlashTopicsScreen
 import com.example.studyheros.ui.vocab.MyLessonEditScreen
 import com.example.studyheros.ui.vocab.MyLessonsScreen
@@ -69,10 +71,12 @@ sealed interface Screen {
     /** Flash card: chọn ôn theo chủ đề hoặc bài học của bạn. */
     data object Vocab : Screen
     data object FlashTopics : Screen
+    /** Các bài của một chủ đề trong phần Flash card. */
+    data class FlashLessons(val topicId: String) : Screen
     data object MyLessons : Screen
     /** Thêm ([lessonId] = null) hoặc sửa bài học tự tạo. */
     data class MyLessonEdit(val lessonId: String? = null) : Screen
-    /** Danh sách từ của một chủ đề hoặc bài học tự tạo, và các cách luyện. */
+    /** Danh sách từ của một bài trong chủ đề hoặc bài học tự tạo, và các cách luyện. */
     data class Deck(val deck: FlashDeck) : Screen
     data class VocabFlash(val deck: FlashDeck) : Screen
     data class VocabMatch(val deck: FlashDeck) : Screen
@@ -121,6 +125,7 @@ fun Screen.route(): String = encode() ?: when (this) {
     Screen.VocabPick -> "VocabPick"
     Screen.Vocab -> "Vocab"
     Screen.FlashTopics -> "FlashTopics"
+    is Screen.FlashLessons -> "FlashLessons|$topicId"
     Screen.MyLessons -> "MyLessons"
     is Screen.MyLessonEdit -> "MyLessonEdit|${lessonId ?: ""}"
     is Screen.Deck -> "Deck|${deck.encode()}"
@@ -145,6 +150,7 @@ fun screenFromRoute(r: String, hasQuestion: (String) -> Boolean): Screen {
         "VocabPick" -> Screen.VocabPick
         "Vocab" -> Screen.Vocab
         "FlashTopics" -> Screen.FlashTopics
+        "FlashLessons" -> if (arg.isEmpty()) Screen.FlashTopics else Screen.FlashLessons(arg)
         "MyLessons" -> Screen.MyLessons
         "MyLessonEdit" -> Screen.MyLessonEdit(arg.ifEmpty { null })
         "Deck" -> deck { Screen.Deck(it) }
@@ -170,7 +176,13 @@ private fun backTarget(s: Screen): Screen = when (s) {
     is Screen.VocabFlash -> Screen.Deck(s.deck)
     is Screen.VocabMatch -> Screen.Deck(s.deck)
     is Screen.VocabTyping -> Screen.Deck(s.deck)
-    is Screen.Deck -> if (s.deck is FlashDeck.Mine) Screen.MyLessons else Screen.FlashTopics
+    is Screen.Deck -> when (val deck = s.deck) {
+        is FlashDeck.Mine -> Screen.MyLessons
+        // bài vừa bị ẩn vẫn cần biết chủ đề để lùi về, nên lấy bất kể trạng thái
+        is FlashDeck.OfLesson -> ContentRepository.snapshot.value.anyQuestion(deck.questionId)
+            ?.let { Screen.FlashLessons(it.topicId) } ?: Screen.FlashTopics
+    }
+    is Screen.FlashLessons -> Screen.FlashTopics
     is Screen.MyLessonEdit -> s.lessonId?.let { Screen.Deck(FlashDeck.Mine(it)) } ?: Screen.MyLessons
     Screen.FlashTopics, Screen.MyLessons -> Screen.Vocab
     is Screen.ReviewSession, Screen.VocabPick -> Screen.Review
@@ -274,7 +286,8 @@ private fun AppContent(lesson: LessonViewModel, startOnReview: Boolean) {
             ),
             onBack = { screen = Screen.Home },
         )
-        Screen.FlashTopics -> FlashTopicsScreen(onOpen = { screen = Screen.Deck(it) }, onBack = { screen = backTarget(s) })
+        Screen.FlashTopics -> FlashTopicsScreen(onOpen = { screen = Screen.FlashLessons(it) }, onBack = { screen = backTarget(s) })
+        is Screen.FlashLessons -> FlashLessonsScreen(s.topicId, onOpen = { screen = Screen.Deck(it) }, onBack = { screen = backTarget(s) })
         Screen.MyLessons -> MyLessonsScreen(onOpen = { screen = Screen.Deck(it) }, onAdd = { screen = Screen.MyLessonEdit() }, onBack = { screen = backTarget(s) })
         is Screen.MyLessonEdit -> MyLessonEditScreen(s.lessonId, onSaved = { lesson.myLessonChanged(it); screen = Screen.Deck(FlashDeck.Mine(it)) }, onBack = { screen = backTarget(s) })
         is Screen.Deck -> FlashDeckScreen(

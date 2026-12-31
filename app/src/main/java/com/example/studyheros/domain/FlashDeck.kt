@@ -2,13 +2,14 @@ package com.example.studyheros.domain
 
 import com.example.studyheros.domain.model.Chunk
 
-/** Bộ từ đang học trong phần Flash card: các cụm của một chủ đề, hoặc một bài học người học tự tạo. */
+/** Bộ từ đang học trong phần Flash card: 10 cụm của một bài trong chủ đề, hoặc một bài học người học tự tạo. */
 sealed interface FlashDeck {
-    data class OfTopic(val topicId: String) : FlashDeck
+    /** Một bài của chủ đề; [questionId] là id của [com.example.studyheros.domain.model.Question]. */
+    data class OfLesson(val questionId: String) : FlashDeck
     data class Mine(val lessonId: String) : FlashDeck
 
     fun encode(): String = when (this) {
-        is OfTopic -> "topic:$topicId"
+        is OfLesson -> "lesson:$questionId"
         is Mine -> "mine:$lessonId"
     }
 
@@ -16,7 +17,7 @@ sealed interface FlashDeck {
         fun decode(s: String): FlashDeck? {
             val id = s.substringAfter(':', "").ifEmpty { return null }
             return when (s.substringBefore(':')) {
-                "topic" -> OfTopic(id)
+                "lesson" -> OfLesson(id)
                 "mine" -> Mine(id)
                 else -> null
             }

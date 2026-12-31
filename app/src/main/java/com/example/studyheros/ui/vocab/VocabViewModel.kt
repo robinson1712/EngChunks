@@ -21,8 +21,11 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.time.LocalDate
 
-/** Một bộ từ để hiện và luyện: chủ đề ([icon] = emoji của chủ đề) hoặc bài học tự tạo. */
-data class DeckUi(val deck: FlashDeck, val icon: String, val title: String, val words: List<VocabEntry>)
+/** Một chủ đề ở màn Ôn theo chủ đề; [words] là từ của mọi bài trong chủ đề. */
+data class TopicUi(val id: String, val icon: String, val title: String, val lessons: Int, val words: List<VocabEntry>)
+
+/** Một bộ từ để hiện và luyện: bài trong chủ đề ([number] = số thứ tự từ 1) hoặc bài học tự tạo ([number] = null). */
+data class DeckUi(val deck: FlashDeck, val icon: String, val title: String, val words: List<VocabEntry>, val number: Int? = null)
 
 /** Số cặp mỗi vòng nối từ. */
 private const val PAIRS = 5
@@ -46,15 +49,28 @@ class VocabViewModel(app: Application) : AndroidViewModel(app) {
 
     suspend fun progress(): Map<Int, SpacedRepetition.Schedule> = withContext(Dispatchers.IO) { schedules.all() }
 
-    fun topicDecks(): List<DeckUi> = ContentRepository.topics().map { t ->
-        DeckUi(FlashDeck.OfTopic(t.id), t.emoji, t.name, ContentRepository.snapshot.value.topicChunks(t.id).map(VocabEntry::of))
+    /** Các chủ đề người học thấy. */
+    fun topics(): List<TopicUi> {
+        val content = ContentRepository.snapshot.value
+        return content.topics.map { t ->
+            TopicUi(t.id, t.emoji, t.name, content.questions(t.id).size, content.topicChunks(t.id).map(VocabEntry::of))
+        }
+    }
+
+    /** Các bài đang xuất bản của chủ đề, theo thứ tự ở Trang chủ; rỗng nếu chủ đề đã ẩn. */
+    fun lessonDecks(topicId: String): List<DeckUi> {
+        val content = ContentRepository.snapshot.value
+        return content.questions(topicId).mapIndexed { i, q ->
+            DeckUi(FlashDeck.OfLesson(q.id), "${i + 1}", q.text, content.chunks(q).map(VocabEntry::of), number = i + 1)
+        }
     }
 
     suspend fun myDecks(): List<DeckUi> = lessons.all().map(::toDeck)
 
-    /** null nếu chủ đề đã bị ẩn hoặc bài học đã xoá. */
+    /** null nếu bài đã bị ẩn hoặc đã xoá. */
     suspend fun deck(deck: FlashDeck): DeckUi? = when (deck) {
-        is FlashDeck.OfTopic -> topicDecks().firstOrNull { it.deck == deck }
+        is FlashDeck.OfLesson -> ContentRepository.snapshot.value.question(deck.questionId)
+            ?.let { q -> lessonDecks(q.topicId).firstOrNull { it.deck == deck } }
         is FlashDeck.Mine -> lessons.get(deck.lessonId)?.let(::toDeck)
     }
 
