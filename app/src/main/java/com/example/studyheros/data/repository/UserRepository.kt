@@ -20,6 +20,10 @@ import com.example.studyheros.data.sync.UserSync
  * Hồ sơ `users/{uid}` trên Firestore: tạo khi đăng nhập lần đầu, cập nhật tên/ảnh mỗi lần đăng nhập.
  * Firestore chưa bật hoặc lỗi thì app vẫn chạy bình thường, dữ liệu lưu trên máy.
  */
+// AI GỌI: AuthRepository (tài khoản đổi, đăng ký), UserSync (tạo hồ sơ, đổi lỗi sang câu báo), ContentSync (câu báo lỗi),
+//         ProfileViewModel (cloudError)
+// ĐỌC/GHI: Firestore users/{uid}; không ghi database trên máy
+// LUẬT DÙNG (domain): UserProfile (các trường của hồ sơ)
 object UserRepository {
     private const val TAG = "UserRepository"
 

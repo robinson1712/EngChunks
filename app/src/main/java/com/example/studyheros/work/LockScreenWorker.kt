@@ -41,6 +41,8 @@ import java.time.LocalDate
 import java.util.concurrent.TimeUnit
 
 /** Đổi từ trên màn hình khoá theo chu kỳ người dùng chọn. */
+// AI GỌI: WorkManager, theo chu kỳ mà LockScreenNotifier.apply đã hẹn
+// ĐỌC/GHI: qua LockScreenNotifier.showNext (ghi từ đang hiện vào SettingsStore)
 class LockScreenWorker(private val context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
         LockScreenNotifier.showNext(context)
@@ -49,6 +51,8 @@ class LockScreenWorker(private val context: Context, params: WorkerParameters) :
 }
 
 /** Các nút trên thông báo và widget: hiện nghĩa, đã nhớ/chưa nhớ, từ khác. Bấm được ngay trên màn hình khoá. */
+// AI GỌI: hệ thống, khi chạm nút trên thông báo hoặc widget (PendingIntent tạo ở LockScreenNotifier.action)
+// ĐỌC/GHI: qua LockScreenNotifier; "Đã nhớ", "Chưa nhớ" ghi lịch ôn và XP
 class LockScreenReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val app = context.applicationContext
@@ -75,6 +79,17 @@ class LockWord(val entry: VocabEntry, val revealed: Boolean, val note: String)
  * Từ đã học thì hỏi trước, bấm "Hiện nghĩa" rồi tự chấm; từ mới thì hiện nghĩa luôn. Kết quả ghi vào lịch ôn như trong app.
  * Từ lấy theo nguồn người dùng chọn: app gợi ý ([ReviewMode.SMART]) hoặc từ tự chọn ([ReviewMode.PICKED]).
  */
+// AI GỌI: LockScreenWorker, LockScreenReceiver, VocabWidget, LockPageViewModel, ProfileViewModel;
+//         LockPageService mượn openApp
+// ĐỌC/GHI: SettingsStore (cài đặt, từ đang hiện); đọc VocabRepository, ScheduleStore, VocabPickStore;
+//          chấm thì ghi qua ReviewRepository (vocab_progress, progress, day_xp)
+// LUẬT DÙNG (domain): LockScreenVocab (chọn từ, chu kỳ), WordTrail (vuốt lui, tới), ForgettingCurve (mức nhớ)
+//
+// NÚT TRONG THÔNG BÁO       | ACTION         | CHẠY GÌ (qua LockScreenReceiver)
+// "Hiện nghĩa"              | ACTION_REVEAL  | reveal
+// "Chưa nhớ" / "Đã nhớ"     | ACTION_FORGOT, ACTION_KNOWN | answer
+// "Từ khác"                 | ACTION_NEXT    | showNext
+// Chạm thân thông báo       | openApp        | mở MainActivity
 object LockScreenNotifier {
     private const val CHANNEL = "lock_vocab"
     private const val ID = 2
@@ -235,10 +250,14 @@ object LockScreenNotifier {
             .setSilent(true)
             .setGroup(CHANNEL) // không để hệ thống gộp với thông báo nhắc học (gộp thì mất các nút)
             .setShowWhen(false)
+            // [Chạm thân thông báo] -> mở app
             .setContentIntent(openApp(context))
         if (word.revealed) {
+            // [Nút "Chưa nhớ" / "Đã nhớ"] -> answer(false / true); hiện khi đã mở nghĩa
             b.addAction(0, "Chưa nhớ", action(context, ACTION_FORGOT, id)).addAction(0, "Đã nhớ", action(context, ACTION_KNOWN, id))
+        // [Nút "Hiện nghĩa"] -> reveal; hiện khi chưa mở nghĩa
         } else b.addAction(0, "Hiện nghĩa", action(context, ACTION_REVEAL, id))
+        // [Nút "Từ khác"] -> showNext
         nm.notify(ID, b.addAction(0, "Từ khác", action(context, ACTION_NEXT, id)).build())
     }
 }

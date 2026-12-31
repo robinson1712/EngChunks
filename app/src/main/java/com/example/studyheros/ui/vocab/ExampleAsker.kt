@@ -33,6 +33,7 @@ class ExampleAsker(
     private val asking = HashMap<Int, Job>()
 
     /** Hỏi câu cho [word] của dòng [rowId]; đang hỏi dở dòng này thì huỷ lượt cũ. Không có câu nào dùng được thì báo [PhraseHint.Failed]. */
+    // Gọi khi: MyLessonEditViewModel.suggestExample | Gửi: từ và nghĩa của một dòng
     fun ask(rowId: Int, word: Phrase) {
         asking[rowId]?.cancel()
         _state.update { it + (rowId to PhraseHint.Loading) }
@@ -49,6 +50,7 @@ class ExampleAsker(
     }
 
     /** Dòng [rowId] vừa đổi từ, đổi câu hoặc bị xoá: huỷ lượt đang hỏi và cất câu báo của dòng đó. */
+    // Gọi khi: MyLessonEditViewModel.setRow, pick, removeRow, declineExample
     fun clear(rowId: Int) {
         asking.remove(rowId)?.cancel()
         _state.update { it - rowId }
@@ -62,6 +64,7 @@ class ExampleAsker(
  * @param onProgress số từ đã hỏi xong, gọi sau mỗi nhóm.
  * @return null khi đã hỏi hết; không thì lý do dừng. Hỏi hết mà không viết được câu nào thì là [PhraseHint.Failed].
  */
+// Gọi khi: FullPracticeViewModel.write
 suspend fun writeExamples(
     missing: List<VocabEntry>,
     suggest: suspend (words: List<Phrase>) -> PhraseRepository.Result,

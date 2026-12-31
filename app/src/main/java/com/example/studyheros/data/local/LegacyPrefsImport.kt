@@ -21,6 +21,8 @@ import java.io.File
  * "vocab_progress_u_<uid>", "progress_u_<uid>") vào database Room một lần, rồi xoá tệp cũ. Dữ liệu của khách không chép
  * vì vốn bị xoá mỗi lần mở app.
  */
+// AI GỌI: AppStartup (runOnce)
+// ĐỌC/GHI: đọc SharedPreferences bản cũ; ghi Room (session_results, vocab_progress, progress, day_xp, lesson_session, meta)
 object LegacyPrefsImport {
     private const val KEY = "legacy_prefs_imported"
     private const val SESSION_KEY = "legacy_session_imported"

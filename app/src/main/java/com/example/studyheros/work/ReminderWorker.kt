@@ -29,6 +29,11 @@ import com.example.studyheros.data.repository.ReviewRepository
  * Nhắc học mỗi ngày vào giờ đã chọn: có thẻ đến hạn thì nhắc ôn (bấm mở thẳng "Ôn hôm nay"); hôm nay chưa học thì nhắc
  * giữ chuỗi ngày học (bấm mở Trang chủ). Nội dung chọn bởi [DailyReminder]; xong thì tự hẹn lại ngày sau.
  */
+// AI GỌI: WorkManager, đến giờ nhắc. Lịch do schedule hẹn, gọi từ AppStartup (mở app),
+//         ProfileViewModel (bật tắt nhắc, đổi giờ) và chính worker này (hẹn ngày sau)
+// ĐỌC/GHI: đọc SettingsStore, ReviewRepository (số thẻ đến hạn), ProgressStore (đã học chưa); không ghi dữ liệu học
+// LUẬT DÙNG (domain): DailyReminder (nội dung), ReminderSchedule (còn bao lâu tới giờ nhắc)
+// NÚT TRONG THÔNG BÁO: chạm thông báo -> MainActivity, kèm EXTRA_REVIEW để biết có mở thẳng phiên ôn không
 class ReminderWorker(private val context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
         val settings = SettingsStore(context).current()
@@ -51,6 +56,7 @@ class ReminderWorker(private val context: Context, params: WorkerParameters) : C
         fun notify(context: Context, note: ReminderNote) {
             val nm = context.getSystemService(NotificationManager::class.java)
             nm.createNotificationChannel(NotificationChannel(CHANNEL, "Nhắc học", NotificationManager.IMPORTANCE_DEFAULT))
+            // [Chạm thông báo nhắc học] -> mở MainActivity; openReview = true thì vào phiên "Ôn hôm nay"
             val open = PendingIntent.getActivity(
                 context, 0, Intent(context, MainActivity::class.java).putExtra(EXTRA_REVIEW, note.openReview).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,

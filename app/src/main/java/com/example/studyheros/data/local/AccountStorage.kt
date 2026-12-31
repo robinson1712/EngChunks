@@ -18,6 +18,9 @@ import com.example.studyheros.data.repository.AuthRepository
  * Dữ liệu học tập lưu theo tài khoản: bảng trong database có cột owner ("u_<uid>" hoặc "guest").
  * Khách bị xoá dữ liệu mỗi lần mở app, nên từ vựng của khách chỉ sống trong phiên; lịch sử bài nói, XP và streak của khách không ghi.
  */
+// AI GỌI: AppStartup (xoá dữ liệu khách), các Store, VocabRepository, VocabViewModel, ReminderWorker
+// ĐỌC/GHI: UserDao, xoá các bảng dữ liệu người học có owner = guest
+// LUẬT DÙNG (domain): AccountScope (tên owner)
 object AccountStorage {
     /** Chủ sở hữu dữ liệu của tài khoản hiện tại. */
     fun owner(context: Context): String {
@@ -42,6 +45,10 @@ object AccountStorage {
 }
 
 /** Streak, XP tổng, XP tuần và XP từng ngày của tài khoản hiện tại (bảng progress và day_xp). */
+// AI GỌI: ReviewRepository, LessonViewModel, VocabViewModel (record); UserStatsRepository (observe);
+//         LeaderboardViewModel, ReminderWorker (progress); UserSync (progress, save)
+// ĐỌC/GHI: UserDao, bảng progress và day_xp
+// LUẬT DÙNG (domain): Progress.record (streak, XP)
 class ProgressStore(private val context: Context) {
     private val db = AppDatabase.get(context)
     private val dao = db.user()

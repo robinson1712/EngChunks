@@ -57,13 +57,35 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import com.example.studyheros.domain.AuthForm
 
-/** Nút "Đăng nhập Google" + thông báo lỗi, dùng ở màn chào và ở Hồ sơ. */
+/*
+ * MÀN: Đăng nhập (đăng nhập, đăng ký, quên mật khẩu hoặc học với tư cách khách)
+ *
+ * AI MỞ MÀN NÀY
+ *  - Mở app khi chưa đăng nhập và chưa chọn chế độ khách: MainActivity (AuthRepository.isEntered = false).
+ *  - Sau khi đăng xuất ở Hồ sơ: MainActivity vẽ lại màn này.
+ *  - Riêng GoogleSignInButton còn nằm trong ProfileScreen.
+ * Màn chỉ gọi AuthViewModel -> AuthRepository -> Firebase Authentication. Đăng nhập xong không cần điều hướng:
+ * tài khoản đổi thì MainActivity tự thay bằng AppRoot.
+ *
+ * THAO TÁC TRÊN MÀN                  | CHẠY GÌ                          | KẾT QUẢ
+ * "Đăng nhập" / "Đăng ký" (tab)      | đổi registering                  | Đổi form, xoá lỗi
+ * "Hiện" / "Ẩn"                      | đổi showPassword                 | Hiện hoặc che mật khẩu
+ * "Đăng nhập" (nút) hoặc phím Done   | submit -> vm.submitEmail         | Kiểm form rồi đăng nhập
+ * "Tạo tài khoản" hoặc phím Done     | submit -> vm.submitEmail         | Kiểm form rồi đăng ký
+ * "Quên mật khẩu?"                   | vm.resetDialogOpened             | Mở hộp thoại
+ * "Gửi" (hộp thoại)                  | vm.sendPasswordReset             | Gửi email đặt lại mật khẩu
+ * "Hủy", "Xong", chạm ngoài hộp      | onDismiss                        | Đóng hộp thoại
+ * "G   Tiếp tục với Google"          | vm.signInWithGoogle              | Hiện hộp chọn tài khoản Google
+ * "Học với tư cách khách"            | vm.continueAsGuest               | Vào app, không lưu lịch sử
+ */
+/** Nút đăng nhập Google (chữ mặc định "Tiếp tục với Google") + thông báo lỗi, dùng ở màn chào và ở Hồ sơ. */
 @Composable
 fun GoogleSignInButton(label: String = "Tiếp tục với Google", modifier: Modifier = Modifier, vm: AuthViewModel = viewModel()) {
     val context = LocalContext.current
     val state by vm.state.collectAsState()
     val busy = state.google.busy
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        // [Nút "G   " + label: "Tiếp tục với Google" hoặc "Đăng nhập bằng Google"] -> vm.signInWithGoogle; đang gửi thì khoá
         Button(
             onClick = { vm.signInWithGoogle(context) },
             enabled = !busy, shape = ButtonShape, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
@@ -99,6 +121,7 @@ fun LoginScreen(modifier: Modifier = Modifier, vm: AuthViewModel = viewModel()) 
             "Đăng nhập để lưu lịch sử học tập, lịch ôn và chuỗi streak.",
             Modifier.padding(top = 12.dp), style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+        // [Nút "Học với tư cách khách"] -> vm.continueAsGuest
         TextButton(vm::continueAsGuest, Modifier.padding(top = 12.dp)) { Text("Học với tư cách khách") }
         Text(
             "Chế độ khách dùng được mọi bài học nhưng không lưu lịch sử và streak.",
@@ -126,6 +149,7 @@ private fun EmailAuthForm(vm: AuthViewModel) {
     // lỗi từng ô chỉ hiện sau lần bấm gửi đầu tiên, rồi cập nhật ngay khi gõ
     fun shown(e: String?) = e?.takeIf { submitted }
 
+    // kiểm form ở máy trước, hợp lệ mới gọi Firebase
     fun submit() {
         submitted = true; vm.clearEmailError()
         if (!errors.ok) return
@@ -136,6 +160,7 @@ private fun EmailAuthForm(vm: AuthViewModel) {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(bottom = 6.dp)) {
             listOf("Đăng nhập", "Đăng ký").forEachIndexed { i, label ->
+                // [Tab "Đăng nhập" / "Đăng ký"] -> đổi registering, xoá lỗi cũ
                 SegmentedButton(
                     selected = registering == (i == 1), onClick = { registering = i == 1; submitted = false; vm.clearEmailError() },
                     shape = SegmentedButtonDefaults.itemShape(i, 2),
@@ -145,21 +170,26 @@ private fun EmailAuthForm(vm: AuthViewModel) {
         if (registering) AuthField(name, { name = it }, "Tên hiển thị", shown(errors.name), KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Next))
         AuthField(email, { email = it.trim() }, "Email", shown(errors.email), KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Next))
         AuthField(
+            // [Phím Done ở ô mật khẩu, khi đang đăng nhập] -> submit
             password, { password = it }, "Mật khẩu", shown(errors.password),
             KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = if (registering) ImeAction.Next else ImeAction.Done),
             password = !showPassword, onDone = ::submit,
+            // [Nút "Hiện" / "Ẩn"] -> đổi showPassword
             trailing = { TextButton({ showPassword = !showPassword }) { Text(if (showPassword) "Ẩn" else "Hiện") } },
             hint = if (registering && !submitted) "Ít nhất ${AuthForm.MIN_PASSWORD} ký tự" else null,
         )
         if (registering) AuthField(
+            // [Phím Done ở ô nhập lại mật khẩu] -> submit; ô này chỉ có khi đăng ký
             confirm, { confirm = it }, "Nhập lại mật khẩu", shown(errors.confirm),
             KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done), password = !showPassword, onDone = ::submit,
         )
         state.email.error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+        // [Nút "Đăng nhập" / "Tạo tài khoản"] -> submit; đang gửi thì khoá
         Button(::submit, enabled = !busy, shape = ButtonShape, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(top = 4.dp)) {
             if (busy) CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.onPrimary)
             else Text(if (registering) "Tạo tài khoản" else "Đăng nhập", fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleSmall)
         }
+        // [Nút "Quên mật khẩu?"] -> vm.resetDialogOpened, mở hộp thoại; chỉ có ở tab Đăng nhập
         if (!registering) TextButton({ vm.resetDialogOpened(); resetOpen = true }, Modifier.align(Alignment.End)) { Text("Quên mật khẩu?") }
     }
 
@@ -177,6 +207,7 @@ private fun ResetPasswordDialog(vm: AuthViewModel, initialEmail: String, onDismi
     val sentTo = state.resetSentTo
     val fieldError = AuthForm.emailError(email).takeIf { submitted }
     AlertDialog(
+        // [Chạm ngoài hộp hoặc nút back] -> đóng hộp thoại
         onDismissRequest = onDismiss,
         title = { Text("Quên mật khẩu") },
         text = {
@@ -190,13 +221,16 @@ private fun ResetPasswordDialog(vm: AuthViewModel, initialEmail: String, onDismi
             }
         },
         confirmButton = {
+            // [Nút "Xong"] -> đóng; hiện khi đã gửi email
             if (sentTo != null) TextButton(onDismiss) { Text("Xong") }
+            // [Nút "Gửi"] -> vm.sendPasswordReset; hiện khi chưa gửi, email sai định dạng thì chỉ báo lỗi
             else TextButton(enabled = !busy, onClick = {
                 submitted = true
                 if (AuthForm.emailError(email) != null) return@TextButton
                 vm.sendPasswordReset(email)
             }) { Text(if (busy) "Đang gửi…" else "Gửi") }
         },
+        // [Nút "Hủy"] -> đóng; hiện khi chưa gửi
         dismissButton = { if (sentTo == null) TextButton(onDismiss) { Text("Hủy") } },
     )
 }

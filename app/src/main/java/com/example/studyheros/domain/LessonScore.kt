@@ -3,7 +3,7 @@ package com.example.studyheros.domain
 /**
  * Điểm từng bài trong một lượt học.
  * Bài chơi (nối cụm, điền cụm, ghép câu): không sai = 100, sai 1 lần = 87, 2 lần = 73, 3 lần = 50;
- * sai đến lần thứ [MAX_MISTAKES] thì trượt bài (0 điểm) và chuyển sang bài kế tiếp.
+ * sai đến lần thứ [MAX_MISTAKES] thì trượt bài (0 điểm), màn chơi hiện cửa sổ điểm và chờ bấm nút mới sang bài kế tiếp.
  * Bài luyện nói: điểm là phần trăm số từ nói đúng.
  */
 object LessonScore {

@@ -14,6 +14,15 @@ import kotlinx.coroutines.launch
  * Widget học từ vựng cho màn hình chính và màn hình khoá (máy có hỗ trợ widget màn hình khoá). Nội dung và thao tác
  * do [LockScreenNotifier] quản lý, giống hệt thông báo trên màn hình khoá.
  */
+// AI GỌI: hệ thống (onUpdate, onEnabled, onDisabled); LockScreenNotifier gọi update, placed;
+//         ProfileViewModel gọi canPin, requestPin
+// ĐỌC/GHI: không tự đọc ghi dữ liệu; mọi việc qua LockScreenNotifier
+//
+// CHỖ BẤM TRÊN WIDGET       | CHẠY GÌ (qua LockScreenReceiver)
+// "Từ khác ›"               | showNext
+// "Hiện nghĩa"              | reveal
+// "Chưa nhớ" / "Đã nhớ"     | answer
+// Chỗ còn lại của widget    | openApp: mở app
 class VocabWidget : AppWidgetProvider() {
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) = async(context) { LockScreenNotifier.refresh(it) }
 
@@ -49,10 +58,15 @@ class VocabWidget : AppWidgetProvider() {
                 setTextViewText(R.id.widget_meaning, if (word.revealed) word.entry.meaning else context.getString(R.string.widget_question))
                 setViewVisibility(R.id.widget_reveal, if (word.revealed) View.GONE else View.VISIBLE)
                 setViewVisibility(R.id.widget_answers, if (word.revealed) View.VISIBLE else View.GONE)
+                // [Nút "Từ khác ›"] -> showNext
                 setOnClickPendingIntent(R.id.widget_next, click(LockScreenNotifier.ACTION_NEXT))
+                // [Nút "Hiện nghĩa"] -> reveal
                 setOnClickPendingIntent(R.id.widget_reveal, click(LockScreenNotifier.ACTION_REVEAL))
+                // [Nút "Chưa nhớ"] -> answer(false)
                 setOnClickPendingIntent(R.id.widget_forgot, click(LockScreenNotifier.ACTION_FORGOT))
+                // [Nút "Đã nhớ"] -> answer(true)
                 setOnClickPendingIntent(R.id.widget_known, click(LockScreenNotifier.ACTION_KNOWN))
+                // [Chạm chỗ còn lại] -> mở app
                 setOnClickPendingIntent(R.id.widget_root, LockScreenNotifier.openApp(context))
             }
             AppWidgetManager.getInstance(context).updateAppWidget(component(context), v)

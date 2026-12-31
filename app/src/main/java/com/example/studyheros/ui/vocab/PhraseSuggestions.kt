@@ -40,11 +40,12 @@ sealed interface PhraseHint {
     data object Failed : PhraseHint
 }
 
-/** Một hàng cụm vuốt ngang để còn chỗ khi bàn phím đang mở; bấm một cụm thì điền cả cụm lẫn nghĩa. */
+/** Một hàng cụm vuốt ngang để còn chỗ khi bàn phím đang mở; bấm một cụm thì điền cả cụm, nghĩa và câu ví dụ. */
 @Composable
 fun PhraseSuggestions(hint: PhraseHint, onPick: (Phrase) -> Unit, onRetry: () -> Unit, modifier: Modifier = Modifier, onDecline: () -> Unit = {}) {
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         when (hint) {
+            // [Nút "✨ Gợi ý cụm"] -> onRetry (MyLessonEditViewModel.askHint)
             PhraseHint.Ask -> TextButton(onRetry) { Text("✨ Gợi ý cụm") }
             PhraseHint.Loading -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 CircularProgressIndicator(Modifier.size(14.dp), strokeWidth = 2.dp)
@@ -52,8 +53,10 @@ fun PhraseSuggestions(hint: PhraseHint, onPick: (Phrase) -> Unit, onRetry: () ->
             }
             is PhraseHint.Found -> {
                 Note("✨ Gemini gợi ý, bấm để điền (nên xem lại nghĩa)")
+                // [Vuốt ngang] để xem thêm cụm
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     hint.phrases.forEach { p ->
+                        // [Thẻ một cụm] -> onPick (MyLessonEditViewModel.pick)
                         Surface({ onPick(p) }, shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.primaryContainer, contentColor = MaterialTheme.colorScheme.onPrimaryContainer) {
                             Column(Modifier.heightIn(min = 48.dp).padding(horizontal = 12.dp, vertical = 6.dp), verticalArrangement = Arrangement.Center) {
                                 Text(p.text, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold, maxLines = 1)
@@ -74,6 +77,7 @@ internal fun PhraseHintMessage(hint: PhraseHint, onRetry: () -> Unit, onDecline:
     when (hint) {
         PhraseHint.Ask, PhraseHint.Loading, is PhraseHint.Found -> Unit
         // đồng ý xong thì chạy tiếp đúng việc vừa bấm
+        // [Nút "Đồng ý"] -> onRetry; [Nút "Để sau"] -> onDecline
         PhraseHint.NoConsent -> AiConsentDialog(onAgree = onRetry, onDismiss = onDecline)
         PhraseHint.None -> Note("Không có cụm nào để gợi ý cho từ này.")
         PhraseHint.DailyLimit -> Note("Hôm nay đã dùng hết ${AiUsage.DAILY} lượt gợi ý, mai bạn dùng tiếp nhé.")
@@ -91,5 +95,6 @@ private fun Note(text: String, modifier: Modifier = Modifier) =
 @Composable
 private fun Retry(text: String, onRetry: () -> Unit) = Row(verticalAlignment = Alignment.CenterVertically) {
     Note(text, Modifier.weight(1f))
+    // [Nút "Thử lại"] -> onRetry
     TextButton(onRetry) { Text("Thử lại") }
 }

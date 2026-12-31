@@ -17,6 +17,9 @@ import kotlinx.coroutines.launch
 import java.io.IOException
 
 /** Đồng ý gửi chữ cho Google để lấy gợi ý, dùng chung cho hộp thoại hỏi và công tắc trong Hồ sơ. */
+// PHỤC VỤ MÀN: AiConsentDialog, công tắc "Gợi ý AI" trong Hồ sơ (AiCard)
+// GỌI: AiStore để đọc và ghi lựa chọn đồng ý (chỉ lưu trên máy)
+// STATE: consent = người học đã đồng ý gửi chữ cho Google chưa
 class AiConsentViewModel(app: Application) : AndroidViewModel(app) {
     private val store = AiStore(app)
     private var saving: Job? = null
@@ -24,6 +27,7 @@ class AiConsentViewModel(app: Application) : AndroidViewModel(app) {
     val consent: StateFlow<Boolean> = store.consent.stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
     /** Lưu lựa chọn; [then] chỉ chạy khi đã lưu xong, để lượt hỏi ngay sau đó không còn thấy là chưa đồng ý. */
+    // Gọi khi: bấm "Đồng ý" ở hộp thoại, hoặc tắt công tắc trong Hồ sơ | Ghi: AiStore.setConsent
     fun set(value: Boolean, then: () -> Unit = {}) {
         if (saving?.isActive == true) return // bấm đúp "Đồng ý" không được thành hai lượt hỏi
         saving = viewModelScope.launch {
@@ -34,10 +38,13 @@ class AiConsentViewModel(app: Application) : AndroidViewModel(app) {
 }
 
 /** Hộp thoại xin đồng ý (AC-5 việc 93). Bấm "Đồng ý" thì lưu rồi gọi [onAgree]; "Để sau", Back hoặc bấm ra ngoài thì gọi [onDismiss]. */
+// AI MỞ: PhraseHintMessage (form bài học, hộp thoại "Ôn luyện toàn diện") và AiCard trong Hồ sơ
+// THAO TÁC: "Đồng ý" -> set(true) rồi onAgree; "Để sau", Back, chạm ra ngoài -> onDismiss
 @Composable
 fun AiConsentDialog(onAgree: () -> Unit, onDismiss: () -> Unit) {
     val vm: AiConsentViewModel = viewModel()
     AlertDialog(
+        // [Back hoặc chạm ra ngoài] -> onDismiss
         onDismissRequest = onDismiss,
         title = { Text("Gửi chữ cho Google?") },
         text = {
@@ -47,7 +54,9 @@ fun AiConsentDialog(onAgree: () -> Unit, onDismiss: () -> Unit) {
                     "Sau khi đồng ý, app tự gửi từ ở ô Tiếng Anh mỗi khi bạn ngừng gõ. Tắt lại được trong Hồ sơ → Gợi ý AI.",
             )
         },
+        // [Nút "Đồng ý"] -> vm.set(true, onAgree)
         confirmButton = { TextButton({ vm.set(true, onAgree) }) { Text("Đồng ý") } },
+        // [Nút "Để sau"] -> onDismiss
         dismissButton = { TextButton(onDismiss) { Text("Để sau") } },
     )
 }

@@ -33,11 +33,13 @@ import com.example.studyheros.ui.theme.StudyHerosTheme
 import com.example.studyheros.ui.theme.Appearance
 import com.example.studyheros.ui.theme.skyColors
 
+// Activity chính. Thứ tự mở app: AuthRepository.ensureInit -> AppStartup.run (chờ xong) -> đã vào app thì AppRoot, chưa thì LoginScreen.
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         AuthRepository.ensureInit(this)
+        // true khi mở từ thông báo nhắc học (ReminderWorker): AppRoot vào thẳng màn ôn
         val openReview = intent.getBooleanExtra(ReminderWorker.EXTRA_REVIEW, false)
         setContent {
             val dark = Appearance.isDark()
@@ -53,7 +55,7 @@ class MainActivity : ComponentActivity() {
                     Modifier.fillMaxSize().background(Brush.verticalGradient(sky)),
                     color = Color.Transparent, contentColor = MaterialTheme.colorScheme.onBackground,
                 ) {
-                    // mở database, chép dữ liệu bản cũ, xoá dữ liệu khách, nạp bài học (lần đầu nạp dữ liệu mẫu) trước khi vào app
+                    // mở database, xoá dữ liệu khách, chép dữ liệu bản cũ, nạp bài học (lần đầu nạp dữ liệu mẫu) trước khi vào app
                     val contentLoaded by AppStartup.ready.collectAsState()
                     LaunchedEffect(Unit) { AppStartup.run(applicationContext) }
                     Column {

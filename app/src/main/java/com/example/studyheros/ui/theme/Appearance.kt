@@ -57,6 +57,9 @@ val AppFonts = listOf(
 )
 
 /** Lựa chọn giao diện hiện tại; là state của Compose nên đổi là toàn app đổi theo ngay, và được lưu vào [SettingsStore]. */
+// AI GỌI: MainActivity, StudyHerosTheme và các màn đọc màu; AppearanceRows gọi select;
+//         AppStartup và LockPageViewModel gọi load
+// ĐỌC/GHI: SettingsStore (paletteId, fontId, themeModeId); chỉ ở máy
 object Appearance {
     var palette by mutableStateOf(AppPalettes.first())
         private set

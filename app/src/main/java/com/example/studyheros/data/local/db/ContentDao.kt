@@ -8,6 +8,7 @@ import androidx.room.Transaction
 import androidx.room.Upsert
 import com.example.studyheros.domain.model.LessonStatus
 
+/** Đọc ghi nội dung bài học (topics, questions, chunks) và bảng meta. Dùng bởi ContentRepository, ContentSync, UserSync, phần chuyển dữ liệu cũ. */
 @Dao
 interface ContentDao {
     @Query("SELECT * FROM topics ORDER BY sortOrder")

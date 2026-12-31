@@ -2,7 +2,7 @@ package com.example.studyheros.domain
 
 import com.example.studyheros.domain.model.Chunk
 
-/** Bộ từ đang học trong phần Flash card: 10 cụm của một bài trong chủ đề, hoặc một bài học người học tự tạo. */
+/** Bộ từ đang học trong phần Flash card: các cụm của một bài trong chủ đề, hoặc một bài học người học tự tạo. */
 sealed interface FlashDeck {
     /** Một bài của chủ đề; [questionId] là id của [com.example.studyheros.domain.model.Question]. */
     data class OfLesson(val questionId: String) : FlashDeck

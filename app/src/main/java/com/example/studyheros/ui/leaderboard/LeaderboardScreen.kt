@@ -47,6 +47,20 @@ import java.time.format.DateTimeFormatter
 
 private val LoadedFormat = DateTimeFormatter.ofPattern("HH:mm dd/MM")
 
+/*
+ * MÀN: Xếp hạng tuần (top người học theo XP tuần này hoặc tuần trước)
+ *
+ * AI MỞ MÀN NÀY
+ *  - Bấm thẻ "Xếp hạng tuần" ở Trang chủ: AppRoot (Screen.Leaderboard).
+ * Dữ liệu lấy từ LeaderboardViewModel -> LeaderboardRepository -> Firestore. Khách chỉ thấy lời mời đăng nhập.
+ *
+ * THAO TÁC TRÊN MÀN                 | CHẠY GÌ                   | KẾT QUẢ
+ * Mũi tên quay lại                  | onBack                    | Về Trang chủ
+ * "Tuần này" / "Tuần trước"         | vm.selectLastWeek         | Tải bảng của tuần đã chọn
+ * "Làm mới"                         | vm.load                   | Đồng bộ rồi tải lại
+ * "Thử lại" (khi không tải được)    | vm.load                   | Tải lại
+ * "Đăng nhập" (khi là khách)        | onLogin                   | Mở Hồ sơ
+ */
 @Composable
 fun LeaderboardScreen(onBack: () -> Unit, onLogin: () -> Unit, modifier: Modifier = Modifier) {
     val vm: LeaderboardViewModel = viewModel()
@@ -57,19 +71,23 @@ fun LeaderboardScreen(onBack: () -> Unit, onLogin: () -> Unit, modifier: Modifie
         GradientHeader(
             "Xếp hạng tuần",
             Leaderboard.range(ui.weekId) + if (ui.lastWeek) " · đã kết thúc" else " · còn ${Leaderboard.daysLeft(vm.today)} ngày",
+            // [Mũi tên quay lại] -> onBack
             onBack = onBack,
         )
         SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp)) {
             listOf(false to "Tuần này", true to "Tuần trước").forEachIndexed { i, (last, label) ->
+                // [Tab "Tuần này" / "Tuần trước"] -> vm.selectLastWeek
                 SegmentedButton(ui.lastWeek == last, { vm.selectLastWeek(last) }, SegmentedButtonDefaults.itemShape(i, 2)) { Text(label) }
             }
         }
 
         when {
             ui.error == "guest" -> Message("🏆", "Đăng nhập để vào bảng xếp hạng", "Bảng xếp hạng chỉ tính XP của tài khoản đã đăng nhập.") {
+                // [Nút "Đăng nhập"] -> onLogin (mở Hồ sơ); chỉ hiện với khách
                 Button(onLogin) { Text("Đăng nhập") }
             }
             data == null && ui.loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+            // [Nút "Thử lại"] -> vm.load; chỉ hiện khi chưa có dữ liệu nào
             data == null -> Message("📡", "Không tải được bảng xếp hạng", ui.error.orEmpty()) { Button(vm::load) { Text("Thử lại") } }
             else -> LazyColumn(
                 Modifier.fillMaxSize(),
@@ -84,6 +102,7 @@ fun LeaderboardScreen(onBack: () -> Unit, onLogin: () -> Unit, modifier: Modifie
                             data.fromCache -> "Đang ngoại tuyến · chưa có dữ liệu đã lưu"
                             else -> "Top ${Leaderboard.TOP} người học nhiều XP nhất"
                         },
+                        // [Nút "Làm mới"] -> vm.load
                         enabled = !ui.loading, onRefresh = vm::load,
                     )
                 }
@@ -105,6 +124,7 @@ fun LeaderboardScreen(onBack: () -> Unit, onLogin: () -> Unit, modifier: Modifie
 private fun StatusLine(text: String, enabled: Boolean, onRefresh: () -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(text, Modifier.weight(1f), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        // [Nút "Làm mới"] -> onRefresh; đang tải thì khoá
         TextButton(onRefresh, enabled = enabled) { Text("Làm mới") }
     }
 }

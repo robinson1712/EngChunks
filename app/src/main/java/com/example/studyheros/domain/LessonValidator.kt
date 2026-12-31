@@ -3,7 +3,10 @@ package com.example.studyheros.domain
 import com.example.studyheros.domain.model.Chunk
 import com.example.studyheros.domain.model.Question
 
-/** Kiểm tra dữ liệu bài học; trả về danh sách lỗi (rỗng = hợp lệ). */
+/**
+ * Kiểm tra dữ liệu bài học; trả về danh sách lỗi (rỗng = hợp lệ).
+ * Trong app hiện không màn nào gọi (trang quản lý bài đã bỏ), chỉ còn unit test dùng.
+ */
 object LessonValidator {
     fun chunk(c: Chunk): List<String> = buildList {
         if (c.text.isBlank()) add("Thiếu cụm từ")

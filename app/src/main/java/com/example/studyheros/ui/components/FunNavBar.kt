@@ -35,6 +35,18 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
+/*
+ * THANH ĐIỀU HƯỚNG DƯỚI (không phải một màn)
+ *
+ * AI DÙNG
+ *  - AppRoot: chỉ hiện ở bốn màn gốc của bốn tab.
+ *
+ * THAO TÁC TRÊN THANH               | CHẠY GÌ           | KẾT QUẢ
+ * "Trang chủ"                       | item.onClick      | Mở Trang chủ
+ * "Flash card"                      | item.onClick      | Mở Flash card
+ * "Ôn tập"                          | item.onClick      | Mở Ôn tập
+ * "Hồ sơ"                           | item.onClick      | Mở Hồ sơ
+ */
 /** Một tab của thanh điều hướng dưới: mỗi tab có màu riêng. */
 class NavItem(val label: String, val icon: Int, val color: Color, val selected: Boolean, val onClick: () -> Unit)
 
@@ -63,6 +75,7 @@ private fun NavTab(item: NavItem, modifier: Modifier) {
     val lift by animateDpAsState(if (item.selected) (-3).dp else 0.dp, label = "tabLift")
     Column(
         modifier
+            // [Tab: chữ trong item.label] -> item.onClick (AppRoot đổi màn)
             .clickable(remember { MutableInteractionSource() }, indication = null, role = Role.Tab, onClick = item.onClick)
             .padding(top = 4.dp, bottom = 2.dp),
         horizontalAlignment = Alignment.CenterHorizontally,

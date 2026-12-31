@@ -2,7 +2,7 @@ package com.example.studyheros.domain
 
 import java.time.LocalDate
 
-/** Người đang dùng app: đăng nhập Google ([uid] khác null) hoặc khách. Khách không được lưu lịch sử học tập. */
+/** Người đang dùng app: đã đăng nhập Google hoặc email ([uid] khác null), hoặc khách. Khách không được lưu lịch sử học tập. */
 data class Account(val uid: String?, val displayName: String, val email: String?, val photoUrl: String? = null) {
     val isGuest get() = uid == null
     val initial get() = displayName.trim().firstOrNull()?.uppercase() ?: "?"
@@ -15,7 +15,10 @@ data class Account(val uid: String?, val displayName: String, val email: String?
     }
 }
 
-/** Tên tệp lưu trữ riêng cho từng tài khoản; khách có tệp riêng và bị xoá mỗi lần mở app. */
+/**
+ * Phân dữ liệu theo tài khoản: database dùng [owner], dữ liệu của khách bị xoá mỗi lần mở app.
+ * [storageName] là tên tệp của bản cũ, hiện chỉ còn unit test gọi.
+ */
 object AccountScope {
     const val GUEST_SUFFIX = "guest"
 

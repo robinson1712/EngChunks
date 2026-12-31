@@ -31,6 +31,7 @@ fun SelectableCard(
 ) {
     val primary = MaterialTheme.colorScheme.primary
     AppCard(
+        // [Cả thẻ] chạm -> onToggle
         modifier.clickable(onClick = onToggle),
         border = BorderStroke(if (selected) 2.dp else 1.dp, if (selected) primary else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f)),
         container = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,

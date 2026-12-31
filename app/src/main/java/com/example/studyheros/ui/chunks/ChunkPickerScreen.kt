@@ -38,6 +38,23 @@ import com.example.studyheros.ui.components.SpeakButton
 import com.example.studyheros.ui.theme.Appearance
 import com.example.studyheros.ui.theme.Teal500
 
+/*
+ * MÀN: Chọn cụm muốn học (chọn 3 đến 6 cụm của bài để luyện)
+ *
+ * AI MỞ MÀN NÀY
+ *  - Bài của chủ đề: nút "Tiếp tục chọn cụm" ở màn Chọn bài học.
+ *  - Bài tự tạo: nút "Ôn luyện toàn diện" ở màn danh sách từ (FlashDeckScreen).
+ *  - Mũi tên quay lại ở màn Nối cụm, hoặc mở lại lượt đang dở ở bước chọn cụm: AppRoot.
+ * Cụm do AppRoot truyền vào (LessonViewModel.chunks). Màn chỉ báo cụm đã chọn ra ngoài; AppRoot giao cho
+ * LessonViewModel.startGames -> SessionStore -> bảng lesson_session. Đang chọn dở thì chưa lưu vào database.
+ *
+ * THAO TÁC TRÊN MÀN      | CHẠY GÌ                  | KẾT QUẢ
+ * Thẻ cụm                | ChunkSelection.toggle    | chọn hoặc bỏ chọn, tối đa 6
+ * Nút loa 🔊 trên thẻ    | speak(c.example)         | đọc câu ví dụ của cụm
+ * "Bắt đầu luyện"        | onContinue               | sang màn Nối cụm
+ * Mũi tên quay lại       | onBack                   | về Chọn bài học; bài tự tạo thì về danh sách từ của bài
+ */
+
 @Composable
 fun ChunkPickerScreen(
     question: Question,
@@ -52,6 +69,7 @@ fun ChunkPickerScreen(
     val learned by remember(chunks) { vm.learned(chunks) }.collectAsState(emptySet())
 
     Column(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+        // [Mũi tên quay lại] -> onBack
         GradientHeader("Chọn cụm muốn học", question.text, onBack = onBack)
         LazyColumn(
             Modifier.weight(1f),
@@ -59,6 +77,7 @@ fun ChunkPickerScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             items(chunks, key = { it.id }) { c ->
+                // [Thẻ cụm] -> ChunkSelection.toggle; [Nút loa] -> đọc câu ví dụ (không đọc riêng cụm)
                 ChunkCard(c, c.id in selected, c.id in learned, onToggle = {
                     selected = ChunkSelection.toggle(selected.toSet(), c.id).toList()
                 }, onSpeak = { speak(c.example) })
@@ -72,6 +91,7 @@ fun ChunkPickerScreen(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(bottom = 4.dp),
             )
+            // [Nút "Bắt đầu luyện"] -> onContinue(cụm đã chọn, theo thứ tự trong bài); chỉ bấm được khi chọn đủ 3 cụm
             PrimaryButton("Bắt đầu luyện", { onContinue(chunks.filter { it.id in selected }) }, enabled = ChunkSelection.canStart(selected))
         }
     }

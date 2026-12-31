@@ -27,6 +27,9 @@ import kotlinx.coroutines.launch
  * Trang từ vựng nằm trên màn hình khoá. Vuốt ngang để đổi từ, vuốt lên thì trang trượt đi và điện thoại hỏi mật khẩu.
  * Không tự mở khoá máy: mã PIN/vân tay vẫn như cũ.
  */
+// AI GỌI: LockPageService gọi show mỗi lần tắt màn hình. Không có nút nào mở trang này từ trong app
+// ĐỌC/GHI: không tự đọc ghi; giao cho LockPageViewModel -> LockScreenNotifier
+// THAO TÁC: vuốt và nút nằm trong LockPageScreen; vuốt lên thì chạy askPassword
 class LockPageActivity : ComponentActivity() {
     private val vm: LockPageViewModel by viewModels()
     private var shown by mutableIntStateOf(0)

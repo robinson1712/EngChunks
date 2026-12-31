@@ -26,6 +26,19 @@ import com.example.studyheros.ui.components.GradientHeader
 import com.example.studyheros.ui.components.PrimaryButton
 import com.example.studyheros.ui.games.MatchGameScreen
 
+/*
+ * MÀN: Nối từ (nhiều vòng nối từ với nghĩa)
+ *
+ * AI MỞ MÀN NÀY
+ *  - Nút "Nối từ" hoặc "🔗  Nối từ" ở màn bộ từ: AppRoot (Screen.VocabMatch).
+ * Lấy các vòng qua VocabViewModel.rounds; phần chơi vẽ bằng MatchGameScreen; ghi lịch ôn qua VocabViewModel.review.
+ *
+ * THAO TÁC TRÊN MÀN                 | CHẠY GÌ             | KẾT QUẢ
+ * Nối cặp, gợi ý (MatchGameScreen)  | onAnswer, onProgress | nối sai ghi QUÊN ngay; giữ tiến độ vòng
+ * "Tiếp tục" (xong một vòng)        | onFinish            | ghi lịch ôn các từ của vòng, sang vòng sau
+ * "Xong" (hết các vòng)             | onBack              | về màn bộ từ
+ * Mũi tên quay lại                  | onBack              | về màn bộ từ
+ */
 /**
  * Nối từ với nghĩa: mỗi vòng ≤ 5 cặp, dùng lại MatchGameScreen của phần cụm. Nhầm nhiều thì phải nối lại (xem [MatchState.RESET_FROM]).
  * Lịch ôn ghi theo từng từ: nối sai thì ghi ngay một lần sai cho từ đang chọn ở cột trái; xong vòng thì từ có dùng gợi ý là chưa chắc,
@@ -55,11 +68,14 @@ fun VocabMatchScreen(deck: FlashDeck, skipped: Set<Int>, onBack: () -> Unit, mod
     }
     val r = rounds
     when {
+        // [Mũi tên quay lại lúc đang tải] -> onBack
         r == null -> Column(modifier.fillMaxSize()) { GradientHeader("Nối từ", "Đang tải…", onBack = onBack) }
         round < r.size -> key(round) {
             val shown = round
             MatchGameScreen(
+                // [Mũi tên quay lại khi đang chơi] -> onBack; vòng chưa xong không ghi NHỚ
                 chunks = r[round].map { it.toChunk() }, onBack = onBack,
+                // [Nút "Tiếp tục"] trong MatchGameScreen -> ghi CHƯA CHẮC cho từ có gợi ý, NHỚ cho từ còn lại
                 onFinish = onFinish@{ ok, _ ->
                     // bấm "Tiếp tục" hai lần trước khi vẽ lại sẽ ghi ôn và bỏ qua luôn vòng sau
                     if (round != shown) return@onFinish
@@ -79,10 +95,12 @@ fun VocabMatchScreen(deck: FlashDeck, skipped: Set<Int>, onBack: () -> Unit, mod
             )
         }
         else -> Column(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+            // [Mũi tên quay lại ở trang hoàn thành] -> onBack
             GradientHeader("Nối từ", "Hoàn thành", onBack = onBack)
             Column(Modifier.weight(1f)) {
                 EmptyState("🎉", "Xong ${r.size} vòng nối từ", "$perfect/${r.size} vòng không nhầm lần nào.")
             }
+            // [Nút "Xong"] -> onBack
             BottomActions { PrimaryButton("Xong", onBack) }
         }
     }

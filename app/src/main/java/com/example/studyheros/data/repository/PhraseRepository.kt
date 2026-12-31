@@ -24,6 +24,10 @@ import java.time.LocalDate
  * Gợi ý cụm từ và câu ví dụ cho bài học tự tạo, hỏi Gemini. Mọi lượt hỏi đi qua đây theo thứ tự: gợi ý đã lưu, mạng, đồng ý,
  * số lượt trong ngày, rồi mới gửi (AC-6 việc 93); nơi gọi chỉ việc hiện [Result].
  */
+// SƠ ĐỒ CẢ LUỒNG: docs/luong/goi-y-gemini.md
+// AI GỌI: MyLessonEditViewModel, FullPracticeViewModel; ProfileViewModel chỉ gọi available
+// ĐỌC/GHI: tệp phrases.json trong cacheDir (gợi ý đã lưu), AiStore; gửi chữ qua GeminiApi; không dùng Room hay Firestore
+// LUẬT DÙNG (domain): PhraseCache, PhraseSuggest, ExampleSuggest, AiUsage (qua AiStore)
 object PhraseRepository {
     sealed interface Result {
         data class Found(val phrases: List<Phrase>) : Result

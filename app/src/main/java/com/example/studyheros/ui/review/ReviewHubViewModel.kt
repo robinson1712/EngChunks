@@ -26,6 +26,10 @@ import java.time.LocalDate
 data class ReviewHubUiState(val due: Int, val top: List<ReviewItem>, val picked: Int, val lockScreenOn: Boolean)
 
 /** Màn Ôn tập: số liệu của hai nhánh, tự cập nhật khi database đổi. */
+// PHỤC VỤ MÀN: Ôn tập (ReviewHubScreen)
+// GỌI: ReviewRepository lấy thẻ đến hạn; ScheduleStore lấy lịch ôn; VocabPickStore lấy từ tự chọn;
+//      SettingsStore xem thông báo màn hình khoá đang bật hay tắt. Chỉ đọc, không ghi.
+// STATE: state = số thẻ đến hạn, vài từ hiện sẵn, số từ đã chọn, công tắc màn hình khoá; null = đang tải
 class ReviewHubViewModel(app: Application) : AndroidViewModel(app) {
     val today: LocalDate = LocalDate.now(XpStreak.VN)
 

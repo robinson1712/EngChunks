@@ -70,8 +70,10 @@ val ButtonShape = RoundedCornerShape(16.dp)
 /** Khoảng cách lề ngang của mọi màn. */
 val ScreenPadding = 20.dp
 
+/** Nút chữ "Bỏ qua ›" dùng ở ba trò chơi và màn Luyện nói. */
 @Composable
 fun SkipButton(onSkip: () -> Unit, modifier: Modifier = Modifier) {
+    // [Nút "Bỏ qua ›"] -> onSkip do màn truyền vào
     TextButton(onSkip, modifier) { Text("Bỏ qua ›", color = MaterialTheme.colorScheme.onSurfaceVariant) }
 }
 
@@ -91,6 +93,7 @@ fun GradientHeader(title: String, subtitle: String, modifier: Modifier = Modifie
             verticalAlignment = Alignment.CenterVertically,
         ) {
             onBack?.let {
+                // [Mũi tên quay lại] -> onBack; không truyền onBack thì không có nút
                 FilledIconButton(
                     it, Modifier.padding(end = 14.dp).size(44.dp).semantics { contentDescription = "Quay lại" },
                     colors = IconButtonDefaults.filledIconButtonColors(containerColor = Color.White.copy(alpha = 0.22f)),
@@ -156,6 +159,7 @@ fun Pill(text: String, color: Color, modifier: Modifier = Modifier) {
     )
 }
 
+/** Tiêu đề một mục trong màn. */
 @Composable
 fun SectionTitle(text: String, modifier: Modifier = Modifier) {
     Text(text, modifier.padding(top = 4.dp), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
@@ -200,6 +204,7 @@ private fun Button3D(
             Modifier.fillMaxWidth().padding(bottom = ButtonLip).offset(y = down).heightIn(min = 52.dp).clip(ButtonShape)
                 .background(if (enabled) face else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f))
                 .then(if (border != null && enabled) Modifier.border(border, ButtonShape) else Modifier)
+                // [Bấm nút 3D] -> onClick của PrimaryButton hoặc SecondaryButton
                 .clickable(interactionSource = interaction, indication = ripple(), enabled = enabled, role = Role.Button, onClick = onClick)
                 .padding(horizontal = 16.dp, vertical = 14.dp),
             contentAlignment = Alignment.Center,
@@ -263,6 +268,7 @@ fun EmptyState(icon: String, title: String, body: String? = null, modifier: Modi
 fun SpeakButton(onClick: () -> Unit, modifier: Modifier = Modifier, size: Dp = 44.dp) {
     Box(
         modifier.size(size).clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer)
+            // [Nút loa 🔊] -> onClick do màn truyền vào
             .clickable(role = Role.Button, onClickLabel = "Nghe", onClick = onClick),
         contentAlignment = Alignment.Center,
     ) { Text("🔊") }
@@ -290,6 +296,7 @@ fun ChoiceTile(
         TileState.Idle -> Triple(MaterialTheme.colorScheme.outlineVariant, MaterialTheme.colorScheme.surface, MaterialTheme.colorScheme.onSurface)
     }
     Card(
+        // [Ô lựa chọn] -> onClick; ô đã đúng thì không bấm được nữa
         onClick = onClick, enabled = enabled && state != TileState.Correct,
         modifier = modifier, shape = shape,
         border = BorderStroke(if (state == TileState.Idle) 1.dp else 2.dp, border),
@@ -328,6 +335,7 @@ fun HintBar(chunk: Chunk, hints: HintState, onChange: (HintState) -> Unit, modif
             color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium,
             maxLines = 5, overflow = TextOverflow.Ellipsis,
         )
+        // [Nút "💡 Gợi ý (n/3)"] -> hints.next; hết 3 mức thì khoá
         TextButton(onClick = { onChange(hints.next(chunk.id)) }, enabled = level < HintState.MAX) {
             Text("💡 Gợi ý ($level/${HintState.MAX})", fontWeight = FontWeight.SemiBold)
         }

@@ -29,6 +29,11 @@ data class HomeUiState(
 )
 
 /** Trang chủ: streak/XP, số thẻ đến hạn, bài đang học dở và danh sách chủ đề; tự cập nhật khi database đổi. */
+// PHỤC VỤ MÀN: HomeScreen
+// GỌI: UserStatsRepository (streak, XP, câu hỏi đang dở), ReviewRepository (số thẻ đến hạn),
+//      ContentRepository (chủ đề, bài), MyLessonStore (bài tự tạo đang dở); không ghi gì
+// STATE: stats = số liệu tài khoản; due = số thẻ đến hạn; current = bài đang dở (null thì ẩn thẻ tiếp tục);
+//        topics = chủ đề; questionCount = số bài mỗi chủ đề
 class HomeViewModel(app: Application) : AndroidViewModel(app) {
     val today: LocalDate = LocalDate.now(XpStreak.VN)
 
@@ -37,6 +42,7 @@ class HomeViewModel(app: Application) : AndroidViewModel(app) {
     val state: StateFlow<HomeUiState?> = combine(
         UserStatsRepository.observe(app, today), ReviewRepository(app).observeDueCount(today), ContentRepository.snapshot,
     ) { stats, due, content ->
+        // bài tự tạo không nằm trong nội dung chung nên phải đọc riêng từ database
         val current = stats.currentQuestionId?.let { id ->
             val lessonId = FullPractice.lessonId(id) ?: return@let content.question(id)
             MyLessonStore(app).get(lessonId)?.let(FullPractice::question)

@@ -30,6 +30,10 @@ import kotlinx.coroutines.launch
  * Chờ lúc tắt màn hình để đặt sẵn trang từ vựng ([LockPageActivity]) lên trên màn hình khoá, nên bấm nút nguồn là thấy ngay.
  * Android chỉ báo tắt/bật màn hình cho app đang chạy, vì vậy phải là foreground service.
  */
+// AI GỌI: khởi động qua LockPageService.sync, được gọi từ AppStartup (mở app), BootReceiver (khởi động máy,
+//         cập nhật app) và LockScreenNotifier.apply (đổi cài đặt ở Hồ sơ, đặt hoặc gỡ widget)
+// ĐỌC/GHI: đọc công tắc lockPageEnabled trong SettingsStore; không ghi dữ liệu học
+// NÚT TRONG THÔNG BÁO: chạm thông báo "Trang từ vựng đang bật" -> mở app (LockScreenNotifier.openApp)
 class LockPageService : Service() {
     private val screenOff = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
@@ -72,6 +76,7 @@ class LockPageService : Service() {
             .setGroup(CHANNEL)
             .setOngoing(true)
             .setSilent(true)
+            // [Chạm thông báo] -> mở MainActivity
             .setContentIntent(LockScreenNotifier.openApp(this))
             .build()
     }
@@ -104,6 +109,8 @@ class LockPageService : Service() {
 }
 
 /** Khởi động lại máy hoặc cập nhật app xong thì bật lại trang từ vựng. */
+// AI GỌI: hệ thống Android, sau khi khởi động máy hoặc cập nhật app (khai báo trong AndroidManifest)
+// ĐỌC/GHI: không tự đọc ghi; chỉ gọi LockPageService.sync
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action != Intent.ACTION_BOOT_COMPLETED && intent.action != Intent.ACTION_MY_PACKAGE_REPLACED) return

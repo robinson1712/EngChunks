@@ -40,6 +40,22 @@ import com.example.studyheros.ui.theme.Rose500
 import com.example.studyheros.ui.theme.Teal500
 import java.time.LocalDate
 
+/*
+ * MÀN: Ôn tập (chọn ôn theo app gợi ý hoặc theo từ mình chọn)
+ *
+ * AI MỞ MÀN NÀY
+ *  - Thanh dưới, tab "Ôn tập": AppRoot.
+ *  - Trang chủ, nút "Ôn ngay" hoặc ô "Ôn tập": HomeScreen qua AppRoot (onOpenReview).
+ *  - Quay lại từ phiên ôn hoặc màn Chọn từ: AppRoot (backTarget).
+ * Số liệu lấy từ ReviewHubViewModel. Màn này không ghi gì, chỉ báo ra AppRoot để chuyển màn.
+ *
+ * THAO TÁC TRÊN MÀN                     | CHẠY GÌ                       | KẾT QUẢ
+ * "Ôn ngay {n} thẻ" / "Chưa đến lúc ôn"| onStart(ReviewMode.SMART)     | Mở ReviewScreen "Ôn hôm nay"; không có thẻ đến hạn thì nút bị khoá
+ * "Ôn {n} từ đã chọn"                   | onStart(ReviewMode.PICKED)    | Mở ReviewScreen "Ôn từ bạn chọn"
+ * "Chọn từ" / "Chọn thêm / bỏ bớt"      | onPick                        | Mở VocabPickScreen
+ * Thẻ "Học trên màn hình khoá"          | onLockScreen                  | Mở màn Hồ sơ, nơi bật tính năng
+ * Nút quay lại                          | onBack                        | Về Trang chủ
+ */
 /** Ôn tập, hai nhánh: app gợi ý theo đường cong lãng quên và từ người học tự chọn. */
 @Composable
 fun ReviewHubScreen(onStart: (ReviewMode) -> Unit, onPick: () -> Unit, onLockScreen: () -> Unit, onBack: () -> Unit, modifier: Modifier = Modifier) {
@@ -47,6 +63,7 @@ fun ReviewHubScreen(onStart: (ReviewMode) -> Unit, onPick: () -> Unit, onLockScr
     val ui = vm.state.collectAsState().value
 
     Column(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+        // [Nút quay lại] -> onBack
         GradientHeader("Ôn tập", if (ui == null) "Đang tải…" else if (ui.due > 0) "${ui.due} thẻ cần ôn hôm nay" else "Hôm nay không còn thẻ cần ôn", onBack = onBack)
         if (ui != null) Column(
             Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = ScreenPadding, vertical = 8.dp).navigationBarsPadding(),
@@ -62,6 +79,7 @@ fun ReviewHubScreen(onStart: (ReviewMode) -> Unit, onPick: () -> Unit, onLockScr
                     Text(if (ui.due > 0) "Cần ôn trước" else "Từ dễ quên nhất", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     ui.top.forEach { MemoryRow(it, vm.today) }
                 }
+                // [Nút "Ôn ngay {n} thẻ" / "Chưa đến lúc ôn"] -> onStart(SMART); chỉ bấm được khi có thẻ đến hạn
                 PrimaryButton(if (ui.due > 0) "Ôn ngay ${minOf(ui.due, ReviewPlan.SESSION_SIZE)} thẻ" else "Chưa đến lúc ôn", { onStart(ReviewMode.SMART) }, enabled = ui.due > 0)
             }
             Branch("✍️", Amber500, "Từ bạn chọn", "Từ đã học muốn ôn kỹ hơn, hoặc từ mới app gợi ý") {
@@ -69,9 +87,12 @@ fun ReviewHubScreen(onStart: (ReviewMode) -> Unit, onPick: () -> Unit, onLockScr
                     if (ui.picked > 0) "Đã chọn ${ui.picked}/${ReviewPlan.MAX_PICKS} từ" else "Chưa chọn từ nào",
                     style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+                // [Nút "Ôn {n} từ đã chọn"] -> onStart(PICKED); chỉ hiện khi đã chọn từ
                 if (ui.picked > 0) PrimaryButton("Ôn ${ui.picked} từ đã chọn", { onStart(ReviewMode.PICKED) })
+                // [Nút "Chọn từ" / "Chọn thêm / bỏ bớt"] -> onPick
                 SecondaryButton(if (ui.picked > 0) "Chọn thêm / bỏ bớt" else "Chọn từ", onPick)
             }
+            // [Thẻ "Học trên màn hình khoá"] -> onLockScreen (sang Hồ sơ)
             AppCard(Modifier.clickable(onClick = onLockScreen)) {
                 Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                     IconBadge("🔒", Teal500)

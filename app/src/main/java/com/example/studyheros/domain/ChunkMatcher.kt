@@ -8,6 +8,7 @@ object ChunkMatcher {
 
     fun normalize(s: String) = s.lowercase().replace(Regex("[^a-z0-9' ]"), " ").replace(Regex("\\s+"), " ").trim()
 
+    // Trả về mọi dạng được tính là đã dùng cụm: chia đuôi từ đầu tiên (be thì dùng các dạng của be), biến thể khai báo sẵn và cụm gốc
     fun variantsOf(c: Chunk): Set<String> {
         val words = normalize(c.text).split(' ')
         val first = words.first()
@@ -20,6 +21,7 @@ object ChunkMatcher {
         return (forms.map { "$it $rest".trim() } + c.variants.map(::normalize) + normalize(c.text)).toSet()
     }
 
+    // Trả về các cụm xuất hiện trong lời nói, khớp nguyên từ
     fun usedChunks(transcript: String, chunks: List<Chunk>): List<Chunk> {
         val padded = " ${normalize(transcript)} "
         return chunks.filter { c -> variantsOf(c).any { padded.contains(" $it ") } }

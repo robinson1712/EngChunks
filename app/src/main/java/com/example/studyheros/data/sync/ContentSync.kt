@@ -28,6 +28,9 @@ import com.example.studyheros.data.repository.UserRepository
  * Bài đã tải nằm trong Room nên mất mạng vẫn mở được; Firestore còn có bộ nhớ đệm riêng (xem [Cloud]).
  * Gọi khi mở app, khi có mạng lại và khi bấm Cập nhật; các lần tự gọi gần nhau được gộp lại.
  */
+// AI GỌI: MainActivity (có mạng, kể cả lúc mở app), ProfileViewModel (nút "Cập nhật")
+// ĐỌC/GHI: đọc Firestore topics, questions, chunks; ghi Room topics, questions, chunks, meta. Không gửi gì lên.
+// LUẬT DÙNG: ContentMerge (chọn bản mới hơn, ẩn bài đã gỡ)
 object ContentSync {
     private const val TAG = "ContentSync"
     private const val KNOWN_TOPICS = "remote_topic_ids"

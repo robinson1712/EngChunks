@@ -48,6 +48,8 @@ private val Context.settingsDataStore: DataStore<Preferences> by preferencesData
 )
 
 /** Cài đặt lưu bằng Jetpack DataStore (Preferences): đọc dạng Flow, ghi bằng hàm suspend. */
+// AI GỌI: ProfileViewModel, ReviewHubViewModel, Appearance, LockPageService, LockScreenNotifier, ReminderWorker
+// ĐỌC/GHI: tệp DataStore "settings" trên máy; không đồng bộ lên Firestore
 class SettingsStore(context: Context) {
     private val ds = context.applicationContext.settingsDataStore
 

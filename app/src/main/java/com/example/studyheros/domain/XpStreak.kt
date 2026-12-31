@@ -36,13 +36,14 @@ object XpStreak {
     fun displayStreak(current: Int, lastStudy: LocalDate?, today: LocalDate) =
         if (lastStudy != null && !lastStudy.isBefore(today.minusDays(1))) current else 0
 
+    // hôm qua có học mà hôm nay chưa: Trang chủ nhắc học để không mất chuỗi
     fun atRisk(lastStudy: LocalDate?, today: LocalDate) = lastStudy != null && lastStudy == today.minusDays(1)
 
     const val CHAIN_COLS = 3
     const val CHAIN_ROWS = 7
     const val CHAIN_SIZE = CHAIN_COLS * CHAIN_ROWS
 
-    /** Số ô xanh trong chuỗi 21 ô: streak lặp lại theo vòng, đủ vòng thì hiện đầy (không về 0). */
+    /** Số ô xanh trong chuỗi 21 ô: streak lặp lại theo vòng, đủ vòng thì hiện đầy (không về 0). Hiện không màn nào dùng. */
     fun chainFilled(streak: Int) = when {
         streak <= 0 -> 0
         streak % CHAIN_SIZE == 0 -> CHAIN_SIZE

@@ -60,6 +60,24 @@ private const val SHOW_ANSWER_MS = 2_000L
 /** Từ vừa hiện chưa lâu bằng chừng này thì bỏ qua "Hiện đáp án": nút nằm đúng chỗ "Từ tiếp theo" của từ trước nên dễ bấm nhầm. */
 private const val REVEAL_GUARD_MS = 600L
 
+/*
+ * MÀN: Gõ chữ (thấy nghĩa, gõ từ tiếng Anh)
+ *
+ * AI MỞ MÀN NÀY
+ *  - Nút "Gõ chữ" hoặc "⌨️  Gõ chữ" ở màn bộ từ: AppRoot (Screen.VocabTyping).
+ * Lấy từ qua VocabViewModel.session và sameMeaning; ghi lịch ôn từng từ qua VocabViewModel.review -> bảng vocab_progress.
+ *
+ * THAO TÁC TRÊN MÀN                  | CHẠY GÌ           | KẾT QUẢ
+ * Gõ vào ô "Gõ từ tiếng Anh…"        | input = it        | chưa chấm
+ * Phím Done trên bàn phím            | check             | như "Kiểm tra"
+ * "Kiểm tra"                         | check -> finish   | chấm, ghi lịch ôn
+ * "Hiện đáp án"                      | reveal -> finish  | hiện đáp án, tính là quên
+ * "💡 Gợi ý (n/3)"                   | hints.next(...)   | hiện gợi ý (đúng nhờ gợi ý là chưa chắc)
+ * "Từ tiếp theo" / "Hoàn thành"      | next              | sang từ sau hoặc trang tổng kết
+ * "Xong"                             | onBack            | về màn bộ từ
+ * Mũi tên quay lại                   | onBack            | về màn bộ từ
+ * Gõ sai thì sau 2 giây tự gọi next.
+ */
 /**
  * Gõ chữ: thấy nghĩa, gõ từ tiếng Anh, mỗi từ chỉ trả lời một lần. Đúng và không dùng gợi ý mới tính là nhớ.
  * Lịch ôn ghi ngay lúc kiểm tra hoặc hiện đáp án, không đợi sang từ sau, để thoát giữa chừng không mất lần sai.
@@ -126,6 +144,7 @@ fun VocabTypingScreen(deck: FlashDeck, skipped: Set<Int>, onBack: () -> Unit, mo
     }
 
     Column(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+        // [Mũi tên quay lại] -> onBack
         GradientHeader("Gõ chữ", if (s == null) "Đang tải…" else "Từ ${minOf(index + 1, s.words.size)}/${s.words.size} · gõ từ tiếng Anh theo nghĩa", onBack = onBack)
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = ScreenPadding, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             if (s != null && !done) {
@@ -137,6 +156,7 @@ fun VocabTypingScreen(deck: FlashDeck, skipped: Set<Int>, onBack: () -> Unit, mo
                     }
                 }
                 OutlinedTextField(
+                    // [Ô nhập] -> đổi input; phím Done -> check
                     input, { input = it }, Modifier.fillMaxWidth(), placeholder = { Text("Gõ từ tiếng Anh…") }, singleLine = true,
                     enabled = !result.done, isError = result.done && result != TypingResult.RIGHT, shape = TileShape,
                     textStyle = MaterialTheme.typography.titleMedium,
@@ -152,6 +172,7 @@ fun VocabTypingScreen(deck: FlashDeck, skipped: Set<Int>, onBack: () -> Unit, mo
                     TypingResult.REVEALED -> Feedback("Đáp án: ${e.word}", Rose500)
                     TypingResult.WAITING -> {}
                 }
+                // [Nút "💡 Gợi ý"] nằm trong HintBar -> đổi hintLevels
                 if (!result.done) HintBar(e.toChunk(), hints, { hintLevels = it.levels })
             } else if (done && s!!.words.isEmpty()) {
                 EmptyState("🃏", "Không còn từ để học")
@@ -162,10 +183,14 @@ fun VocabTypingScreen(deck: FlashDeck, skipped: Set<Int>, onBack: () -> Unit, mo
         BottomActions {
             when {
                 s == null -> {}
+                // [Nút "Xong"] -> onBack
                 done -> PrimaryButton("Xong", onBack)
+                // [Nút "Từ tiếp theo" / "Hoàn thành"] -> next; hiện sau khi từ đã chấm
                 result.done -> PrimaryButton(if (index == s.words.lastIndex) "Hoàn thành" else "Từ tiếp theo", ::next)
                 else -> {
+                    // [Nút "Kiểm tra"] -> check; chỉ bấm được khi đã gõ chữ
                     PrimaryButton("Kiểm tra", ::check, enabled = input.isNotBlank())
+                    // [Nút "Hiện đáp án"] -> reveal; bỏ qua cú bấm quá sớm (REVEAL_GUARD_MS)
                     SecondaryButton("Hiện đáp án", { if (SystemClock.uptimeMillis() - shownAt > REVEAL_GUARD_MS) reveal() })
                 }
             }

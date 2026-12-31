@@ -48,6 +48,22 @@ import com.example.studyheros.ui.components.ScreenPadding
 import com.example.studyheros.ui.components.flipCardMinHeight
 import kotlinx.coroutines.launch
 
+/*
+ * MÀN: Lật thẻ (xem từ, lật xem nghĩa, tự chấm nhớ hay chưa)
+ *
+ * AI MỞ MÀN NÀY
+ *  - Nút "Lật thẻ" hoặc "🃏  Lật thẻ" ở màn bộ từ: AppRoot (Screen.VocabFlash).
+ * Lấy từ qua VocabViewModel.session; mỗi lần chấm gọi VocabViewModel.review -> ScheduleStore -> bảng vocab_progress.
+ *
+ * THAO TÁC TRÊN MÀN                 | CHẠY GÌ                    | KẾT QUẢ
+ * Chạm thẻ / "Lật thẻ"              | flipped = trang            | lật qua lại mặt từ và mặt nghĩa
+ * "🔊  Nghe" (mặt trước)            | speak(từ)                  | đọc từ
+ * Vuốt ngang                        | pager                      | đổi thẻ, không chấm
+ * "Đã nhớ" / "Chưa nhớ" (mặt sau)   | vm.review, now.grade       | ghi lịch ôn, sang thẻ sau
+ * "Thẻ tiếp theo" (thẻ đã chấm)     | next                       | sang thẻ sau
+ * "Xong" (trang tổng kết)           | onBack                     | về màn bộ từ
+ * Mũi tên quay lại                  | onBack                     | về màn bộ từ
+ */
 /**
  * Lật thẻ: thấy từ → lật xem nghĩa → tự chấm nhớ/chưa nhớ. Từ "chưa nhớ" được xếp lại cuối phiên.
  * Mỗi thẻ là một trang: vuốt sang trái để tới, sang phải để lùi, kể cả thẻ đã chấm hay chưa. Trang cuối là tổng kết.
@@ -88,9 +104,11 @@ fun VocabFlashcardScreen(deck: FlashDeck, skipped: Set<Int>, onBack: () -> Unit,
 
     val minHeight = flipCardMinHeight(280.dp)
     Column(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+        // [Mũi tên quay lại] -> onBack
         GradientHeader("Lật thẻ", if (!ready) "Đang tải…" else "Thẻ ${minOf(index + 1, size)}/$size", onBack = onBack)
         if (cards != null && r != null) {
             if (size > 0) AppProgress(r.graded / size.toFloat(), Modifier.padding(horizontal = ScreenPadding, vertical = 8.dp))
+            // [Vuốt ngang] -> đổi thẻ; trang cuối (page == size) là tổng kết
             HorizontalPager(pager, Modifier.weight(1f), verticalAlignment = Alignment.Top) { page ->
                 Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = ScreenPadding, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
                     if (page < size) {
@@ -99,6 +117,7 @@ fun VocabFlashcardScreen(deck: FlashDeck, skipped: Set<Int>, onBack: () -> Unit,
                         val long = e.word.length > 60
                         val frontStyle = if (long) MaterialTheme.typography.titleLarge else MaterialTheme.typography.displaySmall
                         AppCard(
+                            // [Chạm thẻ] -> lật qua lại; không chấm, không lưu
                             Modifier.heightIn(min = minHeight).clickable(onClickLabel = "Lật thẻ") { flipped = if (back) -1 else page },
                             border = if (back) BorderStroke(2.dp, MaterialTheme.colorScheme.primary) else null,
                         ) {
@@ -108,6 +127,7 @@ fun VocabFlashcardScreen(deck: FlashDeck, skipped: Set<Int>, onBack: () -> Unit,
                             ) {
                                 if (!back) {
                                     Text(e.word, style = frontStyle, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+                                    // [Nút "🔊  Nghe"] -> speak
                                     FilledTonalButton({ speak(e.word) }, Modifier.padding(top = 8.dp)) { Text("🔊  Nghe") }
                                 } else {
                                     val backStyle = if (e.meaning.length > 100) MaterialTheme.typography.bodyLarge else MaterialTheme.typography.headlineSmall
@@ -138,9 +158,13 @@ fun VocabFlashcardScreen(deck: FlashDeck, skipped: Set<Int>, onBack: () -> Unit,
         }
         if (cards != null && r != null) BottomActions {
             when {
+                // [Nút "Xong"] -> onBack; ở trang tổng kết
                 index >= size -> PrimaryButton("Xong", onBack)
+                // [Nút "Thẻ tiếp theo"] -> next; thẻ đã chấm không chấm lại
                 r.grades[index] != null -> PrimaryButton("Thẻ tiếp theo", ::next)
+                // [Nút "Lật thẻ"] -> mở mặt nghĩa
                 flipped != index -> PrimaryButton("Lật thẻ", { flipped = index })
+                // [Nút "Chưa nhớ" / "Đã nhớ"] -> vm.review rồi FlashRun.grade; "Chưa nhớ" thì thẻ được xếp lại cuối phiên
                 else -> RecallButtons({ ok ->
                     // đọc lại run: bấm đúp trước khi vẽ lại không được ghi lịch ôn hai lần
                     val now = run

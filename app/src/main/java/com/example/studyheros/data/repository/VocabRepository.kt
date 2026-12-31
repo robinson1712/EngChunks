@@ -10,6 +10,9 @@ import com.example.studyheros.data.local.AccountStorage
 import com.example.studyheros.data.local.MyLessonStore
 
 /** Bộ từ của phần Flash card: cụm trong các chủ đề đang xuất bản và từ trong bài học người học tự tạo. */
+// AI GỌI: VocabViewModel, ReviewHubViewModel, VocabPickViewModel, ReviewRepository, LockScreenWorker, VocabPickStore
+// ĐỌC/GHI: chỉ đọc: ContentRepository (cụm chủ đề) và MyLessonStore (bảng my_words)
+// LUẬT DÙNG (domain): VocabEntry.of (đổi cụm thành từ)
 object VocabRepository {
     suspend fun all(context: Context): List<VocabEntry> {
         ContentRepository.load(context) // thông báo màn hình khoá có thể chạy khi app chưa mở
@@ -19,6 +22,9 @@ object VocabRepository {
 }
 
 /** Các từ vựng tài khoản hiện tại tự chọn để ôn (bảng vocab_picks), theo thứ tự đã chọn. */
+// AI GỌI: ReviewRepository, ReviewHubViewModel, VocabPickViewModel, LockScreenWorker
+// ĐỌC/GHI: bảng vocab_picks (Room), chỉ trên máy
+// LUẬT DÙNG (domain): ReviewPlan.MAX_PICKS
 class VocabPickStore(private val context: Context) {
     private val dao = AppDatabase.get(context).user()
     private val owner = AccountStorage.owner(context)
