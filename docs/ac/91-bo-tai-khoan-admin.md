@@ -1,5 +1,7 @@
 # AC việc 91: Bỏ tài khoản admin
 
+> Hết hiệu lực: tài khoản admin đã được đưa lại ở việc 99, xem [99-dua-lai-tai-khoan-admin.md](99-dua-lai-tai-khoan-admin.md).
+
 Gộp từ bản của lead (13 mục) và bản của coder (32 mục), viết độc lập. Quy trình: [AI_WORKFLOW.md](../AI_WORKFLOW.md). Phần nói về admin ở AC 84 và 89 hết hiệu lực.
 
 ## Vì sao có việc này

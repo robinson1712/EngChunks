@@ -8,11 +8,13 @@ let env;
 const WEEK = '2026-W52';
 
 const learner = (extra = {}) => ({ displayName: 'Sơn', email: 'son@example.com', photoUrl: null, role: 'learner', totalXp: 0, weeklyXp: 0, weekId: WEEK, streak: 0, updatedAt: 1, ...extra });
-// Hồ sơ không có trường role (app mới)
+// Hồ sơ không có trường role (app việc 91–98 tạo)
 const noRole = (extra = {}) => {
   const { role, ...rest } = learner(extra);
   return rest;
 };
+// Đúng 6 trường như app ghi lúc đăng nhập lần đầu
+const appProfile = (extra = {}) => ({ displayName: 'Sơn', email: 'son@example.com', photoUrl: null, createdAt: serverTimestamp(), lastLoginAt: serverTimestamp(), updatedAt: 1, ...extra });
 const topic = (extra = {}) => ({ name: 'Thời gian rảnh', emoji: '🎧', order: 1, status: 'PUBLISHED', updatedAt: 1, ...extra });
 const question = (extra = {}) => ({ topicId: 'free', text: 'What do you do in your free time?', chunkIds: ['a', 'b', 'c', 'd', 'e'], status: 'PUBLISHED', order: 0, hint: '', sampleAnswer: '', updatedAt: 1, ...extra });
 const chunk = (extra = {}) => ({ topicId: 'free', text: 'chill out', meaning: 'thư giãn', example: 'I chill out with a book.', exampleVi: '', variants: [], updatedAt: 1, ...extra });
@@ -41,18 +43,11 @@ beforeEach(async () => {
 after(async () => { await env.cleanup(); });
 
 describe('users/{uid}', () => {
-  test('AC-16: tạo hồ sơ có role learner như app cũ', async () => {
+  test('tự tạo hồ sơ learner khi đăng nhập lần đầu', async () => {
     await assertSucceeds(setDoc(doc(db('u1'), 'users/u1'), learner()));
   });
-  test('AC-16: tạo hồ sơ không có role', async () => {
-    await assertSucceeds(setDoc(doc(db('u1'), 'users/u1'), noRole()));
-  });
-  test('AC-7, AC-16: tạo hồ sơ đúng 6 trường như app mới', async () => {
-    await assertSucceeds(setDoc(doc(db('u1'), 'users/u1'), {
-      displayName: 'Sơn', email: 'son@example.com', photoUrl: null,
-      createdAt: serverTimestamp(), lastLoginAt: serverTimestamp(), updatedAt: 1,
-    }));
-    await assertSucceeds(updateDoc(doc(db('u1'), 'users/u1'), { lastLoginAt: serverTimestamp(), updatedAt: 2 }));
+  test('không tự tạo hồ sơ admin', async () => {
+    await assertFails(setDoc(doc(db('u1'), 'users/u1'), learner({ role: 'admin' })));
   });
   test('không tạo hồ sơ cho người khác hoặc khi chưa đăng nhập', async () => {
     await assertFails(setDoc(doc(db('u2'), 'users/u1'), learner()));
@@ -66,38 +61,13 @@ describe('users/{uid}', () => {
   test('tạo hồ sơ với XP tuần quá 100 bị chặn', async () => {
     await assertFails(setDoc(doc(db('u1'), 'users/u1'), learner({ weeklyXp: 150 })));
   });
-  test('AC-15: chỉ chủ hồ sơ đọc được, role admin cũ không đọc được của người khác', async () => {
+  test('chỉ chủ hồ sơ và admin đọc được', async () => {
     await seed((f) => setDoc(doc(f, 'users/u1'), learner()));
     await assertSucceeds(getDoc(doc(db('u1'), 'users/u1')));
-    await assertFails(getDoc(doc(db('admin1'), 'users/u1')));
+    await assertSucceeds(getDoc(doc(db('admin1'), 'users/u1')));
     await assertFails(getDoc(doc(db('u2'), 'users/u1')));
     await assertFails(getDoc(doc(db(null), 'users/u1')));
-    await assertFails(getDocs(collection(db('admin1'), 'users')));
   });
-  test('AC-15: không ai sửa hoặc xoá hồ sơ của người khác', async () => {
-    await seed((f) => setDoc(doc(f, 'users/u1'), learner()));
-    for (const uid of ['admin1', 'u2', null]) {
-      await assertFails(updateDoc(doc(db(uid), 'users/u1'), { updatedAt: 2 }));
-      await assertFails(updateDoc(doc(db(uid), 'users/u1'), { role: 'admin', updatedAt: 2 }));
-      await assertFails(deleteDoc(doc(db(uid), 'users/u1')));
-    }
-  });
-  for (const [label, uid, data] of [
-    ['không có role', 'u1', noRole()],
-    ['role learner', 'u1', learner()],
-    ['role admin', 'admin1', learner({ role: 'admin' })],
-  ]) {
-    test(`AC-17: chủ hồ sơ ${label} cập nhật được, luật XP và trường như cũ`, async () => {
-      await seed((f) => setDoc(doc(f, `users/${uid}`), data));
-      const mine = () => doc(db(uid), `users/${uid}`);
-      await assertSucceeds(updateDoc(mine(), { displayName: 'Sơn mới', lastLoginAt: serverTimestamp(), updatedAt: 2 }));
-      await assertSucceeds(updateDoc(mine(), { weeklyXp: 100, totalXp: 100 }));
-      await assertFails(updateDoc(mine(), { weeklyXp: 201, totalXp: 201 }));
-      await assertFails(updateDoc(mine(), { totalXp: 10 }));
-      await assertFails(updateDoc(mine(), { displayName: '' }));
-      await assertFails(updateDoc(mine(), { isPremium: true }));
-    });
-  }
   test('XP tuần tăng tối đa 100 mỗi lần ghi', async () => {
     await seed((f) => setDoc(doc(f, 'users/u1'), learner({ weeklyXp: 40, totalXp: 40 })));
     await assertSucceeds(updateDoc(doc(db('u1'), 'users/u1'), { weeklyXp: 140, totalXp: 140 }));
@@ -113,10 +83,243 @@ describe('users/{uid}', () => {
     await assertSucceeds(updateDoc(doc(db('u1'), 'users/u1'), { weekId: '2026-W53', weeklyXp: 20, totalXp: 320 }));
     await assertFails(updateDoc(doc(db('u1'), 'users/u1'), { weekId: '2027-W01', weeklyXp: 101, totalXp: 421 }));
   });
+  test('learner không tự nâng mình lên admin', async () => {
+    await seed((f) => setDoc(doc(f, 'users/u1'), learner()));
+    await assertFails(updateDoc(doc(db('u1'), 'users/u1'), { role: 'admin' }));
+  });
+  test('admin đổi được vai trò người khác nhưng không sửa XP của họ', async () => {
+    await seed((f) => setDoc(doc(f, 'users/u1'), learner({ weeklyXp: 10 })));
+    await assertSucceeds(updateDoc(doc(db('admin1'), 'users/u1'), { role: 'admin', updatedAt: 2 }));
+    await assertFails(updateDoc(doc(db('admin1'), 'users/u1'), { weeklyXp: 100 }));
+  });
   test('không ai xoá được hồ sơ', async () => {
     await seed((f) => setDoc(doc(f, 'users/u1'), learner()));
     await assertFails(deleteDoc(doc(db('u1'), 'users/u1')));
     await assertFails(deleteDoc(doc(db('admin1'), 'users/u1')));
+  });
+});
+
+describe('việc 99: tạo hồ sơ', () => {
+  const mine = () => doc(db('u1'), 'users/u1');
+
+  test('việc 99, AC-12: tạo hồ sơ không có role', async () => {
+    await assertSucceeds(setDoc(mine(), noRole()));
+  });
+  test('việc 99, AC-12: tạo hồ sơ đúng 6 trường như app', async () => {
+    await assertSucceeds(setDoc(mine(), appProfile()));
+  });
+  test('việc 99, AC-12: tạo hồ sơ 6 trường kèm role learner', async () => {
+    await assertSucceeds(setDoc(mine(), appProfile({ role: 'learner' })));
+  });
+  test('việc 99, AC-12: role admin hoặc giá trị lạ bị từ chối khi tạo', async () => {
+    for (const role of ['admin', 'superuser', 'Admin', 'Learner', '', null, true]) {
+      await assertFails(setDoc(mine(), appProfile({ role })));
+    }
+  });
+  test('việc 99, AC-12: người khác và khách không tạo được hồ sơ không role', async () => {
+    await assertFails(setDoc(doc(db('u2'), 'users/u1'), appProfile()));
+    await assertFails(setDoc(doc(db('admin1'), 'users/u1'), appProfile()));
+    await assertFails(setDoc(doc(db(null), 'users/u1'), appProfile()));
+  });
+});
+
+describe('việc 99: chủ hồ sơ cập nhật', () => {
+  const mine = () => doc(db('u1'), 'users/u1');
+
+  test('việc 99, AC-13: hồ sơ 6 trường cập nhật được tên, giờ đăng nhập và ghi XP lần đầu', async () => {
+    await assertSucceeds(setDoc(mine(), appProfile()));
+    await assertSucceeds(updateDoc(mine(), { displayName: 'Sơn mới', lastLoginAt: serverTimestamp(), updatedAt: 2 }));
+    await assertSucceeds(updateDoc(mine(), { weeklyXp: 100, totalXp: 100, weekId: WEEK, streak: 1, updatedAt: 3 }));
+  });
+  test('việc 99, AC-13: hồ sơ không role vẫn theo luật XP và trường', async () => {
+    await seed((f) => setDoc(doc(f, 'users/u1'), noRole()));
+    await assertSucceeds(updateDoc(mine(), { weeklyXp: 100, totalXp: 100 }));
+    await assertFails(updateDoc(mine(), { weeklyXp: 201, totalXp: 201 }));
+    await assertFails(updateDoc(mine(), { weeklyXp: 99 }));
+    await assertFails(updateDoc(mine(), { totalXp: 99 }));
+    await assertFails(updateDoc(mine(), { displayName: '' }));
+    await assertFails(updateDoc(mine(), { isPremium: true }));
+  });
+  test('việc 99, AC-13: thêm role learner vào hồ sơ chưa có role', async () => {
+    await seed((f) => setDoc(doc(f, 'users/u1'), noRole()));
+    await assertSucceeds(updateDoc(mine(), { role: 'learner', updatedAt: 2 }));
+  });
+  test('việc 99, AC-13: thêm role learner cùng lúc cập nhật giờ đăng nhập', async () => {
+    await assertSucceeds(setDoc(mine(), appProfile()));
+    await assertSucceeds(updateDoc(mine(), { role: 'learner', lastLoginAt: serverTimestamp(), updatedAt: 2 }));
+  });
+  test('việc 99, AC-13: tài khoản admin vẫn cập nhật được hồ sơ của mình', async () => {
+    const own = doc(db('admin1'), 'users/admin1');
+    await assertSucceeds(updateDoc(own, { displayName: 'Admin mới', lastLoginAt: serverTimestamp(), updatedAt: 2 }));
+    await assertSucceeds(updateDoc(own, { weeklyXp: 100, totalXp: 100 }));
+  });
+  test('việc 99, AC-13: người khác và khách không cập nhật được hồ sơ không role', async () => {
+    await seed((f) => setDoc(doc(f, 'users/u1'), noRole()));
+    for (const uid of ['u2', null]) {
+      await assertFails(updateDoc(doc(db(uid), 'users/u1'), { updatedAt: 2 }));
+      await assertFails(updateDoc(doc(db(uid), 'users/u1'), { role: 'learner', updatedAt: 2 }));
+      await assertFails(deleteDoc(doc(db(uid), 'users/u1')));
+    }
+  });
+
+  for (const [label, data] of [['role learner', learner()], ['chưa có role', noRole()]]) {
+    test(`việc 99, AC-14: hồ sơ ${label} không tự đặt admin bằng updateDoc`, async () => {
+      await seed((f) => setDoc(doc(f, 'users/u1'), data));
+      await assertFails(updateDoc(mine(), { role: 'admin' }));
+      await assertFails(updateDoc(mine(), { role: 'admin', updatedAt: 2 }));
+      await assertFails(updateDoc(mine(), { role: 'admin', displayName: 'Sơn mới', weeklyXp: 50, totalXp: 50 }));
+    });
+    test(`việc 99, AC-14: hồ sơ ${label} không tự đặt admin bằng setDoc ghi đè`, async () => {
+      await seed((f) => setDoc(doc(f, 'users/u1'), data));
+      await assertFails(setDoc(mine(), learner({ role: 'admin' })));
+      await assertFails(setDoc(mine(), { role: 'admin' }, { merge: true }));
+      // đối chứng: ghi đè cùng dữ liệu nhưng không đổi role thì được
+      await assertSucceeds(setDoc(mine(), { ...data, updatedAt: 2 }));
+    });
+  }
+  test('việc 99, AC-14: hồ sơ 6 trường không tự đặt admin', async () => {
+    await assertSucceeds(setDoc(mine(), appProfile()));
+    await assertFails(updateDoc(mine(), { role: 'admin' }));
+    await assertFails(setDoc(mine(), appProfile({ role: 'admin' })));
+  });
+});
+
+describe('việc 99: quyền admin và nội dung', () => {
+  beforeEach(async () => {
+    await seed(async (f) => {
+      await setDoc(doc(f, 'users/u1'), learner());
+      await setDoc(doc(f, 'users/norole'), noRole({ weeklyXp: 10, totalXp: 10 }));
+      await setDoc(doc(f, 'users/weird'), learner({ role: 'superuser' }));
+      await setDoc(doc(f, 'users/upper'), learner({ role: 'Admin' }));
+      await setDoc(doc(f, 'topics/free'), topic());
+      await setDoc(doc(f, 'topics/hidden'), topic({ status: 'HIDDEN' }));
+      await setDoc(doc(f, 'topics/draft'), topic({ status: 'DRAFT' }));
+      await setDoc(doc(f, 'questions/q1'), question());
+      await setDoc(doc(f, 'questions/q2'), question({ status: 'HIDDEN' }));
+      await setDoc(doc(f, 'questions/q-draft'), question({ status: 'DRAFT' }));
+      await setDoc(doc(f, 'chunks/a'), chunk());
+    });
+  });
+
+  const notAdmins = [
+    ['người học', 'u1'],
+    ['hồ sơ chưa có role', 'norole'],
+    ['chưa có hồ sơ', 'ghost'],
+    ['role lạ', 'weird'],
+    ['role sai hoa thường', 'upper'],
+    ['khách', null],
+  ];
+
+  for (const [label, uid] of notAdmins) {
+    test(`việc 99, AC-15: ${label} không đọc được hồ sơ người khác`, async () => {
+      const f = db(uid);
+      await assertFails(getDoc(doc(f, 'users/admin1')));
+      await assertFails(getDocs(collection(f, 'users')));
+    });
+    test(`việc 99, AC-15: ${label} không đọc được bài Nháp/Ẩn, không truy vấn không lọc`, async () => {
+      const f = db(uid);
+      for (const path of ['topics/hidden', 'topics/draft', 'questions/q2', 'questions/q-draft']) {
+        await assertFails(getDoc(doc(f, path)));
+      }
+      for (const name of ['topics', 'questions']) {
+        await assertFails(getDocs(collection(f, name)));
+        for (const status of ['DRAFT', 'HIDDEN']) {
+          await assertFails(getDocs(query(collection(f, name), where('status', '==', status))));
+        }
+      }
+    });
+    test(`việc 99, AC-15: ${label} vẫn đọc được bài đã xuất bản`, async () => {
+      const f = db(uid);
+      await assertSucceeds(getDoc(doc(f, 'topics/free')));
+      await assertSucceeds(getDoc(doc(f, 'questions/q1')));
+      await assertSucceeds(getDoc(doc(f, 'chunks/a')));
+      await assertSucceeds(getDocs(query(collection(f, 'topics'), where('status', '==', 'PUBLISHED'))));
+      await assertSucceeds(getDocs(query(collection(f, 'questions'), where('status', '==', 'PUBLISHED'))));
+      await assertSucceeds(getDocs(collection(f, 'chunks')));
+    });
+    test(`việc 99, AC-17: ${label} không tạo, sửa, xoá được topics, questions, chunks`, async () => {
+      const f = db(uid);
+      for (const [path, data] of [['topics/new', topic()], ['questions/new', question()], ['chunks/new', chunk()]]) {
+        await assertFails(setDoc(doc(f, path), data));
+      }
+      for (const path of ['topics/free', 'questions/q1', 'chunks/a']) {
+        await assertFails(updateDoc(doc(f, path), { updatedAt: 2 }));
+        await assertFails(deleteDoc(doc(f, path)));
+      }
+    });
+  }
+
+  const asAdmin = (path) => doc(db('admin1'), path);
+
+  test('việc 99, AC-16: admin đọc được hồ sơ người khác, kể cả chưa có role', async () => {
+    await assertSucceeds(getDoc(asAdmin('users/u1')));
+    await assertSucceeds(getDoc(asAdmin('users/norole')));
+  });
+  test('việc 99, AC-16: admin đọc và truy vấn được mọi trạng thái', async () => {
+    const f = db('admin1');
+    for (const path of ['topics/hidden', 'topics/draft', 'questions/q2', 'questions/q-draft']) {
+      await assertSucceeds(getDoc(doc(f, path)));
+    }
+    for (const name of ['topics', 'questions']) {
+      await assertSucceeds(getDocs(collection(f, name)));
+      await assertSucceeds(getDocs(query(collection(f, name), where('status', '==', 'DRAFT'))));
+    }
+  });
+  test('việc 99, AC-16: admin tạo, sửa, xoá được topics, questions, chunks', async () => {
+    for (const [path, data] of [['topics/new', topic({ status: 'DRAFT' })], ['questions/new', question({ status: 'HIDDEN' })], ['chunks/new', chunk()]]) {
+      await assertSucceeds(setDoc(asAdmin(path), data));
+      await assertSucceeds(updateDoc(asAdmin(path), { updatedAt: 2 }));
+      await assertSucceeds(deleteDoc(asAdmin(path)));
+    }
+  });
+  test('việc 99, AC-10, AC-16: admin ghi đúng giới hạn thì được', async () => {
+    const ids = (n) => Array.from({ length: n }, (_, i) => `c${i}`);
+    for (const extra of [{ text: 'x'.repeat(5) }, { text: 'x'.repeat(200) }, { chunkIds: ids(5) }, { chunkIds: ids(10) }]) {
+      await assertSucceeds(setDoc(asAdmin('questions/edge'), question(extra)));
+    }
+    for (const extra of [{ text: 'x' }, { text: 'x'.repeat(80) }, { meaning: 'x' }, { meaning: 'x'.repeat(120) }, { example: 'x' }, { example: 'x'.repeat(200) }, { exampleVi: 'x'.repeat(200) }]) {
+      await assertSucceeds(setDoc(asAdmin('chunks/edge'), chunk(extra)));
+    }
+    for (const extra of [{ name: 'x' }, { name: 'x'.repeat(60) }, { emoji: 'x'.repeat(16) }]) {
+      await assertSucceeds(setDoc(asAdmin('topics/edge'), topic(extra)));
+    }
+  });
+  test('việc 99, AC-10, AC-16: admin ghi quá giới hạn 1 thì bị từ chối', async () => {
+    const ids = (n) => Array.from({ length: n }, (_, i) => `c${i}`);
+    for (const extra of [{ text: 'x'.repeat(4) }, { text: 'x'.repeat(201) }, { chunkIds: ids(4) }, { chunkIds: ids(11) }, { status: 'LIVE' }]) {
+      await assertFails(setDoc(asAdmin('questions/edge'), question(extra)));
+    }
+    for (const extra of [{ text: '' }, { text: 'x'.repeat(81) }, { meaning: '' }, { meaning: 'x'.repeat(121) }, { example: '' }, { example: 'x'.repeat(201) }, { exampleVi: 'x'.repeat(201) }]) {
+      await assertFails(setDoc(asAdmin('chunks/edge'), chunk(extra)));
+    }
+    for (const extra of [{ name: '' }, { name: 'x'.repeat(61) }, { emoji: 'x'.repeat(17) }]) {
+      await assertFails(setDoc(asAdmin('topics/edge'), topic(extra)));
+    }
+  });
+  test('việc 99, AC-16: admin sửa bài thành sai định dạng bị từ chối', async () => {
+    await assertFails(updateDoc(asAdmin('questions/q1'), { status: 'LIVE' }));
+    await assertFails(updateDoc(asAdmin('questions/q1'), { chunkIds: ['a', 'b', 'c', 'd'] }));
+    await assertFails(updateDoc(asAdmin('chunks/a'), { meaning: '' }));
+    await assertFails(updateDoc(asAdmin('topics/free'), { name: '' }));
+  });
+  test('việc 99, AC-16: admin đổi được role của hồ sơ chưa có role', async () => {
+    await assertSucceeds(updateDoc(asAdmin('users/norole'), { role: 'admin', updatedAt: 2 }));
+    await assertSucceeds(updateDoc(asAdmin('users/norole'), { role: 'learner', updatedAt: 3 }));
+  });
+  test('việc 99, AC-16: admin không đổi được XP hay tên của hồ sơ chưa có role', async () => {
+    const other = asAdmin('users/norole');
+    await assertFails(updateDoc(other, { weeklyXp: 50, totalXp: 50 }));
+    await assertFails(updateDoc(other, { totalXp: 50, updatedAt: 2 }));
+    await assertFails(updateDoc(other, { role: 'admin', weeklyXp: 50, updatedAt: 2 }));
+    await assertFails(updateDoc(other, { displayName: 'Đổi tên', updatedAt: 2 }));
+    await assertFails(setDoc(other, noRole({ role: 'admin', weeklyXp: 50, totalXp: 50, updatedAt: 2 })));
+  });
+  test('việc 99, AC-16: người được cấp admin có quyền ngay, bị bỏ quyền thì mất', async () => {
+    await assertFails(getDoc(doc(db('norole'), 'questions/q2')));
+    await assertSucceeds(updateDoc(asAdmin('users/norole'), { role: 'admin', updatedAt: 2 }));
+    await assertSucceeds(getDoc(doc(db('norole'), 'questions/q2')));
+    await assertSucceeds(updateDoc(asAdmin('users/norole'), { role: 'learner', updatedAt: 3 }));
+    await assertFails(getDoc(doc(db('norole'), 'questions/q2')));
   });
 });
 
@@ -200,47 +403,41 @@ describe('nội dung bài học', () => {
   beforeEach(async () => {
     await seed(async (f) => {
       await setDoc(doc(f, 'topics/free'), topic());
-      await setDoc(doc(f, 'topics/hidden'), topic({ status: 'HIDDEN' }));
       await setDoc(doc(f, 'topics/draft'), topic({ status: 'DRAFT' }));
       await setDoc(doc(f, 'questions/q1'), question());
       await setDoc(doc(f, 'questions/q2'), question({ status: 'HIDDEN' }));
-      await setDoc(doc(f, 'questions/q-draft'), question({ status: 'DRAFT' }));
       await setDoc(doc(f, 'chunks/a'), chunk());
     });
   });
-
-  // admin1 có role 'admin' trong hồ sơ: phải bị đối xử như mọi người
-  const everyone = [['người dùng', 'u1'], ['tài khoản role admin', 'admin1'], ['khách', null]];
-
-  for (const [label, uid] of everyone) {
-    test(`AC-13: ${label} không tạo, sửa, xoá được topics, questions, chunks`, async () => {
-      const f = db(uid);
-      for (const [path, data] of [['topics/new', topic()], ['questions/new', question()], ['chunks/new', chunk()]]) {
-        await assertFails(setDoc(doc(f, path), data));
-      }
-      for (const path of ['topics/free', 'questions/q1', 'chunks/a']) {
-        await assertFails(updateDoc(doc(f, path), { updatedAt: 2 }));
-        await assertFails(deleteDoc(doc(f, path)));
-      }
-    });
-    test(`AC-14: ${label} đọc được bài đã xuất bản và mọi chunks`, async () => {
-      const f = db(uid);
-      await assertSucceeds(getDoc(doc(f, 'topics/free')));
-      await assertSucceeds(getDoc(doc(f, 'questions/q1')));
-      await assertSucceeds(getDocs(query(collection(f, 'topics'), where('status', '==', 'PUBLISHED'))));
-      await assertSucceeds(getDocs(query(collection(f, 'questions'), where('status', '==', 'PUBLISHED'))));
-      await assertSucceeds(getDoc(doc(f, 'chunks/a')));
-      await assertSucceeds(getDocs(collection(f, 'chunks')));
-    });
-    test(`AC-14: ${label} không đọc được bài Ẩn/Nháp, không truy vấn không lọc`, async () => {
-      const f = db(uid);
-      for (const path of ['topics/hidden', 'topics/draft', 'questions/q2', 'questions/q-draft']) {
-        await assertFails(getDoc(doc(f, path)));
-      }
-      for (const name of ['topics', 'questions']) {
-        await assertFails(getDocs(collection(f, name)));
-        await assertFails(getDocs(query(collection(f, name), where('status', '==', 'HIDDEN'))));
-      }
-    });
-  }
+  test('ai cũng đọc được bài đã xuất bản (kể cả khách)', async () => {
+    await assertSucceeds(getDoc(doc(db(null), 'topics/free')));
+    await assertSucceeds(getDoc(doc(db('u1'), 'questions/q1')));
+    await assertSucceeds(getDoc(doc(db(null), 'chunks/a')));
+    await assertSucceeds(getDocs(query(collection(db('u1'), 'questions'), where('status', '==', 'PUBLISHED'))));
+  });
+  test('người học không thấy bài Nháp/Ẩn, không truy vấn tất cả', async () => {
+    await assertFails(getDoc(doc(db('u1'), 'topics/draft')));
+    await assertFails(getDoc(doc(db('u1'), 'questions/q2')));
+    await assertFails(getDocs(collection(db('u1'), 'questions')));
+  });
+  test('admin đọc tất cả', async () => {
+    await assertSucceeds(getDocs(collection(db('admin1'), 'questions')));
+    await assertSucceeds(getDoc(doc(db('admin1'), 'topics/draft')));
+  });
+  test('chỉ admin thêm/sửa/xoá bài', async () => {
+    await assertFails(setDoc(doc(db('u1'), 'questions/q3'), question()));
+    await assertFails(updateDoc(doc(db('u1'), 'questions/q1'), { status: 'HIDDEN' }));
+    await assertFails(deleteDoc(doc(db('u1'), 'chunks/a')));
+    await assertSucceeds(setDoc(doc(db('admin1'), 'questions/q3'), question({ status: 'DRAFT' })));
+    await assertSucceeds(updateDoc(doc(db('admin1'), 'questions/q1'), { status: 'HIDDEN', updatedAt: 2 }));
+    await assertSucceeds(setDoc(doc(db('admin1'), 'chunks/b'), chunk({ text: 'hang out', example: 'We hang out.' })));
+    await assertSucceeds(deleteDoc(doc(db('admin1'), 'questions/q2')));
+  });
+  test('admin ghi dữ liệu sai vẫn bị chặn', async () => {
+    await assertFails(setDoc(doc(db('admin1'), 'questions/q4'), question({ chunkIds: ['a', 'b'] })));
+    await assertFails(setDoc(doc(db('admin1'), 'questions/q4'), question({ status: 'LIVE' })));
+    await assertFails(setDoc(doc(db('admin1'), 'questions/q4'), question({ text: 'Hi' })));
+    await assertFails(setDoc(doc(db('admin1'), 'chunks/c'), chunk({ meaning: '' })));
+    await assertFails(setDoc(doc(db('admin1'), 'topics/t'), topic({ name: '' })));
+  });
 });

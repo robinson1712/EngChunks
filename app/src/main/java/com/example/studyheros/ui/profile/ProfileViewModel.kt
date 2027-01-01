@@ -9,6 +9,7 @@ import com.example.studyheros.data.repository.UserRepository
 import com.example.studyheros.data.sync.ContentSync
 import com.example.studyheros.data.sync.UserSync
 import com.example.studyheros.domain.Account
+import com.example.studyheros.domain.Role
 import com.example.studyheros.work.LockPageService
 import com.example.studyheros.work.LockScreenNotifier
 import com.example.studyheros.work.ReminderWorker
@@ -29,7 +30,7 @@ import java.time.LocalDate
 // PHỤC VỤ MÀN: Hồ sơ và các thẻ con của nó
 // GỌI: SettingsStore đọc, ghi cài đặt; UserStatsRepository lấy streak, XP, lịch học;
 //      ReminderWorker hẹn nhắc; LockScreenNotifier, LockPageService, VocabWidget cho màn hình khoá;
-//      AuthRepository đăng xuất; ContentSync tải bài học; UserSync đồng bộ
+//      AuthRepository đăng xuất; UserRepository lấy vai trò, trạng thái hồ sơ; ContentSync tải bài học; UserSync đồng bộ
 // STATE: stats = số liệu học, settings = cài đặt; null = đang tải
 class ProfileViewModel(app: Application) : AndroidViewModel(app) {
     private val settingsStore = SettingsStore(app)
@@ -81,10 +82,12 @@ class ProfileViewModel(app: Application) : AndroidViewModel(app) {
     // Gọi khi: các hàm setLock ở trên, hoặc vừa cấp quyền | Đọc: SettingsStore | Ghi: từ đang hiện (xem LockScreenNotifier.apply)
     fun applyLockScreen() = viewModelScope.launch { LockScreenNotifier.apply(getApplication()) }
 
-    // Tài khoản (Firebase Auth, users/{uid})
+    // Tài khoản và vai trò (Firebase Auth, users/{uid})
     val account: Account get() = AuthRepository.account
-    /** Lỗi ghi hồ sơ; khi đó chưa lượt đồng bộ nào chạy nên phải hiện ở dòng Đồng bộ. */
-    val cloudError: String? get() = UserRepository.cloudError
+    val role: Role get() = UserRepository.role
+    val isAdmin: Boolean get() = UserRepository.isAdmin
+    /** Lỗi máy chủ hoặc trạng thái lưu hồ sơ, để hiện dưới dòng vai trò. */
+    val profileStatus: String get() = UserRepository.cloudError ?: if (UserRepository.profileSynced) "Hồ sơ đã lưu trên máy chủ" else "Đang kết nối máy chủ…"
     // Gọi khi: dòng "Đăng xuất" | Đọc: không | Ghi: bỏ phiên đăng nhập, dữ liệu học vẫn giữ
     fun signOut() = AuthRepository.signOut(getApplication())
 

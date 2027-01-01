@@ -77,6 +77,14 @@ class ContentMergeTest {
         assertEquals(emptyList<String>(), p.hideTopicIds)
     }
 
+    @Test fun docsRoundTrip() {
+        val q = q1.copy(status = LessonStatus.DRAFT, hint = "Nói về sở thích", sampleAnswer = "I chill out.", order = 3)
+        assertEquals(q, ContentDocs.question(q.id, ContentDocs.toMap(q)))
+        assertEquals(t1, ContentDocs.topic(t1.id, ContentDocs.toMap(t1)))
+        val c = c1.copy(exampleVi = "Tôi thư giãn.", variants = listOf("chilled out"))
+        assertEquals(c, ContentDocs.chunk(c.id, ContentDocs.toMap(c)))
+    }
+
     @Test fun everyFieldOfTheDocsIsRead() {
         val q = q1.copy(status = LessonStatus.HIDDEN, hint = "Nói về sở thích", sampleAnswer = "I chill out.", order = 3)
         assertEquals(q, ContentDocs.question(q.id, questionDoc("HIDDEN")))
@@ -89,9 +97,17 @@ class ContentMergeTest {
         assertEquals(c, ContentDocs.chunk(c.id, chunkDoc))
     }
 
-    // việc 91, AC-11: DRAFT cũ và trạng thái lạ thì bỏ qua cả tài liệu
-    @Test fun docsWithDraftOrUnknownStatusAreSkipped() {
-        for (status in listOf("DRAFT", "LIVE", "")) {
+    // việc 99, AC-9: đọc đủ ba trạng thái (admin tải cả Nháp và Ẩn)
+    @Test fun everyKnownStatusIsRead() {
+        for (status in LessonStatus.entries) {
+            assertEquals(status, ContentDocs.topic("free", topicDoc(status.name))?.status)
+            assertEquals(status, ContentDocs.question("q1", questionDoc(status.name))?.status)
+        }
+    }
+
+    // việc 99, AC-9: trạng thái lạ thì bỏ qua cả tài liệu
+    @Test fun docsWithUnknownStatusAreSkipped() {
+        for (status in listOf("LIVE", "draft", "")) {
             assertNull(status, ContentDocs.topic("free", topicDoc(status)))
             assertNull(status, ContentDocs.question("q1", questionDoc(status)))
         }

@@ -2,7 +2,7 @@ package com.example.studyheros.domain.model
 
 /**
  * Toàn bộ nội dung bài học tại một thời điểm (đọc từ database). Người học chỉ thấy câu hỏi [LessonStatus.PUBLISHED]
- * thuộc chủ đề đã xuất bản; chủ đề không còn câu nào xuất bản thì ẩn khỏi người học.
+ * thuộc chủ đề đã xuất bản; chủ đề không còn câu nào xuất bản thì ẩn khỏi người học. Admin xem được mọi trạng thái.
  */
 class ContentSnapshot(topics: List<Topic>, questions: List<Question>, chunks: List<Chunk>) {
     val allTopics: List<Topic> = topics.sortedBy { it.order }
@@ -20,10 +20,10 @@ class ContentSnapshot(topics: List<Topic>, questions: List<Question>, chunks: Li
 
     fun questions(topicId: String): List<Question> = allQuestions.filter { it.topicId == topicId && visible(it) }
 
-    /** Câu hỏi người học mở được; bài đã ẩn trả về null. */
+    /** Câu hỏi người học mở được; bài nháp/ẩn trả về null. */
     fun question(id: String): Question? = questionById[id]?.takeIf(::visible)
 
-    /** Câu hỏi bất kể trạng thái, cho nút lùi và việc gộp nội dung (bài đã ẩn vẫn cần tra được). */
+    /** Câu hỏi bất kể trạng thái, cho màn admin. */
     fun anyQuestion(id: String): Question? = questionById[id]
 
     fun topic(id: String): Topic? = topicById[id]

@@ -24,11 +24,11 @@ import com.example.studyheros.data.repository.UserRepository
 
 /**
  * Tải nội dung bài học từ Firestore về database Room trên máy.
- * Chỉ tải bài Đã xuất bản (Security Rules cũng chỉ cho đọc như vậy).
+ * Người học chỉ tải bài Đã xuất bản (Security Rules cũng chỉ cho đọc như vậy); admin tải tất cả để quản lý.
  * Bài đã tải nằm trong Room nên mất mạng vẫn mở được; Firestore còn có bộ nhớ đệm riêng (xem [Cloud]).
- * Gọi khi mở app, khi có mạng lại và khi bấm Cập nhật; các lần tự gọi gần nhau được gộp lại.
+ * Gọi khi mở app, khi có mạng lại, khi vai trò đổi và khi bấm Cập nhật; các lần tự gọi gần nhau được gộp lại.
  */
-// AI GỌI: MainActivity (có mạng, kể cả lúc mở app), ProfileViewModel (nút "Cập nhật")
+// AI GỌI: MainActivity (có mạng, kể cả lúc mở app), ProfileViewModel (nút "Cập nhật"), UserRepository (vai trò đổi)
 // ĐỌC/GHI: đọc Firestore topics, questions, chunks; ghi Room topics, questions, chunks, meta. Không gửi gì lên.
 // LUẬT DÙNG: ContentMerge (chọn bản mới hơn, ẩn bài đã gỡ)
 object ContentSync {
@@ -48,6 +48,7 @@ object ContentSync {
 
     private val mutex = Mutex()
     private var lastAttempt = 0L
+    private var lastAdmin: Boolean? = null
 
     /** Tải và gộp; trả về số thay đổi đã ghi. [force] bỏ qua giới hạn 1 phút. */
     suspend fun pull(context: Context, force: Boolean = false): Result<Int> = mutex.withLock {
@@ -55,13 +56,14 @@ object ContentSync {
         ContentRepository.load(app)
         val dao = AppDatabase.get(app).content()
         if (lastSyncedAt == null) lastSyncedAt = dao.meta(SYNCED_AT)?.toLongOrNull()
+        val admin = UserRepository.isAdmin
         val now = System.currentTimeMillis()
-        if (!force && now - lastAttempt < MIN_INTERVAL_MS) return@withLock Result.success(0)
+        if (!force && admin == lastAdmin && now - lastAttempt < MIN_INTERVAL_MS) return@withLock Result.success(0)
         val db = Cloud.firestore(app) ?: return@withLock Result.success(0)
-        lastAttempt = now
+        lastAttempt = now; lastAdmin = admin
         syncing = true
         runCatching {
-            val remote = fetch(db)
+            val remote = fetch(db, admin)
             val plan = ContentMerge.plan(
                 ContentRepository.snapshot.value, remote,
                 ids(dao.meta(KNOWN_TOPICS)), ids(dao.meta(KNOWN_QUESTIONS)),
@@ -77,7 +79,7 @@ object ContentSync {
             )
             if (plan.changes > 0) ContentRepository.refresh(app)
             if (!remote.fromCache) { lastSyncedAt = now; error = null }
-            Log.i(TAG, "Đã gộp ${plan.changes} thay đổi (cache=${remote.fromCache})")
+            Log.i(TAG, "Đã gộp ${plan.changes} thay đổi (admin=$admin, cache=${remote.fromCache})")
             plan.changes
         }.onFailure {
             Log.w(TAG, "Không tải được nội dung", it)
@@ -85,9 +87,9 @@ object ContentSync {
         }.also { syncing = false }
     }
 
-    private suspend fun fetch(db: FirebaseFirestore): RemoteContent {
-        // phải lọc status == PUBLISHED thì rules mới cho truy vấn
-        fun col(name: String) = db.collection(name).whereEqualTo("status", LessonStatus.PUBLISHED.name)
+    private suspend fun fetch(db: FirebaseFirestore, admin: Boolean): RemoteContent {
+        // người học: phải lọc status == PUBLISHED thì rules mới cho truy vấn
+        fun col(name: String) = if (admin) db.collection(name) else db.collection(name).whereEqualTo("status", LessonStatus.PUBLISHED.name)
         val topics = col("topics").get().await()
         val questions = col("questions").get().await()
         val chunks = db.collection("chunks").get().await()

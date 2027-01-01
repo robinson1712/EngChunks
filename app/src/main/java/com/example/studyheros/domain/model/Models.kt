@@ -1,7 +1,7 @@
 package com.example.studyheros.domain.model
 
-/** Trạng thái bài học; người học chỉ thấy bài [PUBLISHED]. */
-enum class LessonStatus { PUBLISHED, HIDDEN }
+/** Trạng thái bài học do admin đặt; người học chỉ thấy bài [PUBLISHED]. */
+enum class LessonStatus(val label: String) { DRAFT("Nháp"), PUBLISHED("Đã xuất bản"), HIDDEN("Ẩn") }
 
 data class Topic(
     val id: String,
