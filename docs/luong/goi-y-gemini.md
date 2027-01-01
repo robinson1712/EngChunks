@@ -2,12 +2,15 @@
 
 Khi thêm bài học tự tạo, người học gõ một từ (ví dụ "dog"), app hỏi Gemini và đưa ra các cụm chứa từ đó ("hot dog", "walk the dog") kèm nghĩa và câu ví dụ, bấm một cụm là điền sẵn vào form.
 
-Gemini được dùng cho hai việc:
+Admin soạn bài học chung cũng dùng được các gợi ý này, thêm một nút soạn cả bài (Sơ đồ 8).
+
+Gemini được dùng cho ba việc:
 
 | Việc | Ở đâu | Gửi đi | Nhận về |
 |---|---|---|---|
-| Gợi ý cụm | Ô "Tiếng Anh" ở màn Thêm bài học, Sửa bài học | Từ đang gõ | Tối đa 10 cụm, mỗi cụm có nghĩa, câu ví dụ, nghĩa câu |
-| Viết câu ví dụ | Nút "✨ Gợi ý câu" ở từng từ; nút "✨ Để Gemini viết câu" ở hộp thoại Ôn luyện toàn diện | Từ và nghĩa | Một câu ví dụ và nghĩa câu cho mỗi từ |
+| Gợi ý cụm | Ô "Tiếng Anh" ở Bài học của bạn; ô "Cụm từ" ở form bài học của admin | Từ đang gõ | Tối đa 10 cụm, mỗi cụm có nghĩa, câu ví dụ, nghĩa câu |
+| Viết câu ví dụ | Nút "✨ Gợi ý câu" ở từng từ (cả hai form); nút "✨ Để Gemini viết câu" ở hộp thoại Ôn luyện toàn diện | Từ và nghĩa | Một câu ví dụ và nghĩa câu cho mỗi từ |
+| Soạn cả bài | Nút "✨ Gợi ý tên bài và cụm từ" ở form bài học của admin | Tên chủ đề, tên bài, tên các bài và các cụm đã có của chủ đề | Tên bài và khoảng 14 cụm kèm nghĩa, câu ví dụ, nghĩa câu |
 
 ## Code nằm ở đâu
 
@@ -18,6 +21,8 @@ Gemini được dùng cho hai việc:
 | `ui/vocab/MyLessonEditViewModel.kt` | Nhận chữ đang gõ, điền cụm được chọn vào bản nháp |
 | `ui/vocab/PhraseHinter.kt` | Quyết định khi nào hỏi: chờ ngừng gõ, huỷ lượt cũ |
 | `ui/vocab/ExampleAsker.kt` | Hỏi câu ví dụ cho một từ, hoặc cho nhiều từ theo nhóm |
+| `ui/admin/LessonEditScreen.kt`, `LessonEditViewModel.kt` | Form bài học của admin: ba chỗ nhờ gợi ý, điền vào bản nháp |
+| `ui/admin/LessonAsker.kt` | Hỏi gợi ý cả bài, mỗi lúc một lượt |
 | `ui/vocab/FullPracticeDialog.kt` | Nhờ viết câu cho các từ còn thiếu |
 | `ui/common/AiConsent.kt` | Hộp thoại "Gửi chữ cho Google?" |
 | `data/repository/PhraseRepository.kt` | Cửa duy nhất để hỏi Gemini: xem gợi ý đã lưu, kiểm tra điều kiện, rồi mới gửi |
@@ -25,6 +30,7 @@ Gemini được dùng cho hai việc:
 | `data/local/AiStore.kt` | Nhớ đã đồng ý chưa và số lượt đã hỏi hôm nay |
 | `domain/PhraseSuggest.kt` | Câu lệnh gửi cho Gemini và cách lọc cụm |
 | `domain/ExampleSuggest.kt` | Câu lệnh viết câu và cách lọc câu |
+| `domain/LessonSuggest.kt` | Câu lệnh soạn cả bài, cách lọc và cách điền vào form |
 | `domain/PhraseCache.kt` | Các gợi ý đã lưu, tối đa 200 từ đã hỏi |
 | `domain/AiUsage.kt` | Đếm 30 lượt mỗi ngày |
 | `domain/Gemini.kt` | Đổi lỗi máy chủ thành loại lỗi app hiểu |
@@ -208,6 +214,24 @@ flowchart TD
 - Mỗi nhóm 10 từ tốn một lượt. Lỗi giữa chừng thì các nhóm viết xong vẫn được giữ.
 - Câu ví dụ không được lưu vào `phrases.json`, nên lần nào bấm cũng là một lượt hỏi mới.
 
+## Sơ đồ 8: admin nhờ soạn cả bài
+
+```mermaid
+flowchart TD
+    A["✨ Gợi ý tên bài và cụm từ"] --> B["LessonSuggest.query<br/>chủ đề, tên bài, cụm cần tránh"]
+    B --> C["LessonAsker.ask"]
+    C --> D["PhraseRepository.lesson<br/>kiểm tra như Sơ đồ 3, tốn 1 lượt"]
+    D --> E{"Trong lúc chờ, admin đổi<br/>chủ đề hoặc tên bài?"}
+    E -->|có| F["Huỷ, không điền gì"]
+    E -->|không| G["LessonSuggest.fill<br/>bỏ cụm đã có ở bài khác"]
+    G --> H["Điền vào các cụm còn trống,<br/>thêm cụm cho đủ 10"]
+    H --> I["Admin xem lại rồi bấm Lưu"]
+```
+
+- Chữ admin đã gõ không bao giờ bị ghi đè: tên bài chỉ được điền khi đang trống, cụm có chữ ở bất kỳ ô nào thì được chừa ra.
+- Gợi ý chỉ nằm trong bản nháp. Bài mới vẫn ở trạng thái Nháp, người học chưa thấy.
+- Kết quả không lưu vào `phrases.json`, mỗi lần bấm là một lượt hỏi mới.
+
 ## Các con số
 
 | Giới hạn | Giá trị | Nằm ở |
@@ -218,10 +242,11 @@ flowchart TD
 | Lượt hỏi mỗi máy mỗi ngày | 30, tính theo giờ Việt Nam | `AiUsage.DAILY` |
 | Số từ có gợi ý được lưu | 200, đầy thì bỏ từ lâu không dùng nhất | `PhraseCache.MAX` |
 | Số từ mỗi lượt viết câu | 10 | `ExampleSuggest.BATCH` |
+| Số cụm cần tránh gửi kèm khi soạn cả bài | 200 | `LessonSuggest.MAX_AVOID` |
 | Thời gian chờ Gemini | 30 giây | `GeminiApi.TIMEOUT_MS` |
 
 ## Dữ liệu ở đâu
 
 - Chỉ ở máy: gợi ý đã lưu (`phrases.json` trong bộ nhớ đệm), lựa chọn đồng ý và số lượt đã hỏi (DataStore `ai_suggest`). Hai thứ này theo máy, không theo tài khoản.
-- Gửi tới Google, chỉ sau khi đồng ý: từ đang gõ, hoặc từ và nghĩa của các từ cần câu. Không gửi tên bài học hay thông tin tài khoản trong nội dung hỏi.
-- Không có gì của phần này lên Firestore. Cụm được chọn nằm trong bài tự tạo (`my_lessons`, `my_words`), cũng chỉ ở trên máy.
+- Gửi tới Google, chỉ sau khi đồng ý: từ đang gõ, hoặc từ và nghĩa của các từ cần câu. Khi admin nhờ soạn cả bài thì gửi tên chủ đề, tên các bài và các cụm của chủ đề đó. Không gửi thông tin tài khoản trong nội dung hỏi.
+- Không có gì của phần này lên Firestore. Cụm được chọn nằm trong bài tự tạo (`my_lessons`, `my_words`), cũng chỉ ở trên máy. Riêng bài của admin thì lên Firestore khi bấm Lưu, như bài tự gõ.

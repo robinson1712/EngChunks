@@ -28,8 +28,10 @@ object PhraseSuggest {
         val a = JSONArray(json)
         (0 until a.length()).mapNotNull { a.optJSONObject(it) }
             .map { o ->
-                val p = Phrase(MyLessonForm.clean(o.optString("phrase")).trimEnd('.', ',', ';'), MyLessonForm.clean(o.optString("meaning")).trimEnd('.'))
-                with(ExampleSuggest) { attach(p, o.text("example"), o.text("exampleVi")) }
+                with(ExampleSuggest) {
+                    val p = Phrase(MyLessonForm.clean(o.text("phrase")).trimEnd('.', ',', ';'), MyLessonForm.clean(o.text("meaning")).trimEnd('.'))
+                    attach(p, o.text("example"), o.text("exampleVi"))
+                }
             }
             .filter { p ->
                 p.text.length <= MyLessonForm.MAX_WORD && p.meaning.length in 1..MyLessonForm.MAX_MEANING &&

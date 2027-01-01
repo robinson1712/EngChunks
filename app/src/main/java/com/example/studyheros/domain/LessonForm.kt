@@ -13,7 +13,10 @@ data class ChunkDraft(
     val exampleVi: String = "",
     val variants: String = "",
     val updatedAt: Long = 0,
-)
+) {
+    /** Chưa gõ ô nào. */
+    val blank get() = text.isBlank() && meaning.isBlank() && example.isBlank() && exampleVi.isBlank() && variants.isBlank()
+}
 
 /** Bản nháp bài học đang soạn trong màn Thêm/sửa bài học. [hint], [sampleAnswer]: xem [Question], form không hiện nhưng giữ lại khi lưu. */
 data class QuestionDraft(

@@ -10,8 +10,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.material3.CircularProgressIndicator
 import com.example.studyheros.domain.FullPractice
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -137,8 +135,9 @@ fun MyLessonEditScreen(lessonId: String?, onSaved: (lessonId: String) -> Unit, o
                         if (!r.blank) {
                             // [Ô "Câu ví dụ"] -> vm.setRow; hai ô câu chỉ hiện khi dòng đã có từ hoặc nghĩa
                             Field(r.example, { vm.setRow(r.copy(example = it)) }, "Câu ví dụ", e?.example, lines = EXAMPLE_LINES)
-                            // [Nút "✨ Gợi ý câu", "Thử lại"] -> vm.suggestExample; "Để sau" -> vm.declineExample
-                            ExampleHelp(r, asking[r.id], vm.canAsk, onAsk = { vm.suggestExample(r) }, onDecline = { vm.declineExample(r.id) })
+                            // [Nút "✨ Gợi ý câu", "Thử lại"] -> vm.suggestExample; "Để sau" -> vm.declineExample; nút chỉ có khi đã có từ mà câu chưa dùng được
+                            val offer = vm.canAsk && r.word.isNotBlank() && !FullPractice.fits(MyLessonForm.clean(r.word), MyLessonForm.clean(r.example))
+                            ExampleHelp(offer, asking[r.id], onAsk = { vm.suggestExample(r) }, onDecline = { vm.declineExample(r.id) })
                             // [Ô "Nghĩa của câu"] -> vm.setRow
                             Field(r.exampleVi, { vm.setRow(r.copy(exampleVi = it)) }, "Nghĩa của câu", e?.exampleVi, lines = EXAMPLE_LINES)
                         }
@@ -177,22 +176,6 @@ fun MyLessonEditScreen(lessonId: String?, onSaved: (lessonId: String) -> Unit, o
         // [Nút "Ở lại"] -> đóng hộp thoại
         dismissButton = { TextButton({ confirmLeave = false }) { Text("Ở lại") } },
     )
-}
-
-/** Dưới ô câu: nút nhờ Gemini viết khi chưa có câu dùng được, vòng quay khi đang hỏi, hoặc lý do không lấy được. */
-@Composable
-private fun ExampleHelp(row: MyLessonForm.Row, state: PhraseHint?, canAsk: Boolean, onAsk: () -> Unit, onDecline: () -> Unit) {
-    when {
-        state == PhraseHint.Loading -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            CircularProgressIndicator(Modifier.size(14.dp), strokeWidth = 2.dp)
-            Text("Đang viết câu…", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-        // [Nút "Thử lại", "Đồng ý", "Để sau"] nằm trong PhraseHintMessage -> onAsk hoặc onDecline
-        state != null -> PhraseHintMessage(state, onAsk, onDecline)
-        canAsk && row.word.isNotBlank() && !FullPractice.fits(MyLessonForm.clean(row.word), MyLessonForm.clean(row.example)) ->
-            // [Nút "✨ Gợi ý câu"] -> onAsk; chỉ khi đã có từ mà câu chưa dùng được
-            TextButton(onAsk) { Text("✨ Gợi ý câu") }
-    }
 }
 
 @Composable

@@ -28,7 +28,7 @@ internal fun failureHint(r: PhraseRepository.Result): PhraseHint? = when (r) {
 data class RowHint(val rowId: Int, val query: String, val hint: PhraseHint)
 
 /**
- * Gợi ý cụm từ cho từ người học đang gõ, dùng cho Bài học của bạn.
+ * Gợi ý cụm từ cho từ người học đang gõ, dùng cho Bài học của bạn và form soạn bài của admin.
  *
  * Luồng: [typed] → từ đã có trong [cached] thì hiện luôn; chưa có mà [auto] thì chờ [TYPING_PAUSE_MS] rồi tự hỏi, không thì hiện nút
  * ([PhraseHint.Ask]) chờ người học bấm ([ask]) → [suggest] → lọc bằng [choices] → [hint].
@@ -54,7 +54,7 @@ class PhraseHinter(
     private var asked: Pair<Int, String>? = null
 
     /** Người học vừa gõ [text] vào ô tiếng Anh của dòng [rowId]. */
-    // Gọi khi: MyLessonEditViewModel.setWord | Đọc: gợi ý đã lưu
+    // Gọi khi: MyLessonEditViewModel.setWord, LessonEditViewModel.setChunkText | Đọc: gợi ý đã lưu
     fun typed(rowId: Int, text: String) {
         val query = PhraseSuggest.query(text)
         val key = query?.let { rowId to Vocab.normalize(it) }
@@ -74,7 +74,7 @@ class PhraseHinter(
      * Bấm nút hỏi hoặc "Thử lại": hỏi từ đang hiện ở [hint], chuyển sang [PhraseHint.Loading] ngay trong lần gọi này.
      * Không có gì đang hiện, hoặc đang hỏi dở, thì không làm gì.
      */
-    // Gọi khi: MyLessonEditViewModel.askHint | Gửi: từ đang hiện ở hint
+    // Gọi khi: askHint của MyLessonEditViewModel, LessonEditViewModel | Gửi: từ đang hiện ở hint
     fun ask() {
         val current = _hint.value ?: return
         if (current.hint == PhraseHint.Loading) return
@@ -83,14 +83,14 @@ class PhraseHinter(
     }
 
     /** Người học chưa muốn đồng ý gửi chữ: về lại nút hỏi. Không ở [PhraseHint.NoConsent] thì không làm gì. */
-    // Gọi khi: MyLessonEditViewModel.declineHint (bấm "Để sau")
+    // Gọi khi: declineHint của MyLessonEditViewModel, LessonEditViewModel (bấm "Để sau")
     fun decline() {
         val current = _hint.value ?: return
         if (current.hint == PhraseHint.NoConsent) _hint.value = current.copy(hint = PhraseHint.Ask)
     }
 
     /** Huỷ lượt đang chờ hoặc đang hỏi và cất nút, gợi ý; gõ lại đúng từ cũ sau đó thì như mới. */
-    // Gọi khi: từ đang gõ đổi, hoặc người học đã chọn một cụm (MyLessonEditViewModel.pick)
+    // Gọi khi: từ đang gõ đổi, hoặc người học đã chọn một cụm (pick của MyLessonEditViewModel, LessonEditViewModel), hoặc Gemini vừa điền cả bài
     fun clear() {
         asking?.cancel()
         asked = null
@@ -98,7 +98,7 @@ class PhraseHinter(
     }
 
     /** Như [clear] nhưng chỉ khi lượt hiện tại thuộc dòng [rowId] (dòng đó vừa bị xoá). */
-    // Gọi khi: MyLessonEditViewModel.removeRow
+    // Gọi khi: MyLessonEditViewModel.removeRow, LessonEditViewModel.removeChunk
     fun clear(rowId: Int) { if (asked?.first == rowId) clear() }
 
     private fun ask(rowId: Int, query: String, wait: Long) {
