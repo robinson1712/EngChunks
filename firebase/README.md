@@ -2,7 +2,7 @@
 
 Thư mục này chứa cấu hình Firestore dùng chung cho app:
 
-- `firestore.rules`: Security Rules (XP tuần tăng tối đa 100 mỗi lần ghi; bài học chung chỉ đọc, và chỉ đọc được bài Đã xuất bản; dữ liệu đồng bộ `users/{uid}/cards|results|vocab|days` chỉ chủ tài khoản đọc/ghi; bảng xếp hạng `leaderboard/{tuần}/entries/{uid}`).
+- `firestore.rules`: Security Rules (vai trò `learner`/`admin`, XP tuần tăng tối đa 100 mỗi lần ghi, chỉ admin sửa nội dung, người học chỉ đọc bài Đã xuất bản; dữ liệu đồng bộ `users/{uid}/cards|results|vocab|days` chỉ chủ tài khoản đọc/ghi; bảng xếp hạng `leaderboard/{tuần}/entries/{uid}`).
 - `firestore.indexes.json`: index cho truy vấn câu hỏi theo trạng thái/chủ đề/thứ tự và `xp` của bảng xếp hạng.
 - `test/rules.test.mjs`: test rules chạy trên Firebase Emulator.
 
@@ -28,9 +28,15 @@ npx firebase login
 npm run deploy:rules   # đưa cả rules và index
 ```
 
-Đưa rules mới lên **trước** khi cài bản app mới. Rules từ trước việc 91 bắt buộc hồ sơ có trường `role`, còn app từ việc 91 không ghi trường này, nên tài khoản mới sẽ không tạo được hồ sơ và không đồng bộ được.
+Đưa lại mỗi khi `firestore.rules` đổi, **trước** khi cài bản app mới. Rules của việc 91 chặn mọi người sửa bài học chung, kể cả admin.
 
-App không ghi được `topics`, `questions`, `chunks`. Muốn sửa bài học chung thì vào Firebase Console → Firestore; nhớ tăng `updatedAt` (mili giây) để máy người học nhận bản mới.
+## Cấp quyền admin
+
+Người dùng tự tạo hồ sơ `users/{uid}` với `role: "learner"` khi đăng nhập lần đầu. Để cấp quyền admin, vào Firebase Console → Firestore → `users/{uid}` và đặt `role` (chuỗi) thành `admin` (hoặc nhờ một admin khác đổi). Rules chặn người học tự nâng quyền.
+
+Hồ sơ tạo bằng bản app từ việc 91 tới 98 không có trường `role`; rules coi như người học. Muốn cấp quyền cho tài khoản đó thì thêm trường `role`.
+
+Rules của việc 91 không kiểm giá trị `role`, nên nếu đã từng đưa bản đó lên thì xem lại trong Console có tài khoản lạ nào mang `role: "admin"` không trước khi đưa rules này lên.
 
 ## Chạy app với Firestore Emulator
 
