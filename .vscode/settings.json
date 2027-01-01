@@ -1,0 +1,6 @@
+{
+  "workbench.editorAssociations": {
+    "**/docs/luong/TONG-QUAN.md": "vscode.markdown.preview.editor"
+  },
+  "workbench.editor.enablePreview": false
+}
