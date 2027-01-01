@@ -44,7 +44,7 @@ Hai bản khác nhau ở ba chỗ:
 - **AC-20** Khi cài đè bản cũ (Room v7) thì bài học, từ, lịch ôn, từ tự chọn và sổ tay còn nguyên; câu của từ cũ để trống.
 - **AC-21** Gợi ý ở Sổ tay (việc 83) không đổi: vẫn chỉ điền Cụm từ và Nghĩa.
 - **AC-22** Mục Gợi ý AI trong Hồ sơ, hộp thoại dán khoá và README nói rõ từ và nghĩa trong bài học được gửi tới Google khi nhờ viết câu.
-- **AC-23** Không đổi Security Rules; bài học tự tạo vẫn chỉ lưu trên máy.
+- **AC-23** Không đổi Security Rules; bài học tự tạo vẫn chỉ lưu trên máy. (Việc 102 thay: bài lưu trên Firestore, xem [AC việc 102](102-bai-tu-tao-len-firestore.md).)
 
 ## Ngoài phạm vi
 Chuỗi trò chơi cho Sổ tay, động từ bất quy tắc trong câu (gave up), nhiều câu cho một từ, kiểm tra ngữ pháp câu tự gõ, đồng bộ bài học tự tạo.
