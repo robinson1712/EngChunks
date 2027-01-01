@@ -3,6 +3,8 @@ package com.example.studyheros.data.remote
 import android.util.Log
 import com.example.studyheros.domain.ExampleSuggest
 import com.example.studyheros.domain.GeminiReply
+import com.example.studyheros.domain.LessonQuery
+import com.example.studyheros.domain.LessonSuggest
 import com.example.studyheros.domain.Phrase
 import com.example.studyheros.domain.PhraseSuggest
 import com.google.firebase.Firebase
@@ -31,26 +33,32 @@ object GeminiApi {
     private const val TIMEOUT_MS = 30_000L
 
     /** Hỏi các cụm chứa [query]; câu trả lời là JSON cho [PhraseSuggest.parse]. */
-    suspend fun phrases(query: String): GeminiReply = generate(
-        PhraseSuggest.INSTRUCTION, PhraseSuggest.prompt(query),
-        mapOf("phrase" to Schema.string(), "meaning" to Schema.string(), "example" to Schema.string(), "exampleVi" to Schema.string()),
+    suspend fun phrases(query: String): GeminiReply = generate(PhraseSuggest.INSTRUCTION, PhraseSuggest.prompt(query), phraseList())
+
+    /** Hỏi tên bài và các cụm cho [q]; câu trả lời là JSON cho [LessonSuggest.parse]. */
+    suspend fun lesson(q: LessonQuery): GeminiReply = generate(
+        LessonSuggest.INSTRUCTION, LessonSuggest.prompt(q), Schema.obj(mapOf("title" to Schema.string(), "phrases" to phraseList())),
     )
 
     /** Hỏi câu ví dụ cho [words]; câu trả lời là JSON cho [ExampleSuggest.parse]. */
     suspend fun examples(words: List<Phrase>): GeminiReply = generate(
         ExampleSuggest.INSTRUCTION, ExampleSuggest.prompt(words),
-        mapOf("n" to Schema.integer(), "example" to Schema.string(), "exampleVi" to Schema.string()),
+        Schema.array(Schema.obj(mapOf("n" to Schema.integer(), "example" to Schema.string(), "exampleVi" to Schema.string()))),
     )
 
-    /** Gọi Gemini, yêu cầu trả về mảng JSON các đối tượng có [fields] (tên và kiểu). */
-    private suspend fun generate(instruction: String, prompt: String, fields: Map<String, Schema>): GeminiReply = try {
+    private fun phraseList() = Schema.array(
+        Schema.obj(mapOf("phrase" to Schema.string(), "meaning" to Schema.string(), "example" to Schema.string(), "exampleVi" to Schema.string())),
+    )
+
+    /** Gọi Gemini, yêu cầu trả về JSON đúng [schema]. */
+    private suspend fun generate(instruction: String, prompt: String, schema: Schema): GeminiReply = try {
         val model = Firebase.ai(app = Cloud.aiApp(), backend = GenerativeBackend.googleAI()).generativeModel(
             modelName = MODEL,
             generationConfig = generationConfig {
                 temperature = 0.3f
-                maxOutputTokens = 4096 // mảng JSON bị cắt giữa chừng thì không đọc được cả câu trả lời nên chừa rộng
+                maxOutputTokens = 4096 // JSON bị cắt giữa chừng thì không đọc được cả câu trả lời nên chừa rộng
                 responseMimeType = "application/json"
-                responseSchema = Schema.array(Schema.obj(fields))
+                responseSchema = schema
             },
             systemInstruction = content { text(instruction) },
             requestOptions = RequestOptions(timeoutInMillis = TIMEOUT_MS),

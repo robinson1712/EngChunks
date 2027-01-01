@@ -6,6 +6,8 @@ import com.example.studyheros.data.remote.Cloud
 import com.example.studyheros.data.remote.GeminiApi
 import com.example.studyheros.domain.ExampleSuggest
 import com.example.studyheros.domain.GeminiReply
+import com.example.studyheros.domain.LessonQuery
+import com.example.studyheros.domain.LessonSuggest
 import com.example.studyheros.domain.Phrase
 import com.example.studyheros.domain.PhraseCache
 import com.example.studyheros.domain.PhraseSuggest
@@ -21,16 +23,17 @@ import java.io.IOException
 import java.time.LocalDate
 
 /**
- * Gợi ý cụm từ và câu ví dụ cho bài học tự tạo, hỏi Gemini. Mọi lượt hỏi đi qua đây theo thứ tự: gợi ý đã lưu, mạng, đồng ý,
- * số lượt trong ngày, rồi mới gửi (AC-6 việc 93); nơi gọi chỉ việc hiện [Result].
+ * Gợi ý cụm từ, câu ví dụ cho bài học tự tạo và bài admin soạn (thêm gợi ý cả bài), hỏi Gemini. Mọi lượt hỏi đi qua đây theo thứ tự:
+ * gợi ý đã lưu, mạng, đồng ý, số lượt trong ngày, rồi mới gửi (AC-6 việc 93); nơi gọi chỉ việc hiện [Result].
  */
 // SƠ ĐỒ CẢ LUỒNG: docs/luong/goi-y-gemini.md
-// AI GỌI: MyLessonEditViewModel, FullPracticeViewModel; ProfileViewModel chỉ gọi available
+// AI GỌI: MyLessonEditViewModel, LessonEditViewModel, FullPracticeViewModel; ProfileViewModel chỉ gọi available
 // ĐỌC/GHI: tệp phrases.json trong cacheDir (gợi ý đã lưu), AiStore; gửi chữ qua GeminiApi; không dùng Room hay Firestore
-// LUẬT DÙNG (domain): PhraseCache, PhraseSuggest, ExampleSuggest, AiUsage (qua AiStore)
+// LUẬT DÙNG (domain): PhraseCache, PhraseSuggest, ExampleSuggest, LessonSuggest, AiUsage (qua AiStore)
 object PhraseRepository {
     sealed interface Result {
-        data class Found(val phrases: List<Phrase>) : Result
+        /** [title] là tên bài Gemini đặt, chỉ [lesson] mới có. */
+        data class Found(val phrases: List<Phrase>, val title: String = "") : Result
         /** Người học chưa đồng ý gửi chữ cho Google; chưa gửi gì. */
         data object NoConsent : Result
         /** Máy này đã dùng hết lượt hôm nay. */
@@ -80,7 +83,7 @@ object PhraseRepository {
     suspend fun suggest(context: Context, query: String): Result {
         load(context)
         cached(query)?.let { return Result.Found(it) }
-        val result = ask(context, { GeminiApi.phrases(query) }, PhraseSuggest::parse)
+        val result = ask(context, { GeminiApi.phrases(query) }) { json -> PhraseSuggest.parse(json)?.let { Result.Found(it) } }
         if (result is Result.Found) {
             remember(query, result.phrases)
             save(context)
@@ -93,10 +96,14 @@ object PhraseRepository {
      * cùng [Phrase.text] và [Phrase.meaning] với lúc hỏi. Các bước kiểm tra và báo lỗi như [suggest].
      */
     suspend fun examples(context: Context, words: List<Phrase>): Result =
-        ask(context, { GeminiApi.examples(words) }) { ExampleSuggest.parse(it, words) }
+        ask(context, { GeminiApi.examples(words) }) { json -> ExampleSuggest.parse(json, words)?.let { Result.Found(it) } }
+
+    /** Soạn tên bài và các cụm cho [q] (form soạn bài của admin). Không lưu kết quả; các bước kiểm tra và báo lỗi như [suggest]. */
+    suspend fun lesson(context: Context, q: LessonQuery): Result =
+        ask(context, { GeminiApi.lesson(q) }) { json -> LessonSuggest.parse(json)?.let { Result.Found(it.phrases, it.title) } }
 
     /** Xét mạng, đồng ý, số lượt rồi mới gửi; [read] đọc câu trả lời, null = không đọc được. */
-    private suspend fun ask(context: Context, call: suspend () -> GeminiReply, read: (String) -> List<Phrase>?): Result {
+    private suspend fun ask(context: Context, call: suspend () -> GeminiReply, read: (String) -> Result.Found?): Result {
         if (!available(context)) return Result.Failed
         if (!Cloud.online(context)) return Result.Offline
         val store = AiStore(context)
@@ -108,7 +115,7 @@ object PhraseRepository {
             return Result.Failed
         }
         return when (val reply = call()) {
-            is GeminiReply.Ok -> read(reply.text)?.let(Result::Found) ?: Result.Failed
+            is GeminiReply.Ok -> read(reply.text) ?: Result.Failed
             GeminiReply.NoQuota -> Result.NoQuota
             GeminiReply.NotVerified -> Result.NotVerified
             GeminiReply.Failed -> Result.Failed
