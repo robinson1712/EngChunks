@@ -11,4 +11,5 @@ App chạy được khi chưa cấu hình: chỉ học ở chế độ khách, n
 
 - Đã đăng nhập: lịch ôn từng từ, lịch sử bài nói, XP và streak lưu riêng theo `uid` trên máy và đồng bộ lên Firestore.
 - Bài học tự tạo lưu ở Firestore `users/{uid}/lessons`, đổi máy chỉ cần đăng nhập là có lại. Phải đưa `firebase/firestore.rules` lên trước khi cài bản app có phần này.
+- Số lượt hỏi Gemini: người đã đăng nhập đếm trên Firestore (`users/{uid}/usage/ai`), khách đếm trên máy. Phần này cũng cần rules mới.
 - Khách: học đủ mọi bài, nhưng không ghi lịch sử bài nói, XP, streak; lịch ôn và bài học tự tạo chỉ giữ trong phiên và bị xoá khi mở lại app.

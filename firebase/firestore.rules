@@ -8,6 +8,7 @@ rules_version = '2';
 //   users/{uid}/vocab/{vocabId}       tiến độ ôn từng từ vựng
 //   users/{uid}/days/{yyyy-MM-dd}     XP từng ngày (lịch học)
 //   users/{uid}/lessons/{lessonId}    bài học tự tạo ("Bài học của bạn"), chỉ chủ tài khoản đọc, sửa, xoá
+//   users/{uid}/usage/ai              số lượt hỏi Gemini trong ngày
 //   leaderboard/{weekId}/entries/{uid} XP tuần cho bảng xếp hạng
 //   topics, questions, chunks         nội dung bài học do admin soạn
 // XP tuần chỉ được tăng tối đa 100 mỗi lần ghi (XpStreak.MAX_WEEKLY_WRITE trong app).
@@ -130,6 +131,24 @@ service cloud.firestore {
         // XP một ngày chỉ tăng (gộp từ nhiều máy lấy số lớn hơn)
         allow create: if isOwner(uid) && date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$') && validDay(incoming());
         allow update: if isOwner(uid) && validDay(incoming()) && incoming().xp >= existing().xp;
+        allow delete: if false;
+      }
+
+      // số lượt hỏi Gemini: chỉ ghi được ngày hôm nay (giờ Việt Nam, theo giờ máy chủ) và chỉ tăng từng lượt
+      match /usage/ai {
+        function isToday(day) {
+          return day is string && day.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+            && timestamp.date(int(day[0:4]), int(day[5:7]), int(day[8:10])) == (request.time + duration.value(7, 'h')).date();
+        }
+        function validUsage(d) {
+          // 30 phải khớp AiUsage.DAILY trong app
+          return d.keys().hasOnly(['day', 'used']) && d.keys().hasAll(['day', 'used'])
+            && isToday(d.day) && d.used is int && d.used >= 1 && d.used <= 30;
+        }
+        allow read: if isOwner(uid);
+        allow create: if isOwner(uid) && validUsage(incoming()) && incoming().used == 1;
+        allow update: if isOwner(uid) && validUsage(incoming())
+          && (incoming().day == existing().day ? incoming().used == existing().used + 1 : incoming().used == 1);
         allow delete: if false;
       }
     }

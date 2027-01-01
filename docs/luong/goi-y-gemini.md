@@ -27,7 +27,8 @@ Gemini được dùng cho ba việc:
 | `ui/common/AiConsent.kt` | Hộp thoại "Gửi chữ cho Google?" |
 | `data/repository/PhraseRepository.kt` | Cửa duy nhất để hỏi Gemini: xem gợi ý đã lưu, kiểm tra điều kiện, rồi mới gửi |
 | `data/remote/GeminiApi.kt` | Gọi Gemini qua Firebase AI Logic |
-| `data/local/AiStore.kt` | Nhớ đã đồng ý chưa và số lượt đã hỏi hôm nay |
+| `data/local/AiStore.kt` | Nhớ đã đồng ý chưa và số lượt khách đã hỏi hôm nay |
+| `data/remote/CloudAiUsage.kt` | Số lượt đã hỏi hôm nay của tài khoản, trên Firestore |
 | `domain/PhraseSuggest.kt` | Câu lệnh gửi cho Gemini và cách lọc cụm |
 | `domain/ExampleSuggest.kt` | Câu lệnh viết câu và cách lọc câu |
 | `domain/LessonSuggest.kt` | Câu lệnh soạn cả bài, cách lọc và cách điền vào form |
@@ -58,7 +59,8 @@ flowchart TD
     B -->|viết câu| D["ExampleAsker"]
     C --> E["PhraseRepository"]
     D --> E
-    E --> F[("Trên máy<br/>gợi ý đã lưu, đồng ý, số lượt")]
+    E --> F[("Trên máy<br/>gợi ý đã lưu, đồng ý, số lượt của khách")]
+    E -->|đã đăng nhập| J[("Firestore<br/>số lượt của tài khoản")]
     E --> G["GeminiApi"]
     G --> H["Firebase AI Logic<br/>kiểm tra App Check"]
     H --> I["Gemini"]
@@ -100,11 +102,18 @@ flowchart TD
     D -->|chưa| Y["Mở hộp thoại<br/>Gửi chữ cho Google?"]
     D -->|rồi| E{"Còn lượt<br/>hôm nay?"}
     E -->|hết| Z["Báo hết 30 lượt"]
+    E -->|không trừ được| W["Báo chưa lấy được gợi ý"]
     E -->|còn| F["Trừ 1 lượt"]
     F --> G["Gửi cho Gemini"]
 ```
 
 Lượt bị trừ trước khi gửi, nên gửi rồi mà lỗi vẫn mất lượt. Mất mạng hoặc chưa đồng ý thì dừng sớm hơn, không mất lượt.
+
+Người đã đăng nhập đếm lượt ở `users/{uid}/usage/ai` trên Firestore, nên các máy cùng tài khoản dùng chung 30 lượt. Khách đếm theo máy.
+
+- App chỉ gửi khi máy chủ đã xác nhận trừ lượt. Rớt mạng, quá 10 giây hoặc bị từ chối thì báo "Chưa lấy được gợi ý" và không gửi, cũng không chuyển sang đếm theo máy.
+- Hai máy trừ cùng lúc thì máy chậm hơn bị từ chối, app đọc lại và thử lại, tối đa 3 lần.
+- Rules chỉ nhận ngày hôm nay theo giờ máy chủ và số lượt tăng từng một. Vì vậy máy chỉnh sai ngày thì không trừ được lượt.
 
 ## Sơ đồ 4: trọn một lượt với từ "dog"
 
@@ -187,11 +196,11 @@ flowchart TD
 | `Found` | Hàng cụm vuốt ngang | Có cụm để chọn |
 | `None` | "Không có cụm nào để gợi ý cho từ này." | Gemini không có cụm, hoặc cụm nào cũng đã có |
 | `NoConsent` | Hộp thoại "Gửi chữ cho Google?" | Bấm hỏi khi chưa đồng ý |
-| `DailyLimit` | Báo đã dùng hết 30 lượt, không có nút "Thử lại" | Máy này hết lượt trong ngày |
+| `DailyLimit` | Báo đã dùng hết 30 lượt, không có nút "Thử lại" | Tài khoản (hoặc máy, nếu là khách) hết lượt trong ngày |
 | `NotVerified` | "Máy này chưa được xác nhận…" | App Check từ chối máy hoặc bản app |
 | `NoQuota` | "Hết lượt gợi ý miễn phí, thử lại sau." | Hết hạn mức chung của cả app ở Google |
 | `Offline` | "Cần có mạng để lấy gợi ý." | Máy không có mạng |
-| `Failed` | "Chưa lấy được gợi ý, bạn vẫn tự nhập được." | Lỗi khác, quá 30 giây, hoặc không đọc được câu trả lời |
+| `Failed` | "Chưa lấy được gợi ý, bạn vẫn tự nhập được." | Lỗi khác, quá 30 giây, không trừ được lượt, hoặc không đọc được câu trả lời |
 
 Ở trạng thái nào người học cũng tự nhập được. Gemini chỉ giúp điền nhanh hơn.
 
@@ -239,7 +248,9 @@ flowchart TD
 | Chờ ngừng gõ | 1 giây | `PhraseHinter.TYPING_PAUSE_MS` |
 | Số ký tự ít nhất để hỏi | 2 | `PhraseSuggest.MIN_CHARS` |
 | Số cụm hiện ra | 6 | `PhraseSuggest.MAX_SHOWN` |
-| Lượt hỏi mỗi máy mỗi ngày | 30, tính theo giờ Việt Nam | `AiUsage.DAILY` |
+| Lượt hỏi mỗi ngày của một tài khoản, hoặc của máy nếu là khách | 30, tính theo giờ Việt Nam | `AiUsage.DAILY`, `firestore.rules` |
+| Thời gian chờ trừ lượt của tài khoản | 10 giây | `CloudAiUsage.TIMEOUT_MS` |
+| Số lần thử trừ lượt khi bị từ chối | 3 | `CloudAiUsage.ATTEMPTS` |
 | Số từ có gợi ý được lưu | 200, đầy thì bỏ từ lâu không dùng nhất | `PhraseCache.MAX` |
 | Số từ mỗi lượt viết câu | 10 | `ExampleSuggest.BATCH` |
 | Số cụm cần tránh gửi kèm khi soạn cả bài | 200 | `LessonSuggest.MAX_AVOID` |
@@ -247,6 +258,7 @@ flowchart TD
 
 ## Dữ liệu ở đâu
 
-- Chỉ ở máy: gợi ý đã lưu (`phrases.json` trong bộ nhớ đệm), lựa chọn đồng ý và số lượt đã hỏi (DataStore `ai_suggest`). Hai thứ này theo máy, không theo tài khoản.
+- Chỉ ở máy: gợi ý đã lưu (`phrases.json` trong bộ nhớ đệm), lựa chọn đồng ý và số lượt khách đã hỏi (DataStore `ai_suggest`). Những thứ này theo máy, không theo tài khoản.
+- Trên Firestore: số lượt của người đã đăng nhập (`users/{uid}/usage/ai`, chỉ gồm ngày và số lượt, không có từ đã hỏi).
 - Gửi tới Google, chỉ sau khi đồng ý: từ đang gõ, hoặc từ và nghĩa của các từ cần câu. Khi admin nhờ soạn cả bài thì gửi tên chủ đề, tên các bài và các cụm của chủ đề đó. Không gửi thông tin tài khoản trong nội dung hỏi.
 - Gợi ý chưa chọn thì không lên Firestore. Cụm đã chọn nằm trong bài, nên lên Firestore khi bấm Lưu: bài tự tạo vào `users/{uid}/lessons` (chỉ mình đọc được, khách thì không gửi), bài của admin vào bài học chung.

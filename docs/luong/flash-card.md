@@ -26,7 +26,8 @@ Người học chọn một bộ từ (bài trong chủ đề hoặc bài tự t
 | `data/repository/VocabRepository.kt` | Gộp cụm chủ đề và từ tự tạo |
 | `data/repository/PhraseRepository.kt`, `data/remote/GeminiApi.kt` | Hỏi Gemini: bộ nhớ đệm, đồng ý, hạn mức, gửi |
 | `data/repository/MyLessonRepository.kt`, `data/remote/MyLessonDocs.kt` | Đọc, lưu bài tự tạo trên Firestore (khách thì giữ trong bộ nhớ) |
-| `data/local/ScheduleStore.kt`, `AiStore.kt` | Lưu lịch ôn, đồng ý và số lượt |
+| `data/local/ScheduleStore.kt`, `AiStore.kt` | Lưu lịch ôn, đồng ý và số lượt của khách |
+| `data/remote/CloudAiUsage.kt` | Đếm lượt hỏi của tài khoản trên Firestore |
 | `domain/` | `FlashDeck` (bộ từ, kiểm tra form), `MyLessons` (luật cho danh sách bài tự tạo), `WordPick`, `FlashRun`, `TypingGame`, `FullPractice`, `Vocab`, `PhraseSuggest`, `ExampleSuggest`, `PhraseCache`, `Gemini`, `AiUsage` |
 
 ## Thao tác → hàm → kết quả

@@ -2,6 +2,8 @@
 
 Gộp từ bản của lead và bản của coder (23 mục), viết độc lập; coder phản biện một lượt (AC-6, 10, 15, 17, 19, 21 sửa theo góp ý). Quy trình: [AI_WORKFLOW.md](../AI_WORKFLOW.md). Thay AC-7 của [việc 84](84-on-luyen-toan-dien-bai-hoc-cua-ban.md) và phần hỏi khi ngừng gõ, dán khoá của việc 80.
 
+[Việc 103](103-luot-gemini-theo-tai-khoan.md) thay phần số lượt cho người đã đăng nhập.
+
 ## Vì sao có việc này
 Người học tiếng Anh không nên phải đi tạo khoá Gemini. App không có server, còn để khoá trong Firestore hay Remote Config thì ai cũng lấy ra được. Firebase AI Logic đứng giữa app và Gemini: không khoá nào nằm trong app. Đổi lại, cả app dùng chung một hạn mức nên phải hỏi ít đi.
 
