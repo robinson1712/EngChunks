@@ -25,8 +25,9 @@ Người học chọn một bộ từ (bài trong chủ đề hoặc bài tự t
 | `ui/common/AiConsent.kt` | Hộp thoại xin đồng ý gửi chữ cho Google |
 | `data/repository/VocabRepository.kt` | Gộp cụm chủ đề và từ tự tạo |
 | `data/repository/PhraseRepository.kt`, `data/remote/GeminiApi.kt` | Hỏi Gemini: bộ nhớ đệm, đồng ý, hạn mức, gửi |
-| `data/local/MyLessonStore.kt`, `ScheduleStore.kt`, `AiStore.kt` | Lưu bài tự tạo, lịch ôn, đồng ý và số lượt |
-| `domain/` | `FlashDeck` (bộ từ, kiểm tra form), `WordPick`, `FlashRun`, `TypingGame`, `FullPractice`, `Vocab`, `PhraseSuggest`, `ExampleSuggest`, `PhraseCache`, `Gemini`, `AiUsage` |
+| `data/repository/MyLessonRepository.kt`, `data/remote/MyLessonDocs.kt` | Đọc, lưu bài tự tạo trên Firestore (khách thì giữ trong bộ nhớ) |
+| `data/local/ScheduleStore.kt`, `AiStore.kt` | Lưu lịch ôn, đồng ý và số lượt |
+| `domain/` | `FlashDeck` (bộ từ, kiểm tra form), `MyLessons` (luật cho danh sách bài tự tạo), `WordPick`, `FlashRun`, `TypingGame`, `FullPractice`, `Vocab`, `PhraseSuggest`, `ExampleSuggest`, `PhraseCache`, `Gemini`, `AiUsage` |
 
 ## Thao tác → hàm → kết quả
 
@@ -55,6 +56,8 @@ Hai thẻ chỉ bấm được khi đã đếm được ít nhất một từ.
 | Thẻ một bài | `onOpen(deck)` | Sang màn bộ từ |
 | "＋  Thêm bài học" | `onAdd` | Sang màn Thêm bài học |
 | Mũi tên quay lại | `onBack` | Về màn Flash card |
+
+Danh sách tự cập nhật khi máy khác sửa bài. Mất mạng mà máy chưa có bài nào thì báo chưa tải được, không báo là chưa có bài.
 
 ### Màn bộ từ
 
@@ -177,7 +180,7 @@ Ba cách luyện này là "luyện" (`drill = true`): từ đã sai trong ngày 
 flowchart TD
     A["Bấm Ôn luyện toàn diện"] --> B{"Đủ từ và từ nào cũng có câu?"}
     B -->|chưa| C[FullPracticeDialog]
-    C -->|viết câu| D[Gemini, lưu vào my_words]
+    C -->|viết câu| D[Gemini, lưu vào bài trên Firestore]
     D --> C
     B -->|rồi| E[LessonViewModel.openMine]
     C -->|luyện với từ đã có câu| E
@@ -194,8 +197,9 @@ flowchart TD
     B --> C["Bấm Lưu bài học"]
     C --> D{"MyLessonForm.validate"}
     D -->|có lỗi| E[Tô đỏ, cuộn tới lỗi]
-    D -->|hợp lệ| F[MyLessonStore.save]
-    F --> G[(my_lessons, my_words)]
+    D -->|hợp lệ| F[MyLessonRepository.save]
+    F -->|đã đăng nhập| G[("Firestore users/{uid}/lessons")]
+    F -->|khách| H[Bộ nhớ, mất khi mở lại app]
 ```
 
 ## Gợi ý bằng Gemini
@@ -206,16 +210,18 @@ Màn Thêm bài học, Sửa bài học và hộp thoại Ôn luyện toàn di�
 
 **Chỉ ở trên máy** (app không đồng bộ):
 
-- Bài tự tạo: bảng `my_lessons`, `my_words`.
+- Bài tự tạo của khách: trong bộ nhớ, mất khi mở lại app.
+- Từ tự chọn để ôn (`vocab_picks`).
 - Gợi ý cụm đã lưu (`phrases.json` trong bộ nhớ đệm), lựa chọn đồng ý và số lượt trong ngày (`ai_suggest`).
 - Trong lịch ôn: số lần sai (`lapses`), lúc sai và ngày lên mức.
 - Lượt Ôn luyện toàn diện đang dở (`lesson_session`). Từ bị bỏ tick chỉ giữ trong trạng thái của app.
 
-Cơ chế sao lưu của Android (không phải `UserSync`) vẫn có thể chép database, gồm cả bài tự tạo, lên tài khoản Google của máy.
+Cơ chế sao lưu của Android (không phải `UserSync`) vẫn có thể chép database lên tài khoản Google của máy.
 
 **Lên Firestore** (khi đã đăng nhập):
 
-- Lịch ôn từng từ theo id số: mức, ngày ôn, đã thuộc. Gồm cả từ tự tạo, nhưng không kèm chữ.
+- Bài tự tạo: `users/{uid}/lessons`, mỗi bài một tài liệu gồm tên, các từ kèm nghĩa và câu. Chỉ chủ tài khoản đọc được. Firestore giữ một bản đệm trên máy nên mất mạng vẫn học và sửa được (xem [dong-bo.md](dong-bo.md)).
+- Lịch ôn từng từ theo id số: mức, ngày ôn, đã thuộc. Gồm cả từ tự tạo; chữ của từ nằm ở bài tự tạo.
 - Streak, XP theo ngày, điểm tuần trên bảng xếp hạng.
 - Lịch sử lượt Ôn luyện toàn diện: id bài, id từ, điểm, XP. Bản ghi giọng nói dạng chữ để trống.
 

@@ -9,5 +9,6 @@ App chạy được khi chưa cấu hình: chỉ học ở chế độ khách, n
 
 ## Quy tắc dữ liệu
 
-- Đã đăng nhập: lịch ôn từng từ, lịch sử bài nói, XP và streak lưu riêng theo `uid` trên máy.
-- Khách: học đủ mọi bài, nhưng không ghi lịch sử bài nói, XP, streak; lịch ôn chỉ giữ trong phiên và bị xoá khi mở lại app.
+- Đã đăng nhập: lịch ôn từng từ, lịch sử bài nói, XP và streak lưu riêng theo `uid` trên máy và đồng bộ lên Firestore.
+- Bài học tự tạo lưu ở Firestore `users/{uid}/lessons`, đổi máy chỉ cần đăng nhập là có lại. Phải đưa `firebase/firestore.rules` lên trước khi cài bản app có phần này.
+- Khách: học đủ mọi bài, nhưng không ghi lịch sử bài nói, XP, streak; lịch ôn và bài học tự tạo chỉ giữ trong phiên và bị xoá khi mở lại app.
