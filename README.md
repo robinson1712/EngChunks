@@ -6,6 +6,8 @@
 
 ## Tính năng
 
+**Người học**
+
 - Đăng nhập bằng Google hoặc email/mật khẩu (đăng ký, xác minh email, quên mật khẩu); hoặc dùng chế độ khách (không lưu tiến độ).
 - Học theo chủ đề: chọn bài học, chọn cụm (nghe ví dụ bằng TextToSpeech, cụm đã học có nhãn "✓ Đã học"), 3 trò chơi (nối nghĩa, điền cụm, ghép câu).
 - Luyện nói: đọc to câu mẫu của từng cụm, nhận dạng giọng nói và chấm % từ đúng; bấm micro là ghi âm luôn để nghe lại (nghe lại cần Android 13+).
@@ -16,6 +18,10 @@
 - XP, chuỗi ngày học, **Xếp hạng tuần** (top 20 và hạng của mình).
 - Nhắc ôn/nhắc giữ chuỗi mỗi ngày (WorkManager), giao diện sáng/tối, bảng màu và phông chữ.
 - Học offline: nội dung nằm trong Room, dữ liệu học tập lưu trên máy và tự **đồng bộ** lên Firestore khi có mạng (đổi máy vẫn giữ lịch ôn, XP, lịch sử).
+
+**Admin** (tài khoản có `role: "admin"`)
+
+- Quản lý bài học trong app (Hồ sơ → Quản lý bài học): tìm, lọc Nháp/Đã xuất bản/Ẩn, thêm/sửa bài học và cụm, tạo chủ đề, đổi trạng thái, đẩy toàn bộ bài lên máy chủ. Khác với Bài học của bạn (chỉ mình thấy, lưu trên máy), bài admin xuất bản thì mọi người học đều thấy.
 
 ## Công nghệ
 
@@ -28,7 +34,7 @@ app/src/main/java/com/example/studyheros/
   MainActivity.kt, AppStartup.kt   khởi động app (nạp nội dung, hẹn nhắc ôn, đồng bộ)
   ui/                  tầng giao diện, chia theo chức năng
     <chức năng>/         XxxScreen.kt (Compose, chỉ vẽ và gửi sự kiện) + XxxViewModel.kt (trạng thái, gọi repository)
-    AppRoot.kt           điều hướng giữa các màn; AppViewModel cho tài khoản
+    AppRoot.kt           điều hướng giữa các màn; AppViewModel cho tài khoản, quyền admin
     components/, theme/, common/   thành phần dùng chung, màu/phông, phạm vi ViewModel cho từng màn
   data/                tầng dữ liệu
     repository/          điểm vào cho ViewModel: ContentRepository, AuthRepository, UserRepository, VocabRepository, ...
@@ -36,7 +42,7 @@ app/src/main/java/com/example/studyheros/
     local/db/            Room: AppDatabase, Dao, Entity (schema xuất ở app/schemas/)
     remote/              Firebase: Cloud (Firestore), ContentDocs, App Check; GeminiApi (gợi ý cụm và câu qua AI Logic)
     sync/                đồng bộ hai chiều với Firestore: ContentSync, UserSync, UserSyncMerge
-  domain/              luật nghiệp vụ thuần Kotlin, có unit test: XpStreak, SpacedRepetition, MyLessonForm, ...
+  domain/              luật nghiệp vụ thuần Kotlin, có unit test: XpStreak, SpacedRepetition, LessonForm, MyLessonForm, ...
     model/               Topic, Question, Chunk, LessonStatus, ContentSnapshot
   work/                WorkManager và thông báo: ReminderWorker, LockScreenWorker, NotificationPermission
   core/                AppScope (coroutine sống cùng tiến trình app)
@@ -63,8 +69,10 @@ Mọi tính năng trên máy chạy được ngay; các bước sau bật phần
 | Việc | Ở đâu | Để làm gì |
 |------|-------|-----------|
 | Bật **Google** và **Email/Password** | Authentication → Sign-in method | Đăng nhập (chưa bật Email/Password thì app báo "Ứng dụng chưa bật đăng nhập bằng email") |
-| Tạo **Cloud Firestore** | Firestore Database → Create database | Hồ sơ, đồng bộ, bảng xếp hạng, nội dung từ máy chủ |
-| Đưa rules và index lên | `cd firebase && npm install && npx firebase login && npm run deploy:rules` (đưa cả rules và index) | Mỗi người chỉ đọc/ghi dữ liệu của mình, bài học chung chỉ đọc; index truy vấn. Làm lại mỗi khi `firestore.rules` đổi, trước khi cài bản app mới |
+| Tạo **Cloud Firestore** | Firestore Database → Create database | Hồ sơ, vai trò, đồng bộ, bảng xếp hạng, nội dung từ máy chủ |
+| Đưa rules và index lên | `cd firebase && npm install && npx firebase login && npm run deploy:rules` (đưa cả rules và index) | Bảo vệ dữ liệu theo vai trò (mỗi người chỉ đọc/ghi dữ liệu của mình, chỉ admin sửa bài học chung); index truy vấn. Làm lại mỗi khi `firestore.rules` đổi, trước khi cài bản app mới |
+| Cấp quyền admin | Firestore → `users/{uid}` → đặt trường `role` (chuỗi) thành `admin` | Mở màn Quản lý bài học |
+| Đẩy bài lên máy chủ | Trong app (admin): Hồ sơ → Quản lý bài học → Đẩy tất cả bài lên máy chủ | Đưa 10 chủ đề mẫu lên Firestore để sửa/ẩn từ xa |
 | Đăng ký **App Check** | App Check → Apps: Play Integrity; Manage debug tokens: thêm token bản debug in ra Logcat (thẻ `DebugAppCheckProvider`) | Chỉ app thật gọi được Firebase |
 | Bật **AI Logic** | Firebase Console → AI Services → AI Logic → Get started → Gemini Developer API (chạy được trên gói Spark miễn phí; project gói Blaze thì mỗi lượt gọi đều tính tiền) | Gợi ý cụm từ và viết câu ví dụ bằng Gemini |
 
@@ -101,9 +109,10 @@ Thử với **Firestore Emulator** (không đụng dữ liệu thật): xem mụ
 ## Dữ liệu mẫu và tài khoản thử
 
 - Lần đầu mở app nạp sẵn **10 chủ đề × 10 bài học**, mỗi bài 10 cụm riêng (tổng 1000 cụm) kèm nghĩa và câu ví dụ. Phần Flash card dùng chính các cụm này, chia theo chủ đề → bài → 10 từ.
-- Muốn thêm từ hay bài học thì dùng Flash card → Bài học của bạn. Bài học chung trên Firestore (nếu có) app chỉ đọc; chủ project sửa trong Firebase Console.
+- Người học muốn thêm từ hay bài học cho riêng mình thì dùng Flash card → Bài học của bạn; bài học chung do admin sửa trong màn Quản lý bài học.
 - Không có mật khẩu dùng chung trong repo. Để thử:
-  - **Có tài khoản**: đăng nhập bằng một tài khoản Google bất kỳ, hoặc chọn Đăng ký trong form email để tạo tài khoản mới.
+  - **Người học**: đăng nhập bằng một tài khoản Google bất kỳ, hoặc chọn Đăng ký trong form email để tạo tài khoản mới.
+  - **Admin**: đăng nhập một lần để app tạo `users/{uid}`, rồi đặt `role` thành `admin` như bảng trên; app nhận vai trò mới ngay, không cần đăng nhập lại.
   - **Khách**: bấm "Học với tư cách khách" ở màn đăng nhập.
 
 ## Kịch bản demo (khoảng 10 phút)
@@ -117,6 +126,7 @@ Thử với **Firestore Emulator** (không đụng dữ liệu thật): xem mụ
 7. Ôn tập: từ vừa gõ sai đã nằm trong App gợi ý; ôn một lượt, rồi thử Từ mình chọn.
 8. Xếp hạng tuần: hạng của mình, đổi Tuần này/Tuần trước; tắt mạng rồi mở lại vẫn thấy dữ liệu gần nhất.
 9. Hồ sơ: giờ nhắc, nhắc giữ chuỗi, giao diện tối, Đồng bộ dữ liệu.
+10. Tài khoản admin: Quản lý bài học → sửa một bài, chuyển Ẩn; tài khoản người học bấm Cập nhật ở Hồ sơ thì bài đó biến mất (hai máy đều phải tải bài từ máy chủ trước đó, tức là admin đã đẩy bài lên và người học đã bấm Cập nhật một lần).
 
 ## Kiểm thử
 

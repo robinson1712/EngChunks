@@ -40,6 +40,7 @@ Người học xem số liệu, đổi cài đặt trong Hồ sơ, và học t�
 | "Cập nhật" | `refreshContent` | Tải bài học mới |
 | "Đăng nhập bằng Google" (khách) | `AuthViewModel.signInWithGoogle` | Đăng nhập |
 | "Đồng bộ" | `syncNow` | Đồng bộ dữ liệu học |
+| Dòng "Quản lý bài học" (chỉ admin) | `onOpenAdmin` | Mở màn quản lý, xem [quan-ly-bai-hoc.md](quan-ly-bai-hoc.md) |
 | "Đăng xuất" | `signOut` | Về màn đăng nhập |
 
 ### Giao diện và Gợi ý AI

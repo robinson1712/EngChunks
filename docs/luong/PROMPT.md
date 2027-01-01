@@ -82,7 +82,7 @@ XONG KHI
 
 ## Danh sách luồng
 
-Đánh dấu `[x]` khi xong. Đường dẫn tính từ `app/src/main/java/com/example/studyheros/`. Sổ tay và Quản lý bài học (admin) đã bỏ ở việc 90, 91 nên không có trong bảng.
+Đánh dấu `[x]` khi xong. Đường dẫn tính từ `app/src/main/java/com/example/studyheros/`. Sổ tay đã bỏ ở việc 90 nên không có trong bảng.
 
 | Xong | Luồng | Màn hình | Nơi xử lý chính | Tài liệu |
 |---|---|---|---|---|
@@ -95,4 +95,5 @@ XONG KHI
 | [x] | Ôn tập | `ReviewHubScreen`, `ReviewScreen`, `VocabPickScreen` | `ReviewHubViewModel`, `ReviewViewModel`, `VocabPickViewModel`, `ReviewRepository` | [on-tap.md](on-tap.md) |
 | [x] | Xếp hạng | `LeaderboardScreen` | `LeaderboardViewModel`, `LeaderboardRepository` | [xep-hang.md](xep-hang.md) |
 | [x] | Hồ sơ, cài đặt, màn hình khoá | `ProfileScreen`, `LockPageScreen` | `ProfileViewModel`, `LockPageViewModel`, `LockPageActivity`, `LockPageService`, `LockScreenWorker` | [ho-so-man-hinh-khoa.md](ho-so-man-hinh-khoa.md) |
+| [x] | Quản lý bài học (admin) | `AdminScreen`, `LessonEditScreen` | `AdminViewModel`, `LessonEditViewModel`, `AdminRepository` | [quan-ly-bai-hoc.md](quan-ly-bai-hoc.md) |
 | [x] | Đồng bộ (không có màn) | không | `ContentSync`, `UserSync`, `UserSyncMerge` | [dong-bo.md](dong-bo.md) |
