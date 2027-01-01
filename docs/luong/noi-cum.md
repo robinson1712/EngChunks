@@ -6,10 +6,10 @@ Người học chạm một cụm ở cột trái, rồi chạm nghĩa đúng �
 
 | File | Việc |
 |---|---|
-| `ui/games/MatchGameScreen.kt` | Vẽ màn hình, nhận thao tác chạm |
+| `ui/games/LessonMatchScreen.kt` | Vẽ màn hình, nhận thao tác chạm |
 | `domain/MatchGame.kt` | Luật chấm (`MatchState.answer`, `meaningOwner`) |
 | `ui/lesson/LessonViewModel.kt` | Lưu tiến độ khi chơi trong bài học |
-| `ui/vocab/VocabMatchScreen.kt` | Chia vòng và ghi lịch ôn khi chơi "Nối từ" |
+| `ui/vocab/FlashCardMatchScreen.kt` | Chia vòng và ghi lịch ôn khi chơi "Nối từ" |
 
 ## Thao tác → hàm → kết quả
 
@@ -28,7 +28,7 @@ Người học chạm một cụm ở cột trái, rồi chạm nghĩa đúng �
 ```mermaid
 sequenceDiagram
     actor U as Người học
-    participant S as MatchGameScreen
+    participant S as LessonMatchScreen
     participant D as MatchState (domain)
     participant V as LessonViewModel
     participant R as Room (lesson_session)
@@ -56,7 +56,7 @@ flowchart TD
     B -->|đúng hết| D[Nút Tiếp tục: onFinish]
     D -->|từ có dùng gợi ý| E[ghi CHƯA CHẮC]
     D -->|từ không dùng gợi ý| F[ghi NHỚ]
-    C --> G[VocabViewModel.review]
+    C --> G[FlashCardViewModel.review]
     E --> G
     F --> G
     G --> H[ScheduleStore.answer]
