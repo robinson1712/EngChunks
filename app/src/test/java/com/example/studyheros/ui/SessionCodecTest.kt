@@ -30,6 +30,7 @@ class SessionCodecTest {
             Screen.VocabFlash(lesson), Screen.VocabFlash(mine), Screen.VocabMatch(lesson), Screen.VocabMatch(mine), Screen.VocabTyping(lesson), Screen.VocabTyping(mine),
             Screen.Questions(), Screen.Questions("home"),
             Screen.Chunks("w-1"), Screen.Build("w-1", listOf("w1")), Screen.Result("w-1", listOf(100, null, 87, 50)),
+            Screen.Admin, Screen.AdminEdit(), Screen.AdminEdit("q-1"),
         )
         all.forEach { assertEquals(it, screenFromRoute(it.route(), known)) }
         assertEquals(Screen.Home, screenFromRoute("junk", known))
@@ -55,13 +56,6 @@ class SessionCodecTest {
         }
         for (name in listOf("Deck", "VocabFlash", "VocabMatch", "VocabTyping")) {
             assertEquals(name, Screen.Vocab, screenFromRoute("$name|cards:chunk-w1,own-a", known))
-        }
-    }
-
-    // việc 91, AC-2: route của màn admin đã bỏ về Trang chủ, kể cả khi bài q-1 còn tồn tại
-    @Test fun savedRoutesOfTheRemovedAdminScreensOpenHome() {
-        for (old in listOf("Admin", "AdminEdit|", "AdminEdit|q-1")) {
-            assertEquals(old, Screen.Home, screenFromRoute(old) { true })
         }
     }
 

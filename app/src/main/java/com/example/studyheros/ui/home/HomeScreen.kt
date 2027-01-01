@@ -77,7 +77,7 @@ fun HomeScreen(
 ) {
     val vm: HomeViewModel = viewModel()
     val today = vm.today
-    // vẽ lại khi database đổi (học xong, ôn thẻ, tải bài mới)
+    // vẽ lại khi database đổi (học xong, ôn thẻ, admin xuất bản/ẩn bài)
     val ui = vm.state.collectAsState().value ?: return
     val stats = ui.stats
     val due = ui.due

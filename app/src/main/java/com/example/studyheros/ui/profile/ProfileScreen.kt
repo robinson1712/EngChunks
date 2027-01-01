@@ -88,10 +88,11 @@ import java.time.YearMonth
  * "Cập nhật"                   | vm.refreshContent            | Tải bài học mới từ Firestore
  * "Đăng nhập bằng Google"      | GoogleSignInButton           | Đăng nhập (chỉ hiện với khách)
  * "Đồng bộ"                    | vm.syncNow                   | Đồng bộ dữ liệu học với Firestore
+ * Dòng "Quản lý bài học"       | onOpenAdmin                  | Mở màn Quản lý bài học (chỉ hiện với admin)
  * Dòng "Đăng xuất"             | vm.signOut                   | Về màn đăng nhập, dữ liệu vẫn còn trên máy
  */
 @Composable
-fun ProfileScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
+fun ProfileScreen(onBack: () -> Unit, modifier: Modifier = Modifier, onOpenAdmin: () -> Unit = {}) {
     val context = LocalContext.current
 
     val vm: ProfileViewModel = viewModel()
@@ -193,7 +194,6 @@ fun ProfileScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                         when {
                             vm.userSyncing -> "Đang đồng bộ lịch ôn, lịch sử, XP…"
                             vm.userSyncError != null -> vm.userSyncError!!
-                            vm.cloudError != null -> vm.cloudError!!
                             syncedAt != null -> "Đã đồng bộ lúc " + SyncTimeFormat.format(Instant.ofEpochMilli(syncedAt).atZone(XpStreak.VN))
                             else -> "Lưu trên máy này, sẽ đồng bộ khi kết nối được máy chủ"
                         },
@@ -202,6 +202,20 @@ fun ProfileScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                         TextButton(enabled = !vm.userSyncing, onClick = { vm.syncNow() }) { Text("Đồng bộ") }
                     }
                     RowDivider()
+                    SettingRow(
+                        if (vm.isAdmin) "🛡" else "🎓", if (vm.isAdmin) Fun.Purple else Fun.Blue,
+                        "Vai trò: ${vm.role.label}",
+                        vm.profileStatus,
+                    )
+                    RowDivider()
+                    if (vm.isAdmin) {
+                        SettingRow(
+                            // [Dòng "Quản lý bài học"] -> onOpenAdmin (mở AdminScreen); chỉ hiện với admin
+                            "🛠", Fun.Purple, "Quản lý bài học", "Thêm, sửa, xuất bản hoặc ẩn bài học và cụm từ",
+                            modifier = Modifier.clickable(onClick = onOpenAdmin),
+                        ) { Text("›", style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                        RowDivider()
+                    }
                     SettingRow(
                         // [Dòng "Đăng xuất"] -> vm.signOut; chỉ hiện khi đã đăng nhập
                         "🚪", Fun.Red, "Đăng xuất", modifier = Modifier.clickable(onClick = vm::signOut),
