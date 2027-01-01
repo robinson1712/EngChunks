@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1076 714" width="1076" height="714" font-family="Segoe UI, Roboto, Arial, sans-serif"><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="#475569"/></marker></defs><rect width="1076" height="714" rx="14" fill="#f8fafc"/><text x="26" y="31" font-size="19" font-weight="700" fill="#0f172a">Flash card và bài tự tạo</text><rect x="26" y="46" width="15" height="15" rx="4" fill="#ede9fe" stroke="#7c3aed"/><text x="47" y="58" font-size="12" fill="#475569">Thao tác</text><rect x="124" y="46" width="15" height="15" rx="4" fill="#dbeafe" stroke="#2563eb"/><text x="145" y="58" font-size="12" fill="#475569">Màn hình</text><rect x="222" y="46" width="15" height="15" rx="4" fill="#ffffff" stroke="#64748b"/><text x="243" y="58" font-size="12" fill="#475569">Code xử lý</text><rect x="334" y="46" width="15" height="15" rx="4" fill="#dcfce7" stroke="#16a34a"/><text x="355" y="58" font-size="12" fill="#475569">Room (trên máy)</text><rect x="481" y="46" width="15" height="15" rx="4" fill="#ffedd5" stroke="#ea580c"/><text x="502" y="58" font-size="12" fill="#475569">Firestore / Firebase</text><polyline points="234,129 298,129" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#a)"/>
+<polyline points="506,129 570,129" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#a)"/>
+<polyline points="778,129 946,129 946,352" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#a)"/>
+<text x="954" y="240" text-anchor="start" font-size="12" fill="#334155" stroke="#f8fafc" stroke-width="4" paint-order="stroke">mở bài</text>
+<polyline points="200,166 330,222" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#a)"/>
+<polyline points="234,259 298,259" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#a)"/>
+<polyline points="506,259 570,259" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#a)"/>
+<text x="538" y="252" text-anchor="middle" font-size="12" fill="#334155" stroke="#f8fafc" stroke-width="4" paint-order="stroke">thêm</text>
+<polyline points="402,296 402,352" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#a)"/>
+<text x="410" y="328" text-anchor="start" font-size="12" fill="#334155" stroke="#f8fafc" stroke-width="4" paint-order="stroke">mở bài</text>
+<polyline points="674,296 674,352" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#a)"/>
+<text x="682" y="328" text-anchor="start" font-size="12" fill="#334155" stroke="#f8fafc" stroke-width="4" paint-order="stroke">lưu xong</text>
+<polyline points="130,426 130,482" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#a)"/>
+<polyline points="402,426 402,482" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#a)"/>
+<polyline points="674,426 674,482" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#a)"/>
+<polyline points="946,426 946,482" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#a)"/>
+<polyline points="130,556 130,612" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#a)"/>
+<polyline points="402,556 402,612" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#a)"/>
+<polyline points="674,556 674,612" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#a)"/>
+<polyline points="946,556 946,612" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#a)"/>
+<rect x="26" y="92" width="208" height="74" rx="11" fill="#dbeafe" stroke="#2563eb" stroke-width="1.8"/>
+<text x="130.0" y="126.0" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">Flash card</text>
+<text x="130.0" y="143.0" text-anchor="middle" font-size="12" fill="#475569">biểu đồ mức ghi nhớ</text>
+<circle cx="26" cy="92" r="13" fill="#2563eb"/><text x="26" y="97" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">1</text>
+<rect x="298" y="92" width="208" height="74" rx="11" fill="#dbeafe" stroke="#2563eb" stroke-width="1.8"/>
+<text x="402.0" y="126.0" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">Ôn theo chủ đề</text>
+<text x="402.0" y="143.0" text-anchor="middle" font-size="12" fill="#475569">từ ContentRepository</text>
+<circle cx="298" cy="92" r="13" fill="#2563eb"/><text x="298" y="97" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">2</text>
+<rect x="570" y="92" width="208" height="74" rx="11" fill="#dbeafe" stroke="#2563eb" stroke-width="1.8"/>
+<text x="674.0" y="134.0" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">Các bài của chủ đề</text>
+<circle cx="570" cy="92" r="13" fill="#2563eb"/><text x="570" y="97" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">3</text>
+<rect x="26" y="222" width="208" height="74" rx="11" fill="#ffedd5" stroke="#ea580c" stroke-width="1.8"/>
+<text x="130.0" y="256.0" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">Firestore</text>
+<text x="130.0" y="273.0" text-anchor="middle" font-size="12" fill="#475569">users/{uid}/lessons</text>
+<rect x="298" y="222" width="208" height="74" rx="11" fill="#dbeafe" stroke="#2563eb" stroke-width="1.8"/>
+<text x="402.0" y="256.0" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">Bài học của bạn</text>
+<text x="402.0" y="273.0" text-anchor="middle" font-size="12" fill="#475569">danh sách bài tự tạo</text>
+<circle cx="298" cy="222" r="13" fill="#2563eb"/><text x="298" y="227" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">4</text>
+<rect x="570" y="222" width="208" height="74" rx="11" fill="#dbeafe" stroke="#2563eb" stroke-width="1.8"/>
+<text x="674.0" y="256.0" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">Thêm / sửa bài</text>
+<text x="674.0" y="273.0" text-anchor="middle" font-size="12" fill="#475569">lưu lên Firestore</text>
+<circle cx="570" cy="222" r="13" fill="#2563eb"/><text x="570" y="227" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">5</text>
+<rect x="26" y="352" width="1024" height="74" rx="11" fill="#dbeafe" stroke="#2563eb" stroke-width="1.8"/>
+<text x="538.0" y="386.0" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">Bộ từ</text>
+<text x="538.0" y="403.0" text-anchor="middle" font-size="12" fill="#475569">bảng từ của một bài, bỏ tick từ không muốn học</text>
+<circle cx="26" cy="352" r="13" fill="#2563eb"/><text x="26" y="357" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">6</text>
+<rect x="26" y="482" width="208" height="74" rx="11" fill="#dbeafe" stroke="#2563eb" stroke-width="1.8"/>
+<text x="130.0" y="524.0" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">Nối từ</text>
+<circle cx="26" cy="482" r="13" fill="#2563eb"/><text x="26" y="487" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">7</text>
+<rect x="298" y="482" width="208" height="74" rx="11" fill="#dbeafe" stroke="#2563eb" stroke-width="1.8"/>
+<text x="402.0" y="524.0" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">Gõ chữ</text>
+<circle cx="298" cy="482" r="13" fill="#2563eb"/><text x="298" y="487" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">7</text>
+<rect x="570" y="482" width="208" height="74" rx="11" fill="#dbeafe" stroke="#2563eb" stroke-width="1.8"/>
+<text x="674.0" y="524.0" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">Lật thẻ</text>
+<circle cx="570" cy="482" r="13" fill="#2563eb"/><text x="570" y="487" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">7</text>
+<rect x="842" y="482" width="208" height="74" rx="11" fill="#dbeafe" stroke="#2563eb" stroke-width="1.8"/>
+<text x="946.0" y="516.0" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">Ôn luyện toàn diện</text>
+<text x="946.0" y="533.0" text-anchor="middle" font-size="12" fill="#475569">chỉ bài tự tạo</text>
+<circle cx="842" cy="482" r="13" fill="#2563eb"/><text x="842" y="487" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">8</text>
+<rect x="26" y="612" width="752" height="74" rx="11" fill="#ffffff" stroke="#64748b" stroke-width="1.8"/>
+<text x="402.0" y="646.0" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">FlashCardViewModel.review</text>
+<text x="402.0" y="663.0" text-anchor="middle" font-size="12" fill="#475569">ScheduleStore ghi lịch ôn · ProgressStore giữ streak, không cộng XP</text>
+<circle cx="26" cy="612" r="13" fill="#64748b"/><text x="26" y="617" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">9</text>
+<rect x="842" y="612" width="208" height="74" rx="11" fill="#ffffff" stroke="#64748b" stroke-width="1.8"/>
+<text x="946.0" y="638.0" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">openMine</text>
+<text x="946.0" y="655.0" text-anchor="middle" font-size="12" fill="#475569">LessonViewModel, đi tiếp</text>
+<text x="946.0" y="672.0" text-anchor="middle" font-size="12" fill="#475569">luồng Học bài</text></svg>

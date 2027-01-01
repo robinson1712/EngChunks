@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 804 714" width="804" height="714" font-family="Segoe UI, Roboto, Arial, sans-serif"><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="#475569"/></marker></defs><rect width="804" height="714" rx="14" fill="#f8fafc"/><text x="26" y="31" font-size="19" font-weight="700" fill="#0f172a">UserSync.sync(): làm cho Room và Firestore khớp nhau</text><rect x="26" y="46" width="15" height="15" rx="4" fill="#ede9fe" stroke="#7c3aed"/><text x="47" y="58" font-size="12" fill="#475569">Thao tác</text><rect x="124" y="46" width="15" height="15" rx="4" fill="#dbeafe" stroke="#2563eb"/><text x="145" y="58" font-size="12" fill="#475569">Màn hình</text><rect x="222" y="46" width="15" height="15" rx="4" fill="#ffffff" stroke="#64748b"/><text x="243" y="58" font-size="12" fill="#475569">Code xử lý</text><rect x="334" y="46" width="15" height="15" rx="4" fill="#dcfce7" stroke="#16a34a"/><text x="355" y="58" font-size="12" fill="#475569">Room (trên máy)</text><rect x="481" y="46" width="15" height="15" rx="4" fill="#ffedd5" stroke="#ea580c"/><text x="502" y="58" font-size="12" fill="#475569">Firestore / Firebase</text><polyline points="402,166 402,222" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#a)"/>
+<polyline points="234,259 298,259" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#a)"/>
+<polyline points="570,259 506,259" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#a)"/>
+<polyline points="402,296 402,352" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#a)"/>
+<polyline points="402,426 402,482" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#a)"/>
+<polyline points="298,519 234,519" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#a)"/>
+<polyline points="402,556 402,612" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#a)"/>
+<polyline points="506,649 570,649" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#a)"/>
+<rect x="26" y="92" width="752" height="74" rx="11" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.8"/>
+<text x="402.0" y="126.0" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">Khi nào chạy</text>
+<text x="402.0" y="143.0" text-anchor="middle" font-size="12" fill="#475569">đăng nhập, mở app · có mạng lại · dữ liệu học đổi (sau 8 giây) · mở Xếp hạng · nút &quot;Đồng bộ&quot;</text>
+<circle cx="26" cy="92" r="13" fill="#7c3aed"/><text x="26" y="97" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">1</text>
+<rect x="298" y="222" width="208" height="74" rx="11" fill="#ffffff" stroke="#64748b" stroke-width="1.8"/>
+<text x="402.0" y="256.0" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">Đọc hai phía</text>
+<text x="402.0" y="273.0" text-anchor="middle" font-size="12" fill="#475569">results, vocab, days, hồ sơ</text>
+<circle cx="298" cy="222" r="13" fill="#64748b"/><text x="298" y="227" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">2</text>
+<rect x="298" y="352" width="208" height="74" rx="11" fill="#ffffff" stroke="#64748b" stroke-width="1.8"/>
+<text x="402.0" y="386.0" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">UserSyncMerge</text>
+<text x="402.0" y="403.0" text-anchor="middle" font-size="12" fill="#475569">gộp: xem luật bên dưới</text>
+<circle cx="298" cy="352" r="13" fill="#64748b"/><text x="298" y="357" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">3</text>
+<rect x="298" y="482" width="208" height="74" rx="11" fill="#ffffff" stroke="#64748b" stroke-width="1.8"/>
+<text x="402.0" y="516.0" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">Ghi phần máy thiếu</text>
+<text x="402.0" y="533.0" text-anchor="middle" font-size="12" fill="#475569">trong một giao dịch</text>
+<circle cx="298" cy="482" r="13" fill="#64748b"/><text x="298" y="487" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">4</text>
+<rect x="298" y="612" width="208" height="74" rx="11" fill="#ffffff" stroke="#64748b" stroke-width="1.8"/>
+<text x="402.0" y="638.0" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">Gửi phần server thiếu</text>
+<text x="402.0" y="655.0" text-anchor="middle" font-size="12" fill="#475569">rồi pushProgress,</text>
+<text x="402.0" y="672.0" text-anchor="middle" font-size="12" fill="#475569">pushLeaderboard</text>
+<circle cx="298" cy="612" r="13" fill="#64748b"/><text x="298" y="617" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">5</text>
+<rect x="26" y="222" width="208" height="74" rx="11" fill="#dcfce7" stroke="#16a34a" stroke-width="1.8"/>
+<text x="130.0" y="256.0" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">Room</text>
+<text x="130.0" y="273.0" text-anchor="middle" font-size="12" fill="#475569">đọc dữ liệu trên máy</text>
+<rect x="26" y="482" width="208" height="74" rx="11" fill="#dcfce7" stroke="#16a34a" stroke-width="1.8"/>
+<text x="130.0" y="516.0" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">Room</text>
+<text x="130.0" y="533.0" text-anchor="middle" font-size="12" fill="#475569">màn hình tự cập nhật</text>
+<rect x="570" y="222" width="208" height="74" rx="11" fill="#ffedd5" stroke="#ea580c" stroke-width="1.8"/>
+<text x="674.0" y="256.0" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">Firestore</text>
+<text x="674.0" y="273.0" text-anchor="middle" font-size="12" fill="#475569">get() một lần, không realtime</text>
+<rect x="570" y="612" width="208" height="74" rx="11" fill="#ffedd5" stroke="#ea580c" stroke-width="1.8"/>
+<text x="674.0" y="646.0" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">Firestore</text>
+<text x="674.0" y="663.0" text-anchor="middle" font-size="12" fill="#475569">users/{uid}/..., leaderboard</text></svg>

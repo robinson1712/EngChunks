@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1076 584" width="1076" height="584" font-family="Segoe UI, Roboto, Arial, sans-serif"><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="#475569"/></marker></defs><rect width="1076" height="584" rx="14" fill="#f8fafc"/><text x="26" y="31" font-size="19" font-weight="700" fill="#0f172a">Streak và XP: cùng số ①②③④ với comment trong code</text><rect x="26" y="46" width="15" height="15" rx="4" fill="#ede9fe" stroke="#7c3aed"/><text x="47" y="58" font-size="12" fill="#475569">Thao tác</text><rect x="124" y="46" width="15" height="15" rx="4" fill="#dbeafe" stroke="#2563eb"/><text x="145" y="58" font-size="12" fill="#475569">Màn hình</text><rect x="222" y="46" width="15" height="15" rx="4" fill="#ffffff" stroke="#64748b"/><text x="243" y="58" font-size="12" fill="#475569">Code xử lý</text><rect x="334" y="46" width="15" height="15" rx="4" fill="#dcfce7" stroke="#16a34a"/><text x="355" y="58" font-size="12" fill="#475569">Room (trên máy)</text><rect x="481" y="46" width="15" height="15" rx="4" fill="#ffedd5" stroke="#ea580c"/><text x="502" y="58" font-size="12" fill="#475569">Firestore / Firebase</text><polyline points="130,166 130,222" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#a)"/>
+<polyline points="402,166 402,222" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#a)"/>
+<polyline points="674,166 674,222" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#a)"/>
+<polyline points="946,166 946,222" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#a)"/>
+<polyline points="130,296 130,352" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#a)"/>
+<text x="138" y="328" text-anchor="start" font-size="12" fill="#334155" stroke="#f8fafc" stroke-width="4" paint-order="stroke">save()</text>
+<polyline points="234,389 298,389" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#a)"/>
+<text x="266" y="382" text-anchor="middle" font-size="12" fill="#334155" stroke="#f8fafc" stroke-width="4" paint-order="stroke">Flow</text>
+<polyline points="506,389 570,389" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#a)"/>
+<polyline points="778,389 842,389" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#a)"/>
+<text x="810" y="382" text-anchor="middle" font-size="12" fill="#334155" stroke="#f8fafc" stroke-width="4" paint-order="stroke">state</text>
+<polyline points="119,426 119,482" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#a)"/>
+<polyline points="141,482 141,426" fill="none" stroke="#475569" stroke-width="1.8" stroke-dasharray="6 5" marker-end="url(#a)"/>
+<polyline points="234,508 298,508" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#a)"/>
+<polyline points="298,530 234,530" fill="none" stroke="#475569" stroke-width="1.8" stroke-dasharray="6 5" marker-end="url(#a)"/>
+<rect x="26" y="92" width="208" height="74" rx="11" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.8"/>
+<text x="130.0" y="118.0" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">Vào bài luyện</text>
+<text x="130.0" y="135.0" text-anchor="middle" font-size="12" fill="#475569">markStudiedToday</text>
+<text x="130.0" y="152.0" text-anchor="middle" font-size="12" fill="#475569">streak, +0 XP</text>
+<rect x="298" y="92" width="208" height="74" rx="11" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.8"/>
+<text x="402.0" y="118.0" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">Học xong bài</text>
+<text x="402.0" y="135.0" text-anchor="middle" font-size="12" fill="#475569">finish</text>
+<text x="402.0" y="152.0" text-anchor="middle" font-size="12" fill="#475569">streak, cộng XP</text>
+<rect x="570" y="92" width="208" height="74" rx="11" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.8"/>
+<text x="674.0" y="118.0" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">Chấm thẻ Ôn tập</text>
+<text x="674.0" y="135.0" text-anchor="middle" font-size="12" fill="#475569">answer</text>
+<text x="674.0" y="152.0" text-anchor="middle" font-size="12" fill="#475569">streak, +2 XP nếu đến hạn</text>
+<rect x="842" y="92" width="208" height="74" rx="11" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.8"/>
+<text x="946.0" y="118.0" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">Luyện Flash card</text>
+<text x="946.0" y="135.0" text-anchor="middle" font-size="12" fill="#475569">review</text>
+<text x="946.0" y="152.0" text-anchor="middle" font-size="12" fill="#475569">streak, +0 XP</text>
+<rect x="26" y="222" width="1024" height="74" rx="11" fill="#ffffff" stroke="#64748b" stroke-width="1.8"/>
+<text x="538.0" y="256.0" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">ProgressStore.record(xp)</text>
+<text x="538.0" y="273.0" text-anchor="middle" font-size="12" fill="#475569">tính streak, XP tổng, XP tuần, XP hôm nay. Khách thì dừng ở đây</text>
+<circle cx="26" cy="222" r="13" fill="#64748b"/><text x="26" y="227" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">1</text>
+<rect x="26" y="352" width="208" height="74" rx="11" fill="#dcfce7" stroke="#16a34a" stroke-width="1.8"/>
+<text x="130.0" y="386.0" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">Room</text>
+<text x="130.0" y="403.0" text-anchor="middle" font-size="12" fill="#475569">bảng progress, day_xp</text>
+<circle cx="26" cy="352" r="13" fill="#16a34a"/><text x="26" y="357" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">2</text>
+<rect x="298" y="352" width="208" height="74" rx="11" fill="#ffffff" stroke="#64748b" stroke-width="1.8"/>
+<text x="402.0" y="386.0" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">UserStatsRepository</text>
+<text x="402.0" y="403.0" text-anchor="middle" font-size="12" fill="#475569">observe()</text>
+<circle cx="298" cy="352" r="13" fill="#64748b"/><text x="298" y="357" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">3</text>
+<rect x="570" y="352" width="208" height="74" rx="11" fill="#ffffff" stroke="#64748b" stroke-width="1.8"/>
+<text x="674.0" y="386.0" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">ViewModel</text>
+<text x="674.0" y="403.0" text-anchor="middle" font-size="12" fill="#475569">Home, Profile</text>
+<rect x="842" y="352" width="208" height="74" rx="11" fill="#dbeafe" stroke="#2563eb" stroke-width="1.8"/>
+<text x="946.0" y="386.0" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">Trang chủ, Hồ sơ</text>
+<text x="946.0" y="403.0" text-anchor="middle" font-size="12" fill="#475569">streak, XP, lịch học</text>
+<rect x="26" y="482" width="208" height="74" rx="11" fill="#ffffff" stroke="#64748b" stroke-width="1.8"/>
+<text x="130.0" y="516.0" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">UserSync.sync</text>
+<text x="130.0" y="533.0" text-anchor="middle" font-size="12" fill="#475569">gộp hai phía</text>
+<circle cx="26" cy="482" r="13" fill="#64748b"/><text x="26" y="487" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">4</text>
+<rect x="298" y="482" width="208" height="74" rx="11" fill="#ffedd5" stroke="#ea580c" stroke-width="1.8"/>
+<text x="402.0" y="508.0" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">Firestore</text>
+<text x="402.0" y="525.0" text-anchor="middle" font-size="12" fill="#475569">users/{uid}, .../days,</text>
+<text x="402.0" y="542.0" text-anchor="middle" font-size="12" fill="#475569">leaderboard</text></svg>
