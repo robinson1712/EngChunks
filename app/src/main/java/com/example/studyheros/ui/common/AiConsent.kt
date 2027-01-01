@@ -38,7 +38,7 @@ class AiConsentViewModel(app: Application) : AndroidViewModel(app) {
 }
 
 /** Hộp thoại xin đồng ý (AC-5 việc 93). Bấm "Đồng ý" thì lưu rồi gọi [onAgree]; "Để sau", Back hoặc bấm ra ngoài thì gọi [onDismiss]. */
-// AI MỞ: PhraseHintMessage (form bài học, hộp thoại "Ôn luyện toàn diện") và AiCard trong Hồ sơ
+// AI MỞ: PhraseHintMessage (form bài học, form soạn bài của admin, hộp thoại "Ôn luyện toàn diện") và AiCard trong Hồ sơ
 // THAO TÁC: "Đồng ý" -> set(true) rồi onAgree; "Để sau", Back, chạm ra ngoài -> onDismiss
 @Composable
 fun AiConsentDialog(onAgree: () -> Unit, onDismiss: () -> Unit) {
@@ -49,9 +49,9 @@ fun AiConsentDialog(onAgree: () -> Unit, onDismiss: () -> Unit) {
         title = { Text("Gửi chữ cho Google?") },
         text = {
             Text(
-                "Để gợi ý, chữ bạn gõ, từ và nghĩa trong bài học được gửi tới Google (Gemini). " +
+                "Để gợi ý, chữ bạn gõ, từ và nghĩa trong bài học được gửi tới Google (Gemini); admin nhờ gợi ý cả bài thì gửi cả tên chủ đề và tên bài. " +
                     "Google có thể dùng để cải thiện sản phẩm và có người đọc các nội dung này. Đừng nhập thông tin riêng tư.\n\n" +
-                    "Sau khi đồng ý, app tự gửi từ ở ô Tiếng Anh mỗi khi bạn ngừng gõ. Tắt lại được trong Hồ sơ → Gợi ý AI.",
+                    "Sau khi đồng ý, app tự gửi từ ở ô Tiếng Anh (với admin là ô Cụm từ) mỗi khi bạn ngừng gõ. Tắt lại được trong Hồ sơ → Gợi ý AI.",
             )
         },
         // [Nút "Đồng ý"] -> vm.set(true, onAgree)

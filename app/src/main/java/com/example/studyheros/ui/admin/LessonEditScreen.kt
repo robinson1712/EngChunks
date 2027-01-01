@@ -11,6 +11,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
@@ -29,24 +31,36 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.studyheros.domain.model.LessonStatus
 import com.example.studyheros.domain.ChunkErrors
 import com.example.studyheros.domain.LessonForm
+import com.example.studyheros.domain.LessonQuery
+import com.example.studyheros.domain.LessonSuggest
 import com.example.studyheros.ui.components.AppCard
 import com.example.studyheros.ui.components.BottomActions
 import com.example.studyheros.ui.components.GradientHeader
 import com.example.studyheros.ui.components.PrimaryButton
 import com.example.studyheros.ui.components.ScreenPadding
 import com.example.studyheros.ui.components.SectionTitle
+import com.example.studyheros.ui.vocab.ExampleHelp
+import com.example.studyheros.ui.vocab.Note
+import com.example.studyheros.ui.vocab.PhraseHintMessage
+import com.example.studyheros.ui.vocab.PhraseSuggestions
+import com.example.studyheros.ui.vocab.Spinning
 import kotlinx.coroutines.launch
 
 /*
@@ -55,6 +69,7 @@ import kotlinx.coroutines.launch
  * AI MỞ MÀN NÀY
  *  - "＋  Thêm bài học" hoặc "Sửa" ở Quản lý bài học: AppRoot (Screen.AdminEdit). Lưu giao cho LessonEditViewModel
  *    -> AdminRepository -> bảng topics, questions, chunks rồi gửi Firestore.
+ * Gợi ý bằng Gemini (cả bài, từng cụm, câu ví dụ) chỉ đổi bản nháp; đi qua PhraseRepository.
  * Bản nháp do LessonEditViewModel giữ; chỉ "Lưu bài học" / "Lưu thay đổi", "Tạo" (chủ đề) và "Xoá" mới ghi.
  *
  * THAO TÁC TRÊN MÀN                 | CHẠY GÌ           | KẾT QUẢ
@@ -64,10 +79,16 @@ import kotlinx.coroutines.launch
  * "＋ Chủ đề mới…"                  | mở hộp thoại      | nhập "Tên chủ đề *", "Biểu tượng (emoji)"
  * "Tạo" / "Hủy"                     | vm.addTopic       | lưu chủ đề rồi chọn nó, hoặc thôi
  * Ô tên bài, "Nháp", "Đã xuất bản", "Ẩn" | vm.update    | đổi bản nháp
+ * "✨ Gợi ý tên bài và cụm từ" / "✨ Gợi ý cụm từ cho bài này", "Thử lại" | vm.suggestLesson | Gemini điền tên bài (nếu trống) và các cụm
  * "＋ Thêm cụm"                     | vm.addChunk       | thêm cụm trống
- * "↑", "↓"                          | vm.moveChunk      | đổi thứ tự cụm
+ * "↑", "↓"                          | vm.moveChunk      | đóng bàn phím, đổi thứ tự cụm
  * "Xoá" (một cụm)                   | vm.removeChunk    | bỏ cụm khỏi bản nháp
- * Các ô của cụm                     | vm.updateChunk    | đổi bản nháp
+ * Ô "Cụm từ"                        | vm.setChunkText   | đổi bản nháp, có thể gợi ý cụm
+ * "✨ Gợi ý cụm" / "Thử lại"        | vm.askHint        | hỏi Gemini
+ * Bấm một cụm gợi ý                 | vm.pick           | điền cụm, nghĩa, câu, nghĩa câu; xoá biến thể
+ * Các ô còn lại của cụm             | vm.updateChunk    | đổi bản nháp
+ * "✨ Gợi ý câu" / "Thử lại"        | vm.suggestExample | Gemini viết câu cho cụm này
+ * "Đồng ý" / "Để sau" (hộp thoại)   | hỏi tiếp / vm.declineHint, declineExample, declineLesson | chạy tiếp việc vừa bấm, hoặc không gửi
  * "Lưu bài học" / "Lưu thay đổi"    | vm.save, onDone   | còn lỗi thì tô đỏ từng ô, đủ thì lưu và về danh sách
  * "Xoá bài học này"                 | mở hộp thoại      | chỉ hiện khi sửa bài đã có
  * "Xoá" / "Hủy"                     | vm.delete, onDone | xoá bài rồi về danh sách, hoặc thôi
@@ -84,7 +105,11 @@ fun LessonEditScreen(questionId: String?, onDone: () -> Unit, modifier: Modifier
     val d = vm.draft.collectAsState().value ?: return
     val submitted by vm.submitted.collectAsState()
     val snapshot by vm.content.collectAsState()
+    val hint by vm.hint.collectAsState()
+    val asking by vm.asking.collectAsState()
+    val lessonHint by vm.lessonHint.collectAsState()
     val scope = rememberCoroutineScope()
+    val focus = LocalFocusManager.current
     val errors = vm.errors()
     fun shown(e: String?) = e?.takeIf { submitted }
     var confirmLeave by remember { mutableStateOf(false) }
@@ -92,6 +117,9 @@ fun LessonEditScreen(questionId: String?, onDone: () -> Unit, modifier: Modifier
     var newTopic by rememberSaveable { mutableStateOf(false) }
     var topicOpen by remember { mutableStateOf(false) }
 
+    // ô đang gõ nằm ngoài vùng nhìn thấy thì bàn phím đẩy lệch cả màn: thôi gõ trước khi đổi chỗ cụm hoặc nhờ gợi ý cả bài
+    fun move(i: Int, by: Int) { focus.clearFocus(); vm.moveChunk(i, by) }
+    fun suggestLesson() { focus.clearFocus(); vm.suggestLesson() }
     fun leave() { if (vm.changed) confirmLeave = true else onDone() }
     // [Phím Back của máy] -> leave
     BackHandler { leave() }
@@ -124,6 +152,8 @@ fun LessonEditScreen(questionId: String?, onDone: () -> Unit, modifier: Modifier
             }
             // [Ô "Tên bài (câu khẳng định tiếng Anh) *"] -> vm.update
             Field(d.text, { v -> vm.update { it.copy(text = v) } }, "Tên bài (câu khẳng định tiếng Anh) *", shown(errors.text), counter = "${d.text.trim().length}/${LessonForm.MAX_TEXT}")
+            // [Nút gợi ý cả bài] -> suggestLesson; "Để sau" -> vm.declineLesson
+            if (vm.canAsk) LessonHelp(LessonSuggest.query(d, snapshot), lessonHint, ::suggestLesson, vm::declineLesson)
             Text("Trạng thái", style = MaterialTheme.typography.labelLarge)
             // [Nút "Nháp", "Đã xuất bản", "Ẩn"] -> vm.update
             SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
@@ -147,23 +177,41 @@ fun LessonEditScreen(questionId: String?, onDone: () -> Unit, modifier: Modifier
             }
             shown(errors.chunkCount)?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
             d.chunks.forEachIndexed { i, c ->
-                val e = if (submitted) errors.chunks[i] ?: ChunkErrors() else ChunkErrors()
-                AppCard {
-                    Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text("Cụm ${i + 1}", Modifier.weight(1f), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-                            // [Nút "↑", "↓"] -> vm.moveChunk
-                            TextButton({ vm.moveChunk(i, -1) }, enabled = i > 0) { Text("↑") }
-                            TextButton({ vm.moveChunk(i, +1) }, enabled = i < d.chunks.lastIndex) { Text("↓") }
-                            // [Nút "Xoá"] -> vm.removeChunk; chỉ bỏ khỏi bản nháp
-                            TextButton({ vm.removeChunk(i) }) { Text("Xoá", color = MaterialTheme.colorScheme.error) }
+                // key theo id để trạng thái của ô không lẫn sang cụm khác khi đổi thứ tự
+                key(c.id) {
+                    val e = if (submitted) errors.chunks[i] ?: ChunkErrors() else ChunkErrors()
+                    AppCard {
+                        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text("Cụm ${i + 1}", Modifier.weight(1f), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                                // [Nút "↑", "↓"] -> move
+                                TextButton({ move(i, -1) }, enabled = i > 0) { Text("↑") }
+                                TextButton({ move(i, +1) }, enabled = i < d.chunks.lastIndex) { Text("↓") }
+                                // [Nút "Xoá"] -> vm.removeChunk; chỉ bỏ khỏi bản nháp
+                                TextButton({ vm.removeChunk(i) }) { Text("Xoá", color = MaterialTheme.colorScheme.error) }
+                            }
+                            val rowId = vm.rowId(c.id)
+                            val rowHint = hint?.takeIf { it.rowId == rowId }?.hint
+                            val meaning = remember { FocusRequester() }
+                            val word = remember { BringIntoViewRequester() }
+                            var typing by remember { mutableStateOf(false) }
+                            // gợi ý hiện bên dưới ô đang gõ nên có thể bị bàn phím che: cuộn cho thấy cả hai
+                            LaunchedEffect(rowHint) { if (rowHint != null && typing) word.bringIntoView() }
+                            Column(Modifier.bringIntoViewRequester(word), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                // [Ô "Cụm từ"] -> vm.setChunkText
+                                Field(c.text, { v -> vm.setChunkText(i, v) }, "Cụm từ *", e.text, modifier = Modifier.onFocusChanged { typing = it.isFocused })
+                                // [Nút gợi ý dưới ô] onPick -> vm.pick rồi nhảy sang ô nghĩa; onRetry -> vm.askHint; onDecline -> vm.declineHint
+                                if (rowHint != null) PhraseSuggestions(rowHint, onPick = { vm.pick(c.id, it); meaning.requestFocus() }, onRetry = vm::askHint, onDecline = vm::declineHint)
+                            }
+                            // [Các ô còn lại của cụm] -> vm.updateChunk
+                            Field(c.meaning, { v -> vm.updateChunk(i) { it.copy(meaning = v) } }, "Nghĩa *", e.meaning, modifier = Modifier.focusRequester(meaning))
+                            Field(c.example, { v -> vm.updateChunk(i) { it.copy(example = v) } }, "Câu ví dụ (chứa cụm) *", e.example, single = false)
+                            // [Nút "✨ Gợi ý câu", "Thử lại"] -> vm.suggestExample; "Để sau" -> vm.declineExample
+                            val offer = vm.canAsk && c.text.isNotBlank() && LessonForm.chunk(c).example != null
+                            ExampleHelp(offer, asking[rowId], onAsk = { vm.suggestExample(c) }, onDecline = { vm.declineExample(c.id) })
+                            Field(c.exampleVi, { v -> vm.updateChunk(i) { it.copy(exampleVi = v) } }, "Nghĩa câu ví dụ", e.exampleVi, single = false)
+                            Field(c.variants, { v -> vm.updateChunk(i) { it.copy(variants = v) } }, "Biến thể (cách nhau bởi dấu phẩy)", null, hint = "Vd: stayed up late, staying up late")
                         }
-                        // [Các ô của cụm] -> vm.updateChunk
-                        Field(c.text, { v -> vm.updateChunk(i) { it.copy(text = v) } }, "Cụm từ *", e.text)
-                        Field(c.meaning, { v -> vm.updateChunk(i) { it.copy(meaning = v) } }, "Nghĩa *", e.meaning)
-                        Field(c.example, { v -> vm.updateChunk(i) { it.copy(example = v) } }, "Câu ví dụ (chứa cụm) *", e.example, single = false)
-                        Field(c.exampleVi, { v -> vm.updateChunk(i) { it.copy(exampleVi = v) } }, "Nghĩa câu ví dụ", e.exampleVi, single = false)
-                        Field(c.variants, { v -> vm.updateChunk(i) { it.copy(variants = v) } }, "Biến thể (cách nhau bởi dấu phẩy)", null, hint = "Vd: stayed up late, staying up late")
                     }
                 }
             }
@@ -196,6 +244,24 @@ fun LessonEditScreen(questionId: String?, onDone: () -> Unit, modifier: Modifier
     if (newTopic) NewTopicDialog(onDismiss = { newTopic = false }, onCreate = { name, emoji -> scope.launch { vm.addTopic(name, emoji); newTopic = false } })
 }
 
+/**
+ * Dưới ô tên bài: nút nhờ Gemini soạn cả bài, vòng quay khi đang hỏi, và câu báo của lượt vừa hỏi.
+ * [query] null (chưa chọn chủ đề, tên quá dài hoặc hết chỗ) thì không có nút.
+ */
+@Composable
+private fun LessonHelp(query: LessonQuery?, hint: LessonHint?, onAsk: () -> Unit, onDecline: () -> Unit) {
+    if (hint == LessonHint.Loading) return Spinning("Đang soạn gợi ý…")
+    if (hint is LessonHint.Filled) Note(
+        if (hint.count > 0) "✨ Đã điền ${hint.count} cụm, bạn xem lại trước khi lưu."
+        else "Gemini chưa tìm được cụm mới, thử đổi tên bài rồi gợi ý lại.",
+    )
+    if (query == null) return
+    // [Nút "Thử lại", "Đồng ý", "Để sau"] nằm trong PhraseHintMessage -> onAsk hoặc onDecline
+    if (hint is LessonHint.Stopped) PhraseHintMessage(hint.reason, onAsk, onDecline)
+    // [Nút gợi ý cả bài] -> onAsk
+    else TextButton(onAsk) { Text(if (query.title.isEmpty()) "✨ Gợi ý tên bài và cụm từ" else "✨ Gợi ý cụm từ cho bài này") }
+}
+
 @Composable
 private fun NewTopicDialog(onDismiss: () -> Unit, onCreate: (String, String) -> Unit) {
     var name by rememberSaveable { mutableStateOf("") }
@@ -224,9 +290,9 @@ private fun NewTopicDialog(onDismiss: () -> Unit, onCreate: (String, String) -> 
 }
 
 @Composable
-private fun Field(value: String, onChange: (String) -> Unit, label: String, error: String?, single: Boolean = true, hint: String? = null, counter: String? = null) {
+private fun Field(value: String, onChange: (String) -> Unit, label: String, error: String?, single: Boolean = true, hint: String? = null, counter: String? = null, modifier: Modifier = Modifier) {
     OutlinedTextField(
         value, onChange, label = { Text(label) }, isError = error != null, singleLine = single, minLines = if (single) 1 else 2,
-        supportingText = (error ?: hint ?: counter)?.let { { Text(it) } }, modifier = Modifier.fillMaxWidth(),
+        supportingText = (error ?: hint ?: counter)?.let { { Text(it) } }, modifier = modifier.fillMaxWidth(),
     )
 }
