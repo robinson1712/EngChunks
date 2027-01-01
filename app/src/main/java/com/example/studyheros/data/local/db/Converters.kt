@@ -12,5 +12,5 @@ class Converters {
 
     @TypeConverter fun fromStatus(v: LessonStatus): String = v.name
 
-    @TypeConverter fun toStatus(v: String): LessonStatus = LessonStatus.entries.firstOrNull { it.name == v } ?: LessonStatus.HIDDEN
+    @TypeConverter fun toStatus(v: String): LessonStatus = LessonStatus.entries.firstOrNull { it.name == v } ?: LessonStatus.DRAFT
 }

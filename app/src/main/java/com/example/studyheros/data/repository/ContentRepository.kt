@@ -22,10 +22,11 @@ import com.example.studyheros.data.local.seed.SeedUpgrade
 /**
  * Nội dung bài học. Nguồn gốc là database Room (bảng topics/questions/chunks); lần đầu mở app thì nạp dữ liệu mẫu
  * [SeedData] vào database. Màn hình đọc [snapshot] (bản sao trong bộ nhớ) nên không phải chờ truy vấn khi vẽ;
- * mỗi lần dữ liệu đổi (vd. tải bài mới từ Firestore) thì [refresh] để màn hình vẽ lại.
+ * mỗi lần dữ liệu đổi (admin sửa bài, tải từ Firestore) thì [refresh] để màn hình vẽ lại.
  */
 // AI GỌI: AppStartup (load), ContentSync (load, snapshot, refresh), AppRoot, HomeViewModel, LessonViewModel, QuestionPickerViewModel,
-//         VocabViewModel, VocabRepository, PhraseRepository, UserStatsRepository (đọc nội dung)
+//         VocabViewModel, VocabRepository, PhraseRepository, UserStatsRepository, AdminViewModel, LessonEditViewModel (đọc nội dung),
+//         AdminRepository (đọc nội dung, refresh sau khi admin sửa)
 // ĐỌC/GHI: ContentDao, bảng topics, questions, chunks, meta (seed_version); không gọi Firestore
 // LUẬT DÙNG (domain): ContentSnapshot (lọc bài người học được thấy)
 object ContentRepository {
