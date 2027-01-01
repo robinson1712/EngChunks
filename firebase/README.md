@@ -2,7 +2,7 @@
 
 Thư mục này chứa cấu hình Firestore dùng chung cho app:
 
-- `firestore.rules`: Security Rules (vai trò `learner`/`admin`, XP tuần tăng tối đa 100 mỗi lần ghi, chỉ admin sửa nội dung, người học chỉ đọc bài Đã xuất bản; dữ liệu đồng bộ `users/{uid}/cards|results|vocab|days` chỉ chủ tài khoản đọc/ghi; bảng xếp hạng `leaderboard/{tuần}/entries/{uid}`).
+- `firestore.rules`: Security Rules (vai trò `learner`/`admin`, XP tuần tăng tối đa 100 mỗi lần ghi, chỉ admin sửa nội dung, người học chỉ đọc bài Đã xuất bản; dữ liệu đồng bộ `users/{uid}/cards|results|vocab|days` và bài học tự tạo `users/{uid}/lessons` chỉ chủ tài khoản đọc/ghi; bảng xếp hạng `leaderboard/{tuần}/entries/{uid}`).
 - `firestore.indexes.json`: index cho truy vấn câu hỏi theo trạng thái/chủ đề/thứ tự và `xp` của bảng xếp hạng.
 - `test/rules.test.mjs`: test rules chạy trên Firebase Emulator.
 
@@ -28,7 +28,7 @@ npx firebase login
 npm run deploy:rules   # đưa cả rules và index
 ```
 
-Đưa lại mỗi khi `firestore.rules` đổi, **trước** khi cài bản app mới. Rules của việc 91 chặn mọi người sửa bài học chung, kể cả admin.
+Đưa lại mỗi khi `firestore.rules` đổi, **trước** khi cài bản app mới. Bản app từ việc 102 lưu bài học tự tạo ở `users/{uid}/lessons`: rules chưa có phần này thì bài không lên được máy chủ. Rules của việc 91 chặn mọi người sửa bài học chung, kể cả admin.
 
 ## Cấp quyền admin
 

@@ -441,3 +441,130 @@ describe('nội dung bài học', () => {
     await assertFails(setDoc(doc(db('admin1'), 'topics/t'), topic({ name: '' })));
   });
 });
+
+describe('users/{uid}/lessons', () => {
+  const lessonWord = (i = 0, extra = {}) => ({ id: 0x60000000 + i, word: 'hot dog', meaning: 'xúc xích', example: '', exampleVi: '', ...extra });
+  const words = (n, extra = {}) => Array.from({ length: n }, (_, i) => lessonWord(i, extra));
+  const lesson = (extra = {}) => ({ title: 'Bài 1', words: words(1), updatedAt: 1, ...extra });
+  const without = (key) => {
+    const data = lesson();
+    delete data[key];
+    return data;
+  };
+  const at = (uid, id = 'l1') => doc(db(uid), `users/u1/lessons/${id}`);
+  const all = (uid) => collection(db(uid), 'users/u1/lessons');
+
+  test('việc 102, AC-26: chủ tài khoản tạo, đọc, liệt kê, sửa, xoá được', async () => {
+    await assertSucceeds(setDoc(at('u1'), lesson()));
+    await assertSucceeds(getDoc(at('u1')));
+    await assertSucceeds(getDocs(all('u1')));
+    await assertSucceeds(setDoc(at('u1'), lesson({ title: 'Bài mới', updatedAt: 2 })));
+    await assertSucceeds(updateDoc(at('u1'), { words: words(2) }));
+    await assertSucceeds(deleteDoc(at('u1')));
+  });
+  test('việc 102, AC-26: chủ tài khoản liệt kê được khi chưa có bài nào', async () => {
+    await assertSucceeds(getDocs(all('u1')));
+  });
+  for (const [label, uid] of [['người khác', 'u2'], ['admin', 'admin1'], ['người chưa đăng nhập', null]]) {
+    test(`việc 102, AC-26: ${label} không đọc, liệt kê, tạo, sửa, xoá được`, async () => {
+      await seed((f) => setDoc(doc(f, 'users/u1/lessons/l1'), lesson()));
+      await assertFails(getDoc(at(uid)));
+      await assertFails(getDocs(all(uid)));
+      await assertFails(setDoc(at(uid, 'l2'), lesson()));
+      await assertFails(setDoc(at(uid), lesson({ title: 'Ghi đè' })));
+      await assertFails(updateDoc(at(uid), { words: words(2) }));
+      await assertFails(deleteDoc(at(uid)));
+    });
+  }
+
+  test('việc 102, AC-27: trường lạ bị từ chối', async () => {
+    await assertFails(setDoc(at('u1'), lesson({ owner: 'u1' })));
+    await assertFails(setDoc(at('u1'), lesson({ deleted: false })));
+  });
+  test('việc 102, AC-27: thiếu từng trường bị từ chối', async () => {
+    for (const key of ['title', 'words', 'updatedAt']) {
+      await assertFails(setDoc(at('u1'), without(key)));
+    }
+    await assertFails(setDoc(at('u1'), {}));
+  });
+  test('việc 102, AC-27: sai kiểu bị từ chối', async () => {
+    for (const title of [5, true, null, ['Bài']]) {
+      await assertFails(setDoc(at('u1'), lesson({ title })));
+    }
+    for (const value of ['abc', 1, null, { a: 1 }]) {
+      await assertFails(setDoc(at('u1'), lesson({ words: value })));
+    }
+    for (const updatedAt of ['1', true, null]) {
+      await assertFails(setDoc(at('u1'), lesson({ updatedAt })));
+    }
+  });
+  test('việc 102, AC-27: tên 1 và 60 ký tự được, rỗng và 61 bị từ chối', async () => {
+    await assertSucceeds(setDoc(at('u1'), lesson({ title: 'x' })));
+    await assertSucceeds(setDoc(at('u1'), lesson({ title: 'x'.repeat(60) })));
+    await assertSucceeds(setDoc(at('u1'), lesson({ title: 'ệ'.repeat(60) })));
+    await assertFails(setDoc(at('u1'), lesson({ title: '' })));
+    await assertFails(setDoc(at('u1'), lesson({ title: 'x'.repeat(61) })));
+  });
+  test('việc 102, AC-27: 1 và 50 từ được, 0 và 51 từ bị từ chối', async () => {
+    await assertSucceeds(setDoc(at('u1'), lesson({ words: words(1) })));
+    await assertSucceeds(setDoc(at('u1'), lesson({ words: words(50) })));
+    await assertFails(setDoc(at('u1'), lesson({ words: [] })));
+    await assertFails(setDoc(at('u1'), lesson({ words: words(51) })));
+  });
+  test('việc 102, AC-27: bài đúng giới hạn của form được nhận', async () => {
+    const max = { word: 'x'.repeat(80), meaning: 'x'.repeat(120), example: 'x'.repeat(200), exampleVi: 'x'.repeat(200) };
+    await assertSucceeds(setDoc(at('u1'), lesson({ title: 'x'.repeat(60), words: words(50, max) })));
+  });
+  test('việc 102, AC-27: bài Sổ tay cũ có từ 200 và nghĩa 500 ký tự được nhận', async () => {
+    const old = { word: 'x'.repeat(200), meaning: 'x'.repeat(500) };
+    await assertSucceeds(setDoc(at('u1'), lesson({ title: 'Từ trong Sổ tay cũ', words: words(50, old) })));
+  });
+  test('việc 102, AC-27: sửa một phần thành bài sai cũng bị từ chối', async () => {
+    await seed((f) => setDoc(doc(f, 'users/u1/lessons/l1'), lesson()));
+    await assertFails(updateDoc(at('u1'), { words: [] }));
+    await assertFails(updateDoc(at('u1'), { words: words(51) }));
+    await assertFails(updateDoc(at('u1'), { words: 'abc' }));
+    await assertFails(updateDoc(at('u1'), { title: '' }));
+    await assertFails(updateDoc(at('u1'), { title: 'x'.repeat(61) }));
+    await assertFails(updateDoc(at('u1'), { owner: 'u1' }));
+    // đối chứng
+    await assertSucceeds(updateDoc(at('u1'), { words: words(50) }));
+  });
+});
+
+describe('việc 102: cardsMoved trong hồ sơ', () => {
+  const profile = (uid) => doc(db(uid), 'users/u1');
+
+  for (const [label, data] of [['role learner', learner()], ['chưa có role', noRole()]]) {
+    test(`việc 102, AC-28: hồ sơ ${label} ghi được cardsMoved true hoặc false`, async () => {
+      await seed((f) => setDoc(doc(f, 'users/u1'), data));
+      await assertSucceeds(updateDoc(profile('u1'), { cardsMoved: true }));
+      await assertSucceeds(updateDoc(profile('u1'), { cardsMoved: false }));
+      await assertSucceeds(setDoc(profile('u1'), { cardsMoved: true }, { merge: true }));
+    });
+    test(`việc 102, AC-28: hồ sơ ${label} không ghi được cardsMoved kiểu khác`, async () => {
+      await seed((f) => setDoc(doc(f, 'users/u1'), data));
+      for (const cardsMoved of ['true', 'false', 1, 0, null, [], {}]) {
+        await assertFails(updateDoc(profile('u1'), { cardsMoved }));
+      }
+    });
+  }
+  test('việc 102, AC-28: hồ sơ 6 trường của app ghi được cardsMoved', async () => {
+    await assertSucceeds(setDoc(profile('u1'), appProfile()));
+    await assertSucceeds(setDoc(profile('u1'), { cardsMoved: true }, { merge: true }));
+  });
+  test('việc 102, AC-28: hồ sơ đã có cardsMoved vẫn ghi XP và giờ đăng nhập theo luật cũ', async () => {
+    await seed((f) => setDoc(doc(f, 'users/u1'), learner({ cardsMoved: true })));
+    await assertSucceeds(updateDoc(profile('u1'), { weeklyXp: 100, totalXp: 100, updatedAt: 2 }));
+    await assertSucceeds(updateDoc(profile('u1'), { lastLoginAt: serverTimestamp(), updatedAt: 3 }));
+    await assertFails(updateDoc(profile('u1'), { weeklyXp: 201, totalXp: 201 }));
+    await assertFails(updateDoc(profile('u1'), { role: 'admin' }));
+    await assertFails(updateDoc(profile('u1'), { isPremium: true }));
+  });
+  test('việc 102, AC-28: người khác, admin, khách không ghi được cardsMoved', async () => {
+    await seed((f) => setDoc(doc(f, 'users/u1'), learner()));
+    for (const uid of ['u2', 'admin1', null]) {
+      await assertFails(updateDoc(profile(uid), { cardsMoved: true }));
+    }
+  });
+});

@@ -7,6 +7,7 @@ rules_version = '2';
 //   users/{uid}/results/{resultId}    lịch sử lượt học (chỉ thêm, không sửa)
 //   users/{uid}/vocab/{vocabId}       tiến độ ôn từng từ vựng
 //   users/{uid}/days/{yyyy-MM-dd}     XP từng ngày (lịch học)
+//   users/{uid}/lessons/{lessonId}    bài học tự tạo ("Bài học của bạn"), chỉ chủ tài khoản đọc, sửa, xoá
 //   leaderboard/{weekId}/entries/{uid} XP tuần cho bảng xếp hạng
 //   topics, questions, chunks         nội dung bài học do admin soạn
 // XP tuần chỉ được tăng tối đa 100 mỗi lần ghi (XpStreak.MAX_WEEKLY_WRITE trong app).
@@ -33,7 +34,7 @@ service cloud.firestore {
     // ---------- Hồ sơ người dùng ----------
     function validUser(d) {
       return d.keys().hasOnly(['displayName', 'email', 'photoUrl', 'role', 'createdAt', 'lastLoginAt',
-                               'streak', 'bestStreak', 'totalXp', 'weeklyXp', 'weekId', 'lastStudy', 'updatedAt'])
+                               'streak', 'bestStreak', 'totalXp', 'weeklyXp', 'weekId', 'lastStudy', 'updatedAt', 'cardsMoved'])
         && d.displayName is string && d.displayName.size() > 0 && d.displayName.size() <= 60
         && optString(d, 'email', 254) && optString(d, 'photoUrl', 2048)
         && roleOf(d) in ['learner', 'admin']
@@ -43,7 +44,9 @@ service cloud.firestore {
         && (!('weeklyXp' in d) || isNonNegInt(d.weeklyXp))
         && (!('weekId' in d) || d.weekId == null || isWeekId(d.weekId))
         && optString(d, 'lastStudy', 10)
-        && (!('updatedAt' in d) || d.updatedAt is int);
+        && (!('updatedAt' in d) || d.updatedAt is int)
+        // đã chuyển thẻ Sổ tay cũ, máy khác không đọc lại
+        && (!('cardsMoved' in d) || d.cardsMoved is bool);
     }
 
     function weeklyOf(d) { return 'weeklyXp' in d ? d.weeklyXp : 0; }
@@ -82,6 +85,18 @@ service cloud.firestore {
         }
         allow read, delete: if isOwner(uid);
         allow create, update: if isOwner(uid) && validCard(incoming());
+      }
+
+      match /lessons/{lessonId} {
+        // chỉ kiểm được cỡ danh sách, không lặp qua từng từ; độ dài từ do form trong app giữ, vì bài Sổ tay cũ có từ dài hơn form
+        function validLesson(d) {
+          return d.keys().hasOnly(['title', 'words', 'updatedAt'])
+            && d.title is string && d.title.size() > 0 && d.title.size() <= 60
+            && d.words is list && d.words.size() > 0 && d.words.size() <= 50
+            && d.updatedAt is int;
+        }
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid) && validLesson(incoming());
       }
 
       match /results/{resultId} {
