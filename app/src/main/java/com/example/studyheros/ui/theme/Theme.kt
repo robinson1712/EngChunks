@@ -59,7 +59,7 @@ fun StudyHerosTheme(
 ) {
     MaterialTheme(
         colorScheme = if (darkTheme) darkScheme(palette) else lightScheme(palette),
-        typography = typographyFor(font.family),
+        typography = typographyFor(font),
         content = content
     )
 }

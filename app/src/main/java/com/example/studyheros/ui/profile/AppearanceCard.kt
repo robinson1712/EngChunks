@@ -27,6 +27,7 @@ import com.example.studyheros.domain.ThemeMode
 import com.example.studyheros.ui.theme.AppFonts
 import com.example.studyheros.ui.theme.AppPalettes
 import com.example.studyheros.ui.theme.Appearance
+import com.example.studyheros.ui.theme.typographyFor
 
 private fun ThemeMode.icon() = when (this) {
     ThemeMode.SYSTEM -> "📱"
@@ -103,7 +104,7 @@ fun AppearanceRows() {
             ) {
                 Column(Modifier.weight(1f)) {
                     Text(f.name, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Text("Học tiếng Anh mỗi ngày", fontFamily = f.family, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleSmall)
+                    Text("Học tiếng Anh mỗi ngày", style = typographyFor(f).titleMedium)
                 }
                 if (selected) Text("✓", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
             }

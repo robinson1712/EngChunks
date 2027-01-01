@@ -1,26 +1,27 @@
 package com.example.studyheros.ui.theme
 
 import androidx.compose.material3.Typography
-import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.TextStyle
 
-/** Typography mặc định của Material 3 nhưng đổi toàn bộ sang phông [family] người dùng chọn. */
-fun typographyFor(family: FontFamily): Typography {
+/** Typography mặc định của Material 3 nhưng đổi toàn bộ sang phông [font] người dùng chọn. */
+fun typographyFor(font: AppFont): Typography {
     val d = Typography()
+    fun TextStyle.withFont() = copy(fontFamily = font.family, fontSize = fontSize * font.scale, lineHeight = lineHeight * font.scale)
     return Typography(
-        displayLarge = d.displayLarge.copy(fontFamily = family),
-        displayMedium = d.displayMedium.copy(fontFamily = family),
-        displaySmall = d.displaySmall.copy(fontFamily = family),
-        headlineLarge = d.headlineLarge.copy(fontFamily = family),
-        headlineMedium = d.headlineMedium.copy(fontFamily = family),
-        headlineSmall = d.headlineSmall.copy(fontFamily = family),
-        titleLarge = d.titleLarge.copy(fontFamily = family),
-        titleMedium = d.titleMedium.copy(fontFamily = family),
-        titleSmall = d.titleSmall.copy(fontFamily = family),
-        bodyLarge = d.bodyLarge.copy(fontFamily = family),
-        bodyMedium = d.bodyMedium.copy(fontFamily = family),
-        bodySmall = d.bodySmall.copy(fontFamily = family),
-        labelLarge = d.labelLarge.copy(fontFamily = family),
-        labelMedium = d.labelMedium.copy(fontFamily = family),
-        labelSmall = d.labelSmall.copy(fontFamily = family),
+        displayLarge = d.displayLarge.withFont(),
+        displayMedium = d.displayMedium.withFont(),
+        displaySmall = d.displaySmall.withFont(),
+        headlineLarge = d.headlineLarge.withFont(),
+        headlineMedium = d.headlineMedium.withFont(),
+        headlineSmall = d.headlineSmall.withFont(),
+        titleLarge = d.titleLarge.withFont(),
+        titleMedium = d.titleMedium.withFont(),
+        titleSmall = d.titleSmall.withFont(),
+        bodyLarge = d.bodyLarge.withFont(),
+        bodyMedium = d.bodyMedium.withFont(),
+        bodySmall = d.bodySmall.withFont(),
+        labelLarge = d.labelLarge.withFont(),
+        labelMedium = d.labelMedium.withFont(),
+        labelSmall = d.labelSmall.withFont(),
     )
 }
