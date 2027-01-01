@@ -34,7 +34,6 @@ import com.example.studyheros.domain.Vocab
 import com.example.studyheros.domain.VocabEntry
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextAlign
@@ -51,6 +50,15 @@ import com.example.studyheros.ui.components.HintBar
 import com.example.studyheros.ui.theme.Rose500
 import com.example.studyheros.ui.theme.Teal500
 import kotlinx.coroutines.delay
+import androidx.annotation.DrawableRes
+import androidx.compose.foundation.layout.Row
+import androidx.compose.ui.graphics.compositeOver
+import com.example.studyheros.R
+import com.example.studyheros.ui.components.AppIcon
+import com.example.studyheros.ui.components.FieldShape
+import com.example.studyheros.ui.components.appFieldColors
+import com.example.studyheros.ui.theme.Amber500
+import com.example.studyheros.ui.theme.readableOn
 
 private class TypingSession(val words: List<VocabEntry>, val sameMeaning: Map<Int, List<VocabEntry>>)
 
@@ -64,7 +72,7 @@ private const val REVEAL_GUARD_MS = 600L
  * MÀN: Gõ chữ (thấy nghĩa, gõ từ tiếng Anh)
  *
  * AI MỞ MÀN NÀY
- *  - Nút "Gõ chữ" hoặc "⌨️  Gõ chữ" ở màn bộ từ: AppRoot (Screen.VocabTyping).
+ *  - Nút "Gõ chữ" ở màn bộ từ: AppRoot (Screen.VocabTyping).
  * Lấy từ qua FlashCardViewModel.session và sameMeaning; ghi lịch ôn từng từ qua FlashCardViewModel.review -> bảng vocab_progress.
  *
  * THAO TÁC TRÊN MÀN                  | CHẠY GÌ           | KẾT QUẢ
@@ -72,7 +80,7 @@ private const val REVEAL_GUARD_MS = 600L
  * Phím Done trên bàn phím            | check             | như "Kiểm tra"
  * "Kiểm tra"                         | check -> finish   | chấm, ghi lịch ôn
  * "Hiện đáp án"                      | reveal -> finish  | hiện đáp án, tính là quên
- * "💡 Gợi ý (n/3)"                   | hints.next(...)   | hiện gợi ý (đúng nhờ gợi ý là chưa chắc)
+ * "Gợi ý (n/3)"                      | hints.next(...)   | hiện gợi ý (đúng nhờ gợi ý là chưa chắc)
  * "Từ tiếp theo" / "Hoàn thành"      | next              | sang từ sau hoặc trang tổng kết
  * "Xong"                             | onBack            | về màn bộ từ
  * Mũi tên quay lại                   | onBack            | về màn bộ từ
@@ -158,26 +166,22 @@ fun FlashCardTypingScreen(deck: FlashDeck, skipped: Set<Int>, onBack: () -> Unit
                 OutlinedTextField(
                     // [Ô nhập] -> đổi input; phím Done -> check
                     input, { input = it }, Modifier.fillMaxWidth(), placeholder = { Text("Gõ từ tiếng Anh…") }, singleLine = true,
-                    enabled = !result.done, isError = result.done && result != TypingResult.RIGHT, shape = TileShape,
-                    textStyle = MaterialTheme.typography.titleMedium,
-                    colors = OutlinedTextFieldDefaults.colors(
-                        unfocusedContainerColor = MaterialTheme.colorScheme.surface, focusedContainerColor = MaterialTheme.colorScheme.surface,
-                        disabledContainerColor = MaterialTheme.colorScheme.surface, unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
-                    ),
+                    enabled = !result.done, isError = result.done && result != TypingResult.RIGHT, shape = FieldShape,
+                    textStyle = MaterialTheme.typography.titleMedium, colors = appFieldColors(),
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done), keyboardActions = KeyboardActions(onDone = { if (input.isNotBlank()) check() }),
                 )
                 when (result) {
-                    TypingResult.RIGHT -> Feedback("✅  Chính xác: ${e.word}", Teal500)
+                    TypingResult.RIGHT -> Feedback("Chính xác: ${e.word}", Teal500, R.drawable.sym_check_circle)
                     TypingResult.WRONG -> Feedback("Chưa đúng. Đáp án: ${e.word}", Rose500)
                     TypingResult.REVEALED -> Feedback("Đáp án: ${e.word}", Rose500)
                     TypingResult.WAITING -> {}
                 }
-                // [Nút "💡 Gợi ý"] nằm trong HintBar -> đổi hintLevels
+                // [Nút "Gợi ý"] nằm trong HintBar -> đổi hintLevels
                 if (!result.done) HintBar(e.toChunk(), hints, { hintLevels = it.levels })
             } else if (done && s!!.words.isEmpty()) {
-                EmptyState("🃏", "Không còn từ để học")
+                EmptyState(R.drawable.sym_style, "Không còn từ để học")
             } else if (done) {
-                EmptyState("🎉", "Hoàn thành", "Bạn nhớ $remembered/${s!!.words.size} từ.")
+                EmptyState(R.drawable.sym_celebration, "Hoàn thành", "Bạn nhớ $remembered/${s!!.words.size} từ.", tint = Amber500)
             }
         }
         BottomActions {
@@ -200,12 +204,17 @@ fun FlashCardTypingScreen(deck: FlashDeck, skipped: Set<Int>, onBack: () -> Unit
 
 /** Dòng báo đúng/sai nền nhạt theo [color], tự cuộn vào tầm nhìn khi hiện ra. */
 @Composable
-private fun Feedback(text: String, color: androidx.compose.ui.graphics.Color) {
+private fun Feedback(text: String, color: androidx.compose.ui.graphics.Color, @DrawableRes icon: Int? = null) {
     // màn hình ngang: đáp án nằm dưới mép màn hình mà từ gõ sai thì tự sang sau 2 giây, nên phải cuộn tới ngay
     val view = remember { BringIntoViewRequester() }
     LaunchedEffect(text) { view.bringIntoView() }
-    Text(
-        text, Modifier.fillMaxWidth().bringIntoViewRequester(view).clip(TileShape).background(color.copy(alpha = 0.12f)).padding(horizontal = 16.dp, vertical = 12.dp),
-        color = color, fontWeight = FontWeight.Bold,
-    )
+    val fill = color.copy(alpha = 0.12f).compositeOver(MaterialTheme.colorScheme.surface)
+    val ink = color.readableOn(fill)
+    Row(
+        Modifier.fillMaxWidth().bringIntoViewRequester(view).clip(TileShape).background(fill).padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        icon?.let { AppIcon(it, size = 20.dp, tint = ink) }
+        Text(text, color = ink, fontWeight = FontWeight.Bold)
+    }
 }

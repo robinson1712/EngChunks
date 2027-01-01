@@ -65,9 +65,9 @@ private val DateFormat = DateTimeFormatter.ofPattern("EEEE, d 'tháng' M", Local
  * MÀN: Trang từ vựng trên màn hình khoá (đồng hồ, một từ và các nút chấm)
  *
  * AI MỞ MÀN NÀY
- *  - Tắt màn hình khi công tắc "Trang từ vựng khi bật màn hình" đang bật: LockPageService mở LockScreenVocabActivity,
+ *  - Tắt màn hình khi công tắc "Từ vựng màn hình khoá" đang bật: LockPageService mở LockScreenVocabActivity,
  *    bật màn hình lại là thấy.
- * Từ lấy từ LockScreenNotifier.word qua LockScreenVocabViewModel; cùng một từ với thông báo và widget.
+ * Từ lấy từ LockScreenNotifier.word qua LockScreenVocabViewModel; khác từ đang hiện ở thông báo và widget.
  *
  * THAO TÁC TRÊN MÀN           | CHẠY GÌ                  | KẾT QUẢ
  * Vuốt sang trái              | turn(true) -> vm.turn    | Sang từ sau

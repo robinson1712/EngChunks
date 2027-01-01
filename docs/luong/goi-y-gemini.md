@@ -9,8 +9,8 @@ Gemini được dùng cho ba việc:
 | Việc | Ở đâu | Gửi đi | Nhận về |
 |---|---|---|---|
 | Gợi ý cụm | Ô "Tiếng Anh" ở Bài học của bạn; ô "Cụm từ" ở form bài học của admin | Từ đang gõ | Tối đa 10 cụm, mỗi cụm có nghĩa, câu ví dụ, nghĩa câu |
-| Viết câu ví dụ | Nút "✨ Gợi ý câu" ở từng từ (cả hai form); nút "✨ Để Gemini viết câu" ở hộp thoại Ôn luyện toàn diện | Từ và nghĩa | Một câu ví dụ và nghĩa câu cho mỗi từ |
-| Soạn cả bài | Nút "✨ Gợi ý tên bài và cụm từ" ở form bài học của admin | Tên chủ đề, tên bài, tên các bài và các cụm đã có của chủ đề | Tên bài và khoảng 14 cụm kèm nghĩa, câu ví dụ, nghĩa câu |
+| Viết câu ví dụ | Nút "Gợi ý câu" ở từng từ (cả hai form); nút "Để Gemini viết câu" ở hộp thoại Ôn luyện toàn diện | Từ và nghĩa | Một câu ví dụ và nghĩa câu cho mỗi từ |
+| Soạn cả bài | Nút "Gợi ý tên bài và cụm từ" ở form bài học của admin | Tên chủ đề, tên bài, tên các bài và các cụm đã có của chủ đề | Tên bài và khoảng 14 cụm kèm nghĩa, câu ví dụ, nghĩa câu |
 
 ## Code nằm ở đâu
 
@@ -40,14 +40,14 @@ Gemini được dùng cho ba việc:
 
 | Thao tác trên màn | Hàm | Kết quả |
 |---|---|---|
-| Gõ ô "Tiếng Anh" | `setWord` → `PhraseHinter.typed` | Có gợi ý đã lưu thì hiện ngay. Đã đồng ý thì ngừng gõ 1 giây sẽ tự hỏi. Chưa đồng ý thì hiện nút "✨ Gợi ý cụm" |
-| "✨ Gợi ý cụm" | `askHint` → `PhraseHinter.ask` | Hỏi ngay, không chờ |
+| Gõ ô "Tiếng Anh" | `setWord` → `PhraseHinter.typed` | Có gợi ý đã lưu thì hiện ngay. Đã đồng ý thì ngừng gõ 1 giây sẽ tự hỏi. Chưa đồng ý thì hiện nút "Gợi ý cụm" |
+| "Gợi ý cụm" | `askHint` → `PhraseHinter.ask` | Hỏi ngay, không chờ |
 | "Đồng ý" ở hộp thoại | `AiConsentViewModel.set(true)`, rồi hỏi lại | Lưu lựa chọn và chạy tiếp việc vừa bấm |
 | "Để sau" ở hộp thoại | `declineHint` hoặc `declineExample` | Không gửi gì |
 | Bấm một cụm gợi ý | `MyLessonEditViewModel.pick` | Điền từ, nghĩa, câu ví dụ, nghĩa câu |
 | "Thử lại" | `askHint` hoặc `suggestExample` | Hỏi lại |
-| "✨ Gợi ý câu" | `suggestExample` → `ExampleAsker.ask` | Viết câu cho đúng dòng đó |
-| "✨ Để Gemini viết câu" | `FullPracticeViewModel.write` → `writeExamples` | Viết câu cho mọi từ còn thiếu và lưu luôn |
+| "Gợi ý câu" | `suggestExample` → `ExampleAsker.ask` | Viết câu cho đúng dòng đó |
+| "Để Gemini viết câu" | `FullPracticeViewModel.write` → `writeExamples` | Viết câu cho mọi từ còn thiếu và lưu luôn |
 | Tắt "Gợi ý bằng Gemini" ở Hồ sơ | `AiConsentViewModel.set(false)` | App không gửi chữ nữa |
 
 ## Sơ đồ 1: các phần nối với nhau
@@ -79,7 +79,7 @@ flowchart TD
     B -->|có| D{"Từ này đã có<br/>gợi ý lưu sẵn?"}
     D -->|có| E["Hiện cụm ngay<br/>không tốn lượt"]
     D -->|chưa| F{"Đã đồng ý<br/>gửi chữ?"}
-    F -->|chưa| G["Hiện nút<br/>✨ Gợi ý cụm"]
+    F -->|chưa| G["Hiện nút<br/>Gợi ý cụm"]
     F -->|rồi| H["Chờ ngừng gõ 1 giây"]
     H -->|gõ tiếp| A
     H -->|đủ 1 giây| I["Hỏi PhraseRepository"]
@@ -191,7 +191,7 @@ flowchart TD
 
 | Trạng thái | Người học thấy | Khi nào |
 |---|---|---|
-| `Ask` | Nút "✨ Gợi ý cụm" | Chưa đồng ý gửi chữ |
+| `Ask` | Nút "Gợi ý cụm" | Chưa đồng ý gửi chữ |
 | `Loading` | "Đang tìm cụm từ…" | Đang hỏi |
 | `Found` | Hàng cụm vuốt ngang | Có cụm để chọn |
 | `None` | "Không có cụm nào để gợi ý cho từ này." | Gemini không có cụm, hoặc cụm nào cũng đã có |
@@ -210,10 +210,10 @@ Hai nút viết câu dùng chung `PhraseRepository.examples` nhưng lưu khác n
 
 ```mermaid
 flowchart TD
-    A["✨ Gợi ý câu<br/>một từ trong form"] --> B["ExampleAsker.ask"]
+    A["Gợi ý câu<br/>một từ trong form"] --> B["ExampleAsker.ask"]
     B --> C["PhraseRepository.examples"]
     C --> D["Điền vào bản nháp<br/>bấm Lưu bài học mới ghi"]
-    E["✨ Để Gemini viết câu<br/>mọi từ còn thiếu"] --> F["writeExamples<br/>chia nhóm 10 từ"]
+    E["Để Gemini viết câu<br/>mọi từ còn thiếu"] --> F["writeExamples<br/>chia nhóm 10 từ"]
     F --> G["PhraseRepository.examples"]
     G --> H[("Ghi ngay vào bài<br/>MyLessonRepository.addExamples")]
     H -->|còn nhóm| F
@@ -227,7 +227,7 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-    A["✨ Gợi ý tên bài và cụm từ"] --> B["LessonSuggest.query<br/>chủ đề, tên bài, cụm cần tránh"]
+    A["Gợi ý tên bài và cụm từ"] --> B["LessonSuggest.query<br/>chủ đề, tên bài, cụm cần tránh"]
     B --> C["LessonAsker.ask"]
     C --> D["PhraseRepository.lesson<br/>kiểm tra như Sơ đồ 3, tốn 1 lượt"]
     D --> E{"Trong lúc chờ, admin đổi<br/>chủ đề hoặc tên bài?"}

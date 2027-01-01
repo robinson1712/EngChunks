@@ -14,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.studyheros.domain.SpacedRepetition
 import com.example.studyheros.ui.components.GradientHeader
+import com.example.studyheros.ui.theme.FunPalette
 
 /*
  * MÀN: Ôn theo chủ đề (danh sách chủ đề)
@@ -39,7 +40,7 @@ fun FlashCardTopicsScreen(onOpen: (topicId: String) -> Unit, onBack: () -> Unit,
         // [Mũi tên quay lại] -> onBack (về Flash card)
         GradientHeader("Ôn theo chủ đề", "${topics.size} chủ đề · ${topics.sumOf { it.lessons }} bài · $words từ", onBack = onBack)
         // [Thẻ chủ đề] -> onOpen(id chủ đề); chỗ bấm thật nằm trong DeckList
-        val rows = topics.map { t -> DeckRow(t.id, t.icon, t.title, t.words, note = "${t.lessons} bài") { onOpen(t.id) } }
+        val rows = topics.mapIndexed { i, t -> DeckRow(t.id, t.icon, t.title, t.words, note = "${t.lessons} bài", tint = FunPalette[i % FunPalette.size]) { onOpen(t.id) } }
         DeckList(rows, progress, Modifier.weight(1f))
     }
 }

@@ -58,7 +58,7 @@ class MyLessonEditScreenTest {
         rule.onNodeWithText("hot dog").performClick()
         examples()[0].assertTextContains("I eat a hot dog.")
         exampleMeanings()[0].assertTextContains("Tôi ăn bánh mì xúc xích.")
-        rule.onNodeWithText("✨ Gợi ý câu").assertDoesNotExist()
+        rule.onNodeWithText("Gợi ý câu").assertDoesNotExist()
     }
 
     // việc 84, AC-2, AC-3
@@ -67,7 +67,7 @@ class MyLessonEditScreenTest {
         rule.waitUntilAtLeastOneExists(hasText("walk the dog"))
         rule.onNodeWithText("walk the dog").performClick()
         words()[0].assertTextContains("walk the dog")
-        rule.onNodeWithText("✨ Gợi ý câu").assertExists()
+        rule.onNodeWithText("Gợi ý câu").assertExists()
     }
 
     // việc 84, AC-5
@@ -92,14 +92,14 @@ class MyLessonEditScreenTest {
     @Test fun saysWhenThereIsNothingToSuggest() {
         words()[0].performTextInput("zzz")
         rule.waitUntilAtLeastOneExists(hasText("Không có cụm nào để gợi ý cho từ này."))
-        rule.onNodeWithText("✨ Gợi ý cụm").assertDoesNotExist()
+        rule.onNodeWithText("Gợi ý cụm").assertDoesNotExist()
     }
 
     // việc 93, AC-10. Cần build có google-services.json và máy chưa đồng ý gửi chữ. Không bấm nút vì sẽ gọi mạng.
     @Test fun wordWithoutStoredSuggestionsOffersTheAskButton() {
-        rule.onNodeWithText("✨ Gợi ý cụm").assertDoesNotExist()
+        rule.onNodeWithText("Gợi ý cụm").assertDoesNotExist()
         words()[0].performTextInput("qzvx lantern")
-        rule.waitUntilAtLeastOneExists(hasText("✨ Gợi ý cụm"))
-        rule.onNodeWithText("✨ Gợi ý cụm").assertExists()
+        rule.waitUntilAtLeastOneExists(hasText("Gợi ý cụm"))
+        rule.onNodeWithText("Gợi ý cụm").assertExists()
     }
 }

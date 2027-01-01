@@ -23,6 +23,9 @@ import androidx.compose.ui.unit.dp
 import com.example.studyheros.domain.AiUsage
 import com.example.studyheros.domain.Phrase
 import com.example.studyheros.ui.common.AiConsentDialog
+import com.example.studyheros.R
+import com.example.studyheros.ui.components.AppIcon
+import com.example.studyheros.ui.components.IconTextButton
 
 /** Trạng thái gợi ý cụm từ dưới ô tiếng Anh. */
 sealed interface PhraseHint {
@@ -45,11 +48,11 @@ sealed interface PhraseHint {
 fun PhraseSuggestions(hint: PhraseHint, onPick: (Phrase) -> Unit, onRetry: () -> Unit, modifier: Modifier = Modifier, onDecline: () -> Unit = {}) {
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         when (hint) {
-            // [Nút "✨ Gợi ý cụm"] -> onRetry (askHint của MyLessonEditViewModel hoặc AdminLessonEditViewModel)
-            PhraseHint.Ask -> TextButton(onRetry) { Text("✨ Gợi ý cụm") }
+            // [Nút "Gợi ý cụm"] -> onRetry (askHint của MyLessonEditViewModel hoặc AdminLessonEditViewModel)
+            PhraseHint.Ask -> IconTextButton("Gợi ý cụm", R.drawable.sym_auto_awesome, onRetry)
             PhraseHint.Loading -> Spinning("Đang tìm cụm từ…")
             is PhraseHint.Found -> {
-                Note("✨ Gemini gợi ý, bấm để điền (nên xem lại nghĩa)")
+                AiNote("Gemini gợi ý, bấm để điền (nên xem lại nghĩa)")
                 // [Vuốt ngang] để xem thêm cụm
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     hint.phrases.forEach { p ->
@@ -93,8 +96,8 @@ internal fun ExampleHelp(offer: Boolean, state: PhraseHint?, onAsk: () -> Unit, 
         state == PhraseHint.Loading -> Spinning("Đang viết câu…")
         // [Nút "Thử lại", "Đồng ý", "Để sau"] nằm trong PhraseHintMessage -> onAsk hoặc onDecline
         state != null -> PhraseHintMessage(state, onAsk, onDecline)
-        // [Nút "✨ Gợi ý câu"] -> onAsk
-        offer -> TextButton(onAsk) { Text("✨ Gợi ý câu") }
+        // [Nút "Gợi ý câu"] -> onAsk
+        offer -> IconTextButton("Gợi ý câu", R.drawable.sym_auto_awesome, onAsk)
     }
 }
 
@@ -107,6 +110,13 @@ internal fun Spinning(text: String) = Row(verticalAlignment = Alignment.CenterVe
 @Composable
 internal fun Note(text: String, modifier: Modifier = Modifier) =
     Text(text, modifier, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+
+/** Dòng ghi chú về thứ Gemini làm ra, có biểu tượng AI phía trước. */
+@Composable
+internal fun AiNote(text: String) = Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+    AppIcon(R.drawable.sym_auto_awesome, size = 14.dp, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+    Note(text)
+}
 
 @Composable
 private fun Retry(text: String, onRetry: () -> Unit) = Row(verticalAlignment = Alignment.CenterVertically) {

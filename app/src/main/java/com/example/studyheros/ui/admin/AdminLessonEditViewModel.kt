@@ -142,13 +142,13 @@ class AdminLessonEditViewModel(app: Application) : AndroidViewModel(app) {
         return PhraseSuggest.choices(found, LessonSuggest.taken(d, ContentRepository.snapshot.value) + others)
     }
 
-    // Gọi khi: bấm "✨ Gợi ý cụm", "Thử lại" hoặc vừa đồng ý | Gửi: chữ đang gõ
+    // Gọi khi: bấm "Gợi ý cụm", "Thử lại" hoặc vừa đồng ý | Gửi: chữ đang gõ
     fun askHint() = hinter.ask()
 
     // Gọi khi: bấm "Để sau" ở hộp thoại hỏi từ gợi ý cụm | Ghi: không
     fun declineHint() = hinter.decline()
 
-    // Gọi khi: bấm "✨ Gợi ý câu" hoặc thử lại | Gửi: cụm và nghĩa | Ghi: chỉ bản nháp
+    // Gọi khi: bấm "Gợi ý câu" hoặc thử lại | Gửi: cụm và nghĩa | Ghi: chỉ bản nháp
     fun suggestExample(chunk: ChunkDraft) = asker.ask(rowId(chunk.id), Phrase(MyLessonForm.clean(chunk.text), MyLessonForm.clean(chunk.meaning)))
 
     // Gọi khi: bấm "Để sau" ở hộp thoại hỏi từ nút viết câu | Ghi: không
@@ -177,7 +177,7 @@ class AdminLessonEditViewModel(app: Application) : AndroidViewModel(app) {
         return new.chunks.count { !it.blank } - d.chunks.count { !it.blank }
     }
 
-    // Gọi khi: nút "＋ Thêm cụm" | Ghi: chỉ bản nháp
+    // Gọi khi: nút "Thêm cụm" | Ghi: chỉ bản nháp
     fun addChunk() = update { d -> if (d.chunks.size >= LessonForm.MAX_CHUNKS) d else d.copy(chunks = d.chunks + ChunkDraft("c-" + shortId())) }
 
     // Gọi khi: nút "Xoá" của cụm | Ghi: chỉ bản nháp
@@ -188,7 +188,7 @@ class AdminLessonEditViewModel(app: Application) : AndroidViewModel(app) {
         update { d -> d.copy(chunks = d.chunks.filterNot { it.id == c.id }) }
     }
 
-    // Gọi khi: nút "↑", "↓" | Ghi: chỉ bản nháp
+    // Gọi khi: nút "Chuyển lên", "Chuyển xuống" | Ghi: chỉ bản nháp
     fun moveChunk(i: Int, by: Int) = update { d ->
         val j = i + by
         if (j !in d.chunks.indices) d else d.copy(chunks = d.chunks.toMutableList().also { it.add(j, it.removeAt(i)) })

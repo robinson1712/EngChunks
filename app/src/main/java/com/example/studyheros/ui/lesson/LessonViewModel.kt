@@ -150,7 +150,7 @@ class LessonViewModel(app: Application) : AndroidViewModel(app) {
     // Gọi khi: làm xong một trò (onFinish) | Ghi: điểm của trò thứ index và bước kế tiếp vào lesson_session
     fun finishGame(index: Int, clean: Boolean, score: Int, next: LessonStep) { _session.value?.let { update(it.finishGame(index, clean, score, next)) } }
 
-    // Gọi khi: bấm "Bỏ qua ›" (onSkip) ở ba trò chơi; bài Luyện nói bỏ qua thì gọi finish | Ghi: đánh dấu bỏ trò thứ index và bước kế tiếp vào lesson_session
+    // Gọi khi: bấm "Bỏ qua" (onSkip) ở ba trò chơi; bài Luyện nói bỏ qua thì gọi finish | Ghi: đánh dấu bỏ trò thứ index và bước kế tiếp vào lesson_session
     fun skip(index: Int, next: LessonStep) { _session.value?.let { update(it.skip(index, next)) } }
 
     /** Ghi một lần trả lời trong trò chơi; chỉ vào lịch ôn khi xong cả lượt ([finish]). */
@@ -176,7 +176,7 @@ class LessonViewModel(app: Application) : AndroidViewModel(app) {
      * rồi xoá lượt dở. Trả về điểm 4 bài cho màn kết quả.
      * Bài tự tạo thì chỉ cập nhật lịch ôn của các từ đã trả lời, và lịch sử không giữ lời đọc.
      */
-    // Gọi khi: "Xem kết quả" (onDone) hoặc "Bỏ qua ›" (onSkip) ở màn Luyện nói | Ghi: session_results, vocab_progress, progress, day_xp; xoá lesson_session
+    // Gọi khi: "Xem kết quả" (onDone) hoặc "Bỏ qua" (onSkip) ở màn Luyện nói | Ghi: session_results, vocab_progress, progress, day_xp; xoá lesson_session
     // Khách không được lưu lịch sử và XP, lịch ôn thì vẫn ghi trên máy
     fun finish(readings: List<String>, speakScore: Int?, picked: List<Chunk>): List<Int?> {
         val s = _session.value ?: return emptyList()

@@ -1,16 +1,19 @@
 package com.example.studyheros.ui.theme
 
 import android.content.Context
+import androidx.annotation.FontRes
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.DeviceFontFamilyName
+import androidx.compose.ui.text.ExperimentalTextApi
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
+import com.example.studyheros.R
 import com.example.studyheros.core.AppScope
 import com.example.studyheros.data.local.SettingsStore
 import kotlinx.coroutines.launch
@@ -42,18 +45,28 @@ val AppPalettes = listOf(
     AppPalette("orange", "Cam", Color(0xFFE8710A), Color(0xFFFFAA66), Color(0xFFFDE5CF), Color(0xFFFFF8F1), Color(0xFFFEEEDD), Color(0xFFFAD3AE), Color(0xFFF6E5D2), Color(0xFF2E2012), Color(0xFF1F150C), Color(0xFF332619), Color(0xFF5C3A18)),
 )
 
-/** Phông chữ người dùng chọn: dùng phông có sẵn của hệ thống (đều có tiếng Việt), không cần nhúng tệp. */
-class AppFont(val id: String, val name: String, val family: FontFamily)
+/** Phông chữ người dùng chọn. [scale] phóng chữ lên cho phông có nét nhỏ, để cỡ nhìn ngang phông mặc định. */
+class AppFont(val id: String, val name: String, val family: FontFamily, val scale: Float = 1f)
 
-private val weights = listOf(FontWeight.Light, FontWeight.Normal, FontWeight.Medium, FontWeight.SemiBold, FontWeight.Bold)
+/** Phông một tệp có nhiều độ đậm (trục wght 400–700). */
+@OptIn(ExperimentalTextApi::class)
+private fun variable(@FontRes res: Int) = FontFamily(
+    listOf(FontWeight.Normal, FontWeight.Medium, FontWeight.SemiBold, FontWeight.Bold)
+        .map { Font(res, it, variationSettings = FontVariation.Settings(FontVariation.weight(it.weight))) },
+)
 
-private fun device(name: String) = FontFamily(weights.map { Font(DeviceFontFamilyName(name), it) })
-
+/**
+ * Trừ "Mặc định" (phông của máy), các phông đều nhúng trong res/font: phông "serif", "monospace" có sẵn bị một số máy
+ * (OPPO, realme…) thay bằng một phông chung nên chọn kiểu nào cũng như nhau.
+ * Nguồn: Google Fonts, giấy phép SIL OFL 1.1, đều có đủ dấu tiếng Việt.
+ */
 val AppFonts = listOf(
     AppFont("default", "Mặc định", FontFamily.Default),
-    AppFont("condensed", "Gọn", device("sans-serif-condensed")),
-    AppFont("serif", "Có chân", FontFamily.Serif),
-    AppFont("mono", "Đơn cách", FontFamily.Monospace),
+    AppFont("handwriting", "Viết tay", FontFamily(Font(R.font.patrick_hand)), scale = 1.1f),
+    AppFont("cursive", "Uốn lượn", variable(R.font.dancing_script), scale = 1.15f),
+    AppFont("calligraphy", "Thư pháp", FontFamily(Font(R.font.charm_regular), Font(R.font.charm_bold, FontWeight.Bold)), scale = 1.1f),
+    AppFont("brush", "Nét cọ", FontFamily(Font(R.font.pacifico))),
+    AppFont("serif", "Có chân", variable(R.font.lora)),
 )
 
 /** Lựa chọn giao diện hiện tại; là state của Compose nên đổi là toàn app đổi theo ngay, và được lưu vào [SettingsStore]. */

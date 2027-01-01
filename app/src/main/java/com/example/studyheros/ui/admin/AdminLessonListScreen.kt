@@ -21,7 +21,6 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -45,9 +44,14 @@ import com.example.studyheros.ui.components.Pill
 import com.example.studyheros.ui.components.PrimaryButton
 import com.example.studyheros.ui.components.ScreenPadding
 import com.example.studyheros.ui.components.SecondaryButton
-import com.example.studyheros.ui.components.TileShape
 import com.example.studyheros.ui.theme.Amber500
 import com.example.studyheros.ui.theme.Teal500
+import androidx.compose.material3.IconButton
+import com.example.studyheros.R
+import com.example.studyheros.ui.components.AppIcon
+import com.example.studyheros.ui.components.FieldShape
+import com.example.studyheros.ui.components.appFieldColors
+import com.example.studyheros.ui.components.topicIcon
 
 fun statusColor(s: LessonStatus): Color = when (s) {
     LessonStatus.DRAFT -> Amber500
@@ -70,11 +74,11 @@ fun statusColor(s: LessonStatus): Color = when (s) {
  * "Tất cả", "Nháp", "Đã xuất bản", "Ẩn" | vm.setStatus          | lọc theo trạng thái, bấm lại thì bỏ lọc
  * "Mọi chủ đề", ô từng chủ đề           | vm.setTopic           | lọc theo chủ đề, bấm lại thì bỏ lọc
  * "Sửa"                                 | onEdit                | mở form của bài
- * "⋮"                                   | mở menu               | hiện các trạng thái khác và "Xoá"
+ * Nút ba chấm "Thêm thao tác"           | mở menu               | hiện các trạng thái khác và "Xoá"
  * "Xuất bản", "Chuyển về Nháp", "Ẩn khỏi người học" | vm.setQuestionStatus | đổi trạng thái, gửi máy chủ
  * "Xoá" (menu), rồi "Xoá" / "Hủy"       | vm.delete             | xoá bài trên máy và máy chủ, hoặc thôi
- * "＋  Thêm bài học"                    | onEdit(null)          | mở form trống
- * "⬆  Đẩy tất cả bài lên máy chủ"       | mở hộp thoại          | hỏi lại
+ * "Thêm bài học"                        | onEdit(null)          | mở form trống
+ * "Đẩy tất cả bài lên máy chủ"          | mở hộp thoại          | hỏi lại
  * "Đẩy lên" / "Hủy"                     | vm.uploadAll          | ghi mọi bài lên Firestore, hoặc thôi
  */
 /** Quản lý bài học (chỉ admin): danh sách mọi bài học, tìm theo tên, lọc Nháp/Đã xuất bản/Ẩn và chủ đề, đổi trạng thái nhanh. */
@@ -96,12 +100,9 @@ fun AdminLessonListScreen(onBack: () -> Unit, onEdit: (questionId: String?) -> U
         Column(Modifier.padding(top = 8.dp, bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             // [Ô "Tìm theo tên bài hoặc chủ đề"] -> vm.setQuery
             OutlinedTextField(
-                f.query, vm::setQuery, placeholder = { Text("Tìm theo tên bài hoặc chủ đề") }, leadingIcon = { Text("🔍") }, singleLine = true,
-                shape = TileShape, modifier = Modifier.fillMaxWidth().padding(horizontal = ScreenPadding),
-                colors = OutlinedTextFieldDefaults.colors(
-                    unfocusedContainerColor = MaterialTheme.colorScheme.surface, focusedContainerColor = MaterialTheme.colorScheme.surface,
-                    unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
-                ),
+                f.query, vm::setQuery, placeholder = { Text("Tìm theo tên bài hoặc chủ đề") }, singleLine = true,
+                leadingIcon = { AppIcon(R.drawable.sym_search, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
+                shape = FieldShape, colors = appFieldColors(), modifier = Modifier.fillMaxWidth().padding(horizontal = ScreenPadding),
             )
             Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = ScreenPadding), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 // [Ô "Tất cả", "Nháp", "Đã xuất bản", "Ẩn"] -> vm.setStatus; bấm lại ô đang chọn thì bỏ lọc
@@ -111,14 +112,20 @@ fun AdminLessonListScreen(onBack: () -> Unit, onEdit: (questionId: String?) -> U
             Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = ScreenPadding), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 // [Ô "Mọi chủ đề", ô từng chủ đề] -> vm.setTopic; bấm lại ô đang chọn thì bỏ lọc
                 FilterChip(f.topicId == null, { vm.setTopic(null) }, { Text("Mọi chủ đề") })
-                ui.topics.forEach { t -> FilterChip(f.topicId == t.id, { vm.setTopic(if (f.topicId == t.id) null else t.id) }, { Text(t.emoji + " " + t.name) }) }
+                ui.topics.forEach { t ->
+                    val icon = topicIcon(t.emoji)
+                    FilterChip(
+                        f.topicId == t.id, { vm.setTopic(if (f.topicId == t.id) null else t.id) }, { Text(if (icon == null) t.emoji + " " + t.name else t.name) },
+                        leadingIcon = icon?.let { res -> { AppIcon(res, size = 18.dp) } },
+                    )
+                }
             }
             vm.serverStatus?.let {
                 Text(it, Modifier.padding(horizontal = ScreenPadding), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
         if (ui.shown.isEmpty()) Box(Modifier.weight(1f).fillMaxWidth()) {
-            EmptyState("🔍", "Không có bài học nào khớp", "Thử đổi từ khoá hoặc bộ lọc, hoặc bấm “Thêm bài học”.")
+            EmptyState(R.drawable.sym_search, "Không có bài học nào khớp", "Thử đổi từ khoá hoặc bộ lọc, hoặc bấm “Thêm bài học”.")
         } else LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(horizontal = ScreenPadding, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             items(ui.shown, key = { it.id }) { q ->
                 val t = topicsById[q.topicId]
@@ -127,17 +134,21 @@ fun AdminLessonListScreen(onBack: () -> Unit, onEdit: (questionId: String?) -> U
                     Row(Modifier.padding(start = 16.dp, top = 12.dp, bottom = 12.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Text(q.text, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                            Text(
-                                (t?.let { it.emoji + " " + it.name } ?: "Chủ đề đã xoá") + " · ${q.chunkIds.size} cụm",
-                                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
+                            val icon = t?.let { topicIcon(it.emoji) }
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                icon?.let { AppIcon(it, size = 14.dp, tint = MaterialTheme.colorScheme.onSurfaceVariant) }
+                                Text(
+                                    (t?.let { if (icon == null) it.emoji + " " + it.name else it.name } ?: "Chủ đề đã xoá") + " · ${q.chunkIds.size} cụm",
+                                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
                             Pill(q.status.label, statusColor(q.status))
                         }
                         // [Nút "Sửa"] -> onEdit (mở AdminLessonEditScreen)
                         TextButton({ onEdit(q.id) }) { Text("Sửa") }
                         Box {
-                            // [Nút "⋮"] -> mở menu của bài
-                            TextButton({ menu = true }) { Text("⋮", style = MaterialTheme.typography.titleLarge) }
+                            // [Nút ba chấm] -> mở menu của bài
+                            IconButton({ menu = true }) { AppIcon(R.drawable.sym_more_vert, description = "Thêm thao tác") }
                             DropdownMenu(menu, { menu = false }) {
                                 LessonStatus.entries.filter { it != q.status }.forEach { s ->
                                     val label = when (s) { LessonStatus.PUBLISHED -> "Xuất bản"; LessonStatus.DRAFT -> "Chuyển về Nháp"; LessonStatus.HIDDEN -> "Ẩn khỏi người học" }
@@ -153,10 +164,13 @@ fun AdminLessonListScreen(onBack: () -> Unit, onEdit: (questionId: String?) -> U
             }
         }
         BottomActions {
-            // [Nút "＋  Thêm bài học"] -> onEdit(null)
-            PrimaryButton("＋  Thêm bài học", { onEdit(null) })
-            // [Nút "⬆  Đẩy tất cả bài lên máy chủ"] -> mở hộp thoại; đang gửi thì mờ và đổi chữ
-            SecondaryButton(if (vm.uploading) "Đang gửi lên máy chủ…" else "⬆  Đẩy tất cả bài lên máy chủ", { confirmUpload = true }, enabled = !vm.uploading)
+            // [Nút "Thêm bài học"] -> onEdit(null)
+            PrimaryButton("Thêm bài học", { onEdit(null) }, icon = R.drawable.sym_add)
+            // [Nút "Đẩy tất cả bài lên máy chủ"] -> mở hộp thoại; đang gửi thì mờ và đổi chữ
+            SecondaryButton(
+                if (vm.uploading) "Đang gửi lên máy chủ…" else "Đẩy tất cả bài lên máy chủ", { confirmUpload = true },
+                enabled = !vm.uploading, icon = R.drawable.sym_cloud_upload,
+            )
         }
     }
 

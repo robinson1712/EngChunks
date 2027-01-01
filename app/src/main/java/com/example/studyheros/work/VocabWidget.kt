@@ -8,11 +8,12 @@ import android.view.View
 import android.widget.RemoteViews
 import com.example.studyheros.R
 import com.example.studyheros.core.AppScope
+import com.example.studyheros.domain.LockSpot
 import kotlinx.coroutines.launch
 
 /**
  * Widget học từ vựng cho màn hình chính và màn hình khoá (máy có hỗ trợ widget màn hình khoá). Nội dung và thao tác
- * do [LockScreenNotifier] quản lý, giống hệt thông báo trên màn hình khoá.
+ * do [LockScreenNotifier] quản lý, cách chấm giống thông báo nhưng widget giữ từ riêng ([LockSpot.WIDGET]).
  */
 // AI GỌI: hệ thống (onUpdate, onEnabled, onDisabled); LockScreenNotifier gọi update, placed;
 //         ProfileViewModel gọi canPin, requestPin
@@ -24,13 +25,13 @@ import kotlinx.coroutines.launch
 // "Chưa nhớ" / "Đã nhớ"     | answer
 // Chỗ còn lại của widget    | openApp: mở app
 class VocabWidget : AppWidgetProvider() {
-    override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) = async(context) { LockScreenNotifier.refresh(it) }
+    override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) = async(context) { LockScreenNotifier.refresh(it, LockSpot.WIDGET) }
 
     /** Đặt widget đầu tiên: bắt đầu đổi từ định kỳ. */
-    override fun onEnabled(context: Context) = async(context) { LockScreenNotifier.apply(it) }
+    override fun onEnabled(context: Context) = async(context) { LockScreenNotifier.sync(it) }
 
     /** Gỡ widget cuối cùng: dừng đổi từ nếu cũng không dùng thông báo. */
-    override fun onDisabled(context: Context) = async(context) { LockScreenNotifier.apply(it) }
+    override fun onDisabled(context: Context) = async(context) { LockScreenNotifier.sync(it) }
 
     private fun async(context: Context, block: suspend (Context) -> Unit) {
         val pending = goAsync()
@@ -51,7 +52,7 @@ class VocabWidget : AppWidgetProvider() {
         fun update(context: Context, word: LockWord) {
             if (!placed(context)) return
             val id = word.entry.id
-            fun click(action: String) = LockScreenNotifier.action(context, action, id)
+            fun click(action: String) = LockScreenNotifier.action(context, LockSpot.WIDGET, action, id)
             val v = RemoteViews(context.packageName, R.layout.widget_vocab).apply {
                 setTextViewText(R.id.widget_note, word.note)
                 setTextViewText(R.id.widget_word, word.entry.word)

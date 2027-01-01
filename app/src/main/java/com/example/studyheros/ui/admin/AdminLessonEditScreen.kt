@@ -23,9 +23,6 @@ import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -62,12 +59,21 @@ import com.example.studyheros.ui.vocab.PhraseHintMessage
 import com.example.studyheros.ui.vocab.PhraseSuggestions
 import com.example.studyheros.ui.vocab.Spinning
 import kotlinx.coroutines.launch
+import androidx.compose.material3.IconButton
+import com.example.studyheros.R
+import com.example.studyheros.ui.components.AppIcon
+import com.example.studyheros.ui.components.AppSegmented
+import com.example.studyheros.ui.components.FieldShape
+import com.example.studyheros.ui.components.IconTextButton
+import com.example.studyheros.ui.components.appFieldColors
+import com.example.studyheros.ui.components.topicIcon
+import com.example.studyheros.ui.vocab.AiNote
 
 /*
  * MÀN: Thêm bài học / Sửa bài học (chỉ admin soạn một bài học chung và các cụm của bài)
  *
  * AI MỞ MÀN NÀY
- *  - "＋  Thêm bài học" hoặc "Sửa" ở Quản lý bài học: AppRoot (Screen.AdminEdit). Lưu giao cho AdminLessonEditViewModel
+ *  - "Thêm bài học" hoặc "Sửa" ở Quản lý bài học: AppRoot (Screen.AdminEdit). Lưu giao cho AdminLessonEditViewModel
  *    -> AdminRepository -> bảng topics, questions, chunks rồi gửi Firestore.
  * Gợi ý bằng Gemini (cả bài, từng cụm, câu ví dụ) chỉ đổi bản nháp; đi qua PhraseRepository.
  * Bản nháp do AdminLessonEditViewModel giữ; chỉ "Lưu bài học" / "Lưu thay đổi", "Tạo" (chủ đề) và "Xoá" mới ghi.
@@ -76,18 +82,18 @@ import kotlinx.coroutines.launch
  * Mũi tên quay lại, Back            | leave             | có thay đổi thì hỏi "Bỏ thay đổi?", không thì về danh sách
  * "Bỏ thay đổi" / "Ở lại"           | onDone / đóng     | rời màn không lưu, hoặc sửa tiếp
  * "Chủ đề *"                        | vm.update         | chọn chủ đề
- * "＋ Chủ đề mới…"                  | mở hộp thoại      | nhập "Tên chủ đề *", "Biểu tượng (emoji)"
+ * "Chủ đề mới…"                     | mở hộp thoại      | nhập "Tên chủ đề *", "Biểu tượng (emoji)"
  * "Tạo" / "Hủy"                     | vm.addTopic       | lưu chủ đề rồi chọn nó, hoặc thôi
  * Ô tên bài, "Nháp", "Đã xuất bản", "Ẩn" | vm.update    | đổi bản nháp
- * "✨ Gợi ý tên bài và cụm từ" / "✨ Gợi ý cụm từ cho bài này", "Thử lại" | vm.suggestLesson | Gemini điền tên bài (nếu trống) và các cụm
- * "＋ Thêm cụm"                     | vm.addChunk       | thêm cụm trống
- * "↑", "↓"                          | vm.moveChunk      | đóng bàn phím, đổi thứ tự cụm
+ * "Gợi ý tên bài và cụm từ" / "Gợi ý cụm từ cho bài này", "Thử lại" | vm.suggestLesson | Gemini điền tên bài (nếu trống) và các cụm
+ * "Thêm cụm"                        | vm.addChunk       | thêm cụm trống
+ * "Chuyển lên", "Chuyển xuống"      | vm.moveChunk      | đóng bàn phím, đổi thứ tự cụm
  * "Xoá" (một cụm)                   | vm.removeChunk    | bỏ cụm khỏi bản nháp
  * Ô "Cụm từ"                        | vm.setChunkText   | đổi bản nháp, có thể gợi ý cụm
- * "✨ Gợi ý cụm" / "Thử lại"        | vm.askHint        | hỏi Gemini
+ * "Gợi ý cụm" / "Thử lại"           | vm.askHint        | hỏi Gemini
  * Bấm một cụm gợi ý                 | vm.pick           | điền cụm, nghĩa, câu, nghĩa câu; xoá biến thể
  * Các ô còn lại của cụm             | vm.updateChunk    | đổi bản nháp
- * "✨ Gợi ý câu" / "Thử lại"        | vm.suggestExample | Gemini viết câu cho cụm này
+ * "Gợi ý câu" / "Thử lại"           | vm.suggestExample | Gemini viết câu cho cụm này
  * "Đồng ý" / "Để sau" (hộp thoại)   | hỏi tiếp / vm.declineHint, declineExample, declineLesson | chạy tiếp việc vừa bấm, hoặc không gửi
  * "Lưu bài học" / "Lưu thay đổi"    | vm.save, onDone   | còn lỗi thì tô đỏ từng ô, đủ thì lưu và về danh sách
  * "Xoá bài học này"                 | mở hộp thoại      | chỉ hiện khi sửa bài đã có
@@ -133,47 +139,55 @@ fun AdminLessonEditScreen(questionId: String?, onDone: () -> Unit, modifier: Mod
                 color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold,
             )
             SectionTitle("Bài học")
-            // [Ô "Chủ đề *"] -> mở danh sách; chọn một chủ đề -> vm.update
-            ExposedDropdownMenuBox(topicOpen, { topicOpen = it }) {
-                val t = snapshot.topic(d.topicId)
-                OutlinedTextField(
-                    t?.let { it.emoji + " " + it.name } ?: "Chọn chủ đề", {}, readOnly = true, label = { Text("Chủ đề *") },
-                    isError = shown(errors.topic) != null, supportingText = shown(errors.topic)?.let { { Text(it) } },
-                    trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(topicOpen) },
-                    modifier = Modifier.fillMaxWidth().menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable),
-                )
-                ExposedDropdownMenu(topicOpen, { topicOpen = false }) {
-                    snapshot.allTopics.forEach { t2 ->
-                        DropdownMenuItem({ Text(t2.emoji + " " + t2.name + if (t2.status != LessonStatus.PUBLISHED) " (${t2.status.label})" else "") }, { vm.update { it.copy(topicId = t2.id) }; topicOpen = false })
+            AppCard { Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                // [Ô "Chủ đề *"] -> mở danh sách; chọn một chủ đề -> vm.update
+                ExposedDropdownMenuBox(topicOpen, { topicOpen = it }) {
+                    val t = snapshot.topic(d.topicId)
+                    OutlinedTextField(
+                        t?.let { if (topicIcon(it.emoji) == null) it.emoji + " " + it.name else it.name } ?: "Chọn chủ đề", {}, readOnly = true, label = { Text("Chủ đề *") },
+                        leadingIcon = t?.let { topicIcon(it.emoji) }?.let { icon -> { AppIcon(icon, size = 20.dp) } },
+                        shape = FieldShape, colors = appFieldColors(),
+                        isError = shown(errors.topic) != null, supportingText = shown(errors.topic)?.let { { Text(it) } },
+                        trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(topicOpen) },
+                        modifier = Modifier.fillMaxWidth().menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable),
+                    )
+                    ExposedDropdownMenu(topicOpen, { topicOpen = false }) {
+                        snapshot.allTopics.forEach { t2 ->
+                            val icon = topicIcon(t2.emoji)
+                            val name = if (icon == null) t2.emoji + " " + t2.name else t2.name
+                            DropdownMenuItem(
+                                { Text(name + if (t2.status != LessonStatus.PUBLISHED) " (${t2.status.label})" else "") }, { vm.update { it.copy(topicId = t2.id) }; topicOpen = false },
+                                leadingIcon = icon?.let { res -> { AppIcon(res, size = 20.dp) } },
+                            )
+                        }
+                        // [Mục "Chủ đề mới…"] -> mở NewTopicDialog
+                        DropdownMenuItem(
+                            { Text("Chủ đề mới…", color = MaterialTheme.colorScheme.primary) }, { topicOpen = false; newTopic = true },
+                            leadingIcon = { AppIcon(R.drawable.sym_add, size = 20.dp, tint = MaterialTheme.colorScheme.primary) },
+                        )
                     }
-                    // [Mục "＋ Chủ đề mới…"] -> mở NewTopicDialog
-                    DropdownMenuItem({ Text("＋ Chủ đề mới…", color = MaterialTheme.colorScheme.primary) }, { topicOpen = false; newTopic = true })
                 }
-            }
-            // [Ô "Tên bài (câu khẳng định tiếng Anh) *"] -> vm.update
-            Field(d.text, { v -> vm.update { it.copy(text = v) } }, "Tên bài (câu khẳng định tiếng Anh) *", shown(errors.text), counter = "${d.text.trim().length}/${LessonForm.MAX_TEXT}")
-            // [Nút gợi ý cả bài] -> suggestLesson; "Để sau" -> vm.declineLesson
-            if (vm.canAsk) LessonHelp(LessonSuggest.query(d, snapshot), lessonHint, ::suggestLesson, vm::declineLesson)
-            Text("Trạng thái", style = MaterialTheme.typography.labelLarge)
-            // [Nút "Nháp", "Đã xuất bản", "Ẩn"] -> vm.update
-            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                LessonStatus.entries.forEachIndexed { i, s ->
-                    SegmentedButton(d.status == s, { vm.update { it.copy(status = s) } }, SegmentedButtonDefaults.itemShape(i, LessonStatus.entries.size)) { Text(s.label) }
-                }
-            }
-            Text(
-                when (d.status) {
-                    LessonStatus.DRAFT -> "Nháp: chỉ admin thấy, người học chưa thấy."
-                    LessonStatus.PUBLISHED -> "Đã xuất bản: người học thấy ngay sau khi lưu."
-                    LessonStatus.HIDDEN -> "Ẩn: gỡ khỏi người học nhưng giữ lại để sửa sau."
-                },
-                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+                // [Ô "Tên bài (câu khẳng định tiếng Anh) *"] -> vm.update
+                Field(d.text, { v -> vm.update { it.copy(text = v) } }, "Tên bài (câu khẳng định tiếng Anh) *", shown(errors.text), counter = "${d.text.trim().length}/${LessonForm.MAX_TEXT}")
+                // [Nút gợi ý cả bài] -> suggestLesson; "Để sau" -> vm.declineLesson
+                if (vm.canAsk) LessonHelp(LessonSuggest.query(d, snapshot), lessonHint, ::suggestLesson, vm::declineLesson)
+                Text("Trạng thái", style = MaterialTheme.typography.labelLarge)
+                // [Nút "Nháp", "Đã xuất bản", "Ẩn"] -> vm.update
+                AppSegmented(LessonStatus.entries.map { it.label }, d.status.ordinal, { i -> vm.update { it.copy(status = LessonStatus.entries[i]) } })
+                Text(
+                    when (d.status) {
+                        LessonStatus.DRAFT -> "Nháp: chỉ admin thấy, người học chưa thấy."
+                        LessonStatus.PUBLISHED -> "Đã xuất bản: người học thấy ngay sau khi lưu."
+                        LessonStatus.HIDDEN -> "Ẩn: gỡ khỏi người học nhưng giữ lại để sửa sau."
+                    },
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            } }
 
             Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 SectionTitle("Cụm từ (${d.chunks.size}/${LessonForm.MAX_CHUNKS})", Modifier.weight(1f))
-                // [Nút "＋ Thêm cụm"] -> vm.addChunk; mờ đi khi đủ số cụm tối đa
-                TextButton(vm::addChunk, enabled = d.chunks.size < LessonForm.MAX_CHUNKS) { Text("＋ Thêm cụm") }
+                // [Nút "Thêm cụm"] -> vm.addChunk; mờ đi khi đủ số cụm tối đa
+                IconTextButton("Thêm cụm", R.drawable.sym_add, vm::addChunk, enabled = d.chunks.size < LessonForm.MAX_CHUNKS)
             }
             shown(errors.chunkCount)?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
             d.chunks.forEachIndexed { i, c ->
@@ -184,9 +198,9 @@ fun AdminLessonEditScreen(questionId: String?, onDone: () -> Unit, modifier: Mod
                         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Text("Cụm ${i + 1}", Modifier.weight(1f), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-                                // [Nút "↑", "↓"] -> move
-                                TextButton({ move(i, -1) }, enabled = i > 0) { Text("↑") }
-                                TextButton({ move(i, +1) }, enabled = i < d.chunks.lastIndex) { Text("↓") }
+                                // [Nút "Chuyển lên", "Chuyển xuống"] -> move
+                                IconButton({ move(i, -1) }, enabled = i > 0) { AppIcon(R.drawable.sym_arrow_upward, size = 20.dp, description = "Chuyển lên") }
+                                IconButton({ move(i, +1) }, enabled = i < d.chunks.lastIndex) { AppIcon(R.drawable.sym_arrow_downward, size = 20.dp, description = "Chuyển xuống") }
                                 // [Nút "Xoá"] -> vm.removeChunk; chỉ bỏ khỏi bản nháp
                                 TextButton({ vm.removeChunk(i) }) { Text("Xoá", color = MaterialTheme.colorScheme.error) }
                             }
@@ -206,7 +220,7 @@ fun AdminLessonEditScreen(questionId: String?, onDone: () -> Unit, modifier: Mod
                             // [Các ô còn lại của cụm] -> vm.updateChunk
                             Field(c.meaning, { v -> vm.updateChunk(i) { it.copy(meaning = v) } }, "Nghĩa *", e.meaning, modifier = Modifier.focusRequester(meaning))
                             Field(c.example, { v -> vm.updateChunk(i) { it.copy(example = v) } }, "Câu ví dụ (chứa cụm) *", e.example, single = false)
-                            // [Nút "✨ Gợi ý câu", "Thử lại"] -> vm.suggestExample; "Để sau" -> vm.declineExample
+                            // [Nút "Gợi ý câu", "Thử lại"] -> vm.suggestExample; "Để sau" -> vm.declineExample
                             val offer = vm.canAsk && c.text.isNotBlank() && LessonForm.chunk(c).example != null
                             ExampleHelp(offer, asking[rowId], onAsk = { vm.suggestExample(c) }, onDecline = { vm.declineExample(c.id) })
                             Field(c.exampleVi, { v -> vm.updateChunk(i) { it.copy(exampleVi = v) } }, "Nghĩa câu ví dụ", e.exampleVi, single = false)
@@ -251,15 +265,15 @@ fun AdminLessonEditScreen(questionId: String?, onDone: () -> Unit, modifier: Mod
 @Composable
 private fun LessonHelp(query: LessonQuery?, hint: LessonHint?, onAsk: () -> Unit, onDecline: () -> Unit) {
     if (hint == LessonHint.Loading) return Spinning("Đang soạn gợi ý…")
-    if (hint is LessonHint.Filled) Note(
-        if (hint.count > 0) "✨ Đã điền ${hint.count} cụm, bạn xem lại trước khi lưu."
-        else "Gemini chưa tìm được cụm mới, thử đổi tên bài rồi gợi ý lại.",
-    )
+    if (hint is LessonHint.Filled) {
+        if (hint.count > 0) AiNote("Đã điền ${hint.count} cụm, bạn xem lại trước khi lưu.")
+        else Note("Gemini chưa tìm được cụm mới, thử đổi tên bài rồi gợi ý lại.")
+    }
     if (query == null) return
     // [Nút "Thử lại", "Đồng ý", "Để sau"] nằm trong PhraseHintMessage -> onAsk hoặc onDecline
     if (hint is LessonHint.Stopped) PhraseHintMessage(hint.reason, onAsk, onDecline)
     // [Nút gợi ý cả bài] -> onAsk
-    else TextButton(onAsk) { Text(if (query.title.isEmpty()) "✨ Gợi ý tên bài và cụm từ" else "✨ Gợi ý cụm từ cho bài này") }
+    else IconTextButton(if (query.title.isEmpty()) "Gợi ý tên bài và cụm từ" else "Gợi ý cụm từ cho bài này", R.drawable.sym_auto_awesome, onAsk)
 }
 
 @Composable
@@ -294,5 +308,6 @@ private fun Field(value: String, onChange: (String) -> Unit, label: String, erro
     OutlinedTextField(
         value, onChange, label = { Text(label) }, isError = error != null, singleLine = single, minLines = if (single) 1 else 2,
         supportingText = (error ?: hint ?: counter)?.let { { Text(it) } }, modifier = modifier.fillMaxWidth(),
+        shape = FieldShape, colors = appFieldColors(),
     )
 }

@@ -25,12 +25,14 @@ import com.example.studyheros.ui.components.EmptyState
 import com.example.studyheros.ui.components.GradientHeader
 import com.example.studyheros.ui.components.PrimaryButton
 import com.example.studyheros.ui.games.LessonMatchScreen
+import com.example.studyheros.R
+import com.example.studyheros.ui.theme.Amber500
 
 /*
  * MÀN: Nối từ (nhiều vòng nối từ với nghĩa)
  *
  * AI MỞ MÀN NÀY
- *  - Nút "Nối từ" hoặc "🔗  Nối từ" ở màn bộ từ: AppRoot (Screen.VocabMatch).
+ *  - Nút "Nối từ" ở màn bộ từ: AppRoot (Screen.VocabMatch).
  * Lấy các vòng qua FlashCardViewModel.rounds; phần chơi vẽ bằng LessonMatchScreen; ghi lịch ôn qua FlashCardViewModel.review.
  *
  * THAO TÁC TRÊN MÀN                   | CHẠY GÌ             | KẾT QUẢ
@@ -98,7 +100,7 @@ fun FlashCardMatchScreen(deck: FlashDeck, skipped: Set<Int>, onBack: () -> Unit,
             // [Mũi tên quay lại ở trang hoàn thành] -> onBack
             GradientHeader("Nối từ", "Hoàn thành", onBack = onBack)
             Column(Modifier.weight(1f)) {
-                EmptyState("🎉", "Xong ${r.size} vòng nối từ", "$perfect/${r.size} vòng không nhầm lần nào.")
+                EmptyState(R.drawable.sym_celebration, "Xong ${r.size} vòng nối từ", "$perfect/${r.size} vòng không nhầm lần nào.", tint = Amber500)
             }
             // [Nút "Xong"] -> onBack
             BottomActions { PrimaryButton("Xong", onBack) }

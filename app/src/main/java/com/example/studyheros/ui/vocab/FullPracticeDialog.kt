@@ -26,6 +26,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import com.example.studyheros.R
+import com.example.studyheros.ui.components.IconTextButton
 
 /** Việc viết câu cho các từ còn thiếu trước khi vào Ôn luyện toàn diện. */
 sealed interface PracticePrep {
@@ -51,7 +53,7 @@ class FullPracticeViewModel(app: Application) : AndroidViewModel(app) {
     val prep: StateFlow<PracticePrep> = _prep.asStateFlow()
 
     /** Nhờ Gemini viết câu cho [missing] rồi lưu vào bài [lessonId]; đang viết thì bỏ qua. */
-    // Gọi khi: bấm "✨ Để Gemini viết câu" hoặc thử lại | Ghi: MyLessonRepository.addExamples sau mỗi nhóm
+    // Gọi khi: bấm "Để Gemini viết câu" hoặc thử lại | Ghi: MyLessonRepository.addExamples sau mỗi nhóm
     fun write(lessonId: String, missing: List<VocabEntry>) {
         if (writing?.isActive == true) return
         _prep.value = PracticePrep.Writing(0, missing.size)
@@ -75,12 +77,12 @@ class FullPracticeViewModel(app: Application) : AndroidViewModel(app) {
  * MÀN: Hộp thoại "Ôn luyện toàn diện"
  *
  * AI MỞ
- *  - FlashCardWordListScreen, khi bấm "🎯  Ôn luyện toàn diện" mà bài tự tạo chưa đủ từ hoặc còn từ chưa có câu.
+ *  - FlashCardWordListScreen, khi bấm "Ôn luyện toàn diện" mà bài tự tạo chưa đủ từ hoặc còn từ chưa có câu.
  * Không tự đọc ghi gì: nhận số liệu và các hàm xử lý từ FlashCardWordListScreen.
  *
  * THAO TÁC TRONG HỘP THOẠI            | CHẠY GÌ     | KẾT QUẢ
  * "Sửa bài để thêm từ"                | onEdit      | sang màn sửa bài
- * "✨ Để Gemini viết câu"             | onWrite     | viết câu cho từ còn thiếu
+ * "Để Gemini viết câu"                | onWrite     | viết câu cho từ còn thiếu
  * "Thử lại" / hộp thoại đồng ý        | onWrite, onDecline | hỏi lại, hoặc bỏ lượt viết
  * "Luyện với n từ đã có câu"          | onStart     | vào chuỗi trò chơi
  * "Sửa bài để tự viết câu"            | onEdit      | sang màn sửa bài
@@ -130,8 +132,8 @@ fun FullPracticeDialog(
                         // [Nút "Thử lại", "Đồng ý", "Để sau"] nằm trong PhraseHintMessage -> onWrite hoặc onDecline
                         if (prep is PracticePrep.Stopped && onWrite != null) PhraseHintMessage(prep.reason, onWrite, onDecline)
                         if (prep == PracticePrep.Written && onWrite != null) Text("Gemini chưa viết được câu cho $missing từ, thử lại hoặc tự viết.")
-                        // [Nút "✨ Để Gemini viết câu"] -> onWrite; ẩn khi không còn từ thiếu hoặc không có Firebase
-                        onWrite?.let { TextButton(it) { Text("✨ Để Gemini viết câu") } }
+                        // [Nút "Để Gemini viết câu"] -> onWrite; ẩn khi không còn từ thiếu hoặc không có Firebase
+                        onWrite?.let { IconTextButton("Để Gemini viết câu", R.drawable.sym_auto_awesome, it) }
                         // [Nút "Luyện với n từ đã có câu"] -> onStart
                         if (ready >= min) TextButton(onStart) { Text("Luyện với $ready từ đã có câu") }
                         // [Nút "Sửa bài để tự viết câu"] -> onEdit

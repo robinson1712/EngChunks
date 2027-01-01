@@ -17,8 +17,8 @@ Người học chạm một cụm ở cột trái, rồi chạm nghĩa đúng �
 |---|---|---|
 | Chạm ô cụm (trái) | `picked = c.id` | Ô được chọn, chưa lưu gì |
 | Chạm ô nghĩa (phải) | `state.answer(...)`, `onAnswer` | Đúng: hai ô xanh. Sai: hai ô đỏ 0,5 giây |
-| "💡 Gợi ý (n/3)" | `hints.next(...)` | Hiện gợi ý |
-| "Bỏ qua ›" (bài học) | `onSkip` | Sang bài Điền cụm |
+| "Gợi ý (n/3)" | `hints.next(...)` | Hiện gợi ý |
+| "Bỏ qua" (bài học) | `onSkip` | Sang bài Điền cụm |
 | "Tiếp tục" (Nối từ) | `onFinish` | Sang vòng sau |
 | Nút trong cửa sổ điểm (bài học) | `onFinish` | Sang bài Điền cụm |
 | Mũi tên quay lại | `onBack` | Rời màn |

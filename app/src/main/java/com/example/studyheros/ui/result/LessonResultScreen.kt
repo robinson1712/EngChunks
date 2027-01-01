@@ -16,9 +16,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.studyheros.domain.LessonScore
@@ -30,12 +28,21 @@ import com.example.studyheros.ui.components.IconBadge
 import com.example.studyheros.ui.components.PrimaryButton
 import com.example.studyheros.ui.components.ScreenPadding
 import com.example.studyheros.ui.components.SecondaryButton
+import com.example.studyheros.ui.components.heroBrush
 import com.example.studyheros.ui.theme.Amber500
-import com.example.studyheros.ui.theme.Appearance
 import com.example.studyheros.ui.theme.Rose500
 import com.example.studyheros.ui.theme.Teal500
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import com.example.studyheros.R
+import com.example.studyheros.ui.components.AppIcon
+import com.example.studyheros.ui.theme.readableOn
 
-private val LESSONS = listOf("🔗" to "Nối cụm với nghĩa", "✏️" to "Điền cụm còn thiếu", "🧩" to "Ghép câu", "🎙" to "Luyện nói")
+private val LESSONS = listOf(
+    R.drawable.sym_link to "Nối cụm với nghĩa", R.drawable.sym_edit to "Điền cụm còn thiếu",
+    R.drawable.sym_extension to "Ghép câu", R.drawable.sym_mic to "Luyện nói",
+)
 
 /*
  * MÀN: Kết quả bài học (điểm 4 bài và điểm trung bình)
@@ -76,7 +83,8 @@ fun LessonResultScreen(lesson: String, scores: List<Int?>, onHome: () -> Unit, o
                                         speaking -> "$s · ${s}% từ đúng"
                                         else -> "$s"
                                     },
-                                    style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = color,
+                                    style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold,
+                                    color = color.readableOn(MaterialTheme.colorScheme.surface),
                                 )
                             }
                             AppProgress((s ?: 0) / 100f, color = color)
@@ -102,17 +110,23 @@ fun LessonResultScreen(lesson: String, scores: List<Int?>, onHome: () -> Unit, o
 /** Thẻ màu chủ đạo, điểm trung bình lớn ở giữa kèm lời nhận xét. */
 @Composable
 private fun ScoreHero(average: Int) {
-    val base = Appearance.palette.primary
     Column(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp))
-            .background(Brush.linearGradient(listOf(lerp(base, Color.White, 0.08f), lerp(base, Color.Black, 0.3f))))
+            .background(heroBrush())
             .padding(vertical = 28.dp, horizontal = 20.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text(
-            when { average >= 87 -> "🏆"; average >= 73 -> "🎉"; average >= 50 -> "👍"; else -> "💪" },
-            style = MaterialTheme.typography.displaySmall,
-        )
+        Box(Modifier.size(64.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.18f)), contentAlignment = Alignment.Center) {
+            AppIcon(
+                when {
+                    average >= 87 -> R.drawable.sym_emoji_events
+                    average >= 73 -> R.drawable.sym_celebration
+                    average >= 50 -> R.drawable.sym_thumb_up
+                    else -> R.drawable.sym_fitness_center
+                },
+                size = 36.dp, tint = Color(0xFFFFC24B),
+            )
+        }
         Row(verticalAlignment = Alignment.Bottom) {
             Text("$average", style = MaterialTheme.typography.displayLarge, fontWeight = FontWeight.ExtraBold, color = Color.White)
             Text("/100", Modifier.padding(start = 4.dp, bottom = 12.dp), style = MaterialTheme.typography.titleMedium, color = Color.White.copy(alpha = 0.8f))

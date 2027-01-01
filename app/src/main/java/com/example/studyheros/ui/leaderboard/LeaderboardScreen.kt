@@ -16,14 +16,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -42,8 +37,19 @@ import com.example.studyheros.domain.XpStreak
 import com.example.studyheros.ui.components.AccountAvatar
 import com.example.studyheros.ui.components.AppCard
 import com.example.studyheros.ui.components.GradientHeader
+import com.example.studyheros.ui.components.heroBrush
 import java.time.Instant
 import java.time.format.DateTimeFormatter
+import androidx.annotation.DrawableRes
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.ui.graphics.Color
+import com.example.studyheros.R
+import com.example.studyheros.ui.components.AppSegmented
+import com.example.studyheros.ui.components.EmptyState
+import com.example.studyheros.ui.components.IconTextButton
+import com.example.studyheros.ui.components.PrimaryButton
+import com.example.studyheros.ui.theme.Ink
+import com.example.studyheros.ui.theme.readableOn
 
 private val LoadedFormat = DateTimeFormatter.ofPattern("HH:mm dd/MM")
 
@@ -74,21 +80,22 @@ fun LeaderboardScreen(onBack: () -> Unit, onLogin: () -> Unit, modifier: Modifie
             // [Mũi tên quay lại] -> onBack
             onBack = onBack,
         )
-        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp)) {
-            listOf(false to "Tuần này", true to "Tuần trước").forEachIndexed { i, (last, label) ->
-                // [Tab "Tuần này" / "Tuần trước"] -> vm.selectLastWeek
-                SegmentedButton(ui.lastWeek == last, { vm.selectLastWeek(last) }, SegmentedButtonDefaults.itemShape(i, 2)) { Text(label) }
-            }
-        }
+        // [Tab "Tuần này" / "Tuần trước"] -> vm.selectLastWeek
+        AppSegmented(
+            listOf("Tuần này", "Tuần trước"), if (ui.lastWeek) 1 else 0, { vm.selectLastWeek(it == 1) },
+            Modifier.padding(horizontal = 20.dp, vertical = 12.dp),
+        )
 
         when {
-            ui.error == "guest" -> Message("🏆", "Đăng nhập để vào bảng xếp hạng", "Bảng xếp hạng chỉ tính XP của tài khoản đã đăng nhập.") {
+            ui.error == "guest" -> Message(R.drawable.sym_emoji_events, "Đăng nhập để vào bảng xếp hạng", "Bảng xếp hạng chỉ tính XP của tài khoản đã đăng nhập.") {
                 // [Nút "Đăng nhập"] -> onLogin (mở Hồ sơ); chỉ hiện với khách
-                Button(onLogin) { Text("Đăng nhập") }
+                PrimaryButton("Đăng nhập", onLogin, Modifier.padding(top = 16.dp).widthIn(max = 240.dp))
             }
             data == null && ui.loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
             // [Nút "Thử lại"] -> vm.load; chỉ hiện khi chưa có dữ liệu nào
-            data == null -> Message("📡", "Không tải được bảng xếp hạng", ui.error.orEmpty()) { Button(vm::load) { Text("Thử lại") } }
+            data == null -> Message(R.drawable.sym_wifi_off, "Không tải được bảng xếp hạng", ui.error.orEmpty()) {
+                PrimaryButton("Thử lại", vm::load, Modifier.padding(top = 16.dp).widthIn(max = 240.dp))
+            }
             else -> LazyColumn(
                 Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 24.dp),
@@ -125,17 +132,17 @@ private fun StatusLine(text: String, enabled: Boolean, onRefresh: () -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(text, Modifier.weight(1f), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         // [Nút "Làm mới"] -> onRefresh; đang tải thì khoá
-        TextButton(onRefresh, enabled = enabled) { Text("Làm mới") }
+        IconTextButton("Làm mới", R.drawable.sym_sync, onRefresh, enabled = enabled)
     }
 }
 
 @Composable
 private fun MyRankCard(rank: Int?, xp: Int, rows: List<RankedEntry>, lastWeek: Boolean, fromCache: Boolean) {
     val target = Leaderboard.nextTarget(rows, xp)
-    AppCard(container = MaterialTheme.colorScheme.primaryContainer, border = BorderStroke(0.dp, MaterialTheme.colorScheme.primaryContainer)) {
+    AppCard(Modifier.background(heroBrush()), container = Color.Transparent, border = BorderStroke(0.dp, Color.Transparent)) {
         Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("Hạng của bạn", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                Text("Hạng của bạn", style = MaterialTheme.typography.labelLarge, color = Color.White)
                 Text(
                     when {
                         xp <= 0 -> "Chưa có XP"
@@ -143,7 +150,7 @@ private fun MyRankCard(rank: Int?, xp: Int, rows: List<RankedEntry>, lastWeek: B
                         fromCache -> "Chưa rõ"
                         else -> "Ngoài top ${Leaderboard.TOP}"
                     },
-                    style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = Color.White,
                 )
                 Text(
                     when {
@@ -156,31 +163,33 @@ private fun MyRankCard(rank: Int?, xp: Int, rows: List<RankedEntry>, lastWeek: B
                         Leaderboard.toEnterTop(rows, xp) != null -> "Cần thêm ${Leaderboard.toEnterTop(rows, xp)} XP để vào top ${Leaderboard.TOP}"
                         else -> "Cố lên để vào top ${Leaderboard.TOP}!"
                     },
-                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    style = MaterialTheme.typography.bodySmall, color = Color.White,
                 )
             }
-            Text("$xp XP", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimaryContainer)
+            Text("$xp XP", Modifier.padding(start = 10.dp), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = Color.White)
         }
     }
 }
 
 @Composable
 private fun RankRow(r: RankedEntry) {
-    val medal = when (r.rank) { 1 -> "🥇"; 2 -> "🥈"; 3 -> "🥉"; else -> null }
+    // vàng, bạc, đồng cho ba hạng đầu
+    val medal = when (r.rank) { 1 -> Color(0xFFF5B301); 2 -> Color(0xFFA9B4C2); 3 -> Color(0xFFC98A4B); else -> null }
     AppCard(
         border = if (r.isMe) BorderStroke(2.dp, MaterialTheme.colorScheme.primary) else null,
     ) {
         Row(Modifier.padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.width(40.dp), contentAlignment = Alignment.Center) {
-                Text(
-                    medal ?: "#${r.rank}",
-                    style = if (medal != null) MaterialTheme.typography.titleLarge else MaterialTheme.typography.titleMedium,
+                if (medal != null) Box(Modifier.size(32.dp).clip(CircleShape).background(medal), contentAlignment = Alignment.Center) {
+                    Text("${r.rank}", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = Ink.readableOn(medal))
+                } else Text(
+                    "#${r.rank}", style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
             AccountAvatar(Account(r.entry.uid, r.entry.name, null, r.entry.photoUrl), 40.dp, Modifier.padding(horizontal = 10.dp).clip(CircleShape))
             Text(
-                r.entry.name + if (r.isMe) " (bạn)" else "", Modifier.weight(1f),
+                r.entry.name + if (r.isMe) " (bạn)" else "", Modifier.weight(1f).padding(end = 10.dp),
                 style = MaterialTheme.typography.bodyLarge, fontWeight = if (r.isMe) FontWeight.Bold else FontWeight.Medium,
                 maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
@@ -190,14 +199,9 @@ private fun RankRow(r: RankedEntry) {
 }
 
 @Composable
-private fun Message(icon: String, title: String, body: String, action: @Composable () -> Unit) {
+private fun Message(@DrawableRes icon: Int, title: String, body: String, action: @Composable () -> Unit) {
     Column(
-        Modifier.fillMaxSize().padding(32.dp).navigationBarsPadding(),
+        Modifier.fillMaxSize().navigationBarsPadding(),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
-    ) {
-        Text(icon, style = MaterialTheme.typography.displayMedium, modifier = Modifier.size(72.dp), textAlign = TextAlign.Center)
-        Text(title, Modifier.padding(top = 12.dp), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
-        if (body.isNotEmpty()) Text(body, Modifier.padding(top = 6.dp, bottom = 16.dp), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
-        action()
-    }
+    ) { EmptyState(icon, title, body.ifEmpty { null }) { action() } }
 }

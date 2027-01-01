@@ -36,6 +36,8 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import com.example.studyheros.domain.LockScreenVocab
 import com.example.studyheros.domain.ReminderTime
+import com.example.studyheros.ui.components.FieldShape
+import com.example.studyheros.ui.components.appFieldColors
 
 /*
  * HỘP THOẠI CỦA HỒ SƠ: chọn giờ nhắc (ProfileScreen mở) và nhập số phút đổi từ (LockVocabRows mở)
@@ -96,7 +98,7 @@ fun IntervalDialog(minutes: Int, onSave: (Int) -> Unit, onDismiss: () -> Unit) {
                     // có ký tự lạ thì bỏ cả lần dán: lọc bớt sẽ biến "1.5" thành 15
                     onValueChange = { new -> if (new.text.length <= 4 && new.text.all { it in '0'..'9' }) input = new },
                     modifier = Modifier.focusRequester(focus),
-                    singleLine = true,
+                    singleLine = true, shape = FieldShape, colors = appFieldColors(),
                     suffix = { Text("phút") },
                     supportingText = {
                         Text("Từ ${LockScreenVocab.MIN_INTERVAL} đến ${LockScreenVocab.MAX_INTERVAL} phút (${LockScreenVocab.MAX_INTERVAL / 60} giờ)")

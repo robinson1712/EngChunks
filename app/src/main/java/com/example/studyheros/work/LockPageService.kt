@@ -30,10 +30,10 @@ import kotlinx.coroutines.launch
  * Chờ lúc tắt màn hình để đặt sẵn trang từ vựng ([LockScreenVocabActivity]) lên trên màn hình khoá, nên bấm nút nguồn là thấy ngay.
  * Android chỉ báo tắt/bật màn hình cho app đang chạy, vì vậy phải là foreground service.
  */
-// AI GỌI: khởi động qua LockPageService.sync, được gọi từ AppStartup (mở app), BootReceiver (khởi động máy,
-//         cập nhật app) và LockScreenNotifier.apply (đổi cài đặt ở Hồ sơ, đặt hoặc gỡ widget)
+// AI GỌI: khởi động qua LockPageService.sync, được gọi từ AppStartup (mở app) và LockScreenNotifier.sync
+//         (khởi động máy, cập nhật app, bật tắt công tắc, cấp quyền, đặt hoặc gỡ widget)
 // ĐỌC/GHI: đọc công tắc lockPageEnabled trong SettingsStore; không ghi dữ liệu học
-// NÚT TRONG THÔNG BÁO: chạm thông báo "Trang từ vựng đang bật" -> mở app (LockScreenNotifier.openApp)
+// NÚT TRONG THÔNG BÁO: chạm thông báo "Từ vựng màn hình khoá đang bật" -> mở app (LockScreenNotifier.openApp)
 class LockPageService : Service() {
     private val screenOff = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
@@ -63,14 +63,14 @@ class LockPageService : Service() {
 
     private fun notification(): Notification {
         getSystemService(NotificationManager::class.java).createNotificationChannel(
-            NotificationChannel(CHANNEL, "Trang từ vựng khi bật màn hình", NotificationManager.IMPORTANCE_MIN).apply {
+            NotificationChannel(CHANNEL, "Từ vựng màn hình khoá", NotificationManager.IMPORTANCE_MIN).apply {
                 description = "Thông báo bắt buộc của Android khi tính năng đang chạy, có thể ẩn"
                 setShowBadge(false)
             },
         )
         return NotificationCompat.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.ic_book)
-            .setContentTitle("Trang từ vựng đang bật")
+            .setContentTitle("Từ vựng màn hình khoá đang bật")
             .setContentText("Bấm nút nguồn để xem từ, tắt trong Hồ sơ")
             .setVisibility(NotificationCompat.VISIBILITY_SECRET) // không hiện trên màn hình khoá
             .setGroup(CHANNEL)
@@ -108,13 +108,13 @@ class LockPageService : Service() {
     }
 }
 
-/** Khởi động lại máy hoặc cập nhật app xong thì bật lại trang từ vựng. */
+/** Khởi động lại máy hoặc cập nhật app xong thì bật lại trang từ vựng và hiện lại thông báo từ vựng (Android đã xoá), từ giữ nguyên. */
 // AI GỌI: hệ thống Android, sau khi khởi động máy hoặc cập nhật app (khai báo trong AndroidManifest)
-// ĐỌC/GHI: không tự đọc ghi; chỉ gọi LockPageService.sync
+// ĐỌC/GHI: không tự đọc ghi; chỉ gọi LockScreenNotifier.sync
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action != Intent.ACTION_BOOT_COMPLETED && intent.action != Intent.ACTION_MY_PACKAGE_REPLACED) return
         val pending = goAsync()
-        AppScope.launch { try { LockPageService.sync(context.applicationContext) } finally { pending.finish() } }
+        AppScope.launch { try { LockScreenNotifier.sync(context.applicationContext) } finally { pending.finish() } }
     }
 }

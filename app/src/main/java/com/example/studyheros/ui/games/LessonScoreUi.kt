@@ -23,6 +23,10 @@ import com.example.studyheros.ui.components.PrimaryButton
 import com.example.studyheros.ui.theme.Rose500
 import com.example.studyheros.ui.theme.Teal500
 import kotlinx.coroutines.delay
+import com.example.studyheros.R
+import com.example.studyheros.ui.components.AppIcon
+import com.example.studyheros.ui.theme.Amber500
+import com.example.studyheros.ui.theme.readableOn
 
 /** Chờ một chút sau khi làm xong/trượt để người học thấy đáp án rồi mới hiện cửa sổ điểm. */
 private const val DIALOG_DELAY_MS = 600L
@@ -53,8 +57,13 @@ fun ScoreDialog(title: String, mistakes: Int, onContinue: () -> Unit) {
         title = { Text(if (failed) "Trượt bài $title" else "Hoàn thành bài $title", textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()) },
         text = {
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(if (failed) "❌" else if (mistakes == 0) "🎉" else "✅", style = MaterialTheme.typography.displaySmall)
-                Text("$score/100", style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.ExtraBold, color = color)
+                val (mark, markColor) = when {
+                    failed -> R.drawable.sym_cancel to Rose500
+                    mistakes == 0 -> R.drawable.sym_celebration to Amber500
+                    else -> R.drawable.sym_check_circle to Teal500
+                }
+                AppIcon(mark, size = 48.dp, tint = markColor)
+                Text("$score/100", style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.ExtraBold, color = color.readableOn(MaterialTheme.colorScheme.surface, 3f))
                 Text(
                     when {
                         failed -> "Sai ${LessonScore.MAX_MISTAKES} lần nên bài này không được điểm."

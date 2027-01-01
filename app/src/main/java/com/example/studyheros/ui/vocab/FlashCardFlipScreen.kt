@@ -36,7 +36,6 @@ import com.example.studyheros.domain.Recall
 import com.example.studyheros.domain.VocabEntry
 import androidx.compose.ui.text.font.FontStyle
 import com.example.studyheros.ui.common.rememberSpeaker
-import androidx.compose.material3.FilledTonalButton
 import com.example.studyheros.ui.components.AppCard
 import com.example.studyheros.ui.components.AppProgress
 import com.example.studyheros.ui.components.BottomActions
@@ -47,17 +46,20 @@ import com.example.studyheros.ui.components.RecallButtons
 import com.example.studyheros.ui.components.ScreenPadding
 import com.example.studyheros.ui.components.flipCardMinHeight
 import kotlinx.coroutines.launch
+import com.example.studyheros.R
+import com.example.studyheros.ui.components.TonalButton
+import com.example.studyheros.ui.theme.Amber500
 
 /*
  * MÀN: Lật thẻ (xem từ, lật xem nghĩa, tự chấm nhớ hay chưa)
  *
  * AI MỞ MÀN NÀY
- *  - Nút "Lật thẻ" hoặc "🃏  Lật thẻ" ở màn bộ từ: AppRoot (Screen.VocabFlash).
+ *  - Nút "Lật thẻ" ở màn bộ từ: AppRoot (Screen.VocabFlash).
  * Lấy từ qua FlashCardViewModel.session; mỗi lần chấm gọi FlashCardViewModel.review -> ScheduleStore -> bảng vocab_progress.
  *
  * THAO TÁC TRÊN MÀN                 | CHẠY GÌ                    | KẾT QUẢ
  * Chạm thẻ / "Lật thẻ"              | flipped = trang            | lật qua lại mặt từ và mặt nghĩa
- * "🔊  Nghe" (mặt trước)            | speak(từ)                  | đọc từ
+ * "Nghe" (mặt trước)                | speak(từ)                  | đọc từ
  * Vuốt ngang                        | pager                      | đổi thẻ, không chấm
  * "Đã nhớ" / "Chưa nhớ" (mặt sau)   | vm.review, now.grade       | ghi lịch ôn, sang thẻ sau
  * "Thẻ tiếp theo" (thẻ đã chấm)     | next                       | sang thẻ sau
@@ -127,8 +129,8 @@ fun FlashCardFlipScreen(deck: FlashDeck, skipped: Set<Int>, onBack: () -> Unit, 
                             ) {
                                 if (!back) {
                                     Text(e.word, style = frontStyle, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
-                                    // [Nút "🔊  Nghe"] -> speak
-                                    FilledTonalButton({ speak(e.word) }, Modifier.padding(top = 8.dp)) { Text("🔊  Nghe") }
+                                    // [Nút "Nghe"] -> speak
+                                    TonalButton("Nghe", R.drawable.sym_volume_up, { speak(e.word) }, Modifier.padding(top = 8.dp))
                                 } else {
                                     val backStyle = if (e.meaning.length > 100) MaterialTheme.typography.bodyLarge else MaterialTheme.typography.headlineSmall
                                     Text(e.meaning, style = backStyle, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
@@ -147,11 +149,11 @@ fun FlashCardFlipScreen(deck: FlashDeck, skipped: Set<Int>, onBack: () -> Unit, 
                             Modifier.fillMaxWidth(), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center,
                         )
                     } else if (size == 0) {
-                        EmptyState("🃏", "Không còn thẻ để học")
+                        EmptyState(R.drawable.sym_style, "Không còn thẻ để học")
                     } else if (r.graded < size) {
-                        EmptyState("🃏", "Còn ${size - r.graded} thẻ chưa chấm", "Bạn nhớ ${r.remembered}/$size thẻ. Vuốt sang phải để quay lại các thẻ còn lại.")
+                        EmptyState(R.drawable.sym_style, "Còn ${size - r.graded} thẻ chưa chấm", "Bạn nhớ ${r.remembered}/$size thẻ. Vuốt sang phải để quay lại các thẻ còn lại.")
                     } else {
-                        EmptyState("🎉", "Xong phiên học", "Bạn nhớ ${r.remembered}/$size thẻ. Từ chưa nhớ sẽ được ôn lại sớm.")
+                        EmptyState(R.drawable.sym_celebration, "Xong phiên học", "Bạn nhớ ${r.remembered}/$size thẻ. Từ chưa nhớ sẽ được ôn lại sớm.", tint = Amber500)
                     }
                 }
             }

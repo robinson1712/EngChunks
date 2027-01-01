@@ -38,6 +38,8 @@ import com.example.studyheros.ui.components.BottomActions
 import com.example.studyheros.ui.components.GradientHeader
 import com.example.studyheros.ui.components.PrimaryButton
 import com.example.studyheros.ui.theme.StudyHerosTheme
+import com.example.studyheros.ui.components.AppIcon
+import com.example.studyheros.ui.components.topicIcon
 
 /*
  * MÀN: Chọn bài học (chọn chủ đề, rồi chọn một bài để luyện)
@@ -93,7 +95,8 @@ private fun LessonPickerContent(
                 FilterChip(
                     selected = t.id == topicId,
                     onClick = { topicId = t.id; selectedId = null },
-                    label = { Text("${t.emoji} ${t.name}") },
+                    label = { Text(if (topicIcon(t.emoji) == null) "${t.emoji} ${t.name}" else t.name) },
+                    leadingIcon = topicIcon(t.emoji)?.let { icon -> { AppIcon(icon, size = 18.dp) } },
                 )
             }
         }

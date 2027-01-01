@@ -3,7 +3,6 @@ package com.example.studyheros.ui.profile
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -27,11 +26,19 @@ import com.example.studyheros.domain.ThemeMode
 import com.example.studyheros.ui.theme.AppFonts
 import com.example.studyheros.ui.theme.AppPalettes
 import com.example.studyheros.ui.theme.Appearance
+import com.example.studyheros.ui.theme.typographyFor
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import com.example.studyheros.R
+import com.example.studyheros.ui.components.AppIcon
 
 private fun ThemeMode.icon() = when (this) {
-    ThemeMode.SYSTEM -> "📱"
-    ThemeMode.LIGHT -> "☀️"
-    ThemeMode.DARK -> "🌙"
+    ThemeMode.SYSTEM -> R.drawable.sym_contrast
+    ThemeMode.LIGHT -> R.drawable.sym_light_mode
+    ThemeMode.DARK -> R.drawable.sym_dark_mode
 }
 
 /*
@@ -59,10 +66,10 @@ fun AppearanceRows() {
                     .background(if (selected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent)
                     .border(BorderStroke(if (selected) 2.dp else 1.dp, if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant), RoundedCornerShape(14.dp))
                     // [Ô "Theo máy" / "Sáng" / "Tối"] -> Appearance.select
-                    .clickable(onClickLabel = m.label) { Appearance.select(context, m) }.padding(vertical = 10.dp),
+                    .selectable(selected, role = Role.RadioButton) { Appearance.select(context, m) }.padding(vertical = 10.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Text(m.icon(), style = MaterialTheme.typography.titleMedium)
+                AppIcon(m.icon(), size = 22.dp, tint = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
                 Text(
                     m.label, style = MaterialTheme.typography.labelMedium,
                     fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
@@ -73,23 +80,31 @@ fun AppearanceRows() {
     }
     RowDivider()
 
-    SettingRow("🎨", Fun.Pink, "Màu chủ đạo", palette.name)
-    Row(Modifier.fillMaxWidth().padding(start = 70.dp, end = 16.dp, bottom = 16.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+    SettingRow(R.drawable.sym_palette, Fun.Pink, "Màu chủ đạo", palette.name)
+    // sáu ô 48dp không đủ chỗ nếu thụt 70dp như dòng khác; màn rất hẹp thì xuống dòng
+    FlowRow(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 10.dp), horizontalArrangement = Arrangement.SpaceBetween) {
         AppPalettes.forEach { p ->
             val selected = p.id == palette.id
+            // vùng chạm 48dp bọc ngoài chấm màu 36dp
             Box(
-                Modifier.size(36.dp)
-                    .then(if (selected) Modifier.border(3.dp, p.primary.copy(alpha = 0.35f), CircleShape) else Modifier)
-                    .padding(if (selected) 4.dp else 0.dp)
-                    .clip(CircleShape).background(p.primary)
+                Modifier.size(48.dp).clip(CircleShape)
                     // [Chấm màu] -> Appearance.select
-                    .clickable(onClickLabel = p.name) { Appearance.select(context, p) },
+                    .selectable(selected, role = Role.RadioButton) { Appearance.select(context, p) }
+                    .semantics { contentDescription = p.name },
                 contentAlignment = Alignment.Center,
-            ) { if (selected) Text("✓", color = Color.White, fontWeight = FontWeight.Bold) }
+            ) {
+                Box(
+                    Modifier.size(36.dp)
+                        .then(if (selected) Modifier.border(3.dp, p.primary.copy(alpha = 0.35f), CircleShape) else Modifier)
+                        .padding(if (selected) 4.dp else 0.dp)
+                        .clip(CircleShape).background(p.primary),
+                    contentAlignment = Alignment.Center,
+                ) { if (selected) AppIcon(R.drawable.sym_check, size = 18.dp, tint = Color.White) }
+            }
         }
     }
     RowDivider()
-    SettingRow("🔤", Fun.Blue, "Phông chữ", font.name)
+    SettingRow(R.drawable.sym_text_fields, Fun.Blue, "Phông chữ", font.name)
     Column(Modifier.padding(start = 70.dp, end = 16.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         AppFonts.forEach { f ->
             val selected = f.id == font.id
@@ -98,14 +113,14 @@ fun AppearanceRows() {
                     .background(if (selected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent)
                     .border(BorderStroke(if (selected) 2.dp else 1.dp, if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant), RoundedCornerShape(14.dp))
                     // [Dòng phông chữ] -> Appearance.select
-                    .clickable { Appearance.select(context, f) }.padding(horizontal = 14.dp, vertical = 10.dp),
+                    .selectable(selected, role = Role.RadioButton) { Appearance.select(context, f) }.padding(horizontal = 14.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column(Modifier.weight(1f)) {
                     Text(f.name, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Text("Học tiếng Anh mỗi ngày", fontFamily = f.family, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleSmall)
+                    Text("Học tiếng Anh mỗi ngày", style = typographyFor(f).titleMedium)
                 }
-                if (selected) Text("✓", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
+                if (selected) AppIcon(R.drawable.sym_check, size = 20.dp, tint = MaterialTheme.colorScheme.primary)
             }
         }
     }

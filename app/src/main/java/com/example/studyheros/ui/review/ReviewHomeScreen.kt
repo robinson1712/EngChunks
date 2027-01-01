@@ -35,10 +35,13 @@ import com.example.studyheros.ui.components.PrimaryButton
 import com.example.studyheros.ui.components.ScreenPadding
 import com.example.studyheros.ui.components.SecondaryButton
 import com.example.studyheros.ui.theme.Amber500
-import com.example.studyheros.ui.theme.Blue600
 import com.example.studyheros.ui.theme.Rose500
 import com.example.studyheros.ui.theme.Teal500
 import java.time.LocalDate
+import androidx.annotation.DrawableRes
+import com.example.studyheros.R
+import com.example.studyheros.ui.components.Chevron
+import com.example.studyheros.ui.theme.readableOn
 
 /*
  * MÀN: Ôn tập (chọn ôn theo app gợi ý hoặc theo từ mình chọn)
@@ -54,22 +57,21 @@ import java.time.LocalDate
  * "Ôn {n} từ đã chọn"                   | onStart(ReviewMode.PICKED)    | Mở ReviewSessionScreen "Ôn từ bạn chọn"
  * "Chọn từ" / "Chọn thêm / bỏ bớt"      | onPick                        | Mở ReviewWordPickerScreen
  * Thẻ "Học trên màn hình khoá"          | onLockScreen                  | Mở màn Hồ sơ, nơi bật tính năng
- * Nút quay lại                          | onBack                        | Về Trang chủ
+ * Back của máy                          | AppRoot                       | Về Trang chủ (màn gốc của tab nên không có mũi tên)
  */
 /** Ôn tập, hai nhánh: app gợi ý theo đường cong lãng quên và từ người học tự chọn. */
 @Composable
-fun ReviewHomeScreen(onStart: (ReviewMode) -> Unit, onPick: () -> Unit, onLockScreen: () -> Unit, onBack: () -> Unit, modifier: Modifier = Modifier) {
+fun ReviewHomeScreen(onStart: (ReviewMode) -> Unit, onPick: () -> Unit, onLockScreen: () -> Unit, modifier: Modifier = Modifier) {
     val vm: ReviewHomeViewModel = viewModel()
     val ui = vm.state.collectAsState().value
 
     Column(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
-        // [Nút quay lại] -> onBack
-        GradientHeader("Ôn tập", if (ui == null) "Đang tải…" else if (ui.due > 0) "${ui.due} thẻ cần ôn hôm nay" else "Hôm nay không còn thẻ cần ôn", onBack = onBack)
+        GradientHeader("Ôn tập", if (ui == null) "Đang tải…" else if (ui.due > 0) "${ui.due} thẻ cần ôn hôm nay" else "Hôm nay không còn thẻ cần ôn")
         if (ui != null) Column(
             Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = ScreenPadding, vertical = 8.dp).navigationBarsPadding(),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            Branch("🧠", Blue600, "App gợi ý", "Từ hay sai xếp trước: mỗi lần sai hạ độ nhớ, ôn đúng thì tăng lại") {
+            Branch(R.drawable.sym_psychology, MaterialTheme.colorScheme.primary, "App gợi ý", "Từ hay sai xếp trước: mỗi lần sai hạ độ nhớ, ôn đúng thì tăng lại") {
                 if (ui.top.isEmpty()) {
                     Text(
                         "Học vài từ ở mục Flash card, app sẽ tự nhắc ôn đúng lúc sắp quên.",
@@ -82,7 +84,7 @@ fun ReviewHomeScreen(onStart: (ReviewMode) -> Unit, onPick: () -> Unit, onLockSc
                 // [Nút "Ôn ngay {n} thẻ" / "Chưa đến lúc ôn"] -> onStart(SMART); chỉ bấm được khi có thẻ đến hạn
                 PrimaryButton(if (ui.due > 0) "Ôn ngay ${minOf(ui.due, ReviewPlan.SESSION_SIZE)} thẻ" else "Chưa đến lúc ôn", { onStart(ReviewMode.SMART) }, enabled = ui.due > 0)
             }
-            Branch("✍️", Amber500, "Từ bạn chọn", "Từ đã học muốn ôn kỹ hơn, hoặc từ mới app gợi ý") {
+            Branch(R.drawable.sym_touch_app, Amber500, "Từ bạn chọn", "Từ đã học muốn ôn kỹ hơn, hoặc từ mới app gợi ý") {
                 Text(
                     if (ui.picked > 0) "Đã chọn ${ui.picked}/${ReviewPlan.MAX_PICKS} từ" else "Chưa chọn từ nào",
                     style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -95,7 +97,7 @@ fun ReviewHomeScreen(onStart: (ReviewMode) -> Unit, onPick: () -> Unit, onLockSc
             // [Thẻ "Học trên màn hình khoá"] -> onLockScreen (sang Hồ sơ)
             AppCard(Modifier.clickable(onClick = onLockScreen)) {
                 Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                    IconBadge("🔒", Teal500)
+                    IconBadge(R.drawable.sym_lock, Teal500)
                     Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
                         Text("Học trên màn hình khoá", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                         Text(
@@ -103,7 +105,7 @@ fun ReviewHomeScreen(onStart: (ReviewMode) -> Unit, onPick: () -> Unit, onLockSc
                             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
-                    Text("›", style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Chevron()
                 }
             }
         }
@@ -111,7 +113,7 @@ fun ReviewHomeScreen(onStart: (ReviewMode) -> Unit, onPick: () -> Unit, onLockSc
 }
 
 @Composable
-private fun Branch(icon: String, tint: Color, title: String, description: String, content: @Composable () -> Unit) {
+private fun Branch(@DrawableRes icon: Int, tint: Color, title: String, description: String, content: @Composable () -> Unit) {
     AppCard {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -138,6 +140,6 @@ internal fun MemoryRow(item: ReviewItem, today: LocalDate) {
             Text(ReviewPlan.reason(s, today), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
         }
         AppProgress(r.toFloat(), Modifier.weight(1f).padding(horizontal = 10.dp), color)
-        Text("nhớ ${ForgettingCurve.percent(s, today)}%", Modifier.width(76.dp), style = MaterialTheme.typography.labelMedium, color = color)
+        Text("nhớ ${ForgettingCurve.percent(s, today)}%", Modifier.width(76.dp), style = MaterialTheme.typography.labelMedium, color = color.readableOn(MaterialTheme.colorScheme.surface))
     }
 }

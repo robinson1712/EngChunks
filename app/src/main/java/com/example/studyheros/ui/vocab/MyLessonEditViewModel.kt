@@ -97,14 +97,14 @@ class MyLessonEditViewModel(app: Application) : AndroidViewModel(app) {
         hinter.clear()
     }
 
-    // Gọi khi: bấm "✨ Gợi ý câu" hoặc thử lại | Gửi: từ và nghĩa của dòng | Ghi: chỉ bản nháp
+    // Gọi khi: bấm "Gợi ý câu" hoặc thử lại | Gửi: từ và nghĩa của dòng | Ghi: chỉ bản nháp
     fun suggestExample(row: MyLessonForm.Row) = asker.ask(row.id, Phrase(MyLessonForm.clean(row.word), MyLessonForm.clean(row.meaning)))
 
     private fun fillExample(rowId: Int, found: Phrase) = edit { d ->
         d.copy(rows = d.rows.map { if (it.id == rowId) it.copy(example = found.example, exampleVi = found.exampleVi) else it })
     }
 
-    // Gọi khi: bấm "✨ Gợi ý cụm", "Thử lại" hoặc vừa đồng ý | Gửi: từ đang gõ
+    // Gọi khi: bấm "Gợi ý cụm", "Thử lại" hoặc vừa đồng ý | Gửi: từ đang gõ
     fun askHint() = hinter.ask()
 
     // Gọi khi: bấm "Để sau" ở hộp thoại hỏi từ gợi ý cụm | Ghi: không
@@ -113,7 +113,7 @@ class MyLessonEditViewModel(app: Application) : AndroidViewModel(app) {
     // Gọi khi: bấm "Để sau" ở hộp thoại hỏi từ nút viết câu | Ghi: không
     fun declineExample(rowId: Int) = asker.clear(rowId)
 
-    // Gọi khi: bấm "＋  Thêm từ" | Ghi: chỉ bản nháp
+    // Gọi khi: bấm "Thêm từ" | Ghi: chỉ bản nháp
     fun addRow() = edit { d -> if (d.rows.size >= MyLessonForm.MAX_WORDS) d else d.copy(rows = d.rows + newRow()) }
 
     // Gọi khi: bấm "Xoá" ở một từ | Ghi: chỉ bản nháp

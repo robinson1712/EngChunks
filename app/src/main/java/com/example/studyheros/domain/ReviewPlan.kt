@@ -45,7 +45,12 @@ object ReviewPlan {
         if (s.lapses >= SpacedRepetition.MAX_LAPSES) return "Sai từ ${SpacedRepetition.MAX_LAPSES} lần"
         if (s.lapses > 0) return "Sai ${s.lapses} lần"
         if (s.mastered) return if (SpacedRepetition.isDue(s, today)) "Đã thuộc, kiểm tra lại" else "Đã thuộc"
-        val days = ChronoUnit.DAYS.between(today, s.nextReview)
+        return dueText(s, today)
+    }
+
+    /** Còn bao lâu tới ngày ôn, kể cả từ đã thuộc hoặc còn lần sai: "Trễ 3 ngày", "Đến hạn hôm nay", "Ôn sau 7 ngày". */
+    fun dueText(s: SpacedRepetition.Schedule, today: LocalDate): String {
+        val days = ChronoUnit.DAYS.between(today, s.dueOn)
         return when {
             days == 0L -> "Đến hạn hôm nay"
             days < 0 -> "Trễ ${-days} ngày"
@@ -70,6 +75,18 @@ object ReviewPlan {
     fun byRetention(words: List<VocabEntry>, schedules: Map<Int, SpacedRepetition.Schedule>, today: LocalDate): List<ReviewItem> =
         words.mapNotNull { w -> schedules[w.id]?.let { ReviewItem(w, it) } }
             .sortedWith(compareBy({ ForgettingCurve.retention(it.schedule!!, today) }, { it.word.id }))
+
+    /**
+     * Từ đã học chia theo mức cho biểu đồ "Mức ghi nhớ": mỗi khoảng ôn trong [SpacedRepetition.INTERVALS] một nhóm, nhóm cuối là từ
+     * đã thuộc. Nhóm không có từ vẫn có mặt (rỗng). Trong nhóm thì từ đến hạn sớm đứng trước, cùng ngày thì theo bảng chữ cái.
+     */
+    fun byLevel(words: List<VocabEntry>, schedules: Map<Int, SpacedRepetition.Schedule>): List<List<ReviewItem>> {
+        val mastered = SpacedRepetition.INTERVALS.size
+        val levels = words.distinctBy { it.id }.mapNotNull { w -> schedules[w.id]?.let { ReviewItem(w, it) } }
+            .sortedWith(compareBy({ it.schedule!!.dueOn }, { it.text.lowercase() }))
+            .groupBy { item -> item.schedule!!.let { if (it.mastered) mastered else it.level.coerceIn(SpacedRepetition.INTERVALS.indices) } }
+        return (0..mastered).map { levels[it].orEmpty() }
+    }
 
     /** Từ mới app gợi ý: [n] từ chưa học, cố định theo [seed] để danh sách không nhảy khi đang chọn. */
     fun suggestNew(all: List<VocabEntry>, learned: Set<Int>, seed: Long, n: Int = 30): List<VocabEntry> =

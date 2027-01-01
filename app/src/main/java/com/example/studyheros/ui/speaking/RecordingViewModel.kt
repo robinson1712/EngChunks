@@ -33,17 +33,17 @@ class RecordingViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /** Ngừng thu, chờ bộ nhận dạng trả kết quả. */
-    // Gọi khi: bấm ■ hoặc người học ngừng nói | Ghi: đóng tệp ghi âm
+    // Gọi khi: bấm nút dừng hoặc người học ngừng nói | Ghi: đóng tệp ghi âm
     fun stop() { has = recorder.stop() }
 
     /** Lượt nói đã xong (có kết quả hoặc lỗi). */
     // Gọi khi: Listener nhận xong kết quả hoặc gặp lỗi | Ghi: không, giữ tệp để nghe lại
     fun finish() { has = recorder.finish() }
 
-    // Gọi khi: bấm "▶ Nghe lại" | Đọc: tệp ghi âm
+    // Gọi khi: bấm "Nghe lại" | Đọc: tệp ghi âm
     fun play() { playing = recorder.play { playing = false } }
 
-    // Gọi khi: bấm "■ Dừng"
+    // Gọi khi: bấm "Dừng"
     fun stopPlaying() {
         recorder.stopPlaying()
         playing = false

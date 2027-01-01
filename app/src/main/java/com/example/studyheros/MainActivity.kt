@@ -32,6 +32,10 @@ import com.example.studyheros.ui.components.OfflineBar
 import com.example.studyheros.ui.theme.StudyHerosTheme
 import com.example.studyheros.ui.theme.Appearance
 import com.example.studyheros.ui.theme.skyColors
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.statusBars
+import com.example.studyheros.ui.components.StatusBarTone
 
 // Activity chính. Thứ tự mở app: AuthRepository.ensureInit -> AppStartup.run (chờ xong) -> đã vào app thì AppRoot, chưa thì LoginScreen.
 class MainActivity : ComponentActivity() {
@@ -44,10 +48,13 @@ class MainActivity : ComponentActivity() {
         setContent {
             val dark = Appearance.isDark()
             // icon thanh trạng thái/điều hướng đổi theo chế độ sáng/tối của app, không theo máy
-            LaunchedEffect(dark) {
-                val bar = if (dark) SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
-                else SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT)
-                enableEdgeToEdge(statusBarStyle = bar, navigationBarStyle = bar)
+            // khối màu đậm dưới thanh trạng thái thì giờ/pin phải trắng dù app đang sáng
+            val onColor = StatusBarTone.onColor
+            LaunchedEffect(dark, onColor) {
+                fun style(light: Boolean) =
+                    if (light) SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT)
+                    else SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
+                enableEdgeToEdge(statusBarStyle = style(!dark && !onColor), navigationBarStyle = style(!dark))
             }
             StudyHerosTheme(darkTheme = dark) {
                 val sky = skyColors(Appearance.palette, dark)
@@ -64,9 +71,12 @@ class MainActivity : ComponentActivity() {
                             AppScope.launch { ContentSync.pull(applicationContext) }
                             UserSync.request(applicationContext, 1_000)
                         })
-                        if (!contentLoaded) Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
-                        // key theo tài khoản: đổi tài khoản thì dựng lại app với dữ liệu của tài khoản đó
-                        else if (AuthRepository.isEntered) key(AuthRepository.account.uid) { AppRoot(startOnReview = openReview) } else LoginScreen()
+                        // dải mất mạng đã chừa thanh trạng thái thì màn bên dưới không chừa nữa
+                        Box(if (StatusBarTone.offline) Modifier.consumeWindowInsets(WindowInsets.statusBars) else Modifier) {
+                            if (!contentLoaded) Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+                            // key theo tài khoản: đổi tài khoản thì dựng lại app với dữ liệu của tài khoản đó
+                            else if (AuthRepository.isEntered) key(AuthRepository.account.uid) { AppRoot(startOnReview = openReview) } else LoginScreen()
+                        }
                     }
                 }
             }

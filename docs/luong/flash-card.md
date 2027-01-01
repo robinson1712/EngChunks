@@ -9,7 +9,7 @@ Người học chọn một bộ từ (bài trong chủ đề hoặc bài tự t
 | File | Việc |
 |---|---|
 | `ui/AppRoot.kt` | Chuyển giữa các màn, giữ danh sách từ bị bỏ tick |
-| `ui/vocab/FlashCardHomeScreen.kt` | Màn Flash card, biểu đồ "Mức ghi nhớ" |
+| `ui/vocab/FlashCardHomeScreen.kt` | Màn Flash card, biểu đồ "Mức ghi nhớ" và bảng từ của từng mức |
 | `ui/vocab/FlashCardTopicsScreen.kt` | Ôn theo chủ đề: danh sách chủ đề |
 | `ui/vocab/FlashCardLessonsScreen.kt` | Các bài của một chủ đề |
 | `ui/vocab/MyLessonsScreen.kt` | Bài học của bạn: danh sách bài tự tạo |
@@ -28,7 +28,7 @@ Người học chọn một bộ từ (bài trong chủ đề hoặc bài tự t
 | `data/repository/MyLessonRepository.kt`, `data/remote/MyLessonDocs.kt` | Đọc, lưu bài tự tạo trên Firestore (khách thì giữ trong bộ nhớ) |
 | `data/local/ScheduleStore.kt`, `AiStore.kt` | Lưu lịch ôn, đồng ý và số lượt của khách |
 | `data/remote/CloudAiUsage.kt` | Đếm lượt hỏi của tài khoản trên Firestore |
-| `domain/` | `FlashDeck` (bộ từ, kiểm tra form), `MyLessons` (luật cho danh sách bài tự tạo), `WordPick`, `FlashRun`, `TypingGame`, `FullPractice`, `Vocab`, `PhraseSuggest`, `ExampleSuggest`, `PhraseCache`, `Gemini`, `AiUsage` |
+| `domain/` | `FlashDeck` (bộ từ, kiểm tra form), `MyLessons` (luật cho danh sách bài tự tạo), `WordPick`, `ReviewPlan.byLevel` (chia từ theo mức nhớ), `FlashRun`, `TypingGame`, `FullPractice`, `Vocab`, `PhraseSuggest`, `ExampleSuggest`, `PhraseCache`, `Gemini`, `AiUsage` |
 
 ## Thao tác → hàm → kết quả
 
@@ -38,9 +38,10 @@ Người học chọn một bộ từ (bài trong chủ đề hoặc bài tự t
 |---|---|---|
 | "Ôn theo chủ đề" | `m.onClick` | Sang danh sách chủ đề |
 | "Bài học của bạn" | `m.onClick` | Sang danh sách bài tự tạo |
-| Mũi tên quay lại | `onBack` | Về Trang chủ |
+| Một cột của biểu đồ "Mức ghi nhớ" | `openLevel` | Mở bảng các từ đang ở mức đó kèm nghĩa và ngày ôn, từ đến hạn sớm ở trên |
+| Vuốt bảng xuống, chạm ra ngoài, Back | `openLevel = null` | Đóng bảng |
 
-Hai thẻ chỉ bấm được khi đã đếm được ít nhất một từ.
+Hai thẻ chỉ bấm được khi đã đếm được ít nhất một từ. Cột không có từ nào thì không bấm được; từ chưa học không thuộc mức nào nên không có trong biểu đồ.
 
 ### Ôn theo chủ đề và danh sách bài của chủ đề
 
@@ -55,7 +56,7 @@ Hai thẻ chỉ bấm được khi đã đếm được ít nhất một từ.
 | Thao tác trên màn | Hàm | Kết quả |
 |---|---|---|
 | Thẻ một bài | `onOpen(deck)` | Sang màn bộ từ |
-| "＋  Thêm bài học" | `onAdd` | Sang màn Thêm bài học |
+| "Thêm bài học" | `onAdd` | Sang màn Thêm bài học |
 | Mũi tên quay lại | `onBack` | Về màn Flash card |
 
 Danh sách tự cập nhật khi máy khác sửa bài. Mất mạng mà máy chưa có bài nào thì báo chưa tải được, không báo là chưa có bài.
@@ -66,10 +67,10 @@ Danh sách tự cập nhật khi máy khác sửa bài. Mất mạng mà máy ch
 |---|---|---|
 | Một dòng từ (ô tick) | `WordPick.toggle`, `onSkip` | Bỏ hoặc tick lại, phải giữ ít nhất 3 từ |
 | "Chọn tất cả" | `onSkip` | Tick lại mọi từ |
-| "Nối từ" / "🔗  Nối từ" | `onMode(MATCH)` | Sang Nối từ |
-| "Gõ chữ" / "⌨️  Gõ chữ" | `onMode(TYPING)` | Sang Gõ chữ |
-| "Lật thẻ" / "🃏  Lật thẻ" | `onMode(FLIP)` | Sang Lật thẻ |
-| "🎯  Ôn luyện toàn diện" (bài tự tạo) | `onPractice` hoặc mở `FullPracticeDialog` | Vào chuỗi trò chơi, hoặc hỏi viết câu còn thiếu |
+| "Nối từ" | `onMode(MATCH)` | Sang Nối từ |
+| "Gõ chữ" | `onMode(TYPING)` | Sang Gõ chữ |
+| "Lật thẻ" | `onMode(FLIP)` | Sang Lật thẻ |
+| "Ôn luyện toàn diện" (bài tự tạo) | `onPractice` hoặc mở `FullPracticeDialog` | Vào chuỗi trò chơi, hoặc hỏi viết câu còn thiếu |
 | "Sửa bài" | `onEdit` | Sang màn Sửa bài học |
 | "Xoá bài" | `confirmDelete = true` | Hỏi "Xoá bài học?" |
 | "Xoá" (hộp thoại) | `vm.deleteLesson`, `onDeleted`, `onBack` | Xoá bài, bỏ lượt ôn dở của bài |
@@ -81,7 +82,7 @@ Danh sách tự cập nhật khi máy khác sửa bài. Mất mạng mà máy ch
 | Thao tác | Hàm | Kết quả |
 |---|---|---|
 | "Sửa bài để thêm từ" | `onEdit` | Sang màn sửa bài |
-| "✨ Để Gemini viết câu", "Thử lại" | `FullPracticeViewModel.write` | Viết câu cho từ còn thiếu |
+| "Để Gemini viết câu", "Thử lại" | `FullPracticeViewModel.write` | Viết câu cho từ còn thiếu |
 | "Đồng ý" / "Để sau" | `write` / `reset` | Hỏi tiếp, hoặc không gửi |
 | "Luyện với n từ đã có câu" | `onStart` | Vào chuỗi trò chơi |
 | "Sửa bài để tự viết câu" | `onEdit` | Sang màn sửa bài |
@@ -95,13 +96,13 @@ Viết xong mà bài đã đủ từ có câu thì app vào luyện luôn.
 |---|---|---|
 | "Tên bài học *" | `setTitle` | Đổi bản nháp |
 | "Tiếng Anh" | `setWord` | Đổi từ, có thể gợi ý cụm |
-| "✨ Gợi ý cụm", "Thử lại" | `askHint` | Hỏi Gemini |
+| "Gợi ý cụm", "Thử lại" | `askHint` | Hỏi Gemini |
 | Bấm một cụm gợi ý | `pick` | Điền từ, nghĩa, câu, nghĩa câu |
 | "Nghĩa tiếng Việt", "Câu ví dụ", "Nghĩa của câu" | `setRow` | Đổi bản nháp |
-| "✨ Gợi ý câu", "Thử lại" | `suggestExample` | Gemini viết câu cho dòng đó |
+| "Gợi ý câu", "Thử lại" | `suggestExample` | Gemini viết câu cho dòng đó |
 | "Đồng ý" / "Để sau" | hỏi tiếp / `declineHint`, `declineExample` | Gửi, hoặc không gửi |
 | "Xoá" | `removeRow` | Bỏ dòng khỏi bản nháp |
-| "＋  Thêm từ" | `addRow` | Thêm dòng, tối đa 50 |
+| "Thêm từ" | `addRow` | Thêm dòng, tối đa 50 |
 | "Lưu bài học" | `save`, `onSaved` | Ghi database, sang màn bộ từ. Còn lỗi thì cuộn tới chỗ lỗi |
 | Mũi tên quay lại, Back | `leave` | Có thay đổi thì hỏi "Bỏ thay đổi?" |
 | "Bỏ thay đổi" / "Ở lại" | `onBack` / đóng | Rời màn không lưu, hoặc sửa tiếp |
@@ -111,7 +112,7 @@ Viết xong mà bài đã đủ từ có câu thì app vào luyện luôn.
 | Thao tác trên màn | Hàm | Kết quả |
 |---|---|---|
 | Chạm thẻ, "Lật thẻ" | đổi `flipped` | Lật qua lại, chưa lưu gì |
-| "🔊  Nghe" | `speak` | Đọc từ |
+| "Nghe" | `speak` | Đọc từ |
 | Vuốt ngang | pager | Đổi thẻ, không chấm |
 | "Đã nhớ" / "Chưa nhớ" | `vm.review`, `FlashRun.grade` | Ghi lịch ôn. "Chưa nhớ" thì xếp lại cuối phiên |
 | "Thẻ tiếp theo" | `next` | Sang thẻ sau |
@@ -124,7 +125,7 @@ Viết xong mà bài đã đủ từ có câu thì app vào luyện luôn.
 | Gõ vào ô, phím Done | `input`, `check` | Done chấm như "Kiểm tra" |
 | "Kiểm tra" | `check`, `finish` | Chấm và ghi lịch ôn ngay |
 | "Hiện đáp án" | `reveal`, `finish` | Tính là quên |
-| "💡 Gợi ý (n/3)" | `hints.next` | Đúng nhờ gợi ý chỉ là chưa chắc |
+| "Gợi ý (n/3)" | `hints.next` | Đúng nhờ gợi ý chỉ là chưa chắc |
 | "Từ tiếp theo", "Hoàn thành" | `next` | Sang từ sau. Gõ sai thì sau 2 giây tự sang |
 | "Xong", mũi tên quay lại | `onBack` | Về màn bộ từ |
 
