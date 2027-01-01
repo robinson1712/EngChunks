@@ -9,7 +9,7 @@ Người học chọn một bộ từ (bài trong chủ đề hoặc bài tự t
 | File | Việc |
 |---|---|
 | `ui/AppRoot.kt` | Chuyển giữa các màn, giữ danh sách từ bị bỏ tick |
-| `ui/vocab/FlashCardHomeScreen.kt` | Màn Flash card, biểu đồ "Mức ghi nhớ" |
+| `ui/vocab/FlashCardHomeScreen.kt` | Màn Flash card, biểu đồ "Mức ghi nhớ" và bảng từ của từng mức |
 | `ui/vocab/FlashCardTopicsScreen.kt` | Ôn theo chủ đề: danh sách chủ đề |
 | `ui/vocab/FlashCardLessonsScreen.kt` | Các bài của một chủ đề |
 | `ui/vocab/MyLessonsScreen.kt` | Bài học của bạn: danh sách bài tự tạo |
@@ -28,7 +28,7 @@ Người học chọn một bộ từ (bài trong chủ đề hoặc bài tự t
 | `data/repository/MyLessonRepository.kt`, `data/remote/MyLessonDocs.kt` | Đọc, lưu bài tự tạo trên Firestore (khách thì giữ trong bộ nhớ) |
 | `data/local/ScheduleStore.kt`, `AiStore.kt` | Lưu lịch ôn, đồng ý và số lượt của khách |
 | `data/remote/CloudAiUsage.kt` | Đếm lượt hỏi của tài khoản trên Firestore |
-| `domain/` | `FlashDeck` (bộ từ, kiểm tra form), `MyLessons` (luật cho danh sách bài tự tạo), `WordPick`, `FlashRun`, `TypingGame`, `FullPractice`, `Vocab`, `PhraseSuggest`, `ExampleSuggest`, `PhraseCache`, `Gemini`, `AiUsage` |
+| `domain/` | `FlashDeck` (bộ từ, kiểm tra form), `MyLessons` (luật cho danh sách bài tự tạo), `WordPick`, `ReviewPlan.byLevel` (chia từ theo mức nhớ), `FlashRun`, `TypingGame`, `FullPractice`, `Vocab`, `PhraseSuggest`, `ExampleSuggest`, `PhraseCache`, `Gemini`, `AiUsage` |
 
 ## Thao tác → hàm → kết quả
 
@@ -38,9 +38,11 @@ Người học chọn một bộ từ (bài trong chủ đề hoặc bài tự t
 |---|---|---|
 | "Ôn theo chủ đề" | `m.onClick` | Sang danh sách chủ đề |
 | "Bài học của bạn" | `m.onClick` | Sang danh sách bài tự tạo |
+| Một cột của biểu đồ "Mức ghi nhớ" | `openLevel` | Mở bảng các từ đang ở mức đó kèm nghĩa và ngày ôn, từ đến hạn sớm ở trên |
+| Vuốt bảng xuống, chạm ra ngoài, Back | `openLevel = null` | Đóng bảng |
 | Mũi tên quay lại | `onBack` | Về Trang chủ |
 
-Hai thẻ chỉ bấm được khi đã đếm được ít nhất một từ.
+Hai thẻ chỉ bấm được khi đã đếm được ít nhất một từ. Cột không có từ nào thì không bấm được; từ chưa học không thuộc mức nào nên không có trong biểu đồ.
 
 ### Ôn theo chủ đề và danh sách bài của chủ đề
 
