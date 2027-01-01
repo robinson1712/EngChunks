@@ -31,7 +31,6 @@ Người học ôn các từ sắp quên (App gợi ý) hoặc các từ tự ch
 | "Ôn {n} từ đã chọn" | `onStart(ReviewMode.PICKED)` | Mở phiên "Ôn từ bạn chọn" |
 | "Chọn từ" / "Chọn thêm / bỏ bớt" | `onPick` | Mở màn Chọn từ |
 | Thẻ "Học trên màn hình khoá" | `onLockScreen` | Mở Hồ sơ |
-| Nút quay lại | `onBack` | Về Trang chủ |
 
 ### Màn Chọn từ muốn ôn
 
@@ -48,7 +47,7 @@ Người học ôn các từ sắp quên (App gợi ý) hoặc các từ tự ch
 
 | Thao tác trên màn | Hàm | Kết quả |
 |---|---|---|
-| "🔊  Nghe" | `speak` | Đọc từ |
+| "Nghe" | `speak` | Đọc từ |
 | "Hiện nghĩa" | `ReviewSessionViewModel.reveal` | Hiện nghĩa |
 | "Chưa nhớ" / "Đã nhớ" | `ReviewSessionViewModel.answer` | Ghi lịch ôn và XP, sang thẻ sau |
 | "Ôn tiếp" | `restart` | Lấy các thẻ đến hạn còn lại |

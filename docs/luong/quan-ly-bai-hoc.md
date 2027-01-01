@@ -38,9 +38,9 @@ Admin thêm, sửa, ẩn, xoá bài học chung và đẩy lên Firestore để 
 | "Tất cả", "Nháp", "Đã xuất bản", "Ẩn" | `setStatus` | Lọc theo trạng thái |
 | "Mọi chủ đề", ô từng chủ đề | `setTopic` | Lọc theo chủ đề |
 | "Sửa" | `onEdit(id)` | Mở form của bài đó |
-| "⋮" → "Xuất bản", "Chuyển về Nháp", "Ẩn khỏi người học" | `setQuestionStatus` | Đổi trạng thái, gửi lên máy chủ |
-| "⋮" → "Xoá", rồi "Xoá" trong hộp thoại | `delete` | Xoá bài trên máy và trên máy chủ |
-| "＋  Thêm bài học" | `onEdit(null)` | Mở form trống |
+| Nút ba chấm → "Xuất bản", "Chuyển về Nháp", "Ẩn khỏi người học" | `setQuestionStatus` | Đổi trạng thái, gửi lên máy chủ |
+| Nút ba chấm → "Xoá", rồi "Xoá" trong hộp thoại | `delete` | Xoá bài trên máy và trên máy chủ |
+| "Thêm bài học" | `onEdit(null)` | Mở form trống |
 | "⬆  Đẩy tất cả bài lên máy chủ", rồi "Đẩy lên" | `uploadAll` | Ghi mọi chủ đề, cụm, bài trên máy lên Firestore |
 
 ### Form bài học (`AdminLessonEditScreen`)
@@ -49,13 +49,13 @@ Admin thêm, sửa, ẩn, xoá bài học chung và đẩy lên Firestore để 
 |---|---|---|
 | Nút quay lại, Back | `leave` | Có thay đổi thì hỏi "Bỏ thay đổi" hay "Ở lại", không thì về danh sách |
 | Ô "Chủ đề" | `update` | Chọn chủ đề |
-| "＋ Chủ đề mới…", rồi "Tạo" | `addTopic` | Lưu chủ đề mới và chọn nó |
+| "Chủ đề mới…", rồi "Tạo" | `addTopic` | Lưu chủ đề mới và chọn nó |
 | Ô tên bài, ba nút trạng thái | `update` | Sửa bản nháp trong bộ nhớ |
-| "✨ Gợi ý tên bài và cụm từ" / "✨ Gợi ý cụm từ cho bài này" | `suggestLesson` | Gemini điền tên bài (nếu trống) và các cụm còn trống cho đủ 10; không đụng chữ đã gõ |
-| "＋ Thêm cụm", "↑", "↓", "Xoá" ở từng cụm | `addChunk`, `moveChunk`, `removeChunk` | Sửa danh sách cụm (5–10 cụm) |
+| "Gợi ý tên bài và cụm từ" / "Gợi ý cụm từ cho bài này" | `suggestLesson` | Gemini điền tên bài (nếu trống) và các cụm còn trống cho đủ 10; không đụng chữ đã gõ |
+| "Thêm cụm", mũi tên lên, xuống và "Xoá" ở từng cụm | `addChunk`, `moveChunk`, `removeChunk` | Sửa danh sách cụm (5–10 cụm) |
 | Ô "Cụm từ" | `setChunkText` | Sửa bản nháp; ngừng gõ 1 giây thì Gemini gợi ý cụm (nếu đã đồng ý gửi chữ) |
 | Bấm một cụm gợi ý | `pick` | Điền cụm, nghĩa, câu, nghĩa câu; xoá ô biến thể |
-| "✨ Gợi ý câu" | `suggestExample` | Gemini viết câu ví dụ và nghĩa câu cho cụm đó |
+| "Gợi ý câu" | `suggestExample` | Gemini viết câu ví dụ và nghĩa câu cho cụm đó |
 | Các ô khác của cụm | `updateChunk` | Sửa bản nháp trong bộ nhớ |
 | "Lưu bài học" / "Lưu thay đổi" | `save` | Còn lỗi thì tô đỏ từng ô, đủ thì lưu và về danh sách |
 | "Xoá bài học này", rồi "Xoá" | `delete` | Xoá bài, về danh sách |

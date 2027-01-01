@@ -31,8 +31,7 @@ Người học xem số liệu, đổi cài đặt trong Hồ sơ, và học t�
 
 | Thao tác trên màn | Hàm | Kết quả |
 |---|---|---|
-| Nút quay lại | `onBack` | Về Trang chủ |
-| "‹" / "›" trên lịch học | `calendarMonth = it` | Xem tháng khác |
+| Mũi tên trái / phải trên lịch học | `calendarMonth = it` | Xem tháng khác |
 | Công tắc "Nhắc học hằng ngày" | `ProfileViewModel.setReminderEnabled` | Lưu, hẹn hoặc huỷ lần nhắc |
 | Nút giờ, ví dụ "20:00" | mở `ReminderTimeDialog` | Chọn giờ và phút |
 | "Lưu" trong hộp thoại giờ | `setReminderMinutes` | Lưu, hẹn lại lần nhắc |

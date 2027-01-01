@@ -24,7 +24,7 @@ Người học mở app, rồi đăng nhập, đăng ký hoặc học với tư 
 |---|---|---|
 | Mở app | `AuthRepository.ensureInit`, `AppStartup.run` | Vòng xoay chờ, rồi vào app hoặc màn đăng nhập |
 | Tab "Đăng nhập" / "Đăng ký" | đổi `registering` | Đổi form |
-| "Hiện" / "Ẩn" | đổi `showPassword` | Hiện hoặc che mật khẩu |
+| Nút con mắt ở ô mật khẩu | đổi `showPassword` | Hiện hoặc che mật khẩu |
 | "Đăng nhập" hoặc phím Done | `AuthViewModel.submitEmail` → `signInWithEmail` | Sai form thì báo dưới ô, đúng thì vào app |
 | "Tạo tài khoản" hoặc phím Done | `AuthViewModel.submitEmail` → `register` | Tạo tài khoản, đặt tên, ghi hồ sơ, gửi email xác minh |
 | "Quên mật khẩu?" | `AuthViewModel.resetDialogOpened` | Mở hộp thoại |

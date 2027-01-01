@@ -44,7 +44,7 @@ Các màn không gọi thẳng `LessonViewModel`. Màn báo ra ngoài (`onContin
 | Thao tác trên màn | Hàm | Kết quả |
 |---|---|---|
 | Thẻ cụm | `ChunkSelection.toggle` | Chọn hoặc bỏ chọn, tối đa 6 |
-| Nút loa 🔊 | `speak` | Đọc câu ví dụ |
+| Nút loa | `speak` | Đọc câu ví dụ |
 | "Bắt đầu luyện" (cần ít nhất 3 cụm) | `startGames` | Sang Nối cụm, kết quả bắt đầu trống |
 | Mũi tên quay lại | `onBack` | Về Chọn bài học, hoặc về bài tự tạo |
 
@@ -57,10 +57,10 @@ Bảng thao tác và sơ đồ ở [noi-cum.md](noi-cum.md). Trong bài học, x
 | Thao tác trên màn | Hàm | Kết quả |
 |---|---|---|
 | Ô đáp án | `FillBlankState.pick`, `answered`, `saveProgress` | Đúng: ô xanh, đọc cụm. Sai: ô đỏ 0,5 giây |
-| Nút loa 🔊 trên ô đúng | `speak` | Nghe lại cụm |
+| Nút loa trên ô đúng | `speak` | Nghe lại cụm |
 | "Câu tiếp theo" | `FillBlankState.next` | Sang câu kế |
-| "💡 Gợi ý (n/3)" | `HintState.next`, `saveProgress` | Hiện gợi ý |
-| "Bỏ qua ›" | `skip` | Sang Ghép câu, trò này không có điểm |
+| "Gợi ý (n/3)" | `HintState.next`, `saveProgress` | Hiện gợi ý |
+| "Bỏ qua" | `skip` | Sang Ghép câu, trò này không có điểm |
 | "Tiếp tục" hoặc "Sang bài tiếp theo" | `finishGame` | Ghi điểm, sang Ghép câu |
 | Mũi tên quay lại | `goTo` | Về Nối cụm |
 
@@ -69,10 +69,10 @@ Bảng thao tác và sơ đồ ở [noi-cum.md](noi-cum.md). Trong bài học, x
 | Thao tác trên màn | Hàm | Kết quả |
 |---|---|---|
 | Ô từ | `SentenceBuildState.tap`, `answered`, `saveProgress` | Đúng: từ vào câu. Sai: ô đỏ 0,5 giây |
-| Nút loa 🔊 (khi ghép xong) | `speak` | Đọc lại cả câu |
+| Nút loa (khi ghép xong) | `speak` | Đọc lại cả câu |
 | "Câu tiếp theo" | `SentenceBuildState.next` | Sang câu kế |
-| "💡 Gợi ý (n/3)" | `HintState.next`, `saveProgress` | Hiện gợi ý |
-| "Bỏ qua ›" | `skip` | Sang Luyện nói, trò này không có điểm |
+| "Gợi ý (n/3)" | `HintState.next`, `saveProgress` | Hiện gợi ý |
+| "Bỏ qua" | `skip` | Sang Luyện nói, trò này không có điểm |
 | "Tiếp tục" hoặc "Sang bài tiếp theo" | `finishGame` | Ghi điểm, sang Luyện nói |
 | Mũi tên quay lại | `goTo` | Về Điền cụm |
 
@@ -83,12 +83,12 @@ Bảng thao tác và sơ đồ ở [noi-cum.md](noi-cum.md). Trong bài học, x
 | Thao tác trên màn | Hàm | Kết quả |
 |---|---|---|
 | Nút micro 🎙 | `askAndListen`, `Listener.listen` | Xin quyền nếu chưa có, ghi âm, nhận dạng, chấm điểm |
-| Nút micro ■ | `Listener.stop` | Dừng và chấm phần đã nói |
-| "▶ Nghe lại" / "■ Dừng" | `RecordingViewModel.play` / `stopPlaying` | Phát hoặc dừng bản ghi |
+| Nút micro (hình vuông khi đang nghe) | `Listener.stop` | Dừng và chấm phần đã nói |
+| "Nghe lại" / "Dừng" | `RecordingViewModel.play` / `stopPlaying` | Phát hoặc dừng bản ghi |
 | Ô "Câu bạn đã đọc" | đổi `transcript` | Gõ hoặc sửa tay |
 | "Câu tiếp theo" | `next`, `saveProgress` | Sang câu kế |
 | "Xem kết quả" | `finish` | Chấm cả bài, lưu lượt học |
-| "Bỏ qua ›" | `finish` | Bỏ cả bài nói, vẫn lưu lượt học |
+| "Bỏ qua" | `finish` | Bỏ cả bài nói, vẫn lưu lượt học |
 | Mũi tên quay lại | `goTo` | Về Ghép câu |
 
 Máy không có bộ nhận dạng giọng nói thì không có nút micro, người học gõ vào ô. Nghe lại cần Android 13 trở lên và bộ nhận dạng đọc được âm thanh app đưa.
@@ -108,7 +108,7 @@ Nút Back của máy khác mũi tên trên màn. Ở bốn màn luyện (Nối c
 
 Chuỗi màn trên được dùng lại nguyên, chỉ khác nguồn cụm.
 
-- Bấm "🎯  Ôn luyện toàn diện" ở màn danh sách từ. Bài cần ít nhất 3 từ có câu ví dụ dùng được (xem [flash-card.md](flash-card.md)).
+- Bấm "Ôn luyện toàn diện" ở màn danh sách từ. Bài cần ít nhất 3 từ có câu ví dụ dùng được (xem [flash-card.md](flash-card.md)).
 - `LessonViewModel.openMine` đọc bài từ `MyLessonRepository`. `FullPractice` biến bài thành một `Question` có `questionId` riêng và mỗi từ thành một `Chunk`.
 - Nhận ra bài tự tạo bằng `FullPractice.lessonId(questionId)`: khác null là bài tự tạo.
 - Vào thẳng màn Chọn cụm, không qua Chọn bài học.
@@ -160,7 +160,7 @@ sequenceDiagram
 
 ```mermaid
 flowchart TD
-    A["Xem kết quả hoặc Bỏ qua ›"] --> B["LessonViewModel.finish"]
+    A["Xem kết quả hoặc Bỏ qua"] --> B["LessonViewModel.finish"]
     B --> C["ScheduleStore<br/>vocab_progress"]
     B --> D["SessionResultStore<br/>session_results"]
     B --> E["ProgressStore<br/>progress, day_xp"]
