@@ -29,6 +29,9 @@ data class UserStats(
 // ĐỌC/GHI: chỉ đọc, qua ProgressStore (bảng progress, day_xp) và SessionStore (bảng lesson_session)
 // LUẬT DÙNG (domain): Progress và XpStreak (streak, XP tuần), StudyCalendar (ngày đã học)
 object UserStatsRepository {
+    // LUỒNG STREAK ③ (bắt đầu ở ProgressStore, data/local/AccountStorage.kt):
+    // Room -> ProgressStore.observe() -> hàm này -> HomeViewModel, ProfileViewModel -> màn hình.
+    // Không đọc Firestore. Số từ server về được là nhờ ④ UserSync.sync() ghi vào Room trước.
     fun observe(context: Context, today: LocalDate = LocalDate.now(XpStreak.VN)): Flow<UserStats> =
         combine(ProgressStore(context).observe(), SessionStore(context).observe()) { p, s -> stats(p, today, s?.questionId) }
 

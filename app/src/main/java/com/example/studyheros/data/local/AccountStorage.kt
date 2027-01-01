@@ -49,6 +49,13 @@ object AccountStorage {
 //         LeaderboardViewModel, ReminderWorker (progress); UserSync (progress, save)
 // ĐỌC/GHI: UserDao, bảng progress và day_xp
 // LUẬT DÙNG (domain): Progress.record (streak, XP)
+//
+// LUỒNG STREAK, ĐỌC TỪ ĐÂY
+//   ① vào bài, học, ôn -> record()                       (file này)
+//   ② lưu vào máy      -> save() ghi Room                 (file này)
+//   ③ màn hình tự đổi  -> observe() -> UserStatsRepository.observe()
+//   ④ khớp với server  -> UserSync.sync()                 (data/sync/UserSync.kt)
+// Màn hình chỉ đọc Room, không đọc thẳng Firestore. UserSync lo cho Room và Firestore khớp nhau.
 class ProgressStore(private val context: Context) {
     private val db = AppDatabase.get(context)
     private val dao = db.user()
@@ -56,11 +63,13 @@ class ProgressStore(private val context: Context) {
 
     suspend fun progress(): Progress = toProgress(dao.progress(owner), dao.dayXp(owner))
 
+    // ③ Room đổi (do ② hoặc ④) thì phát số mới. Nơi nhận: UserStatsRepository.observe().
     fun observe(): Flow<Progress> = combine(dao.observeProgress(owner), dao.observeDayXp(owner), ::toProgress)
 
     /** Ghi một lần học/ôn; khách thì bỏ qua để không có streak hay XP. */
     suspend fun record(xp: Int, today: LocalDate = LocalDate.now(XpStreak.VN)) {
         if (!AccountStorage.canSaveHistory(context)) return
+        // ① Tính streak, XP mới từ số đang có. Gọi từ bài học, Ôn tập và Flash card.
         db.withTransaction {
             val n = progress().record(xp, today)
             save(n)
@@ -69,6 +78,7 @@ class ProgressStore(private val context: Context) {
 
     /** Ghi đè toàn bộ tiến độ (dùng khi nhập dữ liệu cũ hoặc đồng bộ). */
     suspend fun save(p: Progress) {
+        // ② Ghi vào Room. Bảng đổi thì màn hình tự cập nhật (③) và UserSync.watch hẹn đồng bộ (④).
         dao.upsertProgress(
             ProgressEntity(owner, p.streak, p.lastStudy?.toString(), p.totalXp, p.weeklyXp, p.weekId, p.bestStreak, System.currentTimeMillis()),
         )

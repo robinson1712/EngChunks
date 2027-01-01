@@ -61,6 +61,14 @@ import com.google.firebase.firestore.Source
 // ĐỌC/GHI: Room session_results, vocab_progress, progress, day_xp, meta (kể cả bài chờ);
 //          Firestore users/{uid} cùng results, vocab, days, lessons, cards (chỉ đọc); leaderboard/{tuần}/entries/{uid}
 // LUẬT DÙNG: UserSyncMerge (gộp hai phía), MyLessons (chọn bài chờ cần gửi)
+//
+// LUỒNG STREAK ④ (①②③ ở ProgressStore, data/local/AccountStorage.kt). Streak không nghe realtime, chỉ lấy khi sync() chạy:
+//   đăng nhập, mở app         -> ngay      (UserRepository.onAccountChanged)
+//   có mạng (lại)             -> sau 1 giây (MainActivity)
+//   dữ liệu học trên máy đổi  -> sau 8 giây (watch)
+//   mở bảng xếp hạng tuần này -> ngay      (LeaderboardViewModel)
+//   nút "Đồng bộ" ở Hồ sơ     -> ngay      (ProfileViewModel)
+// Trong sync(): ④a đọc users/{uid} -> ④b gộp, ghi Room (màn hình đổi theo ③) -> ④c đẩy lên Firestore.
 object UserSync {
     private const val TAG = "UserSync"
     private const val BATCH = 400
@@ -158,6 +166,7 @@ object UserSync {
             val vocab = UserSyncMerge.vocab(dao.vocabProgress(owner), remoteVocab)
             val localProgress = store.progress()
             val days = UserSyncMerge.days(localProgress.dayXp, snaps.getValue("days").documents.mapNotNull(::dayOf).toMap())
+            // ④a streak, XP trên server (từ users/{uid} vừa đọc ở bước 1), rồi gộp với số trên máy
             val remoteProgress = progressOf(userSnap)
             val merged = UserSyncMerge.progress(localProgress, remoteProgress).let { p -> p.copy(dayXp = p.dayXp + days.toLocal) }
 
@@ -171,6 +180,7 @@ object UserSync {
                     room.content().setMeta(MetaEntity(cardsKey, OldCardImport.DONE))
                 }
                 dao.upsertDayXp(days.toLocal.map { (d, xp) -> DayXpEntity(owner, d.toString(), xp) })
+                // ④b số đã gộp khác số trên máy thì ghi Room, màn hình tự đổi (③)
                 if (merged != localProgress) store.save(merged)
             }
             if (offline) error("offline")
@@ -184,6 +194,7 @@ object UserSync {
                 days.toRemote.map { (d, xp) -> { b: com.google.firebase.firestore.WriteBatch -> b.set(user.collection("days").document(d.toString()), mapOf("xp" to xp, "updatedAt" to now)); Unit } }
             ops.chunked(BATCH).forEach { part -> db.batch().also { b -> part.forEach { it(b) } }.commit().await() }
 
+            // ④c gửi streak, XP đã gộp lên users/{uid}; giống server rồi thì không ghi
             pushProgress(user, remoteProgress, merged, now)
             pushLeaderboard(db, uid, account.displayName, account.photoUrl, merged, now)
             Log.i(TAG, "Đồng bộ xong: về máy ${results.toLocal.size + vocab.toLocal.size + days.toLocal.size}, lên máy chủ ${ops.size}")
