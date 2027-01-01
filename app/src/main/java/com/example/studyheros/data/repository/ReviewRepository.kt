@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import java.time.LocalDate
+import kotlinx.coroutines.flow.combine
 
 /** Phần Ôn tập của tài khoản hiện tại: các từ cần ôn, ghi lại lịch ôn và XP. */
 // AI GỌI: ReviewHomeViewModel (observeQueue), ReviewSessionViewModel (queue, answer), HomeViewModel (observeDueCount),
@@ -42,9 +43,9 @@ class ReviewRepository(private val context: Context) {
 
     suspend fun dueCount(today: LocalDate): Int = queue(ReviewMode.SMART, today).size
 
-    /** Hàng đợi của nhánh app gợi ý, phát lại mỗi khi tiến độ đổi; cùng thứ tự với [queue]. */
+    /** Hàng đợi của nhánh app gợi ý, phát lại mỗi khi tiến độ hoặc bộ từ đổi; cùng thứ tự với [queue]. */
     fun observeQueue(today: LocalDate): Flow<List<ReviewItem>> =
-        schedules.observe().map { ReviewPlan.smart(VocabRepository.all(context), it, today) }
+        combine(schedules.observe(), VocabRepository.observe(context)) { all, words -> ReviewPlan.smart(words, all, today) }
 
     fun observeDueCount(today: LocalDate): Flow<Int> = observeQueue(today).map { it.size }
 

@@ -33,7 +33,7 @@ object AccountStorage {
         val db = AppDatabase.get(context)
         val g = AccountScope.GUEST_SUFFIX
         db.withTransaction {
-            db.user().run { clearResults(g); clearVocabProgress(g); clearVocabPicks(g); clearMyLessons(g); clearMyWords(g); clearProgress(g); clearDayXp(g); clearLessonSession(g) }
+            db.user().run { clearResults(g); clearVocabProgress(g); clearVocabPicks(g); clearProgress(g); clearDayXp(g); clearLessonSession(g) }
         }
     }
 

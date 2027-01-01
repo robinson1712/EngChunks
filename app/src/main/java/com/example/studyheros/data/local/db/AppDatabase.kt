@@ -25,15 +25,16 @@ import com.example.studyheros.domain.VocabIds
  * - Số lần sai và lúc sai gần nhất của thẻ Sổ tay và tiến độ từ vựng (v9).
  * - Ngày bắt đầu mức của lịch ôn và kết quả từng cụm của lượt học đang dở (v10).
  * - Bỏ Sổ tay (v11): lịch ôn chuyển vào tiến độ từ vựng, thẻ tự thêm thành bài học tự tạo ([MIGRATION_10_11]).
+ * - Bài học tự tạo chuyển lên Firestore (v12): bỏ bảng của chúng, bài chưa gửi chờ trong meta ([MIGRATION_11_12]).
  * Schema mỗi phiên bản xuất ra thư mục app/schemas; nâng phiên bản bằng migration để không mất dữ liệu.
  */
 @Database(
     entities = [
         TopicEntity::class, QuestionEntity::class, ChunkEntity::class, MetaEntity::class,
         SessionResultEntity::class, VocabProgressEntity::class, ProgressEntity::class, DayXpEntity::class,
-        LessonSessionEntity::class, VocabPickEntity::class, MyLessonEntity::class, MyWordEntity::class,
+        LessonSessionEntity::class, VocabPickEntity::class,
     ],
-    version = 11,
+    version = 12,
     exportSchema = true,
     autoMigrations = [
         AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3), AutoMigration(from = 3, to = 4), AutoMigration(from = 4, to = 5),
@@ -72,7 +73,7 @@ abstract class AppDatabase : RoomDatabase() {
         @Volatile private var instance: AppDatabase? = null
 
         fun get(context: Context): AppDatabase = instance ?: synchronized(this) {
-            instance ?: Room.databaseBuilder(context.applicationContext, AppDatabase::class.java, NAME).addMigrations(MIGRATION_5_6, MIGRATION_10_11).build().also { instance = it }
+            instance ?: Room.databaseBuilder(context.applicationContext, AppDatabase::class.java, NAME).addMigrations(MIGRATION_5_6, MIGRATION_10_11, MIGRATION_11_12).build().also { instance = it }
         }
     }
 }

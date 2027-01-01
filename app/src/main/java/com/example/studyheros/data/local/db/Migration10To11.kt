@@ -85,7 +85,7 @@ private fun move(db: SupportSQLiteDatabase, owner: String) {
 private fun schedule(row: VocabProgressEntity): SavedSchedule? =
     if (row.nextReview == OldNotebook.NEVER) null else runCatching { row.saved() }.getOrNull()
 
-private fun <T> SupportSQLiteDatabase.rows(sql: String, vararg args: String, read: (android.database.Cursor) -> T): List<T> =
+internal fun <T> SupportSQLiteDatabase.rows(sql: String, vararg args: String, read: (android.database.Cursor) -> T): List<T> =
     query(sql, arrayOf<Any?>(*args)).use { c -> buildList { while (c.moveToNext()) add(read(c)) } }
 
 private fun SupportSQLiteDatabase.strings(sql: String, vararg args: String): List<String> = rows(sql, *args) { it.getString(0) }

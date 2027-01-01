@@ -55,7 +55,7 @@ import kotlinx.coroutines.launch
  * AI MỞ MÀN NÀY
  *  - "＋  Thêm bài học" ở "Bài học của bạn": AppRoot (Screen.MyLessonEdit, không có lessonId).
  *  - "Sửa bài" ở màn bộ từ, hoặc các nút sửa trong hộp thoại "Ôn luyện toàn diện": AppRoot (có lessonId).
- * Nội dung đang nhập do MyLessonEditViewModel giữ; chỉ "Lưu bài học" mới ghi MyLessonStore (bảng my_lessons, my_words).
+ * Nội dung đang nhập do MyLessonEditViewModel giữ; chỉ "Lưu bài học" mới ghi, qua MyLessonRepository.
  *
  * THAO TÁC TRÊN MÀN                 | CHẠY GÌ                     | KẾT QUẢ
  * "Tên bài học *"                   | vm.setTitle                 | đổi bản nháp

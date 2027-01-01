@@ -13,7 +13,6 @@ import com.example.studyheros.data.local.SessionStore
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import com.example.studyheros.data.local.MyLessonStore
 import com.example.studyheros.data.local.ScheduleStore
 import com.example.studyheros.domain.FullPractice
 import com.example.studyheros.domain.VocabIds
@@ -30,6 +29,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.time.LocalDate
+import com.example.studyheros.data.repository.MyLessonRepository
 
 /**
  * Lượt học đang làm của tài khoản hiện tại: câu hỏi, cụm đã chọn, bước đang làm, kết quả các bài đã xong và tiến độ trong bài.
@@ -37,13 +37,13 @@ import java.time.LocalDate
  * (đọc lại từ database) đều mở lại đúng câu đang làm.
  */
 // PHỤC VỤ MÀN: Chọn cụm, Nối cụm, Điền cụm, Ghép câu, Luyện nói, Kết quả (AppRoot gọi hộ, các màn không gọi trực tiếp)
-// GỌI: SessionStore (đọc, ghi lesson_session), ContentRepository (câu hỏi, cụm), MyLessonStore (đọc bài tự tạo),
+// GỌI: SessionStore (đọc, ghi lesson_session), ContentRepository (câu hỏi, cụm), MyLessonRepository (đọc bài tự tạo),
 //      ScheduleStore (ghi vocab_progress), SessionResultStore (ghi session_results), ProgressStore (ghi progress, day_xp)
 // STATE: session = lượt học đang dở (null = không có), loaded = đã đọc xong database, mine = bài tự tạo đang luyện
 class LessonViewModel(app: Application) : AndroidViewModel(app) {
     private val store = SessionStore(app)
     private val writes = Mutex()
-    private val lessons = MyLessonStore(app)
+    private val lessons = MyLessonRepository(app)
 
     /** Bài tự tạo đang luyện cùng các cụm của chúng; là state để màn đang hiện vẽ lại khi đổi. */
     private var mine by mutableStateOf<Pair<Question, List<Chunk>>?>(null)
@@ -100,10 +100,10 @@ class LessonViewModel(app: Application) : AndroidViewModel(app) {
         if (s.chunkIds.isEmpty()) chunks.size >= FullPractice.MIN_WORDS else s.chunkIds.all { id -> chunks.any { it.id == id } }
 
     /**
-     * Vào Ôn luyện toàn diện của bài tự tạo [lessonId]: đọc bài từ database rồi bắt đầu lượt mới ở màn chọn từ.
+     * Vào Ôn luyện toàn diện của bài tự tạo [lessonId]: đọc bài rồi bắt đầu lượt mới ở màn chọn từ.
      * false (và giữ nguyên lượt dở cũ) nếu bài không còn hoặc chưa đủ [com.example.studyheros.domain.FullPractice.MIN_WORDS] từ luyện được.
      */
-    // Gọi khi: nút "Ôn luyện toàn diện" (AppRoot, onPractice) | Đọc: MyLessonStore | Ghi: lượt mới vào lesson_session
+    // Gọi khi: nút "Ôn luyện toàn diện" (AppRoot, onPractice) | Đọc: MyLessonRepository | Ghi: lượt mới vào lesson_session
     suspend fun openMine(lessonId: String): Boolean {
         val l = lessons.get(lessonId) ?: return false
         val chunks = FullPractice.chunks(l)
@@ -114,7 +114,7 @@ class LessonViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /** Bài tự tạo [lessonId] vừa được sửa hoặc xoá: bỏ lượt dở của bài đó nếu không học tiếp được (xem [com.example.studyheros.domain.FullPractice.keeps]). */
-    // Gọi khi: lưu bài tự tạo (onSaved) hoặc xoá bài (onDeleted) | Đọc: MyLessonStore | Ghi: xoá lesson_session nếu không học tiếp được
+    // Gọi khi: lưu bài tự tạo (onSaved) hoặc xoá bài (onDeleted) | Đọc: MyLessonRepository | Ghi: xoá lesson_session nếu không học tiếp được
     fun myLessonChanged(lessonId: String) {
         val questionId = FullPractice.questionId(lessonId)
         if (_session.value?.questionId != questionId) return
@@ -187,7 +187,7 @@ class LessonViewModel(app: Application) : AndroidViewModel(app) {
         val own = FullPractice.lessonId(s.questionId) != null
         AppScope.launch {
             if (own) {
-                // lịch sử được đồng bộ lên máy chủ còn bài tự tạo chỉ ở trên máy
+                // lịch sử của bài tự tạo không giữ lời đọc
                 SessionResultStore(app).add(result.copy(transcript = ""))
                 val answers = picked.mapNotNull { c ->
                     val id = VocabIds.ownOf(c.id) ?: return@mapNotNull null

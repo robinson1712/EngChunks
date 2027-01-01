@@ -7,6 +7,7 @@ import androidx.room.Query
 import androidx.room.Transaction
 import androidx.room.Upsert
 import com.example.studyheros.domain.model.LessonStatus
+import kotlinx.coroutines.flow.Flow
 
 /** Đọc ghi nội dung bài học (topics, questions, chunks) và bảng meta. Dùng bởi ContentRepository, ContentSync, AdminRepository, UserSync, phần chuyển dữ liệu cũ. */
 @Dao
@@ -56,6 +57,16 @@ interface ContentDao {
     suspend fun meta(key: String): String?
 
     @Upsert suspend fun setMeta(m: MetaEntity)
+
+    /** Giá trị của mọi khoá bắt đầu bằng [prefix]; không dùng LIKE vì "_" trong khoá là ký tự đại diện. */
+    @Query("SELECT value FROM meta WHERE substr(`key`, 1, length(:prefix)) = :prefix")
+    suspend fun metaStartingWith(prefix: String): List<String>
+
+    @Query("SELECT value FROM meta WHERE substr(`key`, 1, length(:prefix)) = :prefix")
+    fun observeMetaStartingWith(prefix: String): Flow<List<String>>
+
+    @Query("DELETE FROM meta WHERE `key` = :key")
+    suspend fun deleteMeta(key: String)
 
     @Query("UPDATE topics SET status = :status WHERE id = :id")
     suspend fun setTopicStatus(id: String, status: LessonStatus)
