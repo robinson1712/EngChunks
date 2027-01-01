@@ -7,18 +7,17 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.core.net.toUri
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.example.studyheros.work.NotificationPermission
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Switch
 import androidx.compose.material3.MaterialTheme
@@ -45,12 +44,15 @@ private val COLOR_OS = Build.MANUFACTURER.lowercase() in setOf("oppo", "realme",
  * "Thêm" (widget)                            | vm.pinWidget             | Hộp thoại hệ thống thêm widget
  * "🧠 App gợi ý" / "✍️ Từ mình chọn"         | vm.setLockVocabSource    | Đổi nguồn từ
  * "15 phút" / "30 phút" / "1 giờ" / "3 giờ"  | vm.setLockVocabMinutes   | Đổi chu kỳ đổi từ
+ * "✏️ Tự nhập" (hoặc "✏️ <số đang dùng>")    | IntervalDialog           | Mở hộp thoại nhập số phút
+ * "Lưu" trong hộp thoại số phút              | vm.setLockVocabMinutes   | Đổi chu kỳ đổi từ
  */
 /** Các dòng cài đặt từ vựng trên màn hình khoá: trang toàn màn hình, thông báo, widget, nguồn từ và bao lâu đổi từ một lần. */
 @Composable
 fun LockVocabRows(enabled: Boolean, pageEnabled: Boolean, lockVocabMinutes: Int, source: ReviewMode, vm: ProfileViewModel) {
     val context = LocalContext.current
     val minutes = LockScreenVocab.normalize(lockVocabMinutes)
+    var typingInterval by rememberSaveable { mutableStateOf(false) }
     // kết quả hộp thoại xin quyền thông báo: được cấp thì hiện từ ngay
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (granted) vm.applyLockScreen()
@@ -114,14 +116,27 @@ fun LockVocabRows(enabled: Boolean, pageEnabled: Boolean, lockVocabMinutes: Int,
                 label = { Text(LockScreenVocab.label(m)) },
             )
         }
+        // [Ô "✏️ Tự nhập"] -> mở IntervalDialog; số đang dùng không trùng ô nào thì ô này được chọn và ghi số đó
+        val custom = minutes !in LockScreenVocab.INTERVALS
+        FilterChip(
+            selected = custom,
+            onClick = { typingInterval = true },
+            label = { Text(if (custom) "✏️ ${LockScreenVocab.label(minutes)}" else "✏️ Tự nhập") },
+        )
     }
+    // ["Lưu" trong hộp thoại số phút] -> vm.setLockVocabMinutes; "Huỷ", Back, chạm ra ngoài chỉ đóng
+    if (typingInterval) IntervalDialog(
+        minutes,
+        onSave = { vm.setLockVocabMinutes(it); typingInterval = false },
+        onDismiss = { typingInterval = false },
+    )
 }
 
-/** Nhãn nhỏ và một hàng ô chọn, thẳng lề với chữ của [SettingRow]. */
+/** Nhãn nhỏ và các ô chọn (thiếu chỗ thì xuống dòng), thẳng lề với chữ của [SettingRow]. */
 @Composable
 private fun ChipRow(label: String, chips: @Composable () -> Unit) {
     Column(Modifier.padding(start = 70.dp, end = 16.dp, bottom = 10.dp)) {
         Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) { chips() }
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) { chips() }
     }
 }

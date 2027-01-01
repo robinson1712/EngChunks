@@ -7,10 +7,11 @@ import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.work.CoroutineWorker
-import androidx.work.ExistingPeriodicWorkPolicy
-import androidx.work.PeriodicWorkRequestBuilder
+import androidx.work.ExistingWorkPolicy
+import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import com.example.studyheros.MainActivity
@@ -29,6 +30,7 @@ import com.example.studyheros.domain.ReviewMode
 import com.example.studyheros.domain.VocabEntry
 import com.example.studyheros.domain.WordTrail
 import com.example.studyheros.domain.XpStreak
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -40,12 +42,16 @@ import kotlinx.coroutines.withContext
 import java.time.LocalDate
 import java.util.concurrent.TimeUnit
 
-/** Đổi từ trên màn hình khoá theo chu kỳ người dùng chọn. */
-// AI GỌI: WorkManager, theo chu kỳ mà LockScreenNotifier.apply đã hẹn
+/** Đổi từ trên màn hình khoá theo chu kỳ người dùng chọn; xong thì tự hẹn lần sau. */
+// AI GỌI: WorkManager, đến giờ mà LockScreenNotifier.scheduleNext đã hẹn
 // ĐỌC/GHI: qua LockScreenNotifier.showNext (ghi từ đang hiện vào SettingsStore)
 class LockScreenWorker(private val context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
-        LockScreenNotifier.showNext(context)
+        // lỗi một lần cũng phải hẹn tiếp, không thì từ ngừng đổi hẳn
+        try { LockScreenNotifier.showNext(context) }
+        catch (e: CancellationException) { throw e }
+        catch (e: Exception) { Log.w("LockScreenWorker", "Chưa đổi được từ", e) }
+        LockScreenNotifier.scheduleNext(context)
         return Result.success()
     }
 }
@@ -116,22 +122,29 @@ object LockScreenNotifier {
     /** Đọc bộ từ là thao tác database chặn luồng nên luôn chạy ở luồng nền, dù gọi từ màn Hồ sơ. */
     private suspend fun locked(block: suspend () -> Unit) = withContext(Dispatchers.IO) { mutex.withLock { block() } }
 
-    /** Áp dụng cài đặt: có thông báo, trang toàn màn hình hoặc widget thì hiện từ ngay và hẹn đổi từ định kỳ, không có gì thì dừng. */
+    /** Áp dụng cài đặt: có thông báo, trang toàn màn hình hoặc widget thì hiện từ ngay và hẹn lần đổi từ kế tiếp, không có gì thì dừng. */
     suspend fun apply(context: Context) {
         val settings = SettingsStore(context).current()
-        val wm = WorkManager.getInstance(context)
         if (!settings.lockVocabEnabled) context.getSystemService(NotificationManager::class.java).cancel(ID)
         LockPageService.sync(context)
-        if (!active(context, settings)) {
-            wm.cancelUniqueWork(WORK)
-            return
-        }
-        val minutes = LockScreenVocab.normalize(settings.lockVocabMinutes).toLong()
-        wm.enqueueUniquePeriodicWork(
-            WORK, ExistingPeriodicWorkPolicy.UPDATE,
-            PeriodicWorkRequestBuilder<LockScreenWorker>(minutes, TimeUnit.MINUTES).setInitialDelay(minutes, TimeUnit.MINUTES).build(),
-        )
+        scheduleNext(context)
         showNext(context.applicationContext)
+    }
+
+    /**
+     * Hẹn lần đổi từ kế tiếp, tính đủ chu kỳ từ lúc này; không còn chỗ nào hiện từ thì huỷ.
+     * Mỗi lần chỉ hẹn một việc chạy một lần, vì việc định kỳ của WorkManager không chạy dày hơn 15 phút.
+     * Trong worker phải gọi sau cùng: REPLACE huỷ luôn worker đang chạy. Không nối tiếp bằng APPEND_OR_REPLACE như [ReminderWorker],
+     * vì với chu kỳ 1 phút thì việc đã xong dồn lại hàng nghìn dòng trong database của WorkManager.
+     */
+    suspend fun scheduleNext(context: Context) {
+        val wm = WorkManager.getInstance(context)
+        val settings = SettingsStore(context).current()
+        if (!active(context, settings)) { wm.cancelUniqueWork(WORK); return }
+        val minutes = LockScreenVocab.normalize(settings.lockVocabMinutes).toLong()
+        wm.enqueueUniqueWork(
+            WORK, ExistingWorkPolicy.REPLACE, OneTimeWorkRequestBuilder<LockScreenWorker>().setInitialDelay(minutes, TimeUnit.MINUTES).build(),
+        )
     }
 
     /** Chọn và hiện một từ mới (đổi từ định kỳ, "Từ khác" trên thông báo và widget, vừa đổi nguồn từ). */

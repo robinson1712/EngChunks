@@ -10,6 +10,7 @@ Người học xem số liệu, đổi cài đặt trong Hồ sơ, và học t�
 |---|---|
 | `ui/profile/ProfileScreen.kt` | Màn Hồ sơ |
 | `ui/profile/LockVocabCard.kt` | Cài đặt từ vựng trên màn hình khoá |
+| `ui/profile/TimeDialogs.kt` | Hộp thoại chọn giờ nhắc, nhập chu kỳ đổi từ |
 | `ui/profile/AppearanceCard.kt` | Chế độ sáng tối, màu, phông chữ |
 | `ui/profile/AiCard.kt` | Công tắc "Gợi ý bằng Gemini" |
 | `ui/profile/SettingsUi.kt` | Khung chung của các dòng cài đặt |
@@ -17,7 +18,7 @@ Người học xem số liệu, đổi cài đặt trong Hồ sơ, và học t�
 | `ui/theme/Appearance.kt` | Giữ lựa chọn giao diện và lưu lại |
 | `data/local/SettingsStore.kt` | Cài đặt (DataStore `settings`) |
 | `work/ReminderWorker.kt` | Thông báo nhắc học hằng ngày |
-| `work/LockScreenWorker.kt` | `LockScreenNotifier` (điều phối từ đang hiện), nút thông báo, đổi từ định kỳ |
+| `work/LockScreenWorker.kt` | `LockScreenNotifier` (điều phối từ đang hiện), nút thông báo, đổi từ theo chu kỳ |
 | `work/VocabWidget.kt` | Widget |
 | `work/LockPageService.kt` | Chờ tắt màn hình để mở trang từ vựng, `BootReceiver` |
 | `ui/lock/LockPageActivity.kt`, `LockPageScreen.kt`, `LockPageViewModel.kt` | Trang từ vựng toàn màn hình |
@@ -33,7 +34,8 @@ Người học xem số liệu, đổi cài đặt trong Hồ sơ, và học t�
 | Nút quay lại | `onBack` | Về Trang chủ |
 | "‹" / "›" trên lịch học | `calendarMonth = it` | Xem tháng khác |
 | Công tắc "Nhắc học hằng ngày" | `ProfileViewModel.setReminderEnabled` | Lưu, hẹn hoặc huỷ lần nhắc |
-| "−" / "+" | `stepReminder` | Đổi giờ nhắc 30 phút |
+| Nút giờ, ví dụ "20:00" | mở `ReminderTimeDialog` | Chọn giờ và phút |
+| "Lưu" trong hộp thoại giờ | `setReminderMinutes` | Lưu, hẹn lại lần nhắc |
 | Công tắc "Nhắc giữ chuỗi" | `setStreakReminderEnabled` | Nhắc cả khi hôm nay chưa học |
 | "Cập nhật" | `refreshContent` | Tải bài học mới |
 | "Đăng nhập bằng Google" (khách) | `AuthViewModel.signInWithGoogle` | Đăng nhập |
@@ -63,6 +65,8 @@ Nhóm "Gợi ý AI" chỉ hiện khi app có cấu hình Firebase.
 | "Thêm" | `pinWidget` | Thêm widget |
 | "🧠 App gợi ý" / "✍️ Từ mình chọn" | `setLockVocabSource` | Đổi nguồn từ |
 | "15 phút" / "30 phút" / "1 giờ" / "3 giờ" | `setLockVocabMinutes` | Đổi chu kỳ đổi từ |
+| "✏️ Tự nhập" hoặc "✏️ 45 phút" | mở `IntervalDialog` | Nhập số phút, từ 1 đến 1440 |
+| "Lưu" trong hộp thoại số phút | `setLockVocabMinutes` | Đổi chu kỳ đổi từ |
 
 Sau mỗi thay đổi ở bảng này, `LockScreenNotifier.apply` áp dụng lại cài đặt.
 
@@ -96,9 +100,10 @@ flowchart TD
     B --> D[LockScreenNotifier.apply]
     D --> E[LockPageService.sync]
     D --> F{Còn chỗ nào hiện từ}
-    F -->|không| G[Huỷ đổi từ định kỳ]
-    F -->|có| H[Hẹn LockScreenWorker]
-    H --> I[showNext]
+    F -->|không| G[Huỷ lần đổi từ đã hẹn]
+    F -->|có| H[scheduleNext hẹn LockScreenWorker]
+    H -->|hết chu kỳ| I[showNext]
+    I -->|worker hẹn lần sau| H
     D --> I
     I --> J[Thông báo, widget, trang toàn màn hình]
 ```

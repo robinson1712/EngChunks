@@ -29,7 +29,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.FilledIconButton
-import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
@@ -82,7 +82,8 @@ import java.time.YearMonth
  * Nút quay lại                 | onBack                       | Về Trang chủ
  * "‹" / "›" trên lịch học      | calendarMonth = it           | Xem tháng khác, không lưu gì
  * Công tắc "Nhắc học hằng ngày"| vm.setReminderEnabled        | Lưu, hẹn hoặc huỷ thông báo; thiếu quyền thì xin quyền
- * "−" / "+" ở "Giờ nhắc"       | vm.stepReminder              | Lùi, tiến 30 phút rồi hẹn lại
+ * Nút giờ ở dòng "Giờ nhắc"    | ReminderTimeDialog           | Mở hộp thoại chọn giờ (khi đang bật nhắc)
+ * "Lưu" trong hộp thoại giờ    | vm.setReminderMinutes        | Lưu giờ mới rồi hẹn lại
  * Công tắc "Nhắc giữ chuỗi"    | vm.setStreakReminderEnabled  | Lưu; dùng ở lần nhắc kế tiếp
  * "Cập nhật"                   | vm.refreshContent            | Tải bài học mới từ Firestore
  * "Đăng nhập bằng Google"      | GoogleSignInButton           | Đăng nhập (chỉ hiện với khách)
@@ -100,6 +101,7 @@ fun ProfileScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
     val enabled = settings.reminderEnabled
     val minutes = settings.reminderMinutes
     var calendarMonth by rememberSaveable { mutableStateOf(YearMonth.from(today)) }
+    var pickingTime by rememberSaveable { mutableStateOf(false) }
     val notifPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
 
     val dark = Appearance.isDark()
@@ -144,13 +146,10 @@ fun ProfileScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                     })
                 }
                 RowDivider()
-                SettingRow("⏰", Fun.Blue, "Giờ nhắc", if (enabled) "Mỗi ngày lúc ${ReminderTime.format(minutes)}" else "Đang tắt") {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        // [Nút "−"] -> vm.stepReminder(-1); bấm được khi đang bật nhắc
-                        FilledTonalIconButton(enabled = enabled, onClick = { vm.stepReminder(-1) }, modifier = Modifier.size(36.dp)) { Text("−") }
+                SettingRow("⏰", Fun.Blue, "Giờ nhắc", if (enabled) "Mỗi ngày, chạm vào giờ để đổi" else "Đang tắt") {
+                    // [Nút giờ, ví dụ "20:00"] -> mở ReminderTimeDialog; bấm được khi đang bật nhắc
+                    FilledTonalButton(enabled = enabled, onClick = { pickingTime = true }) {
                         Text(ReminderTime.format(minutes), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                        // [Nút "+"] -> vm.stepReminder(+1)
-                        FilledTonalIconButton(enabled = enabled, onClick = { vm.stepReminder(+1) }, modifier = Modifier.size(36.dp)) { Text("+") }
                     }
                 }
                 RowDivider()
@@ -216,6 +215,12 @@ fun ProfileScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
     // dải che thanh trạng thái khi đã cuộn, để nội dung không chạy dưới giờ/pin
     if (scroll.value > 0) Box(Modifier.fillMaxWidth().windowInsetsTopHeight(WindowInsets.statusBars).background(skyColors(Appearance.palette, dark).first()))
     }
+    // ["Lưu" trong hộp thoại giờ] -> vm.setReminderMinutes; "Huỷ", Back, chạm ra ngoài chỉ đóng
+    if (pickingTime) ReminderTimeDialog(
+        minutes,
+        onSave = { vm.setReminderMinutes(it); pickingTime = false },
+        onDismiss = { pickingTime = false },
+    )
 }
 
 /** Phần đầu màu đậm: nút quay lại, ảnh đại diện có viền trắng, tên và email. */

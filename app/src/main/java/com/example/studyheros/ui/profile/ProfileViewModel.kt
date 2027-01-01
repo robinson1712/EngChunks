@@ -17,7 +17,6 @@ import com.example.studyheros.data.local.Settings
 import com.example.studyheros.data.local.SettingsStore
 import com.example.studyheros.data.repository.UserStats
 import com.example.studyheros.data.repository.UserStatsRepository
-import com.example.studyheros.domain.ReminderTime
 import com.example.studyheros.domain.ReviewMode
 import com.example.studyheros.domain.XpStreak
 import kotlinx.coroutines.flow.SharingStarted
@@ -53,17 +52,19 @@ class ProfileViewModel(app: Application) : AndroidViewModel(app) {
     // Gọi khi: công tắc "Nhắc giữ chuỗi" | Đọc: không | Ghi: SettingsStore
     fun setStreakReminderEnabled(v: Boolean) = viewModelScope.launch { settingsStore.setStreakReminderEnabled(v) }
 
-    /** Lùi/tiến giờ nhắc một nấc rồi hẹn lại. */
-    // Gọi khi: nút "−" hoặc "+" | Đọc: SettingsStore | Ghi: SettingsStore
-    fun stepReminder(delta: Int) = viewModelScope.launch {
-        settingsStore.setReminderMinutes(ReminderTime.step(settingsStore.current().reminderMinutes, delta))
-        ReminderWorker.schedule(getApplication())
+    /** Lưu giờ nhắc mới ([minutes] = phút trong ngày) rồi hẹn lại. */
+    // Gọi khi: nút "Lưu" trong ReminderTimeDialog | Đọc: không | Ghi: SettingsStore
+    fun setReminderMinutes(minutes: Int): Unit {
+        viewModelScope.launch {
+            settingsStore.setReminderMinutes(minutes)
+            ReminderWorker.schedule(getApplication())
+        }
     }
 
     /** Bật/tắt từ vựng trên màn hình khoá rồi hiện/ẩn thông báo theo cài đặt mới. */
     // Gọi khi: công tắc "Từ vựng trên màn hình khoá" | Đọc: không | Ghi: SettingsStore
     fun setLockVocabEnabled(v: Boolean) = viewModelScope.launch { settingsStore.setLockVocabEnabled(v); applyLockScreen() }
-    // Gọi khi: chọn ô chu kỳ đổi từ | Đọc: không | Ghi: SettingsStore
+    // Gọi khi: chọn ô chu kỳ đổi từ, hoặc nút "Lưu" trong IntervalDialog | Đọc: không | Ghi: SettingsStore
     fun setLockVocabMinutes(m: Int) = viewModelScope.launch { settingsStore.setLockVocabMinutes(m); applyLockScreen() }
     // Gọi khi: chọn nguồn từ | Đọc: không | Ghi: SettingsStore
     fun setLockVocabSource(s: ReviewMode) = viewModelScope.launch { settingsStore.setLockVocabSource(s); applyLockScreen() }
