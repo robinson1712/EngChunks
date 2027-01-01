@@ -27,7 +27,7 @@ import java.time.LocalDate
  * gợi ý đã lưu, mạng, đồng ý, số lượt trong ngày, rồi mới gửi (AC-6 việc 93); nơi gọi chỉ việc hiện [Result].
  */
 // SƠ ĐỒ CẢ LUỒNG: docs/luong/goi-y-gemini.md
-// AI GỌI: MyLessonEditViewModel, LessonEditViewModel, FullPracticeViewModel; ProfileViewModel chỉ gọi available
+// AI GỌI: MyLessonEditViewModel, AdminLessonEditViewModel, FullPracticeViewModel; ProfileViewModel chỉ gọi available
 // ĐỌC/GHI: tệp phrases.json trong cacheDir (gợi ý đã lưu), AiStore; gửi chữ qua GeminiApi; không dùng Room hay Firestore
 // LUẬT DÙNG (domain): PhraseCache, PhraseSuggest, ExampleSuggest, LessonSuggest, AiUsage (qua AiStore)
 object PhraseRepository {

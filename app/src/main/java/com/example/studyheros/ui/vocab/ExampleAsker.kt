@@ -33,7 +33,7 @@ class ExampleAsker(
     private val asking = HashMap<Int, Job>()
 
     /** Hỏi câu cho [word] của dòng [rowId]; đang hỏi dở dòng này thì huỷ lượt cũ. Không có câu nào dùng được thì báo [PhraseHint.Failed]. */
-    // Gọi khi: suggestExample của MyLessonEditViewModel, LessonEditViewModel | Gửi: từ và nghĩa của một dòng
+    // Gọi khi: suggestExample của MyLessonEditViewModel, AdminLessonEditViewModel | Gửi: từ và nghĩa của một dòng
     fun ask(rowId: Int, word: Phrase) {
         asking[rowId]?.cancel()
         _state.update { it + (rowId to PhraseHint.Loading) }
@@ -50,7 +50,7 @@ class ExampleAsker(
     }
 
     /** Dòng [rowId] vừa đổi từ, đổi câu hoặc bị xoá: huỷ lượt đang hỏi và cất câu báo của dòng đó. */
-    // Gọi khi: MyLessonEditViewModel.setRow, pick, removeRow, declineExample; LessonEditViewModel.updateChunk, pick, removeChunk, declineExample
+    // Gọi khi: MyLessonEditViewModel.setRow, pick, removeRow, declineExample; AdminLessonEditViewModel.updateChunk, pick, removeChunk, declineExample
     fun clear(rowId: Int) {
         asking.remove(rowId)?.cancel()
         _state.update { it - rowId }

@@ -10,13 +10,13 @@ Người học chọn một bài, chọn 3 đến 6 cụm, rồi luyện lần l
 |---|---|
 | `ui/AppRoot.kt` | Mở từng màn, nối nút bấm với `LessonViewModel` |
 | `ui/lesson/LessonViewModel.kt` | Giữ lượt đang học, lưu tiến độ, kết thúc lượt |
-| `ui/questions/QuestionPickerScreen.kt`, `QuestionPickerViewModel.kt` | Chọn bài |
-| `ui/chunks/ChunkPickerScreen.kt`, `ChunkPickerViewModel.kt` | Chọn cụm, hiện nhãn đã học |
-| `ui/games/MatchGameScreen.kt` | Nối cụm (xem [noi-cum.md](noi-cum.md)) |
-| `ui/games/FillBlankGameScreen.kt` | Điền cụm còn thiếu |
-| `ui/games/SentenceBuildGameScreen.kt` | Ghép câu |
+| `ui/questions/LessonPickerScreen.kt`, `LessonPickerViewModel.kt` | Chọn bài |
+| `ui/chunks/LessonChunkPickerScreen.kt`, `LessonChunkPickerViewModel.kt` | Chọn cụm, hiện nhãn đã học |
+| `ui/games/LessonMatchScreen.kt` | Nối cụm (xem [noi-cum.md](noi-cum.md)) |
+| `ui/games/LessonFillBlankScreen.kt` | Điền cụm còn thiếu |
+| `ui/games/LessonSentenceBuildScreen.kt` | Ghép câu |
 | `ui/games/LessonScoreUi.kt` | Cửa sổ điểm sau mỗi trò |
-| `ui/speaking/SpeakingScreen.kt` | Luyện nói, nhận dạng giọng nói |
+| `ui/speaking/LessonSpeakingScreen.kt` | Luyện nói, nhận dạng giọng nói |
 | `ui/speaking/AnswerRecorder.kt`, `RecordingViewModel.kt` | Ghi âm và nghe lại |
 | `ui/result/LessonResultScreen.kt` | Bảng điểm cuối |
 | `domain/LessonSession.kt`, `LessonRun.kt` | Một lượt đang dở và kết quả từng bài |

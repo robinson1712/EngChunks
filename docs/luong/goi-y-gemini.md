@@ -21,7 +21,7 @@ Gemini được dùng cho ba việc:
 | `ui/vocab/MyLessonEditViewModel.kt` | Nhận chữ đang gõ, điền cụm được chọn vào bản nháp |
 | `ui/vocab/PhraseHinter.kt` | Quyết định khi nào hỏi: chờ ngừng gõ, huỷ lượt cũ |
 | `ui/vocab/ExampleAsker.kt` | Hỏi câu ví dụ cho một từ, hoặc cho nhiều từ theo nhóm |
-| `ui/admin/LessonEditScreen.kt`, `LessonEditViewModel.kt` | Form bài học của admin: ba chỗ nhờ gợi ý, điền vào bản nháp |
+| `ui/admin/AdminLessonEditScreen.kt`, `AdminLessonEditViewModel.kt` | Form bài học của admin: ba chỗ nhờ gợi ý, điền vào bản nháp |
 | `ui/admin/LessonAsker.kt` | Hỏi gợi ý cả bài, mỗi lúc một lượt |
 | `ui/vocab/FullPracticeDialog.kt` | Nhờ viết câu cho các từ còn thiếu |
 | `ui/common/AiConsent.kt` | Hộp thoại "Gửi chữ cho Google?" |

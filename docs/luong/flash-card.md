@@ -9,12 +9,16 @@ Người học chọn một bộ từ (bài trong chủ đề hoặc bài tự t
 | File | Việc |
 |---|---|
 | `ui/AppRoot.kt` | Chuyển giữa các màn, giữ danh sách từ bị bỏ tick |
-| `ui/vocab/VocabHubScreen.kt` | Màn Flash card, biểu đồ "Mức ghi nhớ" |
-| `ui/vocab/DeckScreens.kt` | Ôn theo chủ đề, danh sách bài, Bài học của bạn, màn bộ từ |
-| `ui/vocab/VocabViewModel.kt` | Lấy từ cho các màn và ghi lịch ôn |
-| `ui/vocab/VocabFlashcardScreen.kt` | Lật thẻ |
-| `ui/vocab/VocabTypingScreen.kt` | Gõ chữ |
-| `ui/vocab/VocabMatchScreen.kt` | Nối từ (dùng lại `MatchGameScreen`) |
+| `ui/vocab/FlashCardHomeScreen.kt` | Màn Flash card, biểu đồ "Mức ghi nhớ" |
+| `ui/vocab/FlashCardTopicsScreen.kt` | Ôn theo chủ đề: danh sách chủ đề |
+| `ui/vocab/FlashCardLessonsScreen.kt` | Các bài của một chủ đề |
+| `ui/vocab/MyLessonsScreen.kt` | Bài học của bạn: danh sách bài tự tạo |
+| `ui/vocab/FlashCardWordListScreen.kt` | Màn bộ từ: bảng từ của một bài và các cách luyện |
+| `ui/vocab/DeckList.kt` | Danh sách thẻ kèm tiến độ, ba màn danh sách ở trên dùng chung |
+| `ui/vocab/FlashCardViewModel.kt` | Lấy từ cho các màn và ghi lịch ôn |
+| `ui/vocab/FlashCardFlipScreen.kt` | Lật thẻ |
+| `ui/vocab/FlashCardTypingScreen.kt` | Gõ chữ |
+| `ui/vocab/FlashCardMatchScreen.kt` | Nối từ (dùng lại `LessonMatchScreen`) |
 | `ui/vocab/FullPracticeDialog.kt` | Hộp thoại và ViewModel chuẩn bị câu cho Ôn luyện toàn diện |
 | `ui/vocab/MyLessonEditScreen.kt`, `MyLessonEditViewModel.kt` | Thêm, sửa bài tự tạo |
 | `ui/vocab/PhraseHinter.kt`, `ExampleAsker.kt`, `PhraseSuggestions.kt` | Điều phối và hiển thị gợi ý Gemini |
@@ -153,7 +157,7 @@ flowchart TD
 sequenceDiagram
     actor U as Người học
     participant S as Màn luyện
-    participant V as VocabViewModel
+    participant V as FlashCardViewModel
     participant R as Room
     participant F as Firestore
     S->>V: session hoặc rounds (deck, từ bỏ tick)

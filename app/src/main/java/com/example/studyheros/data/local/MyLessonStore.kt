@@ -9,7 +9,7 @@ import com.example.studyheros.domain.Phrase
 import com.example.studyheros.domain.VocabEntry
 
 /** Bài học tự tạo của tài khoản hiện tại (bảng my_lessons, my_words). Chỉ lưu trên máy này. */
-// AI GỌI: VocabViewModel, MyLessonEditViewModel, FullPracticeViewModel, LessonViewModel, HomeViewModel, VocabRepository
+// AI GỌI: FlashCardViewModel, MyLessonEditViewModel, FullPracticeViewModel, LessonViewModel, HomeViewModel, VocabRepository
 // ĐỌC/GHI: bảng my_lessons, my_words (Room); UserSync không đưa hai bảng này lên Firestore
 // LUẬT DÙNG (domain): MyLessonForm (kiểm tra và làm sạch trước khi nơi gọi lưu)
 class MyLessonStore(context: Context) {

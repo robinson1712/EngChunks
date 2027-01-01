@@ -35,31 +35,31 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.ui.Alignment
 import com.example.studyheros.domain.LessonScore
 import androidx.compose.runtime.mutableStateOf
-import com.example.studyheros.ui.admin.AdminScreen
+import com.example.studyheros.ui.admin.AdminLessonListScreen
 import com.example.studyheros.ui.leaderboard.LeaderboardScreen
-import com.example.studyheros.ui.admin.LessonEditScreen
-import com.example.studyheros.ui.chunks.ChunkPickerScreen
+import com.example.studyheros.ui.admin.AdminLessonEditScreen
+import com.example.studyheros.ui.chunks.LessonChunkPickerScreen
 import com.example.studyheros.ui.home.HomeScreen
-import com.example.studyheros.ui.games.FillBlankGameScreen
-import com.example.studyheros.ui.games.MatchGameScreen
-import com.example.studyheros.ui.games.SentenceBuildGameScreen
+import com.example.studyheros.ui.games.LessonFillBlankScreen
+import com.example.studyheros.ui.games.LessonMatchScreen
+import com.example.studyheros.ui.games.LessonSentenceBuildScreen
 import com.example.studyheros.ui.profile.ProfileScreen
-import com.example.studyheros.ui.review.ReviewHubScreen
-import com.example.studyheros.ui.review.ReviewScreen
-import com.example.studyheros.ui.review.VocabPickScreen
+import com.example.studyheros.ui.review.ReviewHomeScreen
+import com.example.studyheros.ui.review.ReviewSessionScreen
+import com.example.studyheros.ui.review.ReviewWordPickerScreen
 import com.example.studyheros.ui.vocab.DeckMode
-import com.example.studyheros.ui.vocab.FlashDeckScreen
-import com.example.studyheros.ui.vocab.FlashLessonsScreen
-import com.example.studyheros.ui.vocab.FlashTopicsScreen
+import com.example.studyheros.ui.vocab.FlashCardWordListScreen
+import com.example.studyheros.ui.vocab.FlashCardLessonsScreen
+import com.example.studyheros.ui.vocab.FlashCardTopicsScreen
 import com.example.studyheros.ui.vocab.MyLessonEditScreen
 import com.example.studyheros.ui.vocab.MyLessonsScreen
-import com.example.studyheros.ui.vocab.VocabFlashcardScreen
-import com.example.studyheros.ui.vocab.VocabHubScreen
+import com.example.studyheros.ui.vocab.FlashCardFlipScreen
+import com.example.studyheros.ui.vocab.FlashCardHomeScreen
 import com.example.studyheros.ui.vocab.VocabMode
-import com.example.studyheros.ui.vocab.VocabMatchScreen
-import com.example.studyheros.ui.vocab.VocabTypingScreen
-import com.example.studyheros.ui.speaking.SpeakingScreen
-import com.example.studyheros.ui.questions.QuestionPickerScreen
+import com.example.studyheros.ui.vocab.FlashCardMatchScreen
+import com.example.studyheros.ui.vocab.FlashCardTypingScreen
+import com.example.studyheros.ui.speaking.LessonSpeakingScreen
+import com.example.studyheros.ui.questions.LessonPickerScreen
 import com.example.studyheros.ui.result.LessonResultScreen
 
 /*
@@ -308,30 +308,30 @@ private fun AppContent(app: AppViewModel, lesson: LessonViewModel, startOnReview
         Screen.Leaderboard -> LeaderboardScreen(onBack = { screen = Screen.Home }, onLogin = { screen = Screen.Profile })
         Screen.Profile -> ProfileScreen(onBack = { screen = Screen.Home }, onOpenAdmin = { screen = Screen.Admin })
         // ---- Quản lý bài học (chỉ admin)
-        Screen.Admin -> AdminScreen(onBack = { screen = Screen.Profile }, onEdit = { screen = Screen.AdminEdit(it) })
-        is Screen.AdminEdit -> LessonEditScreen(s.questionId, onDone = { screen = Screen.Admin })
+        Screen.Admin -> AdminLessonListScreen(onBack = { screen = Screen.Profile }, onEdit = { screen = Screen.AdminEdit(it) })
+        is Screen.AdminEdit -> AdminLessonEditScreen(s.questionId, onDone = { screen = Screen.Admin })
         // ---- Ôn tập
-        Screen.Review -> ReviewHubScreen(
+        Screen.Review -> ReviewHomeScreen(
             onStart = { screen = Screen.ReviewSession(it) },
             onPick = { screen = Screen.VocabPick },
             onLockScreen = { screen = Screen.Profile },
             onBack = { screen = Screen.Home },
         )
-        is Screen.ReviewSession -> ReviewScreen(s.mode, onBack = { screen = backTarget(s) })
-        Screen.VocabPick -> VocabPickScreen(onStart = { screen = Screen.ReviewSession(ReviewMode.PICKED) }, onBack = { screen = backTarget(s) })
+        is Screen.ReviewSession -> ReviewSessionScreen(s.mode, onBack = { screen = backTarget(s) })
+        Screen.VocabPick -> ReviewWordPickerScreen(onStart = { screen = Screen.ReviewSession(ReviewMode.PICKED) }, onBack = { screen = backTarget(s) })
         // ---- Flash card
-        Screen.Vocab -> VocabHubScreen(
+        Screen.Vocab -> FlashCardHomeScreen(
             modes = listOf(
                 VocabMode("📚", "Ôn theo chủ đề", "Từ và cụm trong các chủ đề bài học") { screen = Screen.FlashTopics },
                 VocabMode("📝", "Bài học của bạn", "Tự thêm bài học với các từ bạn muốn nhớ") { screen = Screen.MyLessons },
             ),
             onBack = { screen = Screen.Home },
         )
-        Screen.FlashTopics -> FlashTopicsScreen(onOpen = { screen = Screen.FlashLessons(it) }, onBack = { screen = backTarget(s) })
-        is Screen.FlashLessons -> FlashLessonsScreen(s.topicId, onOpen = { screen = Screen.Deck(it) }, onBack = { screen = backTarget(s) })
+        Screen.FlashTopics -> FlashCardTopicsScreen(onOpen = { screen = Screen.FlashLessons(it) }, onBack = { screen = backTarget(s) })
+        is Screen.FlashLessons -> FlashCardLessonsScreen(s.topicId, onOpen = { screen = Screen.Deck(it) }, onBack = { screen = backTarget(s) })
         Screen.MyLessons -> MyLessonsScreen(onOpen = { screen = Screen.Deck(it) }, onAdd = { screen = Screen.MyLessonEdit() }, onBack = { screen = backTarget(s) })
         is Screen.MyLessonEdit -> MyLessonEditScreen(s.lessonId, onSaved = { lesson.myLessonChanged(it); screen = Screen.Deck(FlashDeck.Mine(it)) }, onBack = { screen = backTarget(s) })
-        is Screen.Deck -> FlashDeckScreen(
+        is Screen.Deck -> FlashCardWordListScreen(
             deck = s.deck,
             skipped = skippedIn(s.deck),
             onSkip = { skipped = skipped + (s.deck.encode() to it) },
@@ -348,23 +348,23 @@ private fun AppContent(app: AppViewModel, lesson: LessonViewModel, startOnReview
             onDeleted = lesson::myLessonChanged,
             onBack = { screen = backTarget(s) },
         )
-        is Screen.VocabFlash -> VocabFlashcardScreen(s.deck, skippedIn(s.deck), onBack = { screen = backTarget(s) })
-        is Screen.VocabMatch -> VocabMatchScreen(s.deck, skippedIn(s.deck), onBack = { screen = backTarget(s) })
-        is Screen.VocabTyping -> VocabTypingScreen(s.deck, skippedIn(s.deck), onBack = { screen = backTarget(s) })
+        is Screen.VocabFlash -> FlashCardFlipScreen(s.deck, skippedIn(s.deck), onBack = { screen = backTarget(s) })
+        is Screen.VocabMatch -> FlashCardMatchScreen(s.deck, skippedIn(s.deck), onBack = { screen = backTarget(s) })
+        is Screen.VocabTyping -> FlashCardTypingScreen(s.deck, skippedIn(s.deck), onBack = { screen = backTarget(s) })
         // ---- Bài học: Questions -> Chunks -> Match -> FillBlank -> Build -> Speak -> Result
         // Mỗi bước vừa báo LessonViewModel lưu lại (finishGame, skip, goTo), vừa gán screen sang màn kế tiếp.
-        is Screen.Questions -> QuestionPickerScreen(
+        is Screen.Questions -> LessonPickerScreen(
             initialTopicId = s.topicId,
             onBack = { screen = Screen.Home },
             onContinue = { lesson.openQuestion(it.id); screen = Screen.Chunks(it.id) },
         )
-        is Screen.Chunks -> ChunkPickerScreen(
+        is Screen.Chunks -> LessonChunkPickerScreen(
             question = lessonQuestion!!,
             chunks = lesson.chunks(lessonQuestion),
             onBack = { screen = ownDeck(s.questionId) ?: Screen.Questions(lessonQuestion.topicId) },
             onContinue = { val ids = it.map { c -> c.id }; lesson.startGames(s.questionId, ids); screen = Screen.Match(s.questionId, ids) },
         )
-        is Screen.Match -> MatchGameScreen(
+        is Screen.Match -> LessonMatchScreen(
             chunks = picked(s.chunkIds),
             onBack = { lesson.goTo(LessonStep.CHUNKS); screen = Screen.Chunks(s.questionId) },
             onFinish = { ok, score -> lesson.finishGame(0, ok, score, LessonStep.FILL_BLANK); screen = Screen.FillBlank(s.questionId, s.chunkIds) },
@@ -374,7 +374,7 @@ private fun AppContent(app: AppViewModel, lesson: LessonViewModel, startOnReview
             onProgress = { lesson.saveProgress(LessonStep.MATCH, it) },
             onAnswer = lesson::answered,
         )
-        is Screen.FillBlank -> FillBlankGameScreen(
+        is Screen.FillBlank -> LessonFillBlankScreen(
             chunks = picked(s.chunkIds),
             onBack = { lesson.goTo(LessonStep.MATCH); screen = Screen.Match(s.questionId, s.chunkIds) },
             onFinish = { ok, score -> lesson.finishGame(1, ok, score, LessonStep.BUILD); screen = Screen.Build(s.questionId, s.chunkIds) },
@@ -383,7 +383,7 @@ private fun AppContent(app: AppViewModel, lesson: LessonViewModel, startOnReview
             onProgress = { lesson.saveProgress(LessonStep.FILL_BLANK, it) },
             onAnswer = lesson::answered,
         )
-        is Screen.Build -> SentenceBuildGameScreen(
+        is Screen.Build -> LessonSentenceBuildScreen(
             chunks = picked(s.chunkIds),
             onBack = { lesson.goTo(LessonStep.FILL_BLANK); screen = Screen.FillBlank(s.questionId, s.chunkIds) },
             onFinish = { ok, score -> lesson.finishGame(2, ok, score, LessonStep.SPEAK); screen = Screen.Speak(s.questionId, s.chunkIds) },
@@ -394,7 +394,7 @@ private fun AppContent(app: AppViewModel, lesson: LessonViewModel, startOnReview
         )
         is Screen.Speak -> {
             val chunks = picked(s.chunkIds)
-            SpeakingScreen(
+            LessonSpeakingScreen(
                 chunks = chunks,
                 onBack = { lesson.goTo(LessonStep.BUILD); screen = Screen.Build(s.questionId, s.chunkIds) },
                 onSkip = { screen = Screen.Result(s.questionId, lesson.finish(emptyList(), null, chunks)) },

@@ -21,7 +21,7 @@ Người học xem số liệu, đổi cài đặt trong Hồ sơ, và học t�
 | `work/LockScreenWorker.kt` | `LockScreenNotifier` (điều phối từ đang hiện), nút thông báo, đổi từ theo chu kỳ |
 | `work/VocabWidget.kt` | Widget |
 | `work/LockPageService.kt` | Chờ tắt màn hình để mở trang từ vựng, `BootReceiver` |
-| `ui/lock/LockPageActivity.kt`, `LockPageScreen.kt`, `LockPageViewModel.kt` | Trang từ vựng toàn màn hình |
+| `ui/lock/LockScreenVocabActivity.kt`, `LockScreenVocabScreen.kt`, `LockScreenVocabViewModel.kt` | Trang từ vựng toàn màn hình |
 | `domain/LockScreenVocab.kt`, `WordTrail.kt` | Chọn từ, nhớ từ trước và sau khi vuốt |
 | `domain/DailyReminder.kt`, `ReminderSchedule.kt`, `ReminderTime.kt` | Nội dung và giờ nhắc |
 
@@ -75,11 +75,11 @@ Sau mỗi thay đổi ở bảng này, `LockScreenNotifier.apply` áp dụng l�
 
 | Thao tác trên màn | Hàm | Kết quả |
 |---|---|---|
-| Vuốt sang trái, "Từ khác" | `LockPageViewModel.turn(true)` | Từ sau |
+| Vuốt sang trái, "Từ khác" | `LockScreenVocabViewModel.turn(true)` | Từ sau |
 | Vuốt sang phải | `turn(false)` | Từ trước |
 | "Hiện nghĩa" | `reveal` | Hiện nghĩa |
 | "Chưa nhớ" / "Đã nhớ" | `answer` | Ghi lịch ôn, sang từ tiếp |
-| Vuốt lên, nút Back | `LockPageActivity.askPassword` | Điện thoại hỏi mật khẩu. App không tự mở khoá |
+| Vuốt lên, nút Back | `LockScreenVocabActivity.askPassword` | Điện thoại hỏi mật khẩu. App không tự mở khoá |
 
 ### Thông báo và widget
 
@@ -115,12 +115,12 @@ flowchart TD
 sequenceDiagram
     actor U as Người học
     participant S as LockPageService
-    participant A as LockPageActivity
+    participant A as LockScreenVocabActivity
     participant N as LockScreenNotifier
     participant R as ReviewRepository
     U->>S: tắt màn hình
     S->>A: show
-    A->>N: refresh (qua LockPageViewModel)
+    A->>N: refresh (qua LockScreenVocabViewModel)
     N-->>A: từ đang hiện
     U->>A: bấm Đã nhớ hoặc Chưa nhớ
     A->>N: answer

@@ -45,7 +45,7 @@ sealed interface PhraseHint {
 fun PhraseSuggestions(hint: PhraseHint, onPick: (Phrase) -> Unit, onRetry: () -> Unit, modifier: Modifier = Modifier, onDecline: () -> Unit = {}) {
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         when (hint) {
-            // [Nút "✨ Gợi ý cụm"] -> onRetry (askHint của MyLessonEditViewModel hoặc LessonEditViewModel)
+            // [Nút "✨ Gợi ý cụm"] -> onRetry (askHint của MyLessonEditViewModel hoặc AdminLessonEditViewModel)
             PhraseHint.Ask -> TextButton(onRetry) { Text("✨ Gợi ý cụm") }
             PhraseHint.Loading -> Spinning("Đang tìm cụm từ…")
             is PhraseHint.Found -> {
@@ -53,7 +53,7 @@ fun PhraseSuggestions(hint: PhraseHint, onPick: (Phrase) -> Unit, onRetry: () ->
                 // [Vuốt ngang] để xem thêm cụm
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     hint.phrases.forEach { p ->
-                        // [Thẻ một cụm] -> onPick (pick của MyLessonEditViewModel hoặc LessonEditViewModel)
+                        // [Thẻ một cụm] -> onPick (pick của MyLessonEditViewModel hoặc AdminLessonEditViewModel)
                         Surface({ onPick(p) }, shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.primaryContainer, contentColor = MaterialTheme.colorScheme.onPrimaryContainer) {
                             Column(Modifier.heightIn(min = 48.dp).padding(horizontal = 12.dp, vertical = 6.dp), verticalArrangement = Arrangement.Center) {
                                 Text(p.text, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold, maxLines = 1)
@@ -86,7 +86,7 @@ internal fun PhraseHintMessage(hint: PhraseHint, onRetry: () -> Unit, onDecline:
 }
 
 /** Dưới ô câu: nút nhờ Gemini viết khi [offer], vòng quay khi đang hỏi, hoặc lý do không lấy được. */
-// AI GỌI: MyLessonEditScreen, LessonEditScreen
+// AI GỌI: MyLessonEditScreen, AdminLessonEditScreen
 @Composable
 internal fun ExampleHelp(offer: Boolean, state: PhraseHint?, onAsk: () -> Unit, onDecline: () -> Unit) {
     when {

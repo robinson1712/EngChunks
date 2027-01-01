@@ -210,7 +210,7 @@ fun ProfileScreen(onBack: () -> Unit, modifier: Modifier = Modifier, onOpenAdmin
                     RowDivider()
                     if (vm.isAdmin) {
                         SettingRow(
-                            // [Dòng "Quản lý bài học"] -> onOpenAdmin (mở AdminScreen); chỉ hiện với admin
+                            // [Dòng "Quản lý bài học"] -> onOpenAdmin (mở AdminLessonListScreen); chỉ hiện với admin
                             "🛠", Fun.Purple, "Quản lý bài học", "Thêm, sửa, xuất bản hoặc ẩn bài học và cụm từ",
                             modifier = Modifier.clickable(onClick = onOpenAdmin),
                         ) { Text("›", style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }

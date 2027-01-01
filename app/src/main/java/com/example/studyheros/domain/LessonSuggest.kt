@@ -19,7 +19,7 @@ data class LessonQuery(val topic: String, val title: String, val titles: List<St
 data class LessonIdea(val title: String, val phrases: List<Phrase>)
 
 /** Nhờ Gemini gợi ý tên bài và các cụm cho form soạn bài của admin: câu lệnh, cách đọc kết quả và cách điền vào bản nháp. */
-// AI GỌI: LessonEditViewModel (query, taken, fill), PhraseRepository (parse), GeminiApi (INSTRUCTION, prompt)
+// AI GỌI: AdminLessonEditViewModel (query, taken, fill), PhraseRepository (parse), GeminiApi (INSTRUCTION, prompt)
 // NHẬN: bản nháp, nội dung đang có, câu trả lời JSON; TRẢ: bản nháp đã điền, không bao giờ ghi đè chữ admin đã gõ
 object LessonSuggest {
     /** Số cụm cần tránh gửi kèm, để câu hỏi không dài mãi theo số bài. */

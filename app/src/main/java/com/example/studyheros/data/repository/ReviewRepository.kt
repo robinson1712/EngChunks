@@ -16,7 +16,7 @@ import kotlinx.coroutines.withContext
 import java.time.LocalDate
 
 /** Phần Ôn tập của tài khoản hiện tại: các từ cần ôn, ghi lại lịch ôn và XP. */
-// AI GỌI: ReviewHubViewModel (observeQueue), ReviewViewModel (queue, answer), HomeViewModel (observeDueCount),
+// AI GỌI: ReviewHomeViewModel (observeQueue), ReviewSessionViewModel (queue, answer), HomeViewModel (observeDueCount),
 //         ReminderWorker (dueCount), LockScreenNotifier (answer)
 // ĐỌC/GHI: qua ScheduleStore (bảng vocab_progress), VocabPickStore (vocab_picks), ProgressStore (progress, day_xp).
 //          UserSync đồng bộ vocab_progress, progress, day_xp lên Firestore; vocab_picks chỉ ở máy

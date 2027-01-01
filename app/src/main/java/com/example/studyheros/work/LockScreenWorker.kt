@@ -85,7 +85,7 @@ class LockWord(val entry: VocabEntry, val revealed: Boolean, val note: String)
  * Từ đã học thì hỏi trước, bấm "Hiện nghĩa" rồi tự chấm; từ mới thì hiện nghĩa luôn. Kết quả ghi vào lịch ôn như trong app.
  * Từ lấy theo nguồn người dùng chọn: app gợi ý ([ReviewMode.SMART]) hoặc từ tự chọn ([ReviewMode.PICKED]).
  */
-// AI GỌI: LockScreenWorker, LockScreenReceiver, VocabWidget, LockPageViewModel, ProfileViewModel;
+// AI GỌI: LockScreenWorker, LockScreenReceiver, VocabWidget, LockScreenVocabViewModel, ProfileViewModel;
 //         LockPageService mượn openApp
 // ĐỌC/GHI: SettingsStore (cài đặt, từ đang hiện); đọc VocabRepository, ScheduleStore, VocabPickStore;
 //          chấm thì ghi qua ReviewRepository (vocab_progress, progress, day_xp)

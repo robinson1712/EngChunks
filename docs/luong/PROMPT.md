@@ -6,10 +6,10 @@ Copy khối "Prompt" bên dưới, đưa cho leader. Mỗi lần chạy một lu
 
 | Loại | File mẫu |
 |---|---|
-| Màn hình | `app/src/main/java/com/example/studyheros/ui/games/MatchGameScreen.kt` |
+| Màn hình | `app/src/main/java/com/example/studyheros/ui/games/LessonMatchScreen.kt` |
 | Luật (domain) | `app/src/main/java/com/example/studyheros/domain/MatchGame.kt` |
 | ViewModel (trong bài học) | `app/src/main/java/com/example/studyheros/ui/lesson/LessonViewModel.kt`: `saveProgress`, `finishGame`, `skip` |
-| ViewModel (Flash card) | `app/src/main/java/com/example/studyheros/ui/vocab/VocabViewModel.kt`: `review` |
+| ViewModel (Flash card) | `app/src/main/java/com/example/studyheros/ui/vocab/FlashCardViewModel.kt`: `review` |
 | Repository, Store | `app/src/main/java/com/example/studyheros/data/local/ScheduleStore.kt` |
 | Tài liệu luồng | `docs/luong/noi-cum.md` |
 
@@ -86,14 +86,14 @@ XONG KHI
 
 | Xong | Luồng | Màn hình | Nơi xử lý chính | Tài liệu |
 |---|---|---|---|---|
-| [x] | Nối cụm (mẫu) | `MatchGameScreen`, `VocabMatchScreen` (phần gọi) | `LessonViewModel`, `VocabViewModel` | [noi-cum.md](noi-cum.md) |
+| [x] | Nối cụm (mẫu) | `LessonMatchScreen`, `FlashCardMatchScreen` (phần gọi) | `LessonViewModel`, `FlashCardViewModel` | [noi-cum.md](noi-cum.md) |
 | [x] | Mở app, đăng nhập | `LoginScreen` | `MainActivity`, `AppStartup`, `AuthViewModel`, `AuthRepository`, `UserRepository` | [mo-app-dang-nhap.md](mo-app-dang-nhap.md) |
 | [x] | Trang chủ | `HomeScreen` | `HomeViewModel`, `UserStatsRepository` | [trang-chu.md](trang-chu.md) |
-| [x] | Bài học | `QuestionPickerScreen`, `ChunkPickerScreen`, `FillBlankGameScreen`, `SentenceBuildGameScreen`, `SpeakingScreen`, `LessonResultScreen` | `LessonViewModel`, `QuestionPickerViewModel`, `ChunkPickerViewModel`, `RecordingViewModel` | [bai-hoc.md](bai-hoc.md) |
-| [x] | Flash card | `VocabHubScreen`, `DeckScreens`, `VocabFlashcardScreen`, `VocabTypingScreen`, `VocabMatchScreen`, `MyLessonEditScreen` | `VocabViewModel`, `MyLessonEditViewModel`, `VocabRepository`, `PhraseRepository` | [flash-card.md](flash-card.md) |
-| [x] | Gợi ý từ bằng Gemini | `PhraseSuggestions` trong `MyLessonEditScreen` và `LessonEditScreen`, `FullPracticeDialog`, `AiConsentDialog` | `PhraseHinter`, `ExampleAsker`, `LessonAsker`, `PhraseRepository`, `GeminiApi` | [goi-y-gemini.md](goi-y-gemini.md) |
-| [x] | Ôn tập | `ReviewHubScreen`, `ReviewScreen`, `VocabPickScreen` | `ReviewHubViewModel`, `ReviewViewModel`, `VocabPickViewModel`, `ReviewRepository` | [on-tap.md](on-tap.md) |
+| [x] | Bài học | `LessonPickerScreen`, `LessonChunkPickerScreen`, `LessonFillBlankScreen`, `LessonSentenceBuildScreen`, `LessonSpeakingScreen`, `LessonResultScreen` | `LessonViewModel`, `LessonPickerViewModel`, `LessonChunkPickerViewModel`, `RecordingViewModel` | [bai-hoc.md](bai-hoc.md) |
+| [x] | Flash card | `FlashCardHomeScreen`, `FlashCardTopicsScreen`, `FlashCardLessonsScreen`, `MyLessonsScreen`, `FlashCardWordListScreen`, `FlashCardFlipScreen`, `FlashCardTypingScreen`, `FlashCardMatchScreen`, `MyLessonEditScreen` | `FlashCardViewModel`, `MyLessonEditViewModel`, `VocabRepository`, `PhraseRepository` | [flash-card.md](flash-card.md) |
+| [x] | Gợi ý từ bằng Gemini | `PhraseSuggestions` trong `MyLessonEditScreen` và `AdminLessonEditScreen`, `FullPracticeDialog`, `AiConsentDialog` | `PhraseHinter`, `ExampleAsker`, `LessonAsker`, `PhraseRepository`, `GeminiApi` | [goi-y-gemini.md](goi-y-gemini.md) |
+| [x] | Ôn tập | `ReviewHomeScreen`, `ReviewSessionScreen`, `ReviewWordPickerScreen` | `ReviewHomeViewModel`, `ReviewSessionViewModel`, `ReviewWordPickerViewModel`, `ReviewRepository` | [on-tap.md](on-tap.md) |
 | [x] | Xếp hạng | `LeaderboardScreen` | `LeaderboardViewModel`, `LeaderboardRepository` | [xep-hang.md](xep-hang.md) |
-| [x] | Hồ sơ, cài đặt, màn hình khoá | `ProfileScreen`, `LockPageScreen` | `ProfileViewModel`, `LockPageViewModel`, `LockPageActivity`, `LockPageService`, `LockScreenWorker` | [ho-so-man-hinh-khoa.md](ho-so-man-hinh-khoa.md) |
-| [x] | Quản lý bài học (admin) | `AdminScreen`, `LessonEditScreen` | `AdminViewModel`, `LessonEditViewModel`, `AdminRepository` | [quan-ly-bai-hoc.md](quan-ly-bai-hoc.md) |
+| [x] | Hồ sơ, cài đặt, màn hình khoá | `ProfileScreen`, `LockScreenVocabScreen` | `ProfileViewModel`, `LockScreenVocabViewModel`, `LockScreenVocabActivity`, `LockPageService`, `LockScreenWorker` | [ho-so-man-hinh-khoa.md](ho-so-man-hinh-khoa.md) |
+| [x] | Quản lý bài học (admin) | `AdminLessonListScreen`, `AdminLessonEditScreen` | `AdminLessonListViewModel`, `AdminLessonEditViewModel`, `AdminRepository` | [quan-ly-bai-hoc.md](quan-ly-bai-hoc.md) |
 | [x] | Đồng bộ (không có màn) | không | `ContentSync`, `UserSync`, `UserSyncMerge` | [dong-bo.md](dong-bo.md) |

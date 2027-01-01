@@ -8,10 +8,10 @@ Admin thêm, sửa, ẩn, xoá bài học chung và đẩy lên Firestore để 
 
 | File | Việc |
 |---|---|
-| `ui/admin/AdminScreen.kt` | Danh sách bài học, tìm, lọc, đổi trạng thái, đẩy bài |
-| `ui/admin/AdminViewModel.kt` | Bộ lọc và các thao tác của danh sách |
-| `ui/admin/LessonEditScreen.kt` | Form thêm/sửa bài học, hộp thoại chủ đề mới |
-| `ui/admin/LessonEditViewModel.kt` | Giữ bản nháp đang soạn, kiểm tra và lưu |
+| `ui/admin/AdminLessonListScreen.kt` | Danh sách bài học, tìm, lọc, đổi trạng thái, đẩy bài |
+| `ui/admin/AdminLessonListViewModel.kt` | Bộ lọc và các thao tác của danh sách |
+| `ui/admin/AdminLessonEditScreen.kt` | Form thêm/sửa bài học, hộp thoại chủ đề mới |
+| `ui/admin/AdminLessonEditViewModel.kt` | Giữ bản nháp đang soạn, kiểm tra và lưu |
 | `ui/admin/LessonAsker.kt`, `domain/LessonSuggest.kt` | Nhờ Gemini gợi ý cả bài, xem [Gợi ý từ bằng Gemini](goi-y-gemini.md) |
 | `data/repository/AdminRepository.kt` | Ghi Room rồi gửi lên Firestore |
 | `data/repository/UserRepository.kt` | Theo dõi vai trò `role` của tài khoản |
@@ -28,13 +28,13 @@ Admin thêm, sửa, ẩn, xoá bài học chung và đẩy lên Firestore để 
 
 ## Thao tác → hàm → kết quả
 
-### Danh sách bài học (`AdminScreen`)
+### Danh sách bài học (`AdminLessonListScreen`)
 
 | Thao tác trên màn | Hàm | Kết quả |
 |---|---|---|
 | Dòng "Quản lý bài học" ở Hồ sơ | `onOpenAdmin` | Mở màn này |
 | Nút quay lại | `onBack` | Về Hồ sơ |
-| Ô "Tìm theo tên bài hoặc chủ đề" | `AdminViewModel.setQuery` | Lọc danh sách |
+| Ô "Tìm theo tên bài hoặc chủ đề" | `AdminLessonListViewModel.setQuery` | Lọc danh sách |
 | "Tất cả", "Nháp", "Đã xuất bản", "Ẩn" | `setStatus` | Lọc theo trạng thái |
 | "Mọi chủ đề", ô từng chủ đề | `setTopic` | Lọc theo chủ đề |
 | "Sửa" | `onEdit(id)` | Mở form của bài đó |
@@ -43,7 +43,7 @@ Admin thêm, sửa, ẩn, xoá bài học chung và đẩy lên Firestore để 
 | "＋  Thêm bài học" | `onEdit(null)` | Mở form trống |
 | "⬆  Đẩy tất cả bài lên máy chủ", rồi "Đẩy lên" | `uploadAll` | Ghi mọi chủ đề, cụm, bài trên máy lên Firestore |
 
-### Form bài học (`LessonEditScreen`)
+### Form bài học (`AdminLessonEditScreen`)
 
 | Thao tác trên màn | Hàm | Kết quả |
 |---|---|---|
@@ -65,13 +65,13 @@ Admin thêm, sửa, ẩn, xoá bài học chung và đẩy lên Firestore để 
 ```mermaid
 sequenceDiagram
     actor A as Admin
-    participant S as LessonEditScreen
-    participant V as LessonEditViewModel
+    participant S as AdminLessonEditScreen
+    participant V as AdminLessonEditViewModel
     participant D as LessonForm (domain)
     participant R as AdminRepository
     participant L as Room
     participant F as Firestore
-    participant M as AdminScreen
+    participant M as AdminLessonListScreen
     A->>S: bấm Lưu
     S->>V: save
     V->>D: validate

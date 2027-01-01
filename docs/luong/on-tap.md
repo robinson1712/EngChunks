@@ -8,12 +8,12 @@ Người học ôn các từ sắp quên (App gợi ý) hoặc các từ tự ch
 
 | File | Việc |
 |---|---|
-| `ui/review/ReviewHubScreen.kt` | Màn Ôn tập: hai nhánh và lối sang cài đặt màn hình khoá |
-| `ui/review/ReviewHubViewModel.kt` | Số thẻ đến hạn, vài từ hiện sẵn, số từ đã chọn |
-| `ui/review/ReviewScreen.kt` | Phiên ôn từng thẻ |
-| `ui/review/ReviewViewModel.kt` | Lấy danh sách, chấm, ghi ở phạm vi app để rời màn vẫn lưu |
-| `ui/review/VocabPickScreen.kt` | Chọn từ muốn ôn |
-| `ui/review/VocabPickViewModel.kt` | Lọc, tìm, chọn từ |
+| `ui/review/ReviewHomeScreen.kt` | Màn Ôn tập: hai nhánh và lối sang cài đặt màn hình khoá |
+| `ui/review/ReviewHomeViewModel.kt` | Số thẻ đến hạn, vài từ hiện sẵn, số từ đã chọn |
+| `ui/review/ReviewSessionScreen.kt` | Phiên ôn từng thẻ |
+| `ui/review/ReviewSessionViewModel.kt` | Lấy danh sách, chấm, ghi ở phạm vi app để rời màn vẫn lưu |
+| `ui/review/ReviewWordPickerScreen.kt` | Chọn từ muốn ôn |
+| `ui/review/ReviewWordPickerViewModel.kt` | Lọc, tìm, chọn từ |
 | `data/repository/ReviewRepository.kt` | Lấy thẻ của một nhánh, ghi lịch ôn và XP |
 | `data/repository/VocabRepository.kt` | Bộ từ và các từ tự chọn (`VocabPickStore`) |
 | `data/local/ScheduleStore.kt` | Đọc, ghi lịch ôn (bảng `vocab_progress`) |
@@ -37,7 +37,7 @@ Người học ôn các từ sắp quên (App gợi ý) hoặc các từ tự ch
 
 | Thao tác trên màn | Hàm | Kết quả |
 |---|---|---|
-| Gõ ô "Tìm từ hoặc nghĩa" | `VocabPickViewModel.setQuery` | Hiện kết quả tìm, tối đa 50 từ |
+| Gõ ô "Tìm từ hoặc nghĩa" | `ReviewWordPickerViewModel.setQuery` | Hiện kết quả tìm, tối đa 50 từ |
 | "Đã học (n)" / "Từ mới gợi ý" / "Đã chọn (n)" | `setTab` | Đổi danh sách, xoá ô tìm |
 | "Đổi gợi ý" | `moreSuggestions` | Đổi 30 từ mới gợi ý |
 | Chạm thẻ từ hoặc ô tick | `toggle` | Chọn hoặc bỏ chọn, lưu ngay. Đủ 50 từ thì báo không chọn thêm được |
@@ -49,8 +49,8 @@ Người học ôn các từ sắp quên (App gợi ý) hoặc các từ tự ch
 | Thao tác trên màn | Hàm | Kết quả |
 |---|---|---|
 | "🔊  Nghe" | `speak` | Đọc từ |
-| "Hiện nghĩa" | `ReviewViewModel.reveal` | Hiện nghĩa |
-| "Chưa nhớ" / "Đã nhớ" | `ReviewViewModel.answer` | Ghi lịch ôn và XP, sang thẻ sau |
+| "Hiện nghĩa" | `ReviewSessionViewModel.reveal` | Hiện nghĩa |
+| "Chưa nhớ" / "Đã nhớ" | `ReviewSessionViewModel.answer` | Ghi lịch ôn và XP, sang thẻ sau |
 | "Ôn tiếp" | `restart` | Lấy các thẻ đến hạn còn lại |
 | "Ôn lại lượt nữa" | `restart` | Ôn lại các từ đã chọn |
 | "Về Ôn tập", nút quay lại | `onBack` | Về màn Ôn tập |
@@ -81,9 +81,9 @@ Bấm thông báo nhắc ôn khi app chưa mở cũng vào thẳng phiên "Ôn h
 
 ```mermaid
 flowchart TD
-    A["Màn Ôn tập"] -->|Ôn ngay| B["ReviewScreen<br/>App gợi ý"]
-    A -->|Ôn từ đã chọn| C["ReviewScreen<br/>Từ bạn chọn"]
-    A -->|Chọn từ| D["VocabPickScreen"]
+    A["Màn Ôn tập"] -->|Ôn ngay| B["ReviewSessionScreen<br/>App gợi ý"]
+    A -->|Ôn từ đã chọn| C["ReviewSessionScreen<br/>Từ bạn chọn"]
+    A -->|Chọn từ| D["ReviewWordPickerScreen"]
     D -->|chạm từ| E[("vocab_picks")]
     D -->|Ôn từ đã chọn| C
     B --> F["ReviewRepository.queue"]
@@ -96,8 +96,8 @@ flowchart TD
 ```mermaid
 sequenceDiagram
     actor U as Người học
-    participant S as ReviewScreen
-    participant V as ReviewViewModel
+    participant S as ReviewSessionScreen
+    participant V as ReviewSessionViewModel
     participant R as ReviewRepository
     participant L as ScheduleStore
     participant P as ProgressStore

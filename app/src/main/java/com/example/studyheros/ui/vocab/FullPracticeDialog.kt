@@ -39,7 +39,7 @@ sealed interface PracticePrep {
 }
 
 /** Chuẩn bị câu cho Ôn luyện toàn diện; nằm ở ViewModel để xoay màn hình không phải hỏi Gemini lại. */
-// PHỤC VỤ MÀN: hộp thoại "Ôn luyện toàn diện" ở màn bộ từ (FlashDeckScreen)
+// PHỤC VỤ MÀN: hộp thoại "Ôn luyện toàn diện" ở màn bộ từ (FlashCardWordListScreen)
 // GỌI: PhraseRepository.examples để nhờ Gemini viết câu; MyLessonStore.addExamples để ghi vào bảng my_words
 // STATE: prep = đang rảnh, đang viết, viết xong hay dừng vì lỗi
 class FullPracticeViewModel(app: Application) : AndroidViewModel(app) {
@@ -75,8 +75,8 @@ class FullPracticeViewModel(app: Application) : AndroidViewModel(app) {
  * MÀN: Hộp thoại "Ôn luyện toàn diện"
  *
  * AI MỞ
- *  - FlashDeckScreen, khi bấm "🎯  Ôn luyện toàn diện" mà bài tự tạo chưa đủ từ hoặc còn từ chưa có câu.
- * Không tự đọc ghi gì: nhận số liệu và các hàm xử lý từ FlashDeckScreen.
+ *  - FlashCardWordListScreen, khi bấm "🎯  Ôn luyện toàn diện" mà bài tự tạo chưa đủ từ hoặc còn từ chưa có câu.
+ * Không tự đọc ghi gì: nhận số liệu và các hàm xử lý từ FlashCardWordListScreen.
  *
  * THAO TÁC TRONG HỘP THOẠI            | CHẠY GÌ     | KẾT QUẢ
  * "Sửa bài để thêm từ"                | onEdit      | sang màn sửa bài
