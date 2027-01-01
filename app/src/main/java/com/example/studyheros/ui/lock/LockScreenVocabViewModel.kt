@@ -10,13 +10,13 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
 /** Trang từ vựng trên màn hình khoá: cùng một từ và cùng cách chấm với thông báo và widget. */
-// PHỤC VỤ MÀN: trang từ vựng trên màn hình khoá (LockPageScreen)
+// PHỤC VỤ MÀN: trang từ vựng trên màn hình khoá (LockScreenVocabScreen)
 // GỌI: LockScreenNotifier để lấy từ đang hiện, đổi từ, mở nghĩa, chấm
 // STATE: word = từ đang hiện; null = chưa chọn được từ
-class LockPageViewModel(app: Application) : AndroidViewModel(app) {
+class LockScreenVocabViewModel(app: Application) : AndroidViewModel(app) {
     val word: StateFlow<LockWord?> = LockScreenNotifier.word
 
-    // Gọi khi: LockPageActivity được tạo hoặc mở lại | Đọc: SettingsStore, bộ từ, lịch ôn | Ghi: từ đang hiện nếu chưa có
+    // Gọi khi: LockScreenVocabActivity được tạo hoặc mở lại | Đọc: SettingsStore, bộ từ, lịch ôn | Ghi: từ đang hiện nếu chưa có
     fun load() = viewModelScope.launch {
         Appearance.load(getApplication())
         LockScreenNotifier.refresh(getApplication())

@@ -43,7 +43,7 @@ import com.example.studyheros.ui.theme.Teal500
  *
  * AI MỞ MÀN NÀY
  *  - Bài của chủ đề: nút "Tiếp tục chọn cụm" ở màn Chọn bài học.
- *  - Bài tự tạo: nút "Ôn luyện toàn diện" ở màn danh sách từ (FlashDeckScreen).
+ *  - Bài tự tạo: nút "Ôn luyện toàn diện" ở màn danh sách từ (FlashCardWordListScreen).
  *  - Mũi tên quay lại ở màn Nối cụm, hoặc mở lại lượt đang dở ở bước chọn cụm: AppRoot.
  * Cụm do AppRoot truyền vào (LessonViewModel.chunks). Màn chỉ báo cụm đã chọn ra ngoài; AppRoot giao cho
  * LessonViewModel.startGames -> SessionStore -> bảng lesson_session. Đang chọn dở thì chưa lưu vào database.
@@ -56,13 +56,13 @@ import com.example.studyheros.ui.theme.Teal500
  */
 
 @Composable
-fun ChunkPickerScreen(
+fun LessonChunkPickerScreen(
     question: Question,
     chunks: List<Chunk>,
     onBack: () -> Unit,
     onContinue: (List<Chunk>) -> Unit,
     modifier: Modifier = Modifier,
-    vm: ChunkPickerViewModel = viewModel(),
+    vm: LessonChunkPickerViewModel = viewModel(),
 ) {
     var selected by rememberSaveable { mutableStateOf(emptyList<String>()) }
     val speak = rememberSpeaker()

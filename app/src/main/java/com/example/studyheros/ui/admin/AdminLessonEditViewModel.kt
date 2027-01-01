@@ -35,12 +35,12 @@ import java.util.UUID
  * Form Thêm/sửa câu hỏi. Bản nháp nằm trong ViewModel nên xoay màn hình không mất chữ đang gõ.
  * Lỗi từng ô chỉ hiện sau lần bấm Lưu đầu tiên ([submitted]), rồi cập nhật ngay khi sửa.
  */
-// PHỤC VỤ MÀN: LessonEditScreen
+// PHỤC VỤ MÀN: AdminLessonEditScreen
 // GỌI: ContentRepository để lấy bài, cụm, chủ đề; AdminRepository để lưu chủ đề, lưu và xoá bài;
 //      PhraseRepository (qua PhraseHinter, ExampleAsker, LessonAsker) để hỏi Gemini; AiStore để biết đã đồng ý chưa
 // STATE: draft = bản đang soạn (chưa lưu); content = nội dung đang có (chọn chủ đề); submitted = đã bấm Lưu;
 //        hint = gợi ý cụm của một cụm; asking = trạng thái viết câu theo cụm; lessonHint = trạng thái gợi ý cả bài
-class LessonEditViewModel(app: Application) : AndroidViewModel(app) {
+class AdminLessonEditViewModel(app: Application) : AndroidViewModel(app) {
     private val _draft = MutableStateFlow<QuestionDraft?>(null)
     val draft: StateFlow<QuestionDraft?> = _draft.asStateFlow()
     private var original: QuestionDraft? = null

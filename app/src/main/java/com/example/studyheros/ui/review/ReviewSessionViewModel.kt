@@ -21,7 +21,7 @@ import java.time.LocalDate
  * [remaining] = số thẻ đến hạn chưa vào phiên này; [xp] = XP đã nhận trong phiên; [changed] = đã có từ đổi lịch;
  * [writing] = số lần chấm chưa ghi xong.
  */
-data class ReviewUiState(
+data class ReviewSessionUiState(
     val queue: List<ReviewItem>, val index: Int = 0, val revealed: Boolean = false, val remaining: Int = 0, val xp: Int = 0,
     val changed: Boolean = false, val writing: Int = 0,
 ) {
@@ -30,19 +30,19 @@ data class ReviewUiState(
 }
 
 /** Một phiên ôn: lấy danh sách của nhánh một lần khi mở màn, chấm nhớ/chưa nhớ rồi ghi lịch ôn mới và XP. */
-// PHỤC VỤ MÀN: phiên ôn (ReviewScreen)
+// PHỤC VỤ MÀN: phiên ôn (ReviewSessionScreen)
 // GỌI: ReviewRepository để lấy danh sách thẻ, ghi lịch ôn và XP
 // STATE: queue = các thẻ của phiên, index = thẻ đang xem, revealed = đã lật nghĩa chưa,
-//        remaining, xp, changed, writing: xem ReviewUiState ở trên; state null = đang tải
-class ReviewViewModel(app: Application) : AndroidViewModel(app) {
+//        remaining, xp, changed, writing: xem ReviewSessionUiState ở trên; state null = đang tải
+class ReviewSessionViewModel(app: Application) : AndroidViewModel(app) {
     private val repo = ReviewRepository(app)
     private var mode: ReviewMode? = null
     /** Lần ghi gần nhất; các lần ghi nối đuôi nhau nên đợi nó là đợi hết. */
     private var lastWrite: Job? = null
     val today: LocalDate = LocalDate.now(XpStreak.VN)
 
-    private val _state = MutableStateFlow<ReviewUiState?>(null)
-    val state: StateFlow<ReviewUiState?> = _state.asStateFlow()
+    private val _state = MutableStateFlow<ReviewSessionUiState?>(null)
+    val state: StateFlow<ReviewSessionUiState?> = _state.asStateFlow()
 
     /** Bắt đầu phiên; gọi lại khi xoay màn hình thì giữ phiên đang ôn. */
     // Gọi khi: màn phiên ôn mở ra | Đọc: qua restart | Ghi: không
@@ -58,7 +58,7 @@ class ReviewViewModel(app: Application) : AndroidViewModel(app) {
             lastWrite?.join()
             val all = repo.queue(m, today)
             val session = if (m == ReviewMode.SMART) all.take(ReviewPlan.SESSION_SIZE) else all
-            _state.value = ReviewUiState(session, remaining = all.size - session.size)
+            _state.value = ReviewSessionUiState(session, remaining = all.size - session.size)
         }
     }
 

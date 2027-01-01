@@ -45,7 +45,7 @@ import com.example.studyheros.ui.theme.StudyHerosTheme
  * AI MỞ MÀN NÀY
  *  - Chạm một chủ đề ở Trang chủ: AppRoot (Screen.Questions).
  *  - Mũi tên quay lại ở màn Chọn cụm, hoặc nút "Học bài khác" ở màn Kết quả: AppRoot.
- * Lấy chủ đề và câu hỏi từ QuestionPickerViewModel (ContentRepository). Màn này không lưu gì, chỉ báo bài đã chọn ra ngoài;
+ * Lấy chủ đề và câu hỏi từ LessonPickerViewModel (ContentRepository). Màn này không lưu gì, chỉ báo bài đã chọn ra ngoài;
  * AppRoot giao cho LessonViewModel.openQuestion -> SessionStore -> bảng lesson_session.
  *
  * THAO TÁC TRÊN MÀN          | CHẠY GÌ                | KẾT QUẢ
@@ -56,19 +56,19 @@ import com.example.studyheros.ui.theme.StudyHerosTheme
  */
 
 @Composable
-fun QuestionPickerScreen(
+fun LessonPickerScreen(
     onContinue: (Question) -> Unit,
     modifier: Modifier = Modifier,
     initialTopicId: String? = null,
     onBack: (() -> Unit)? = null,
-    vm: QuestionPickerViewModel = viewModel(),
+    vm: LessonPickerViewModel = viewModel(),
 ) {
     val content by vm.content.collectAsState()
-    QuestionPickerContent(content, onContinue, modifier, initialTopicId, onBack)
+    LessonPickerContent(content, onContinue, modifier, initialTopicId, onBack)
 }
 
 @Composable
-private fun QuestionPickerContent(
+private fun LessonPickerContent(
     content: ContentSnapshot,
     onContinue: (Question) -> Unit,
     modifier: Modifier = Modifier,
@@ -141,8 +141,8 @@ private fun QuestionCard(number: Int, q: Question, selected: Boolean, onClick: (
 
 @Preview(showBackground = true)
 @Composable
-private fun QuestionPickerPreview() = StudyHerosTheme {
-    QuestionPickerContent(
+private fun LessonPickerPreview() = StudyHerosTheme {
+    LessonPickerContent(
         ContentSnapshot(
             listOf(Topic("work", "Công việc", "💼", 0)),
             listOf(Question("w-1", "work", "What do you usually do at work?", emptyList())),

@@ -29,14 +29,14 @@ import org.junit.runner.RunWith
 /** Gợi ý của Gemini trong form soạn bài của admin (việc 100); kết quả được nạp sẵn nên test không cần mạng. Cần build có google-services.json. */
 @OptIn(ExperimentalTestApi::class)
 @RunWith(AndroidJUnit4::class)
-class LessonEditScreenTest {
+class AdminLessonEditScreenTest {
     @get:Rule val rule = createComposeRule()
 
     @Before fun open() {
         runBlocking { ContentRepository.load(InstrumentationRegistry.getInstrumentation().targetContext) }
         PhraseRepository.remember("dog", listOf(Phrase("hot dog", "bánh mì kẹp xúc xích", "I eat a hot dog.", "Tôi ăn bánh mì xúc xích."), Phrase("walk the dog", "dắt chó đi dạo")))
         PhraseRepository.remember("focus", listOf(Phrase("stay focused", "giữ sự tập trung"), Phrase("lose focus", "mất tập trung")))
-        rule.setContent { LessonEditScreen(null, onDone = {}) }
+        rule.setContent { AdminLessonEditScreen(null, onDone = {}) }
         rule.waitUntilAtLeastOneExists(hasText("Cụm 1"))
     }
 

@@ -53,7 +53,7 @@ import kotlinx.coroutines.launch
  *
  * AI MỞ MÀN NÀY
  *  - Nút "Lật thẻ" hoặc "🃏  Lật thẻ" ở màn bộ từ: AppRoot (Screen.VocabFlash).
- * Lấy từ qua VocabViewModel.session; mỗi lần chấm gọi VocabViewModel.review -> ScheduleStore -> bảng vocab_progress.
+ * Lấy từ qua FlashCardViewModel.session; mỗi lần chấm gọi FlashCardViewModel.review -> ScheduleStore -> bảng vocab_progress.
  *
  * THAO TÁC TRÊN MÀN                 | CHẠY GÌ                    | KẾT QUẢ
  * Chạm thẻ / "Lật thẻ"              | flipped = trang            | lật qua lại mặt từ và mặt nghĩa
@@ -69,7 +69,7 @@ import kotlinx.coroutines.launch
  * Mỗi thẻ là một trang: vuốt sang trái để tới, sang phải để lùi, kể cả thẻ đã chấm hay chưa. Trang cuối là tổng kết.
  */
 @Composable
-fun VocabFlashcardScreen(deck: FlashDeck, skipped: Set<Int>, onBack: () -> Unit, modifier: Modifier = Modifier, vm: VocabViewModel = viewModel()) {
+fun FlashCardFlipScreen(deck: FlashDeck, skipped: Set<Int>, onBack: () -> Unit, modifier: Modifier = Modifier, vm: FlashCardViewModel = viewModel()) {
     var items by remember { mutableStateOf<Map<Int, VocabEntry>?>(null) }
     // giữ khi xoay màn hình: các thẻ kèm kết quả chấm và vị trí thẻ đang lật (-1 = không lật); trang đang xem do pager tự giữ
     var run by rememberSaveable { mutableStateOf<FlashRun?>(null) }

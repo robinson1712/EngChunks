@@ -24,28 +24,28 @@ import com.example.studyheros.ui.components.BottomActions
 import com.example.studyheros.ui.components.EmptyState
 import com.example.studyheros.ui.components.GradientHeader
 import com.example.studyheros.ui.components.PrimaryButton
-import com.example.studyheros.ui.games.MatchGameScreen
+import com.example.studyheros.ui.games.LessonMatchScreen
 
 /*
  * MÀN: Nối từ (nhiều vòng nối từ với nghĩa)
  *
  * AI MỞ MÀN NÀY
  *  - Nút "Nối từ" hoặc "🔗  Nối từ" ở màn bộ từ: AppRoot (Screen.VocabMatch).
- * Lấy các vòng qua VocabViewModel.rounds; phần chơi vẽ bằng MatchGameScreen; ghi lịch ôn qua VocabViewModel.review.
+ * Lấy các vòng qua FlashCardViewModel.rounds; phần chơi vẽ bằng LessonMatchScreen; ghi lịch ôn qua FlashCardViewModel.review.
  *
- * THAO TÁC TRÊN MÀN                 | CHẠY GÌ             | KẾT QUẢ
- * Nối cặp, gợi ý (MatchGameScreen)  | onAnswer, onProgress | nối sai ghi QUÊN ngay; giữ tiến độ vòng
- * "Tiếp tục" (xong một vòng)        | onFinish            | ghi lịch ôn các từ của vòng, sang vòng sau
- * "Xong" (hết các vòng)             | onBack              | về màn bộ từ
- * Mũi tên quay lại                  | onBack              | về màn bộ từ
+ * THAO TÁC TRÊN MÀN                   | CHẠY GÌ             | KẾT QUẢ
+ * Nối cặp, gợi ý (LessonMatchScreen)  | onAnswer, onProgress | nối sai ghi QUÊN ngay; giữ tiến độ vòng
+ * "Tiếp tục" (xong một vòng)          | onFinish            | ghi lịch ôn các từ của vòng, sang vòng sau
+ * "Xong" (hết các vòng)               | onBack              | về màn bộ từ
+ * Mũi tên quay lại                    | onBack              | về màn bộ từ
  */
 /**
- * Nối từ với nghĩa: mỗi vòng ≤ 5 cặp, dùng lại MatchGameScreen của phần cụm. Nhầm nhiều thì phải nối lại (xem [MatchState.RESET_FROM]).
+ * Nối từ với nghĩa: mỗi vòng ≤ 5 cặp, dùng lại LessonMatchScreen của phần cụm. Nhầm nhiều thì phải nối lại (xem [MatchState.RESET_FROM]).
  * Lịch ôn ghi theo từng từ: nối sai thì ghi ngay một lần sai cho từ đang chọn ở cột trái; xong vòng thì từ có dùng gợi ý là chưa chắc,
  * còn lại là nhớ (từ đã sai trong vòng vẫn ở lại Ôn tập, xem SpacedRepetition.drill).
  */
 @Composable
-fun VocabMatchScreen(deck: FlashDeck, skipped: Set<Int>, onBack: () -> Unit, modifier: Modifier = Modifier, vm: VocabViewModel = viewModel()) {
+fun FlashCardMatchScreen(deck: FlashDeck, skipped: Set<Int>, onBack: () -> Unit, modifier: Modifier = Modifier, vm: FlashCardViewModel = viewModel()) {
     var rounds by remember { mutableStateOf<List<List<VocabEntry>>?>(null) }
     // giữ khi xoay màn hình: id theo từng vòng, vòng đang chơi và tiến độ trong vòng
     var roundIds by rememberSaveable { mutableStateOf<List<List<Int>>?>(null) }
@@ -72,10 +72,10 @@ fun VocabMatchScreen(deck: FlashDeck, skipped: Set<Int>, onBack: () -> Unit, mod
         r == null -> Column(modifier.fillMaxSize()) { GradientHeader("Nối từ", "Đang tải…", onBack = onBack) }
         round < r.size -> key(round) {
             val shown = round
-            MatchGameScreen(
+            LessonMatchScreen(
                 // [Mũi tên quay lại khi đang chơi] -> onBack; vòng chưa xong không ghi NHỚ
                 chunks = r[round].map { it.toChunk() }, onBack = onBack,
-                // [Nút "Tiếp tục"] trong MatchGameScreen -> ghi CHƯA CHẮC cho từ có gợi ý, NHỚ cho từ còn lại
+                // [Nút "Tiếp tục"] trong LessonMatchScreen -> ghi CHƯA CHẮC cho từ có gợi ý, NHỚ cho từ còn lại
                 onFinish = onFinish@{ ok, _ ->
                     // bấm "Tiếp tục" hai lần trước khi vẽ lại sẽ ghi ôn và bỏ qua luôn vòng sau
                     if (round != shown) return@onFinish

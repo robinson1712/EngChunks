@@ -49,7 +49,7 @@ private val ModeAccents = listOf(Blue600, Amber500)
  *
  * AI MỞ MÀN NÀY
  *  - Tab "Flash card" ở thanh dưới, hoặc Trang chủ (onOpenVocab): AppRoot (Screen.Vocab).
- * Lấy từ và tiến độ qua VocabViewModel; màn này không ghi gì. Danh sách lựa chọn (modes) do AppRoot truyền vào.
+ * Lấy từ và tiến độ qua FlashCardViewModel; màn này không ghi gì. Danh sách lựa chọn (modes) do AppRoot truyền vào.
  *
  * THAO TÁC TRÊN MÀN       | CHẠY GÌ                         | KẾT QUẢ
  * "Ôn theo chủ đề"        | m.onClick (Screen.FlashTopics)  | sang danh sách chủ đề
@@ -59,7 +59,7 @@ private val ModeAccents = listOf(Blue600, Amber500)
  */
 /** Flash card: chọn ôn theo chủ đề hoặc bài học của bạn, kèm số liệu tiến độ. */
 @Composable
-fun VocabHubScreen(modes: List<VocabMode>, onBack: () -> Unit, modifier: Modifier = Modifier, vm: VocabViewModel = viewModel()) {
+fun FlashCardHomeScreen(modes: List<VocabMode>, onBack: () -> Unit, modifier: Modifier = Modifier, vm: FlashCardViewModel = viewModel()) {
     var total by remember { mutableStateOf(0) }
     var progress by remember { mutableStateOf<Map<Int, SpacedRepetition.Schedule>>(emptyMap()) }
     LaunchedEffect(Unit) {

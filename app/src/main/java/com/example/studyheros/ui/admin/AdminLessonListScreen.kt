@@ -59,10 +59,10 @@ fun statusColor(s: LessonStatus): Color = when (s) {
  * MÀN: Quản lý bài học (chỉ admin: xem, lọc, đổi trạng thái, xoá và đẩy bài học chung)
  *
  * AI MỞ MÀN NÀY
- *  - Dòng "Quản lý bài học" ở Hồ sơ: AppRoot (Screen.Admin). Thao tác giao cho AdminViewModel -> AdminRepository
+ *  - Dòng "Quản lý bài học" ở Hồ sơ: AppRoot (Screen.Admin). Thao tác giao cho AdminLessonListViewModel -> AdminRepository
  *    -> bảng topics, questions, chunks rồi gửi Firestore.
  *  - Lưu, xoá hoặc rời form bài học cũng quay về đây.
- * Danh sách đọc từ Room qua AdminViewModel; màn này không tự ghi.
+ * Danh sách đọc từ Room qua AdminLessonListViewModel; màn này không tự ghi.
  *
  * THAO TÁC TRÊN MÀN                     | CHẠY GÌ               | KẾT QUẢ
  * Mũi tên quay lại                      | onBack                | về Hồ sơ
@@ -79,8 +79,8 @@ fun statusColor(s: LessonStatus): Color = when (s) {
  */
 /** Quản lý bài học (chỉ admin): danh sách mọi bài học, tìm theo tên, lọc Nháp/Đã xuất bản/Ẩn và chủ đề, đổi trạng thái nhanh. */
 @Composable
-fun AdminScreen(onBack: () -> Unit, onEdit: (questionId: String?) -> Unit, modifier: Modifier = Modifier) {
-    val vm: AdminViewModel = viewModel()
+fun AdminLessonListScreen(onBack: () -> Unit, onEdit: (questionId: String?) -> Unit, modifier: Modifier = Modifier) {
+    val vm: AdminLessonListViewModel = viewModel()
     val ui by vm.state.collectAsState()
     var deleting by remember { mutableStateOf<Question?>(null) }
     var confirmUpload by remember { mutableStateOf(false) }
@@ -133,7 +133,7 @@ fun AdminScreen(onBack: () -> Unit, onEdit: (questionId: String?) -> Unit, modif
                             )
                             Pill(q.status.label, statusColor(q.status))
                         }
-                        // [Nút "Sửa"] -> onEdit (mở LessonEditScreen)
+                        // [Nút "Sửa"] -> onEdit (mở AdminLessonEditScreen)
                         TextButton({ onEdit(q.id) }) { Text("Sửa") }
                         Box {
                             // [Nút "⋮"] -> mở menu của bài

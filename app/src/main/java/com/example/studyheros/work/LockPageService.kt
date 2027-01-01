@@ -19,7 +19,7 @@ import androidx.core.content.ContextCompat
 import com.example.studyheros.R
 import com.example.studyheros.core.AppScope
 import com.example.studyheros.data.local.SettingsStore
-import com.example.studyheros.ui.lock.LockPageActivity
+import com.example.studyheros.ui.lock.LockScreenVocabActivity
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -27,7 +27,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 /**
- * Chờ lúc tắt màn hình để đặt sẵn trang từ vựng ([LockPageActivity]) lên trên màn hình khoá, nên bấm nút nguồn là thấy ngay.
+ * Chờ lúc tắt màn hình để đặt sẵn trang từ vựng ([LockScreenVocabActivity]) lên trên màn hình khoá, nên bấm nút nguồn là thấy ngay.
  * Android chỉ báo tắt/bật màn hình cho app đang chạy, vì vậy phải là foreground service.
  */
 // AI GỌI: khởi động qua LockPageService.sync, được gọi từ AppStartup (mở app), BootReceiver (khởi động máy,
@@ -40,8 +40,8 @@ class LockPageService : Service() {
             // đang gọi điện thì cảm biến cũng tắt màn hình khi áp tai: không che màn hình cuộc gọi
             val inCall = getSystemService(AudioManager::class.java).mode != AudioManager.MODE_NORMAL
             if (inCall || !allowed(context)) return
-            LockPageActivity.show(context)
-            AppScope.launch { delay(2_000); _blocked.value = !LockPageActivity.opened }
+            LockScreenVocabActivity.show(context)
+            AppScope.launch { delay(2_000); _blocked.value = !LockScreenVocabActivity.opened }
         }
     }
 

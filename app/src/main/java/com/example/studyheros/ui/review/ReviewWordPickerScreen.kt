@@ -47,7 +47,7 @@ import com.example.studyheros.ui.components.TileShape
  *
  * AI MỞ MÀN NÀY
  *  - Màn Ôn tập, nút "Chọn từ" hoặc "Chọn thêm / bỏ bớt": AppRoot.
- * Danh sách lấy từ VocabPickViewModel. Chọn tới đâu lưu ngay vào bảng vocab_picks, không có nút Lưu.
+ * Danh sách lấy từ ReviewWordPickerViewModel. Chọn tới đâu lưu ngay vào bảng vocab_picks, không có nút Lưu.
  *
  * THAO TÁC TRÊN MÀN                          | CHẠY GÌ            | KẾT QUẢ
  * Ô "Tìm từ hoặc nghĩa"                      | vm.setQuery        | Danh sách thành kết quả tìm
@@ -59,8 +59,8 @@ import com.example.studyheros.ui.components.TileShape
  */
 /** Chọn từ vựng muốn ôn: từ đã học, từ mới app gợi ý, hoặc tìm trong bộ từ. Chọn tới đâu lưu tới đó. */
 @Composable
-fun VocabPickScreen(onStart: () -> Unit, onBack: () -> Unit, modifier: Modifier = Modifier) {
-    val vm: VocabPickViewModel = viewModel()
+fun ReviewWordPickerScreen(onStart: () -> Unit, onBack: () -> Unit, modifier: Modifier = Modifier) {
+    val vm: ReviewWordPickerViewModel = viewModel()
     val context = LocalContext.current
     val filter by vm.filter.collectAsState()
     val ui by vm.state.collectAsState()

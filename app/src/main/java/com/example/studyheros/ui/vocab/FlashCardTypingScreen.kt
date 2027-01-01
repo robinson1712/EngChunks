@@ -65,7 +65,7 @@ private const val REVEAL_GUARD_MS = 600L
  *
  * AI MỞ MÀN NÀY
  *  - Nút "Gõ chữ" hoặc "⌨️  Gõ chữ" ở màn bộ từ: AppRoot (Screen.VocabTyping).
- * Lấy từ qua VocabViewModel.session và sameMeaning; ghi lịch ôn từng từ qua VocabViewModel.review -> bảng vocab_progress.
+ * Lấy từ qua FlashCardViewModel.session và sameMeaning; ghi lịch ôn từng từ qua FlashCardViewModel.review -> bảng vocab_progress.
  *
  * THAO TÁC TRÊN MÀN                  | CHẠY GÌ           | KẾT QUẢ
  * Gõ vào ô "Gõ từ tiếng Anh…"        | input = it        | chưa chấm
@@ -83,7 +83,7 @@ private const val REVEAL_GUARD_MS = 600L
  * Lịch ôn ghi ngay lúc kiểm tra hoặc hiện đáp án, không đợi sang từ sau, để thoát giữa chừng không mất lần sai.
  */
 @Composable
-fun VocabTypingScreen(deck: FlashDeck, skipped: Set<Int>, onBack: () -> Unit, modifier: Modifier = Modifier, vm: VocabViewModel = viewModel()) {
+fun FlashCardTypingScreen(deck: FlashDeck, skipped: Set<Int>, onBack: () -> Unit, modifier: Modifier = Modifier, vm: FlashCardViewModel = viewModel()) {
     var session by remember { mutableStateOf<TypingSession?>(null) }
     // giữ khi xoay màn hình: id các từ của phiên, từ đang làm, chữ đang gõ và kết quả/gợi ý của từ đó
     var ids by rememberSaveable { mutableStateOf<List<Int>?>(null) }

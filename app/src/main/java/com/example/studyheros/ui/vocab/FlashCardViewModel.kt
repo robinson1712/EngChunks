@@ -37,11 +37,11 @@ private const val PAIRS = 5
  * Màn học chỉ lưu id vào saved state; nội dung giữ ở [loaded] nên xoay màn không đọc lại database, và từ bị gỡ
  * giữa phiên (đồng bộ) không làm lệch vị trí đang học.
  */
-// PHỤC VỤ MÀN: VocabHubScreen, FlashTopicsScreen, FlashLessonsScreen, MyLessonsScreen, FlashDeckScreen,
-//              VocabFlashcardScreen, VocabTypingScreen, VocabMatchScreen
+// PHỤC VỤ MÀN: FlashCardHomeScreen, FlashCardTopicsScreen, FlashCardLessonsScreen, MyLessonsScreen, FlashCardWordListScreen,
+//              FlashCardFlipScreen, FlashCardTypingScreen, FlashCardMatchScreen
 // GỌI: ContentRepository, VocabRepository, MyLessonStore để lấy từ; ScheduleStore để đọc và ghi lịch ôn; ProgressStore ghi streak
 // STATE: không có StateFlow, mỗi màn gọi hàm rồi tự giữ kết quả
-class VocabViewModel(app: Application) : AndroidViewModel(app) {
+class FlashCardViewModel(app: Application) : AndroidViewModel(app) {
     val today: LocalDate = LocalDate.now(XpStreak.VN)
     private val schedules = ScheduleStore(app)
     private val lessons = MyLessonStore(app)

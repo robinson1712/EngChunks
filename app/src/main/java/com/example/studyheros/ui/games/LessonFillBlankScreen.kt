@@ -64,7 +64,7 @@ import kotlinx.coroutines.delay
  * Sai tổng cộng [LessonScore.MAX_MISTAKES] lần là trượt bài. Xong hoặc trượt thì hiện cửa sổ điểm.
  */
 @Composable
-fun FillBlankGameScreen(
+fun LessonFillBlankScreen(
     chunks: List<Chunk>,
     onBack: () -> Unit,
     onFinish: (clean: Boolean, score: Int) -> Unit,

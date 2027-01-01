@@ -24,8 +24,8 @@ import com.example.studyheros.data.local.seed.SeedUpgrade
  * [SeedData] vào database. Màn hình đọc [snapshot] (bản sao trong bộ nhớ) nên không phải chờ truy vấn khi vẽ;
  * mỗi lần dữ liệu đổi (admin sửa bài, tải từ Firestore) thì [refresh] để màn hình vẽ lại.
  */
-// AI GỌI: AppStartup (load), ContentSync (load, snapshot, refresh), AppRoot, HomeViewModel, LessonViewModel, QuestionPickerViewModel,
-//         VocabViewModel, VocabRepository, PhraseRepository, UserStatsRepository, AdminViewModel, LessonEditViewModel (đọc nội dung),
+// AI GỌI: AppStartup (load), ContentSync (load, snapshot, refresh), AppRoot, HomeViewModel, LessonViewModel, LessonPickerViewModel,
+//         FlashCardViewModel, VocabRepository, PhraseRepository, UserStatsRepository, AdminLessonListViewModel, AdminLessonEditViewModel (đọc nội dung),
 //         AdminRepository (đọc nội dung, refresh sau khi admin sửa)
 // ĐỌC/GHI: ContentDao, bảng topics, questions, chunks, meta (seed_version); không gọi Firestore
 // LUẬT DÙNG (domain): ContentSnapshot (lọc bài người học được thấy)

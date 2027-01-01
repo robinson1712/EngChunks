@@ -72,7 +72,7 @@ import kotlinx.coroutines.delay
  * 2 lần chạm sai tính 1 lỗi; đủ [LessonScore.MAX_MISTAKES] lỗi là trượt bài. Xong hoặc trượt thì hiện cửa sổ điểm.
  */
 @Composable
-fun SentenceBuildGameScreen(
+fun LessonSentenceBuildScreen(
     chunks: List<Chunk>,
     onBack: () -> Unit,
     onFinish: (clean: Boolean, score: Int) -> Unit,

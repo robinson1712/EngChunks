@@ -29,7 +29,7 @@ sealed interface LessonHint {
  * @param suggest gửi câu hỏi, thường là [PhraseRepository.lesson].
  * @param fill điền kết quả vào bản nháp đang có lúc nhận; trả về số cụm đã điền.
  */
-// AI GỌI: LessonEditViewModel (suggestLesson, declineLesson, update, save)
+// AI GỌI: AdminLessonEditViewModel (suggestLesson, declineLesson, update, save)
 class LessonAsker(
     private val scope: CoroutineScope,
     private val suggest: suspend (LessonQuery) -> PhraseRepository.Result,
@@ -42,7 +42,7 @@ class LessonAsker(
     private var asking: Job? = null
 
     /** Hỏi [q], chuyển sang [LessonHint.Loading] ngay trong lần gọi này; đang hỏi dở thì không làm gì. */
-    // Gọi khi: LessonEditViewModel.suggestLesson | Gửi: xem LessonQuery
+    // Gọi khi: AdminLessonEditViewModel.suggestLesson | Gửi: xem LessonQuery
     fun ask(q: LessonQuery) {
         if (_state.value == LessonHint.Loading) return
         _state.value = LessonHint.Loading

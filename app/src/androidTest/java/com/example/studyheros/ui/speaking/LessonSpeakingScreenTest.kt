@@ -17,7 +17,7 @@ import org.junit.runner.RunWith
 
 /** Đi hết màn Luyện nói bằng cách gõ câu (không cần micro). */
 @RunWith(AndroidJUnit4::class)
-class SpeakingScreenTest {
+class LessonSpeakingScreenTest {
     @get:Rule val rule = createComposeRule()
 
     private val chunks = listOf(
@@ -27,7 +27,7 @@ class SpeakingScreenTest {
     private var done: List<String>? = null
 
     private fun open(progress: GameProgress = GameProgress()) = rule.setContent {
-        SpeakingScreen(chunks, onBack = {}, onDone = { done = it }, onSkip = {}, progress = progress)
+        LessonSpeakingScreen(chunks, onBack = {}, onDone = { done = it }, onSkip = {}, progress = progress)
     }
 
     @Test fun finishesAfterReadingEverySentence() {

@@ -26,7 +26,7 @@ import com.example.studyheros.data.remote.ContentDocs
  * Ghi vào Room trước (màn hình đổi ngay, mất mạng vẫn sửa được) rồi gửi lên Firestore; Firestore tự xếp hàng
  * khi mất mạng và gửi lại sau. Trạng thái gửi hiện ở [serverStatus]. Security Rules chỉ cho admin ghi nội dung.
  */
-// AI GỌI: AdminViewModel (đổi trạng thái, xoá, đẩy tất cả, trạng thái gửi), LessonEditViewModel (lưu chủ đề, lưu và xoá bài)
+// AI GỌI: AdminLessonListViewModel (đổi trạng thái, xoá, đẩy tất cả, trạng thái gửi), AdminLessonEditViewModel (lưu chủ đề, lưu và xoá bài)
 // ĐỌC/GHI: ContentDao, bảng topics, questions, chunks; ghi Firestore topics, questions, chunks
 // LUẬT DÙNG: ContentDocs (đổi model sang tài liệu Firestore)
 object AdminRepository {

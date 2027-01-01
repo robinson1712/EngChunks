@@ -47,19 +47,19 @@ import java.time.LocalDate
  *  - Thanh dưới, tab "Ôn tập": AppRoot.
  *  - Trang chủ, nút "Ôn ngay" hoặc ô "Ôn tập": HomeScreen qua AppRoot (onOpenReview).
  *  - Quay lại từ phiên ôn hoặc màn Chọn từ: AppRoot (backTarget).
- * Số liệu lấy từ ReviewHubViewModel. Màn này không ghi gì, chỉ báo ra AppRoot để chuyển màn.
+ * Số liệu lấy từ ReviewHomeViewModel. Màn này không ghi gì, chỉ báo ra AppRoot để chuyển màn.
  *
  * THAO TÁC TRÊN MÀN                     | CHẠY GÌ                       | KẾT QUẢ
- * "Ôn ngay {n} thẻ" / "Chưa đến lúc ôn"| onStart(ReviewMode.SMART)     | Mở ReviewScreen "Ôn hôm nay"; không có thẻ đến hạn thì nút bị khoá
- * "Ôn {n} từ đã chọn"                   | onStart(ReviewMode.PICKED)    | Mở ReviewScreen "Ôn từ bạn chọn"
- * "Chọn từ" / "Chọn thêm / bỏ bớt"      | onPick                        | Mở VocabPickScreen
+ * "Ôn ngay {n} thẻ" / "Chưa đến lúc ôn"| onStart(ReviewMode.SMART)     | Mở ReviewSessionScreen "Ôn hôm nay"; không có thẻ đến hạn thì nút bị khoá
+ * "Ôn {n} từ đã chọn"                   | onStart(ReviewMode.PICKED)    | Mở ReviewSessionScreen "Ôn từ bạn chọn"
+ * "Chọn từ" / "Chọn thêm / bỏ bớt"      | onPick                        | Mở ReviewWordPickerScreen
  * Thẻ "Học trên màn hình khoá"          | onLockScreen                  | Mở màn Hồ sơ, nơi bật tính năng
  * Nút quay lại                          | onBack                        | Về Trang chủ
  */
 /** Ôn tập, hai nhánh: app gợi ý theo đường cong lãng quên và từ người học tự chọn. */
 @Composable
-fun ReviewHubScreen(onStart: (ReviewMode) -> Unit, onPick: () -> Unit, onLockScreen: () -> Unit, onBack: () -> Unit, modifier: Modifier = Modifier) {
-    val vm: ReviewHubViewModel = viewModel()
+fun ReviewHomeScreen(onStart: (ReviewMode) -> Unit, onPick: () -> Unit, onLockScreen: () -> Unit, onBack: () -> Unit, modifier: Modifier = Modifier) {
+    val vm: ReviewHomeViewModel = viewModel()
     val ui = vm.state.collectAsState().value
 
     Column(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {

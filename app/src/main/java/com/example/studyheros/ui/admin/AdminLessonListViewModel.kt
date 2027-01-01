@@ -18,7 +18,7 @@ import kotlinx.coroutines.launch
 
 data class AdminFilterState(val query: String = "", val status: LessonStatus? = null, val topicId: String? = null)
 
-data class AdminUiState(
+data class AdminLessonListUiState(
     val topics: List<Topic>,
     val all: List<Question>,
     val shown: List<Question>,
@@ -27,19 +27,19 @@ data class AdminUiState(
 )
 
 /** Màn Quản lý bài học: mọi câu hỏi (kể cả Nháp/Ẩn) đọc từ Room, bộ lọc giữ khi xoay màn hình. */
-// PHỤC VỤ MÀN: AdminScreen
+// PHỤC VỤ MÀN: AdminLessonListScreen
 // GỌI: ContentRepository để lấy chủ đề và câu hỏi; AdminRepository để đổi trạng thái, xoá, đẩy bài
 // STATE: state = chủ đề, mọi câu hỏi, câu hỏi sau lọc, số câu theo trạng thái, bộ lọc; serverStatus = kết quả lần gửi gần nhất;
 //        uploading = đang đẩy tất cả
-class AdminViewModel(app: Application) : AndroidViewModel(app) {
+class AdminLessonListViewModel(app: Application) : AndroidViewModel(app) {
     private val filter = MutableStateFlow(AdminFilterState())
 
-    val state: StateFlow<AdminUiState> = combine(ContentRepository.snapshot, filter) { s, f ->
+    val state: StateFlow<AdminLessonListUiState> = combine(ContentRepository.snapshot, filter) { s, f ->
         val topics = s.allTopics.associateBy { it.id }
-        AdminUiState(s.allTopics, s.allQuestions, AdminFilter.apply(s.allQuestions, topics, f.query, f.status, f.topicId), AdminFilter.counts(s.allQuestions), f)
+        AdminLessonListUiState(s.allTopics, s.allQuestions, AdminFilter.apply(s.allQuestions, topics, f.query, f.status, f.topicId), AdminFilter.counts(s.allQuestions), f)
     }.stateIn(viewModelScope, SharingStarted.Eagerly, run {
         val s = ContentRepository.snapshot.value
-        AdminUiState(s.allTopics, s.allQuestions, s.allQuestions, AdminFilter.counts(s.allQuestions), AdminFilterState())
+        AdminLessonListUiState(s.allTopics, s.allQuestions, s.allQuestions, AdminFilter.counts(s.allQuestions), AdminFilterState())
     })
 
     /** Trạng thái gửi bài lên máy chủ (đang gửi, đã gửi, lỗi). */

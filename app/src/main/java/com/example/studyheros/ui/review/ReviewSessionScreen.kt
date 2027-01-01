@@ -43,7 +43,7 @@ import com.example.studyheros.ui.components.flipCardMinHeight
  *  - Màn Ôn tập, nút "Ôn ngay {n} thẻ" hoặc "Ôn {n} từ đã chọn": AppRoot.
  *  - Màn Chọn từ, nút "Ôn {n} từ đã chọn": AppRoot.
  *  - Bấm thông báo nhắc ôn khi app chưa mở: MainActivity truyền startOnReview cho AppRoot.
- * Dữ liệu lấy và ghi qua ReviewViewModel -> ReviewRepository -> bảng vocab_progress, progress, day_xp.
+ * Dữ liệu lấy và ghi qua ReviewSessionViewModel -> ReviewRepository -> bảng vocab_progress, progress, day_xp.
  *
  * THAO TÁC TRÊN MÀN       | CHẠY GÌ            | KẾT QUẢ
  * "🔊  Nghe"              | speak              | Đọc từ, không lưu gì
@@ -56,8 +56,8 @@ import com.example.studyheros.ui.components.flipCardMinHeight
  */
 /** Một phiên ôn của nhánh [mode]: lần lượt từng thẻ/từ, tự chấm nhớ/chưa nhớ rồi cập nhật lịch ôn. */
 @Composable
-fun ReviewScreen(mode: ReviewMode, onBack: () -> Unit, modifier: Modifier = Modifier) {
-    val vm: ReviewViewModel = viewModel()
+fun ReviewSessionScreen(mode: ReviewMode, onBack: () -> Unit, modifier: Modifier = Modifier) {
+    val vm: ReviewSessionViewModel = viewModel()
     LaunchedEffect(mode) { vm.start(mode) }
     val ui = vm.state.collectAsState().value ?: return
     val queue = ui.queue

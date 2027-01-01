@@ -186,7 +186,7 @@ private class Listener(context: android.content.Context, private val recording: 
  * Tiến độ (câu đang đọc, lời đã nói) lưu qua [onProgress]; đọc hết thì trả lời đọc từng câu qua [onDone].
  */
 @Composable
-fun SpeakingScreen(
+fun LessonSpeakingScreen(
     chunks: List<Chunk>,
     onBack: () -> Unit,
     onDone: (List<String>) -> Unit,

@@ -65,9 +65,9 @@ private val DateFormat = DateTimeFormatter.ofPattern("EEEE, d 'tháng' M", Local
  * MÀN: Trang từ vựng trên màn hình khoá (đồng hồ, một từ và các nút chấm)
  *
  * AI MỞ MÀN NÀY
- *  - Tắt màn hình khi công tắc "Trang từ vựng khi bật màn hình" đang bật: LockPageService mở LockPageActivity,
+ *  - Tắt màn hình khi công tắc "Trang từ vựng khi bật màn hình" đang bật: LockPageService mở LockScreenVocabActivity,
  *    bật màn hình lại là thấy.
- * Từ lấy từ LockScreenNotifier.word qua LockPageViewModel; cùng một từ với thông báo và widget.
+ * Từ lấy từ LockScreenNotifier.word qua LockScreenVocabViewModel; cùng một từ với thông báo và widget.
  *
  * THAO TÁC TRÊN MÀN           | CHẠY GÌ                  | KẾT QUẢ
  * Vuốt sang trái              | turn(true) -> vm.turn    | Sang từ sau
@@ -82,7 +82,7 @@ private val DateFormat = DateTimeFormatter.ofPattern("EEEE, d 'tháng' M", Local
  * để về từ trước, lên trên thì trang trượt đi rồi gọi [onSwipedUp].
  */
 @Composable
-fun LockPageScreen(vm: LockPageViewModel, onSwipedUp: () -> Unit) {
+fun LockScreenVocabScreen(vm: LockScreenVocabViewModel, onSwipedUp: () -> Unit) {
     val scope = rememberCoroutineScope()
     // trang thứ hai để trống: thấy hình nền của điện thoại
     val pages = rememberPagerState { 2 }
@@ -96,7 +96,7 @@ fun LockPageScreen(vm: LockPageViewModel, onSwipedUp: () -> Unit) {
 }
 
 @Composable
-private fun VocabPage(vm: LockPageViewModel) {
+private fun VocabPage(vm: LockScreenVocabViewModel) {
     val word by vm.word.collectAsState()
     val scope = rememberCoroutineScope()
     val offset = remember { Animatable(0f) }
@@ -171,7 +171,7 @@ private fun WordText(word: LockWord) {
 }
 
 @Composable
-private fun Actions(word: LockWord, vm: LockPageViewModel, onNext: () -> Unit) {
+private fun Actions(word: LockWord, vm: LockScreenVocabViewModel, onNext: () -> Unit) {
     val id = word.entry.id
     val soft = ButtonDefaults.buttonColors(Color.White.copy(alpha = 0.18f), Color.White)
     val strong = ButtonDefaults.buttonColors(Color.White, Appearance.palette.night)

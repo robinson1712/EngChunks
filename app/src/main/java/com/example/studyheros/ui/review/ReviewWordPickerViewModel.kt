@@ -28,21 +28,21 @@ enum class PickTab { LEARNED, NEW, PICKED }
 /** [seed] cố định danh sách từ mới gợi ý; bấm "Đổi gợi ý" thì tăng. */
 data class PickFilter(val tab: PickTab, val query: String, val seed: Long)
 
-data class VocabPickUiState(val shown: List<ReviewItem>, val picked: Set<Int>, val learnedCount: Int)
+data class ReviewWordPickerUiState(val shown: List<ReviewItem>, val picked: Set<Int>, val learnedCount: Int)
 
 /** Chọn từ vựng muốn ôn: trong từ đã học, từ mới app gợi ý, hoặc tìm trong bộ từ. */
-// PHỤC VỤ MÀN: Chọn từ muốn ôn (VocabPickScreen)
+// PHỤC VỤ MÀN: Chọn từ muốn ôn (ReviewWordPickerScreen)
 // GỌI: VocabRepository lấy bộ từ; ScheduleStore lấy lịch ôn; VocabPickStore đọc, ghi từ đã chọn
 // STATE: filter = mục đang xem, chữ đang tìm, seed; state = danh sách hiện ra, các từ đã chọn, số từ đã học
 @OptIn(ExperimentalCoroutinesApi::class)
-class VocabPickViewModel(app: Application) : AndroidViewModel(app) {
+class ReviewWordPickerViewModel(app: Application) : AndroidViewModel(app) {
     private val picks = VocabPickStore(app)
     val today: LocalDate = LocalDate.now(XpStreak.VN)
 
     private val _filter = MutableStateFlow(PickFilter(PickTab.LEARNED, "", today.toEpochDay()))
     val filter: StateFlow<PickFilter> = _filter.asStateFlow()
 
-    val state: StateFlow<VocabPickUiState?> = combine(_filter, ScheduleStore(app).observe(), picks.observe(), ::Triple)
+    val state: StateFlow<ReviewWordPickerUiState?> = combine(_filter, ScheduleStore(app).observe(), picks.observe(), ::Triple)
         .mapLatest { (f, schedules, picked) ->
             val all = VocabRepository.all(app)
             val words = all.associateBy { it.id }
@@ -52,7 +52,7 @@ class VocabPickViewModel(app: Application) : AndroidViewModel(app) {
                 f.tab == PickTab.NEW -> ReviewPlan.suggestNew(all, schedules.keys, f.seed).map { ReviewItem(it, null) }
                 else -> picked.mapNotNull { words[it] }.map { ReviewItem(it, schedules[it.id]) }
             }
-            VocabPickUiState(shown, picked.filterTo(HashSet()) { it in words }, schedules.keys.count { it in words })
+            ReviewWordPickerUiState(shown, picked.filterTo(HashSet()) { it in words }, schedules.keys.count { it in words })
         }.flowOn(Dispatchers.IO).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     // Gọi khi: chạm một trong ba ô mục | Đọc: không | Ghi: không (đổi filter)

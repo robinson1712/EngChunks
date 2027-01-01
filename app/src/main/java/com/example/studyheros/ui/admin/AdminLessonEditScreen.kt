@@ -67,10 +67,10 @@ import kotlinx.coroutines.launch
  * MÀN: Thêm bài học / Sửa bài học (chỉ admin soạn một bài học chung và các cụm của bài)
  *
  * AI MỞ MÀN NÀY
- *  - "＋  Thêm bài học" hoặc "Sửa" ở Quản lý bài học: AppRoot (Screen.AdminEdit). Lưu giao cho LessonEditViewModel
+ *  - "＋  Thêm bài học" hoặc "Sửa" ở Quản lý bài học: AppRoot (Screen.AdminEdit). Lưu giao cho AdminLessonEditViewModel
  *    -> AdminRepository -> bảng topics, questions, chunks rồi gửi Firestore.
  * Gợi ý bằng Gemini (cả bài, từng cụm, câu ví dụ) chỉ đổi bản nháp; đi qua PhraseRepository.
- * Bản nháp do LessonEditViewModel giữ; chỉ "Lưu bài học" / "Lưu thay đổi", "Tạo" (chủ đề) và "Xoá" mới ghi.
+ * Bản nháp do AdminLessonEditViewModel giữ; chỉ "Lưu bài học" / "Lưu thay đổi", "Tạo" (chủ đề) và "Xoá" mới ghi.
  *
  * THAO TÁC TRÊN MÀN                 | CHẠY GÌ           | KẾT QUẢ
  * Mũi tên quay lại, Back            | leave             | có thay đổi thì hỏi "Bỏ thay đổi?", không thì về danh sách
@@ -99,8 +99,8 @@ import kotlinx.coroutines.launch
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun LessonEditScreen(questionId: String?, onDone: () -> Unit, modifier: Modifier = Modifier) {
-    val vm: LessonEditViewModel = viewModel()
+fun AdminLessonEditScreen(questionId: String?, onDone: () -> Unit, modifier: Modifier = Modifier) {
+    val vm: AdminLessonEditViewModel = viewModel()
     LaunchedEffect(questionId) { vm.start(questionId) }
     val d = vm.draft.collectAsState().value ?: return
     val submitted by vm.submitted.collectAsState()

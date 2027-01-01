@@ -2,7 +2,6 @@ package com.example.studyheros.ui.vocab
 
 import android.widget.Toast
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,11 +14,9 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -41,159 +38,18 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.studyheros.domain.FlashDeck
-import com.example.studyheros.domain.SpacedRepetition
 import com.example.studyheros.domain.VocabEntry
 import com.example.studyheros.domain.WordPick
 import com.example.studyheros.ui.components.AppCard
-import com.example.studyheros.ui.components.AppProgress
 import com.example.studyheros.ui.components.BottomActions
-import com.example.studyheros.ui.components.EmptyState
 import com.example.studyheros.ui.components.GradientHeader
-import com.example.studyheros.ui.components.IconBadge
 import com.example.studyheros.ui.components.PrimaryButton
 import com.example.studyheros.ui.components.ScreenPadding
 import com.example.studyheros.ui.components.SecondaryButton
-import com.example.studyheros.ui.theme.Blue600
-import com.example.studyheros.ui.theme.Teal500
 import kotlinx.coroutines.launch
-
-/*
- * MÀN: Ôn theo chủ đề (danh sách chủ đề)
- *
- * AI MỞ MÀN NÀY
- *  - Thẻ "Ôn theo chủ đề" ở màn Flash card: AppRoot (Screen.FlashTopics).
- * Lấy chủ đề và tiến độ qua VocabViewModel; không ghi gì.
- *
- * THAO TÁC TRÊN MÀN    | CHẠY GÌ     | KẾT QUẢ
- * Thẻ một chủ đề       | onOpen(id)  | sang danh sách bài của chủ đề
- * Mũi tên quay lại     | onBack      | về màn Flash card
- */
-/** Ôn theo chủ đề: danh sách chủ đề kèm số bài và số từ đã học. */
-@Composable
-fun FlashTopicsScreen(onOpen: (topicId: String) -> Unit, onBack: () -> Unit, modifier: Modifier = Modifier, vm: VocabViewModel = viewModel()) {
-    var progress by remember { mutableStateOf<Map<Int, SpacedRepetition.Schedule>>(emptyMap()) }
-    val topics = remember { vm.topics() }
-    LaunchedEffect(Unit) { progress = vm.progress() }
-    // đếm theo id vì nhiều chủ đề có thể dùng chung một cụm
-    val words = remember(topics) { topics.flatMap { it.words }.distinctBy { it.id }.size }
-
-    Column(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
-        // [Mũi tên quay lại] -> onBack (về Flash card)
-        GradientHeader("Ôn theo chủ đề", "${topics.size} chủ đề · ${topics.sumOf { it.lessons }} bài · $words từ", onBack = onBack)
-        // [Thẻ chủ đề] -> onOpen(id chủ đề); chỗ bấm thật nằm trong DeckList
-        val rows = topics.map { t -> DeckRow(t.id, t.icon, t.title, t.words, note = "${t.lessons} bài") { onOpen(t.id) } }
-        DeckList(rows, progress, Modifier.weight(1f))
-    }
-}
-
-/*
- * MÀN: Các bài của một chủ đề (tiêu đề là tên chủ đề)
- *
- * AI MỞ MÀN NÀY
- *  - Bấm một chủ đề ở "Ôn theo chủ đề": AppRoot (Screen.FlashLessons).
- * Lấy bài và tiến độ qua VocabViewModel; không ghi gì. Chủ đề không còn bài nào thì tự gọi onBack.
- *
- * THAO TÁC TRÊN MÀN    | CHẠY GÌ       | KẾT QUẢ
- * Thẻ một bài          | onOpen(deck)  | sang màn bộ từ của bài
- * Mũi tên quay lại     | onBack        | về danh sách chủ đề
- */
-/** Các bài của một chủ đề, mỗi bài là một bộ từ để luyện. */
-@Composable
-fun FlashLessonsScreen(topicId: String, onOpen: (FlashDeck) -> Unit, onBack: () -> Unit, modifier: Modifier = Modifier, vm: VocabViewModel = viewModel()) {
-    var progress by remember { mutableStateOf<Map<Int, SpacedRepetition.Schedule>>(emptyMap()) }
-    val topic = remember(topicId) { vm.topics().firstOrNull { it.id == topicId } }
-    val decks = remember(topicId) { vm.lessonDecks(topicId) }
-    LaunchedEffect(Unit) { progress = vm.progress() }
-    // chủ đề vừa bị ẩn hoặc hết bài thì quay lại danh sách
-    LaunchedEffect(topicId) { if (decks.isEmpty()) onBack() }
-
-    Column(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
-        // [Mũi tên quay lại] -> onBack (về danh sách chủ đề)
-        GradientHeader(topic?.title ?: "Flash card", "${decks.size} bài · ${topic?.words?.size ?: 0} từ", onBack = onBack)
-        // giữ số bài trên huy hiệu cả khi đã thuộc hết, để còn biết là bài nào
-        // [Thẻ một bài] -> onOpen(deck); chỗ bấm thật nằm trong DeckList
-        val rows = decks.map { d -> DeckRow(d.deck.encode(), d.icon, d.title, d.words, keepIcon = true) { onOpen(d.deck) } }
-        DeckList(rows, progress, Modifier.weight(1f))
-    }
-}
-
-/*
- * MÀN: Bài học của bạn (danh sách bài tự tạo)
- *
- * AI MỞ MÀN NÀY
- *  - Thẻ "Bài học của bạn" ở màn Flash card: AppRoot (Screen.MyLessons).
- * Đọc bài qua VocabViewModel.myDecks (MyLessonStore); không ghi gì.
- *
- * THAO TÁC TRÊN MÀN    | CHẠY GÌ       | KẾT QUẢ
- * Thẻ một bài          | onOpen(deck)  | sang màn bộ từ (có Sửa bài, Xoá bài)
- * "＋  Thêm bài học"   | onAdd         | sang màn thêm bài
- * Mũi tên quay lại     | onBack        | về màn Flash card
- */
-/** Bài học của bạn: các bài tự tạo và nút thêm bài mới. */
-@Composable
-fun MyLessonsScreen(onOpen: (FlashDeck) -> Unit, onAdd: () -> Unit, onBack: () -> Unit, modifier: Modifier = Modifier, vm: VocabViewModel = viewModel()) {
-    var decks by remember { mutableStateOf<List<DeckUi>?>(null) }
-    var progress by remember { mutableStateOf<Map<Int, SpacedRepetition.Schedule>>(emptyMap()) }
-    LaunchedEffect(Unit) { progress = vm.progress(); decks = vm.myDecks() }
-    val d = decks
-
-    Column(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
-        // [Mũi tên quay lại] -> onBack (về Flash card)
-        GradientHeader("Bài học của bạn", if (d == null) "Đang tải…" else "${d.size} bài · ${d.sumOf { it.words.size }} từ", onBack = onBack)
-        when {
-            d == null -> Loading(Modifier.weight(1f))
-            d.isEmpty() -> Box(Modifier.weight(1f).fillMaxWidth()) {
-                EmptyState("📝", "Chưa có bài học nào", "Bấm “Thêm bài học”, nhập các từ bạn muốn nhớ rồi luyện bằng nối từ hoặc gõ chữ.")
-            }
-            // [Thẻ một bài] -> onOpen(deck); chỗ bấm thật nằm trong DeckList
-            else -> DeckList(d.map { DeckRow(it.deck.encode(), it.icon, it.title, it.words) { onOpen(it.deck) } }, progress, Modifier.weight(1f))
-        }
-        BottomActions {
-            if (vm.isGuest) Text(
-                "Bạn chưa đăng nhập: bài học sẽ bị xoá khi mở lại app.",
-                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error, textAlign = TextAlign.Center,
-            )
-            // [Nút "＋  Thêm bài học"] -> onAdd
-            PrimaryButton("＋  Thêm bài học", onAdd)
-        }
-    }
-}
-
-/** Một dòng trong [DeckList]: chủ đề, bài của chủ đề hoặc bài tự tạo. */
-private class DeckRow(
-    val key: String, val icon: String, val title: String, val words: List<VocabEntry>,
-    val note: String? = null, val keepIcon: Boolean = false, val onClick: () -> Unit,
-)
-
-@Composable
-private fun DeckList(rows: List<DeckRow>, progress: Map<Int, SpacedRepetition.Schedule>, modifier: Modifier = Modifier) {
-    LazyColumn(modifier, contentPadding = PaddingValues(horizontal = ScreenPadding, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        items(rows, key = { it.key }) { d ->
-            val learned = d.words.count { it.id in progress }
-            val mastered = d.words.count { progress[it.id]?.mastered == true }
-            val done = d.words.isNotEmpty() && mastered == d.words.size
-            // [Thẻ chủ đề hoặc bài] -> onClick của dòng (ba màn danh sách ở trên dùng chung)
-            AppCard(Modifier.clickable(onClick = d.onClick)) {
-                Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                    IconBadge(if (done && !d.keepIcon) "✓" else d.icon, if (done) Teal500 else Blue600)
-                    Column(Modifier.weight(1f).padding(start = 14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(d.title, Modifier.weight(1f).padding(end = 10.dp), fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleMedium)
-                            Text("$learned/${d.words.size} từ", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
-                        AppProgress(learned / maxOf(1, d.words.size).toFloat(), color = if (done) Teal500 else MaterialTheme.colorScheme.primary)
-                        val notes = listOfNotNull(d.note, "$mastered từ đã thuộc".takeIf { mastered > 0 })
-                        if (notes.isNotEmpty()) Text(notes.joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                }
-            }
-        }
-    }
-}
 
 /** Cách luyện một bộ từ. */
 enum class DeckMode { MATCH, TYPING, FLIP }
@@ -204,14 +60,14 @@ enum class DeckMode { MATCH, TYPING, FLIP }
  * AI MỞ MÀN NÀY
  *  - Bấm một bài trong chủ đề hoặc trong "Bài học của bạn": AppRoot (Screen.Deck).
  *  - Lưu xong ở màn thêm/sửa bài, hoặc bấm "Về bài học" sau khi ôn luyện toàn diện: AppRoot.
- * Đọc bộ từ qua VocabViewModel.deck. Từ bỏ tick do AppRoot giữ (skipped), không ghi database.
+ * Đọc bộ từ qua FlashCardViewModel.deck. Từ bỏ tick do AppRoot giữ (skipped), không ghi database.
  *
  * THAO TÁC TRÊN MÀN             | CHẠY GÌ                        | KẾT QUẢ
  * Một dòng từ (ô tick)          | WordPick.toggle, onSkip        | bỏ hoặc tick lại từ (bài trên 3 từ)
  * "Chọn tất cả"                 | onSkip(rỗng)                   | tick lại mọi từ
- * "Nối từ" / "🔗  Nối từ"       | onMode(MATCH)                  | sang VocabMatchScreen
- * "Gõ chữ" / "⌨️  Gõ chữ"       | onMode(TYPING)                 | sang VocabTypingScreen
- * "Lật thẻ" / "🃏  Lật thẻ"     | onMode(FLIP)                   | sang VocabFlashcardScreen
+ * "Nối từ" / "🔗  Nối từ"       | onMode(MATCH)                  | sang FlashCardMatchScreen
+ * "Gõ chữ" / "⌨️  Gõ chữ"       | onMode(TYPING)                 | sang FlashCardTypingScreen
+ * "Lật thẻ" / "🃏  Lật thẻ"     | onMode(FLIP)                   | sang FlashCardFlipScreen
  * "🎯  Ôn luyện toàn diện"      | onPractice hoặc mở hộp thoại   | vào chuỗi trò chơi, hoặc hỏi viết câu còn thiếu
  * "Sửa bài" (bài tự tạo)        | onEdit                         | sang màn sửa bài
  * "Xoá bài" (bài tự tạo)        | confirmDelete = true           | hỏi "Xoá bài học?"
@@ -222,7 +78,7 @@ enum class DeckMode { MATCH, TYPING, FLIP }
  */
 /** Một bài của chủ đề hoặc một bài học tự tạo: xem danh sách từ rồi chọn cách luyện; bài tự tạo có thêm Ôn luyện toàn diện và nút Sửa/Xoá. */
 @Composable
-fun FlashDeckScreen(
+fun FlashCardWordListScreen(
     deck: FlashDeck,
     /** Id các từ của bài đang bị bỏ tick (xem [WordPick]). */
     skipped: Set<Int>,
@@ -234,7 +90,7 @@ fun FlashDeckScreen(
     onDeleted: (lessonId: String) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
-    vm: VocabViewModel = viewModel(),
+    vm: FlashCardViewModel = viewModel(),
     practice: FullPracticeViewModel = viewModel(),
 ) {
     var ui by remember { mutableStateOf<DeckUi?>(null) }
@@ -402,9 +258,4 @@ private fun WordTable(words: List<VocabEntry>, picked: Set<Int>, canSkip: Boolea
             }
         }
     }
-}
-
-@Composable
-private fun Loading(modifier: Modifier = Modifier) {
-    Box(modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
 }

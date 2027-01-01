@@ -28,10 +28,10 @@ import kotlinx.coroutines.launch
  * Không tự mở khoá máy: mã PIN/vân tay vẫn như cũ.
  */
 // AI GỌI: LockPageService gọi show mỗi lần tắt màn hình. Không có nút nào mở trang này từ trong app
-// ĐỌC/GHI: không tự đọc ghi; giao cho LockPageViewModel -> LockScreenNotifier
-// THAO TÁC: vuốt và nút nằm trong LockPageScreen; vuốt lên thì chạy askPassword
-class LockPageActivity : ComponentActivity() {
-    private val vm: LockPageViewModel by viewModels()
+// ĐỌC/GHI: không tự đọc ghi; giao cho LockScreenVocabViewModel -> LockScreenNotifier
+// THAO TÁC: vuốt và nút nằm trong LockScreenVocabScreen; vuốt lên thì chạy askPassword
+class LockScreenVocabActivity : ComponentActivity() {
+    private val vm: LockScreenVocabViewModel by viewModels()
     private var shown by mutableIntStateOf(0)
 
     private var wasLocked = false
@@ -47,7 +47,7 @@ class LockPageActivity : ComponentActivity() {
         vm.load()
         setContent {
             // key: tắt rồi bật lại màn hình khi đang vuốt dở thì trang về vị trí đầu
-            StudyHerosTheme(darkTheme = true) { key(shown) { LockPageScreen(vm, onSwipedUp = ::askPassword) } }
+            StudyHerosTheme(darkTheme = true) { key(shown) { LockScreenVocabScreen(vm, onSwipedUp = ::askPassword) } }
         }
     }
 
@@ -104,7 +104,7 @@ class LockPageActivity : ComponentActivity() {
         fun show(context: Context) {
             opened = false
             context.startActivity(
-                Intent(context, LockPageActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION),
+                Intent(context, LockScreenVocabActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION),
             )
         }
     }

@@ -11,7 +11,7 @@ import androidx.lifecycle.AndroidViewModel
  * Bản ghi âm của lượt nói gần nhất ở màn Luyện nói. Nằm trong ViewModel nên xoay màn hình vẫn phát tiếp và không mất bản ghi;
  * rời màn (xong bài, bỏ qua, quay lại) thì ViewModel bị huỷ và bản ghi được xoá.
  */
-// PHỤC VỤ MÀN: SpeakingScreen
+// PHỤC VỤ MÀN: LessonSpeakingScreen
 // GỌI: AnswerRecorder để thu và phát tệp WAV trong bộ nhớ tạm; không ghi database
 // STATE: playing = đang phát lại, has = có bản ghi để nghe
 class RecordingViewModel(app: Application) : AndroidViewModel(app) {

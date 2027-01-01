@@ -43,7 +43,7 @@ import kotlinx.coroutines.delay
  * AI MỞ MÀN NÀY
  *  - Bài học và Ôn luyện toàn diện: AppRoot (Screen.Match). Kết quả giao cho LessonViewModel -> SessionStore
  *    -> bảng lesson_session; học xong cả lượt mới ghi lịch ôn.
- *  - "Nối từ" (Flash card): VocabMatchScreen. Kết quả giao cho VocabViewModel.review -> ScheduleStore -> bảng vocab_progress.
+ *  - "Nối từ" (Flash card): FlashCardMatchScreen. Kết quả giao cho FlashCardViewModel.review -> ScheduleStore -> bảng vocab_progress.
  * Màn này KHÔNG tự lưu và không gọi repository: nó chỉ báo ra ngoài qua onProgress, onAnswer, onFinish.
  *
  * THAO TÁC TRÊN MÀN                  | CHẠY GÌ                    | KẾT QUẢ
@@ -61,7 +61,7 @@ import kotlinx.coroutines.delay
  * Có [resetFrom] thì từ lần sai đó trở đi mỗi lần sai đều phải nối lại từ đầu (xem [MatchState]).
  */
 @Composable
-fun MatchGameScreen(
+fun LessonMatchScreen(
     chunks: List<Chunk>,
     onBack: () -> Unit,
     onFinish: (clean: Boolean, score: Int) -> Unit,
