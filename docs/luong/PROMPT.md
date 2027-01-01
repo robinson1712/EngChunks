@@ -91,7 +91,7 @@ XONG KHI
 | [x] | Trang chủ | `HomeScreen` | `HomeViewModel`, `UserStatsRepository` | [trang-chu.md](trang-chu.md) |
 | [x] | Bài học | `QuestionPickerScreen`, `ChunkPickerScreen`, `FillBlankGameScreen`, `SentenceBuildGameScreen`, `SpeakingScreen`, `LessonResultScreen` | `LessonViewModel`, `QuestionPickerViewModel`, `ChunkPickerViewModel`, `RecordingViewModel` | [bai-hoc.md](bai-hoc.md) |
 | [x] | Flash card | `VocabHubScreen`, `DeckScreens`, `VocabFlashcardScreen`, `VocabTypingScreen`, `VocabMatchScreen`, `MyLessonEditScreen` | `VocabViewModel`, `MyLessonEditViewModel`, `VocabRepository`, `PhraseRepository` | [flash-card.md](flash-card.md) |
-| [x] | Gợi ý từ bằng Gemini | `PhraseSuggestions` trong `MyLessonEditScreen`, `FullPracticeDialog`, `AiConsentDialog` | `PhraseHinter`, `ExampleAsker`, `PhraseRepository`, `GeminiApi` | [goi-y-gemini.md](goi-y-gemini.md) |
+| [x] | Gợi ý từ bằng Gemini | `PhraseSuggestions` trong `MyLessonEditScreen` và `LessonEditScreen`, `FullPracticeDialog`, `AiConsentDialog` | `PhraseHinter`, `ExampleAsker`, `LessonAsker`, `PhraseRepository`, `GeminiApi` | [goi-y-gemini.md](goi-y-gemini.md) |
 | [x] | Ôn tập | `ReviewHubScreen`, `ReviewScreen`, `VocabPickScreen` | `ReviewHubViewModel`, `ReviewViewModel`, `VocabPickViewModel`, `ReviewRepository` | [on-tap.md](on-tap.md) |
 | [x] | Xếp hạng | `LeaderboardScreen` | `LeaderboardViewModel`, `LeaderboardRepository` | [xep-hang.md](xep-hang.md) |
 | [x] | Hồ sơ, cài đặt, màn hình khoá | `ProfileScreen`, `LockPageScreen` | `ProfileViewModel`, `LockPageViewModel`, `LockPageActivity`, `LockPageService`, `LockScreenWorker` | [ho-so-man-hinh-khoa.md](ho-so-man-hinh-khoa.md) |

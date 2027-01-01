@@ -12,6 +12,7 @@ Admin thêm, sửa, ẩn, xoá bài học chung và đẩy lên Firestore để 
 | `ui/admin/AdminViewModel.kt` | Bộ lọc và các thao tác của danh sách |
 | `ui/admin/LessonEditScreen.kt` | Form thêm/sửa bài học, hộp thoại chủ đề mới |
 | `ui/admin/LessonEditViewModel.kt` | Giữ bản nháp đang soạn, kiểm tra và lưu |
+| `ui/admin/LessonAsker.kt`, `domain/LessonSuggest.kt` | Nhờ Gemini gợi ý cả bài, xem [Gợi ý từ bằng Gemini](goi-y-gemini.md) |
 | `data/repository/AdminRepository.kt` | Ghi Room rồi gửi lên Firestore |
 | `data/repository/UserRepository.kt` | Theo dõi vai trò `role` của tài khoản |
 | `domain/AdminFilter.kt` | Luật tìm và lọc danh sách |
@@ -50,8 +51,12 @@ Admin thêm, sửa, ẩn, xoá bài học chung và đẩy lên Firestore để 
 | Ô "Chủ đề" | `update` | Chọn chủ đề |
 | "＋ Chủ đề mới…", rồi "Tạo" | `addTopic` | Lưu chủ đề mới và chọn nó |
 | Ô tên bài, ba nút trạng thái | `update` | Sửa bản nháp trong bộ nhớ |
+| "✨ Gợi ý tên bài và cụm từ" / "✨ Gợi ý cụm từ cho bài này" | `suggestLesson` | Gemini điền tên bài (nếu trống) và các cụm còn trống cho đủ 10; không đụng chữ đã gõ |
 | "＋ Thêm cụm", "↑", "↓", "Xoá" ở từng cụm | `addChunk`, `moveChunk`, `removeChunk` | Sửa danh sách cụm (5–10 cụm) |
-| Các ô của cụm | `updateChunk` | Sửa bản nháp trong bộ nhớ |
+| Ô "Cụm từ" | `setChunkText` | Sửa bản nháp; ngừng gõ 1 giây thì Gemini gợi ý cụm (nếu đã đồng ý gửi chữ) |
+| Bấm một cụm gợi ý | `pick` | Điền cụm, nghĩa, câu, nghĩa câu; xoá ô biến thể |
+| "✨ Gợi ý câu" | `suggestExample` | Gemini viết câu ví dụ và nghĩa câu cho cụm đó |
+| Các ô khác của cụm | `updateChunk` | Sửa bản nháp trong bộ nhớ |
 | "Lưu bài học" / "Lưu thay đổi" | `save` | Còn lỗi thì tô đỏ từng ô, đủ thì lưu và về danh sách |
 | "Xoá bài học này", rồi "Xoá" | `delete` | Xoá bài, về danh sách |
 

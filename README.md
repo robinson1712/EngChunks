@@ -21,7 +21,7 @@
 
 **Admin** (tài khoản có `role: "admin"`)
 
-- Quản lý bài học trong app (Hồ sơ → Quản lý bài học): tìm, lọc Nháp/Đã xuất bản/Ẩn, thêm/sửa bài học và cụm, tạo chủ đề, đổi trạng thái, đẩy toàn bộ bài lên máy chủ. Khác với Bài học của bạn (chỉ mình thấy, lưu trên máy), bài admin xuất bản thì mọi người học đều thấy.
+- Quản lý bài học trong app (Hồ sơ → Quản lý bài học): tìm, lọc Nháp/Đã xuất bản/Ẩn, thêm/sửa bài học và cụm, tạo chủ đề, đổi trạng thái, đẩy toàn bộ bài lên máy chủ. Khi soạn bài, Gemini gợi ý được tên bài, các cụm và câu ví dụ. Khác với Bài học của bạn (chỉ mình thấy, lưu trên máy), bài admin xuất bản thì mọi người học đều thấy.
 
 ## Công nghệ
 
@@ -82,7 +82,7 @@ Chưa làm các bước này thì app vẫn chạy: dữ liệu lưu trên máy,
 
 - **App Check**: từ 2/11/2026 AI Logic bắt buộc App Check. Máy chạy bản debug chưa đăng ký debug token thì bị từ chối, app báo "Máy này chưa được xác nhận": lấy token trong Logcat (thẻ `DebugAppCheckProvider`) rồi thêm ở App Check → Apps → Manage debug tokens.
 - **APK release gửi ngoài Google Play**: phải nới cài đặt Play Integrity của app trong App Check, không thì máy cài tay bị từ chối.
-- **Dữ liệu gửi tới Google**: chữ ở ô Tiếng Anh, tự gửi khi ngừng gõ 1 giây nếu đã đồng ý; từ và nghĩa trong bài khi nhờ viết câu ví dụ. Google có thể dùng để cải thiện sản phẩm và có người đọc, nên đừng nhập thông tin riêng tư. Trước lần gửi đầu app hỏi đồng ý; tắt lại ở Hồ sơ → Gợi ý AI. Chưa đồng ý thì vẫn tự nhập từ như thường.
+- **Dữ liệu gửi tới Google**: chữ ở ô Tiếng Anh (ô Cụm từ trong form của admin), tự gửi khi ngừng gõ 1 giây nếu đã đồng ý; từ và nghĩa trong bài khi nhờ viết câu ví dụ; tên chủ đề, tên các bài và các cụm của chủ đề khi admin nhờ gợi ý cả bài. Google có thể dùng để cải thiện sản phẩm và có người đọc, nên đừng nhập thông tin riêng tư. Trước lần gửi đầu app hỏi đồng ý; tắt lại ở Hồ sơ → Gợi ý AI. Chưa đồng ý thì vẫn tự nhập từ như thường.
 
 ### Project riêng cho Gemini (khi cần)
 
