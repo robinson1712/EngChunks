@@ -206,7 +206,7 @@ flowchart TD
     C --> D["Điền vào bản nháp<br/>bấm Lưu bài học mới ghi"]
     E["✨ Để Gemini viết câu<br/>mọi từ còn thiếu"] --> F["writeExamples<br/>chia nhóm 10 từ"]
     F --> G["PhraseRepository.examples"]
-    G --> H[("Ghi ngay vào my_words")]
+    G --> H[("Ghi ngay vào bài<br/>MyLessonRepository.addExamples")]
     H -->|còn nhóm| F
     H -->|hết| I["Đủ từ có câu thì<br/>vào Ôn luyện toàn diện"]
 ```
@@ -249,4 +249,4 @@ flowchart TD
 
 - Chỉ ở máy: gợi ý đã lưu (`phrases.json` trong bộ nhớ đệm), lựa chọn đồng ý và số lượt đã hỏi (DataStore `ai_suggest`). Hai thứ này theo máy, không theo tài khoản.
 - Gửi tới Google, chỉ sau khi đồng ý: từ đang gõ, hoặc từ và nghĩa của các từ cần câu. Khi admin nhờ soạn cả bài thì gửi tên chủ đề, tên các bài và các cụm của chủ đề đó. Không gửi thông tin tài khoản trong nội dung hỏi.
-- Không có gì của phần này lên Firestore. Cụm được chọn nằm trong bài tự tạo (`my_lessons`, `my_words`), cũng chỉ ở trên máy. Riêng bài của admin thì lên Firestore khi bấm Lưu, như bài tự gõ.
+- Gợi ý chưa chọn thì không lên Firestore. Cụm đã chọn nằm trong bài, nên lên Firestore khi bấm Lưu: bài tự tạo vào `users/{uid}/lessons` (chỉ mình đọc được, khách thì không gửi), bài của admin vào bài học chung.

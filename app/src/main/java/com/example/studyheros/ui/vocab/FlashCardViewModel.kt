@@ -4,7 +4,6 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import com.example.studyheros.core.AppScope
 import com.example.studyheros.data.local.AccountStorage
-import com.example.studyheros.data.local.MyLessonStore
 import com.example.studyheros.data.local.ProgressStore
 import com.example.studyheros.data.local.ScheduleStore
 import com.example.studyheros.data.repository.ContentRepository
@@ -21,12 +20,23 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.time.LocalDate
+import androidx.lifecycle.viewModelScope
+import com.example.studyheros.data.repository.MyLessonRepository
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.stateIn
 
 /** Một chủ đề ở màn Ôn theo chủ đề; [words] là từ của mọi bài trong chủ đề. */
 data class TopicUi(val id: String, val icon: String, val title: String, val lessons: Int, val words: List<VocabEntry>)
 
 /** Một bộ từ để hiện và luyện: bài trong chủ đề ([number] = số thứ tự từ 1) hoặc bài học tự tạo ([number] = null). */
 data class DeckUi(val deck: FlashDeck, val icon: String, val title: String, val words: List<VocabEntry>, val number: Int? = null)
+
+/** Nội dung màn Bài học của bạn; [progress] = lịch ôn theo id từ. */
+data class MyDecksUi(val decks: List<DeckUi>, val progress: Map<Int, SpacedRepetition.Schedule>)
 
 /** Số cặp mỗi vòng nối từ. */
 private const val PAIRS = 5
@@ -39,18 +49,18 @@ private const val PAIRS = 5
  */
 // PHỤC VỤ MÀN: FlashCardHomeScreen, FlashCardTopicsScreen, FlashCardLessonsScreen, MyLessonsScreen, FlashCardWordListScreen,
 //              FlashCardFlipScreen, FlashCardTypingScreen, FlashCardMatchScreen
-// GỌI: ContentRepository, VocabRepository, MyLessonStore để lấy từ; ScheduleStore để đọc và ghi lịch ôn; ProgressStore ghi streak
-// STATE: không có StateFlow, mỗi màn gọi hàm rồi tự giữ kết quả
+// GỌI: ContentRepository, VocabRepository, MyLessonRepository để lấy từ; ScheduleStore để đọc và ghi lịch ôn; ProgressStore ghi streak
+// STATE: myDecks = các bài tự tạo và lịch ôn (null = đang tải); còn lại mỗi màn gọi hàm rồi tự giữ kết quả
 class FlashCardViewModel(app: Application) : AndroidViewModel(app) {
     val today: LocalDate = LocalDate.now(XpStreak.VN)
     private val schedules = ScheduleStore(app)
-    private val lessons = MyLessonStore(app)
+    private val lessons = MyLessonRepository(app)
     private val loaded = HashMap<Int, VocabEntry>()
 
     /** Khách bị xoá dữ liệu mỗi lần mở app nên cần báo trước khi tạo bài. */
     val isGuest: Boolean = !AccountStorage.canSaveHistory(app)
 
-    // Gọi khi: mở màn Flash card, tìm từ cùng nghĩa, nạp lại phiên | Đọc: cụm chủ đề và bảng my_words
+    // Gọi khi: mở màn Flash card, tìm từ cùng nghĩa, nạp lại phiên | Đọc: cụm chủ đề và bài tự tạo
     suspend fun all(): List<VocabEntry> = withContext(Dispatchers.IO) { VocabRepository.all(getApplication()) }
 
     // Gọi khi: mở màn Flash card và các màn danh sách | Đọc: bảng vocab_progress
@@ -74,18 +84,24 @@ class FlashCardViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    // Gọi khi: mở "Bài học của bạn" | Đọc: bảng my_lessons, my_words
-    suspend fun myDecks(): List<DeckUi> = lessons.all().map(::toDeck)
+    /** Các bài tự tạo và lịch ôn, tự đổi khi bài đổi (kể cả do máy khác) hoặc lịch ôn vừa đồng bộ về. null = đang tải. */
+    // Gọi khi: mở "Bài học của bạn" | Đọc: Firestore users/{uid}/lessons và bài chờ (khách thì đọc bộ nhớ), bảng vocab_progress
+    // lazy: các màn Flash card khác cũng dùng ViewModel này mà không cần nghe bài
+    val myDecks: StateFlow<MyDecksUi?> by lazy {
+        combine(lessons.observe().filterNotNull(), schedules.observe()) { all, progress -> MyDecksUi(all.map(::toDeck), progress) }
+            .flowOn(Dispatchers.Default)
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+    }
 
     /** null nếu bài đã bị ẩn hoặc đã xoá. */
-    // Gọi khi: mở màn một bộ từ, đóng hộp thoại "Ôn luyện toàn diện", bắt đầu phiên luyện | Đọc: nội dung chủ đề hoặc my_lessons
+    // Gọi khi: mở màn một bộ từ, đóng hộp thoại "Ôn luyện toàn diện", bắt đầu phiên luyện | Đọc: nội dung chủ đề hoặc bài tự tạo
     suspend fun deck(deck: FlashDeck): DeckUi? = when (deck) {
         is FlashDeck.OfLesson -> ContentRepository.snapshot.value.question(deck.questionId)
             ?.let { q -> lessonDecks(q.topicId).firstOrNull { it.deck == deck } }
         is FlashDeck.Mine -> lessons.get(deck.lessonId)?.let(::toDeck)
     }
 
-    // Gọi khi: bấm "Xoá" trong hộp thoại "Xoá bài học?" | Ghi: MyLessonStore.delete (my_lessons, my_words)
+    // Gọi khi: bấm "Xoá" trong hộp thoại "Xoá bài học?" | Ghi: MyLessonRepository.delete
     suspend fun deleteLesson(id: String) = lessons.delete(id)
 
     private fun toDeck(l: MyLesson) = DeckUi(FlashDeck.Mine(l.id), "📝", l.title, l.words)

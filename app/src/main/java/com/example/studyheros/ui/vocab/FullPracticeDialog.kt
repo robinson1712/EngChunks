@@ -17,7 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.studyheros.data.local.MyLessonStore
+import com.example.studyheros.data.repository.MyLessonRepository
 import com.example.studyheros.data.repository.PhraseRepository
 import com.example.studyheros.domain.FullPractice
 import com.example.studyheros.domain.VocabEntry
@@ -40,10 +40,10 @@ sealed interface PracticePrep {
 
 /** Chuẩn bị câu cho Ôn luyện toàn diện; nằm ở ViewModel để xoay màn hình không phải hỏi Gemini lại. */
 // PHỤC VỤ MÀN: hộp thoại "Ôn luyện toàn diện" ở màn bộ từ (FlashCardWordListScreen)
-// GỌI: PhraseRepository.examples để nhờ Gemini viết câu; MyLessonStore.addExamples để ghi vào bảng my_words
+// GỌI: PhraseRepository.examples để nhờ Gemini viết câu; MyLessonRepository.addExamples để ghi vào bài
 // STATE: prep = đang rảnh, đang viết, viết xong hay dừng vì lỗi
 class FullPracticeViewModel(app: Application) : AndroidViewModel(app) {
-    private val store = MyLessonStore(app)
+    private val store = MyLessonRepository(app)
     /** Không có cấu hình Firebase thì ẩn nút nhờ Gemini viết. */
     val canAsk = PhraseRepository.available(app)
     private var writing: Job? = null
@@ -51,7 +51,7 @@ class FullPracticeViewModel(app: Application) : AndroidViewModel(app) {
     val prep: StateFlow<PracticePrep> = _prep.asStateFlow()
 
     /** Nhờ Gemini viết câu cho [missing] rồi lưu vào bài [lessonId]; đang viết thì bỏ qua. */
-    // Gọi khi: bấm "✨ Để Gemini viết câu" hoặc thử lại | Ghi: MyLessonStore.addExamples sau mỗi nhóm
+    // Gọi khi: bấm "✨ Để Gemini viết câu" hoặc thử lại | Ghi: MyLessonRepository.addExamples sau mỗi nhóm
     fun write(lessonId: String, missing: List<VocabEntry>) {
         if (writing?.isActive == true) return
         _prep.value = PracticePrep.Writing(0, missing.size)

@@ -20,9 +20,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 
-/** Thanh báo ngoại tuyến; [onOnline] chạy mỗi khi mạng trở lại (chỗ gắn đồng bộ dữ liệu chờ gửi). */
+/** Máy đang có mạng hay không, tự đổi theo mạng; [onOnline] chạy mỗi khi mạng trở lại. */
 @Composable
-fun OfflineBar(onOnline: () -> Unit = {}) {
+fun rememberOnline(onOnline: () -> Unit = {}): Boolean {
     val cm = LocalContext.current.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
     var online by remember { mutableStateOf(cm.activeNetwork != null) }
     DisposableEffect(cm) {
@@ -33,7 +33,13 @@ fun OfflineBar(onOnline: () -> Unit = {}) {
         cm.registerDefaultNetworkCallback(cb)
         onDispose { cm.unregisterNetworkCallback(cb) }
     }
-    if (!online) Text(
+    return online
+}
+
+/** Thanh báo ngoại tuyến; [onOnline] chạy mỗi khi mạng trở lại (chỗ gắn đồng bộ dữ liệu chờ gửi). */
+@Composable
+fun OfflineBar(onOnline: () -> Unit = {}) {
+    if (!rememberOnline(onOnline)) Text(
         "Đang ngoại tuyến, vẫn học được các bài đã tải",
         Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.errorContainer).statusBarsPadding().padding(8.dp),
         textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onErrorContainer,

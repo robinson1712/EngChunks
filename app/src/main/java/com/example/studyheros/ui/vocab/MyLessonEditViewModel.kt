@@ -4,7 +4,6 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.studyheros.data.local.AiStore
-import com.example.studyheros.data.local.MyLessonStore
 import com.example.studyheros.data.repository.PhraseRepository
 import com.example.studyheros.domain.MyLesson
 import com.example.studyheros.domain.MyLessonForm
@@ -19,15 +18,16 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.util.UUID
+import com.example.studyheros.data.repository.MyLessonRepository
 
 data class MyLessonDraft(val id: String, val isNew: Boolean, val title: String, val rows: List<MyLessonForm.Row>)
 
 /** Thêm/sửa một bài học tự tạo; giữ nội dung đang nhập khi xoay màn hình. */
 // PHỤC VỤ MÀN: MyLessonEditScreen
-// GỌI: MyLessonStore để đọc và lưu bài; PhraseRepository (qua PhraseHinter, ExampleAsker) để hỏi Gemini; AiStore để biết đã đồng ý chưa
+// GỌI: MyLessonRepository để đọc và lưu bài; PhraseRepository (qua PhraseHinter, ExampleAsker) để hỏi Gemini; AiStore để biết đã đồng ý chưa
 // STATE: draft = bản đang nhập (chưa lưu); submitted = đã bấm Lưu; hint = gợi ý cụm của một dòng; asking = trạng thái viết câu theo dòng
 class MyLessonEditViewModel(app: Application) : AndroidViewModel(app) {
-    private val store = MyLessonStore(app)
+    private val store = MyLessonRepository(app)
     private var original: MyLessonDraft? = null
     private var started = false
     private var saving = false
@@ -58,7 +58,7 @@ class MyLessonEditViewModel(app: Application) : AndroidViewModel(app) {
 
     val changed get() = _draft.value != original
 
-    // Gọi khi: mở màn (chỉ lần đầu) | Đọc: MyLessonStore.get | Ghi: không
+    // Gọi khi: mở màn (chỉ lần đầu) | Đọc: MyLessonRepository.get | Ghi: không
     fun start(lessonId: String?) {
         if (started) return
         started = true
@@ -124,7 +124,7 @@ class MyLessonEditViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /** Lưu bài; trả về id bài, hoặc null nếu còn lỗi. */
-    // Gọi khi: bấm "Lưu bài học" | Ghi: MyLessonStore.save (my_lessons, my_words)
+    // Gọi khi: bấm "Lưu bài học" | Ghi: MyLessonRepository.save (Firestore; khách thì bộ nhớ)
     suspend fun save(): String? {
         val d = _draft.value ?: return null
         _submitted.value = true

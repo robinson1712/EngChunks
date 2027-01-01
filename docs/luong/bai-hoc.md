@@ -109,7 +109,7 @@ Nút Back của máy khác mũi tên trên màn. Ở bốn màn luyện (Nối c
 Chuỗi màn trên được dùng lại nguyên, chỉ khác nguồn cụm.
 
 - Bấm "🎯  Ôn luyện toàn diện" ở màn danh sách từ. Bài cần ít nhất 3 từ có câu ví dụ dùng được (xem [flash-card.md](flash-card.md)).
-- `LessonViewModel.openMine` đọc bài từ `MyLessonStore`. `FullPractice` biến bài thành một `Question` có `questionId` riêng và mỗi từ thành một `Chunk`.
+- `LessonViewModel.openMine` đọc bài từ `MyLessonRepository`. `FullPractice` biến bài thành một `Question` có `questionId` riêng và mỗi từ thành một `Chunk`.
 - Nhận ra bài tự tạo bằng `FullPractice.lessonId(questionId)`: khác null là bài tự tạo.
 - Vào thẳng màn Chọn cụm, không qua Chọn bài học.
 - Học xong: lịch ôn chỉ cập nhật cho từ đã trả lời, lịch sử không giữ lời đọc.
@@ -176,7 +176,6 @@ flowchart TD
 Chỉ ở trên máy:
 
 - Lượt đang dở (`lesson_session`), gồm cả tiến độ trong bài.
-- Bài học tự tạo và các từ trong đó (`my_lessons`, `my_words`).
 - Số lần sai của từng từ trong lịch ôn.
 - Tệp ghi âm: tệp tạm trong bộ nhớ đệm, bị xoá khi sang câu mới hoặc rời màn.
 
@@ -185,8 +184,10 @@ Lên Firestore khi đã đăng nhập (`data/sync/UserSync.kt`):
 | Bảng Room | Trên Firestore |
 |---|---|
 | `session_results` | `users/{uid}/results` (bài chủ đề có kèm lời đọc, bài tự tạo thì để trống) |
-| `vocab_progress` | `users/{uid}/vocab` (mức, ngày ôn, đã thuộc; gồm cả id từ của bài tự tạo, không kèm chữ) |
+| `vocab_progress` | `users/{uid}/vocab` (mức, ngày ôn, đã thuộc; gồm cả id từ của bài tự tạo) |
 | `day_xp` | `users/{uid}/days` |
 | `progress` | `users/{uid}` và `leaderboard/{tuần}/entries/{uid}` |
+
+Bài tự tạo không có bảng Room: app đọc và ghi thẳng `users/{uid}/lessons` (`MyLessonRepository`).
 
 Khách (chưa đăng nhập) không được lưu lịch sử, XP và streak. Lịch ôn vẫn ghi trên máy.

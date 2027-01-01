@@ -11,14 +11,12 @@ import com.example.studyheros.domain.ReviewPlan
 import com.example.studyheros.domain.Vocab
 import com.example.studyheros.domain.XpStreak
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOn
-import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.time.LocalDate
@@ -34,7 +32,6 @@ data class ReviewWordPickerUiState(val shown: List<ReviewItem>, val picked: Set<
 // PHỤC VỤ MÀN: Chọn từ muốn ôn (ReviewWordPickerScreen)
 // GỌI: VocabRepository lấy bộ từ; ScheduleStore lấy lịch ôn; VocabPickStore đọc, ghi từ đã chọn
 // STATE: filter = mục đang xem, chữ đang tìm, seed; state = danh sách hiện ra, các từ đã chọn, số từ đã học
-@OptIn(ExperimentalCoroutinesApi::class)
 class ReviewWordPickerViewModel(app: Application) : AndroidViewModel(app) {
     private val picks = VocabPickStore(app)
     val today: LocalDate = LocalDate.now(XpStreak.VN)
@@ -42,9 +39,8 @@ class ReviewWordPickerViewModel(app: Application) : AndroidViewModel(app) {
     private val _filter = MutableStateFlow(PickFilter(PickTab.LEARNED, "", today.toEpochDay()))
     val filter: StateFlow<PickFilter> = _filter.asStateFlow()
 
-    val state: StateFlow<ReviewWordPickerUiState?> = combine(_filter, ScheduleStore(app).observe(), picks.observe(), ::Triple)
-        .mapLatest { (f, schedules, picked) ->
-            val all = VocabRepository.all(app)
+    val state: StateFlow<ReviewWordPickerUiState?> =
+        combine(_filter, ScheduleStore(app).observe(), picks.observe(), VocabRepository.observe(app)) { f, schedules, picked, all ->
             val words = all.associateBy { it.id }
             val shown = when {
                 f.query.isNotBlank() -> Vocab.search(all, f.query, SEARCH_LIMIT).map { ReviewItem(it, schedules[it.id]) }

@@ -3,7 +3,6 @@ package com.example.studyheros.ui.home
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.studyheros.data.local.MyLessonStore
 import com.example.studyheros.data.repository.AuthRepository
 import com.example.studyheros.domain.FullPractice
 import com.example.studyheros.domain.Account
@@ -19,6 +18,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import java.time.LocalDate
+import com.example.studyheros.data.repository.MyLessonRepository
 
 data class HomeUiState(
     val stats: UserStats,
@@ -28,10 +28,10 @@ data class HomeUiState(
     val questionCount: Map<String, Int>,
 )
 
-/** Trang chủ: streak/XP, số thẻ đến hạn, bài đang học dở và danh sách chủ đề; tự cập nhật khi database đổi. */
+/** Trang chủ: streak/XP, số thẻ đến hạn, bài đang học dở và danh sách chủ đề; tự cập nhật khi database hoặc bài tự tạo đổi. */
 // PHỤC VỤ MÀN: HomeScreen
 // GỌI: UserStatsRepository (streak, XP, câu hỏi đang dở), ReviewRepository (số thẻ đến hạn),
-//      ContentRepository (chủ đề, bài), MyLessonStore (bài tự tạo đang dở); không ghi gì
+//      ContentRepository (chủ đề, bài), MyLessonRepository (bài tự tạo đang dở); không ghi gì
 // STATE: stats = số liệu tài khoản; due = số thẻ đến hạn; current = bài đang dở (null thì ẩn thẻ tiếp tục);
 //        topics = chủ đề; questionCount = số bài mỗi chủ đề
 class HomeViewModel(app: Application) : AndroidViewModel(app) {
@@ -41,11 +41,12 @@ class HomeViewModel(app: Application) : AndroidViewModel(app) {
 
     val state: StateFlow<HomeUiState?> = combine(
         UserStatsRepository.observe(app, today), ReviewRepository(app).observeDueCount(today), ContentRepository.snapshot,
-    ) { stats, due, content ->
-        // bài tự tạo không nằm trong nội dung chung nên phải đọc riêng từ database
+        MyLessonRepository(app).observe(),
+    ) { stats, due, content, lessons ->
+        // bài tự tạo không nằm trong nội dung chung nên phải lấy riêng
         val current = stats.currentQuestionId?.let { id ->
             val lessonId = FullPractice.lessonId(id) ?: return@let content.question(id)
-            MyLessonStore(app).get(lessonId)?.let(FullPractice::question)
+            lessons?.firstOrNull { it.id == lessonId }?.let(FullPractice::question)
         }
         HomeUiState(stats, due, current, content.topics, content.topics.associate { it.id to content.questions(it.id).size })
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)

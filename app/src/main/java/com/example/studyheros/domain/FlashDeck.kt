@@ -25,8 +25,8 @@ sealed interface FlashDeck {
     }
 }
 
-/** Bài học người học tự tạo. */
-data class MyLesson(val id: String, val title: String, val words: List<VocabEntry>)
+/** Bài học người học tự tạo. [updatedAt] = lúc lưu gần nhất (mili giây), dùng để xếp bài mới trước. */
+data class MyLesson(val id: String, val title: String, val words: List<VocabEntry>, val updatedAt: Long = 0)
 
 /** Kiểm tra form thêm/sửa bài học tự tạo. */
 object MyLessonForm {

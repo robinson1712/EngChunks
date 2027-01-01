@@ -38,6 +38,13 @@ import com.example.studyheros.data.local.ProgressStore
 import com.example.studyheros.data.remote.Cloud
 import com.example.studyheros.data.repository.AuthRepository
 import com.example.studyheros.data.repository.UserRepository
+import com.example.studyheros.data.local.WaitingLessons
+import com.example.studyheros.data.remote.MyLessonDocs
+import com.example.studyheros.data.repository.MyLessonRepository
+import com.example.studyheros.domain.MyLessons
+import com.google.firebase.firestore.FirebaseFirestoreException
+import com.google.firebase.firestore.QuerySnapshot
+import com.google.firebase.firestore.Source
 
 /**
  * Đồng bộ dữ liệu học tập của tài khoản đã đăng nhập với Firestore: lịch sử lượt học, tiến độ từ vựng,
@@ -46,17 +53,21 @@ import com.example.studyheros.data.repository.UserRepository
  * Chạy khi đăng nhập, khi có mạng lại, và vài giây sau mỗi lần dữ liệu trên máy đổi (theo dõi bảng Room).
  * Mất mạng thì dữ liệu vẫn lưu trên máy và được gửi ở lần sau.
  * Lần đầu của một tài khoản trên máy còn đọc users/{uid}/cards của Sổ tay cũ để lấy lại lịch ôn ([OldCardImport]); không ghi vào đó.
+ * Hồ sơ đã có cardsMoved thì không đọc thẻ nữa.
+ * Cuối mỗi lần đồng bộ gửi các bài học tự tạo còn chờ trên máy ([WaitingLessons]); bài tạo mới thì MyLessonRepository tự ghi.
  */
 // AI GỌI: AppStartup (watch), MainActivity (có mạng), UserRepository (đăng nhập xong), LeaderboardViewModel (trước khi tải bảng),
-//         ProfileViewModel (nút "Đồng bộ")
-// ĐỌC/GHI: Room session_results, vocab_progress, progress, day_xp, meta, thêm my_lessons và my_words khi chuyển thẻ cũ;
-//          Firestore users/{uid} cùng results, vocab, days, cards (chỉ đọc); leaderboard/{tuần}/entries/{uid}
-// LUẬT DÙNG: UserSyncMerge (gộp hai phía)
+//         ProfileViewModel (nút "Đồng bộ"), MyLessonRepository (report)
+// ĐỌC/GHI: Room session_results, vocab_progress, progress, day_xp, meta (kể cả bài chờ);
+//          Firestore users/{uid} cùng results, vocab, days, lessons, cards (chỉ đọc); leaderboard/{tuần}/entries/{uid}
+// LUẬT DÙNG: UserSyncMerge (gộp hai phía), MyLessons (chọn bài chờ cần gửi)
 object UserSync {
     private const val TAG = "UserSync"
     private const val BATCH = 400
     private const val DEBOUNCE_MS = 8_000L
     private const val SYNC_TIMEOUT_MS = 30_000L
+    /** Trường của hồ sơ: đã chuyển thẻ Sổ tay cũ và gửi hết bài, máy khác không đọc thẻ nữa. */
+    private const val CARDS_MOVED = "cardsMoved"
     private const val OFFLINE = "Chưa kết nối được máy chủ, dữ liệu vẫn lưu trên máy."
 
     var syncing by mutableStateOf(false)
@@ -83,6 +94,12 @@ object UserSync {
                 if (System.currentTimeMillis() > quietUntil) request(app)
             }
         })
+    }
+
+    /** Lỗi đọc, ghi bài học tự tạo cũng hiện ở dòng "Đồng bộ dữ liệu". */
+    fun report(e: Throwable) {
+        Log.w(TAG, "Bài học tự tạo lỗi", e)
+        error = UserRepository.message(e)
     }
 
     /** Hẹn đồng bộ sau [delayMs]; các yêu cầu dồn dập được gộp thành một lần. */
@@ -117,8 +134,24 @@ object UserSync {
             val store = ProgressStore(app)
             val cardsKey = OldCardImport.metaKey(owner)
             // thẻ chỉ đọc một lần nên phải đợi bản từ máy chủ: bộ nhớ đệm có thể thiếu
-            val oldCards = if (room.content().meta(cardsKey) == OldCardImport.DONE) null
-            else user.collection("cards").get().await().takeUnless { offline || it.metadata.isFromCache }
+            val cardsFlag = userSnap.get(CARDS_MOVED) == true
+            var oldCards: QuerySnapshot? = null
+            var serverWords = emptySet<Int>()
+            var lessonsError: Exception? = null
+            if (!cardsFlag && !offline && room.content().meta(cardsKey) != OldCardImport.DONE) {
+                val cards = user.collection("cards").get().await()
+                // bài học bị từ chối (rules chưa đưa lên) thì để thẻ lần sau, XP và lịch ôn vẫn đồng bộ
+                val lessons = try {
+                    user.collection(MyLessonDocs.COLLECTION).get().await()
+                } catch (e: FirebaseFirestoreException) {
+                    lessonsError = e
+                    null
+                }
+                if (lessons != null && !cards.metadata.isFromCache && !lessons.metadata.isFromCache) {
+                    oldCards = cards
+                    serverWords = lessons.documents.mapNotNull(::lessonOf).flatMapTo(HashSet()) { l -> l.words.map { it.id } }
+                }
+            }
 
             val results = UserSyncMerge.results(dao.results(owner), snaps.getValue("results").documents.mapNotNull { resultOf(owner, it) })
             val remoteVocab = snaps.getValue("vocab").documents.mapNotNull { vocabOf(owner, it) }
@@ -134,7 +167,7 @@ object UserSync {
                 dao.insertResults(results.toLocal)
                 dao.upsertVocabProgress(vocab.toLocal)
                 if (oldCards != null) {
-                    OldCardImport.import(room, owner, oldCards.documents.mapNotNull(::oldCardOf))
+                    OldCardImport.import(room, owner, cards = oldCards.documents.mapNotNull(::oldCardOf), serverWords = serverWords)
                     room.content().setMeta(MetaEntity(cardsKey, OldCardImport.DONE))
                 }
                 dao.upsertDayXp(days.toLocal.map { (d, xp) -> DayXpEntity(owner, d.toString(), xp) })
@@ -156,6 +189,10 @@ object UserSync {
             Log.i(TAG, "Đồng bộ xong: về máy ${results.toLocal.size + vocab.toLocal.size + days.toLocal.size}, lên máy chủ ${ops.size}")
             lastSyncedAt = now
             error = null
+
+            // sau cùng để lỗi của phần bài học không chặn XP và lịch ôn ở trên
+            lessonsError?.let(::report)
+            sendWaitingLessons(room, user, owner, cardsFlag)
         } }.onFailure {
             when {
                 it.message == "offline" || it is TimeoutCancellationException -> error = OFFLINE
@@ -168,6 +205,36 @@ object UserSync {
             it.exceptionOrNull()?.let { e -> if (e is CancellationException && e !is TimeoutCancellationException) throw e }
         }
     }
+
+    /**
+     * Gửi bài chờ lên users/{uid}/lessons rồi xoá từng dòng khi máy chủ xác nhận. Gửi hết và máy đã chuyển thẻ cũ thì ghi
+     * cardsMoved vào hồ sơ để máy khác không đọc thẻ nữa.
+     */
+    private suspend fun sendWaitingLessons(room: AppDatabase, user: DocumentReference, owner: String, cardsFlag: Boolean) {
+        if (WaitingLessons.all(room, owner).isNotEmpty()) {
+            val lessons = user.collection(MyLessonDocs.COLLECTION)
+            val docs = lessons.get(Source.SERVER).await().documents
+            // bản đọc từ máy chủ vẫn chồng lệnh ghi đang chờ: bài đó chưa chắc đã lên, giữ dòng chờ và không gửi lại
+            val (pending, confirmed) = docs.partition { it.metadata.hasPendingWrites() }
+            val pendingIds = pending.mapTo(HashSet()) { it.id }
+            val sent = MyLessonRepository.writes.withLock {
+                // đọc lại sau khi máy chủ trả lời: trong lúc chờ người học có thể đã sửa hay xoá bài
+                val waiting = MyLessons.merge(emptyList(), WaitingLessons.all(room, owner)).filterNot { it.id in pendingIds }
+                val send = MyLessons.toSend(waiting, confirmed.mapNotNull(::lessonOf))
+                val sendIds = send.mapTo(HashSet()) { it.id }
+                waiting.filterNot { it.id in sendIds }.forEach { WaitingLessons.remove(room, owner, it.id) }
+                send.map { it.id to lessons.document(it.id).set(MyLessonDocs.toMap(it)) }
+            }
+            sent.forEach { (id, task) ->
+                task.await()
+                WaitingLessons.remove(room, owner, id)
+            }
+        }
+        if (!cardsFlag && room.content().meta(OldCardImport.metaKey(owner)) == OldCardImport.DONE && WaitingLessons.all(room, owner).isEmpty())
+            user.set(mapOf(CARDS_MOVED to true), SetOptions.merge()).await()
+    }
+
+    private fun lessonOf(d: DocumentSnapshot) = MyLessonDocs.lesson(d.id, d.data.orEmpty())
 
     /** Ghi streak/XP lên hồ sơ; XP tuần tăng từng bước ≤ 100 cho hợp Security Rules. */
     private suspend fun pushProgress(user: DocumentReference, remote: RemoteProgress?, p: Progress, now: Long) {

@@ -25,9 +25,9 @@ import java.time.LocalDate
  */
 data class ReviewHomeUiState(val due: Int, val top: List<ReviewItem>, val picked: Int, val lockScreenOn: Boolean)
 
-/** Màn Ôn tập: số liệu của hai nhánh, tự cập nhật khi database đổi. */
+/** Màn Ôn tập: số liệu của hai nhánh, tự cập nhật khi database hoặc bài tự tạo đổi. */
 // PHỤC VỤ MÀN: Ôn tập (ReviewHomeScreen)
-// GỌI: ReviewRepository lấy thẻ đến hạn; ScheduleStore lấy lịch ôn; VocabPickStore lấy từ tự chọn;
+// GỌI: ReviewRepository lấy thẻ đến hạn; VocabRepository lấy bộ từ; ScheduleStore lấy lịch ôn; VocabPickStore lấy từ tự chọn;
 //      SettingsStore xem thông báo màn hình khoá đang bật hay tắt. Chỉ đọc, không ghi.
 // STATE: state = số thẻ đến hạn, vài từ hiện sẵn, số từ đã chọn, công tắc màn hình khoá; null = đang tải
 class ReviewHomeViewModel(app: Application) : AndroidViewModel(app) {
@@ -35,8 +35,8 @@ class ReviewHomeViewModel(app: Application) : AndroidViewModel(app) {
 
     val state: StateFlow<ReviewHomeUiState?> = combine(
         ReviewRepository(app).observeQueue(today), ScheduleStore(app).observe(), VocabPickStore(app).observe(), SettingsStore(app).data,
-    ) { queue, schedules, picks, settings ->
-        val words = VocabRepository.all(app)
+        VocabRepository.observe(app),
+    ) { queue, schedules, picks, settings, words ->
         val top = queue.ifEmpty { ReviewPlan.byRetention(words, schedules.filterValues { !it.mastered }, today) }.take(TOP)
         val ids = words.mapTo(HashSet()) { it.id }
         ReviewHomeUiState(queue.size, top, picks.count { it in ids }, settings.lockVocabEnabled)

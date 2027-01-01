@@ -63,7 +63,8 @@ sequenceDiagram
 
 Trang chủ chỉ đọc, không ghi gì.
 
-- Chỉ ở máy: lượt học đang dở (`lesson_session`), bài tự tạo (`my_lessons`, `my_words`).
+- Chỉ ở máy: lượt học đang dở (`lesson_session`).
 - Đồng bộ lên Firestore nếu đã đăng nhập: streak và XP (`users/{uid}`), XP từng ngày (`days`), lịch ôn (`vocab`).
+- Bài tự tạo đang học dở đọc từ `users/{uid}/lessons` (`MyLessonRepository`).
 - Nội dung chủ đề và bài học tải từ Firestore về máy (`ContentSync`).
 - Khách: streak và XP luôn là 0.

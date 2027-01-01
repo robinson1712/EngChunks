@@ -5,9 +5,16 @@ import androidx.room.testing.MigrationTestHelper
 import androidx.room.withTransaction
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.example.studyheros.domain.MyLesson
 import com.example.studyheros.domain.SessionResult
+import com.example.studyheros.domain.VocabEntry
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withTimeout
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -19,6 +26,7 @@ import org.junit.runner.RunWith
 import com.example.studyheros.data.local.ProgressStore
 import com.example.studyheros.data.local.SessionResultStore
 import com.example.studyheros.data.local.SessionStore
+import com.example.studyheros.data.local.WaitingLessons
 
 @RunWith(AndroidJUnit4::class)
 class UserDatabaseTest {
@@ -73,18 +81,19 @@ class UserDatabaseTest {
     }
 
     /** Bản v5 của nhánh Flash card: đã có bài học tự tạo, không còn bảng vocab, chưa có bộ thẻ. */
+    private fun createV5WithMyLessons(name: String, pick: Int) = helper.createDatabase(name, 5).use {
+        it.execSQL("DROP TABLE vocab")
+        it.execSQL("DROP TABLE decks")
+        it.execSQL("CREATE TABLE `my_lessons` (`owner` TEXT NOT NULL, `id` TEXT NOT NULL, `title` TEXT NOT NULL, `updatedAt` INTEGER NOT NULL, PRIMARY KEY(`owner`, `id`))")
+        it.execSQL("CREATE TABLE `my_words` (`owner` TEXT NOT NULL, `id` INTEGER NOT NULL, `lessonId` TEXT NOT NULL, `position` INTEGER NOT NULL, `word` TEXT NOT NULL, `meaning` TEXT NOT NULL, PRIMARY KEY(`owner`, `id`))")
+        it.execSQL("CREATE INDEX `index_my_words_owner_lessonId` ON `my_words` (`owner`, `lessonId`)")
+        it.execSQL("INSERT INTO my_lessons (owner, id, title, updatedAt) VALUES ('u_a', 'l1', 'Bài 1', 1)")
+        it.execSQL("INSERT INTO my_words (owner, id, lessonId, position, word, meaning) VALUES ('u_a', $pick, 'l1', 0, 'one', 'một')")
+        it.execSQL("INSERT INTO vocab_picks (owner, vocabId, addedAt) VALUES ('u_a', $pick, 1)")
+    }
+
     @Test fun migrateFrom5WithMyLessonsKeepsLessonsAndAddsDecks() {
-        val pick = com.example.studyheros.domain.VocabIds.newOwn()
-        helper.createDatabase("migrate-test-5b", 5).use {
-            it.execSQL("DROP TABLE vocab")
-            it.execSQL("DROP TABLE decks")
-            it.execSQL("CREATE TABLE `my_lessons` (`owner` TEXT NOT NULL, `id` TEXT NOT NULL, `title` TEXT NOT NULL, `updatedAt` INTEGER NOT NULL, PRIMARY KEY(`owner`, `id`))")
-            it.execSQL("CREATE TABLE `my_words` (`owner` TEXT NOT NULL, `id` INTEGER NOT NULL, `lessonId` TEXT NOT NULL, `position` INTEGER NOT NULL, `word` TEXT NOT NULL, `meaning` TEXT NOT NULL, PRIMARY KEY(`owner`, `id`))")
-            it.execSQL("CREATE INDEX `index_my_words_owner_lessonId` ON `my_words` (`owner`, `lessonId`)")
-            it.execSQL("INSERT INTO my_lessons (owner, id, title, updatedAt) VALUES ('u_a', 'l1', 'Bài 1', 1)")
-            it.execSQL("INSERT INTO my_words (owner, id, lessonId, position, word, meaning) VALUES ('u_a', $pick, 'l1', 0, 'one', 'một')")
-            it.execSQL("INSERT INTO vocab_picks (owner, vocabId, addedAt) VALUES ('u_a', $pick, 1)")
-        }
+        createV5WithMyLessons("migrate-test-5b", com.example.studyheros.domain.VocabIds.newOwn())
         val v6 = migrate5To6("migrate-test-5b")
         assertEquals(1, v6.count("SELECT COUNT(*) FROM my_lessons"))
         assertEquals(1, v6.count("SELECT COUNT(*) FROM my_words"))
@@ -219,52 +228,241 @@ class UserDatabaseTest {
         assertEquals(1, v11.count("SELECT COUNT(*) FROM lesson_session WHERE owner = 'u_b'"))
     }
 
-    // việc 90, AC-22: thẻ đọc về từ máy chủ sau khi máy này đã chuyển
+    // ---- việc 102: nâng lên v12 ----
+
+    /** Bài chờ trong database đã nâng, đọc thẳng từ bảng meta; null nếu không có. */
+    private fun androidx.sqlite.db.SupportSQLiteDatabase.waiting(owner: String, lessonId: String): MyLesson? =
+        query("SELECT value FROM meta WHERE `key` = ?", arrayOf<Any?>(WaitingLessons.key(owner, lessonId))).use { c ->
+            if (c.moveToFirst()) WaitingLessons.decode(c.getString(0)) else null
+        }
+
+    private fun androidx.sqlite.db.SupportSQLiteDatabase.waitingRows() =
+        count("SELECT COUNT(*) FROM meta WHERE substr(`key`, 1, 10) = 'my_lesson_'")
+
+    private fun androidx.sqlite.db.SupportSQLiteDatabase.assertOldTablesGone() =
+        assertEquals(0, count("SELECT COUNT(*) FROM sqlite_master WHERE name IN ('my_lessons', 'my_words', 'index_my_words_owner_lessonId')"))
+
+    private fun androidx.sqlite.db.SupportSQLiteDatabase.myLesson(owner: String, id: String, title: String, at: Long) =
+        execSQL("INSERT INTO my_lessons (owner, id, title, updatedAt) VALUES (?, ?, ?, ?)", arrayOf<Any?>(owner, id, title, at))
+
+    private fun androidx.sqlite.db.SupportSQLiteDatabase.myWord(
+        owner: String, id: Int, lessonId: String, position: Int, word: String, example: String = "", exampleVi: String = "",
+    ) = execSQL(
+        "INSERT INTO my_words (owner, id, lessonId, position, word, meaning, example, exampleVi) VALUES (?, ?, ?, ?, ?, 'nghĩa', ?, ?)",
+        arrayOf<Any?>(owner, id, lessonId, position, word, example, exampleVi),
+    )
+
+    // việc 102, AC-12
+    @Test fun migrateFrom11TurnsLessonsOfAccountsIntoWaitingLessonsAndDropsGuestOnes() {
+        val title = "Bài \"hai\" của tôi\nđồ ăn"
+        helper.createDatabase("migrate-test-11a", 11).use {
+            it.myLesson("u_a", "l1", "Bài 1", 100)
+            it.myLesson("u_a", "l2", title, 200)
+            it.myLesson("u_b", "l1", "Bài của B", 300)
+            it.myLesson("guest", "g1", "Bài của khách", 400)
+            // chèn lộn xộn, id không cùng thứ tự với position
+            it.myWord("u_a", 0x60000001, "l1", 2, "third")
+            it.myWord("u_a", 0x60000009, "l1", 0, "first", "It's the \"first\" one.", "Cái đầu tiên.")
+            it.myWord("u_a", 0x60000005, "l1", 1, "second")
+            it.myWord("u_a", 0x60000002, "l2", 0, "hot dog")
+            it.myWord("u_b", 0x60000009, "l1", 0, "of b")
+            it.myWord("guest", 0x60000003, "g1", 0, "of guest")
+            it.execSQL("INSERT INTO meta (`key`, value) VALUES ('seed_version', '1')")
+            it.execSQL("INSERT INTO vocab_picks (owner, vocabId, addedAt) VALUES ('u_a', ${0x60000009}, 1)")
+            it.execSQL("INSERT INTO vocab_picks (owner, vocabId, addedAt) VALUES ('guest', ${0x60000003}, 2)")
+            it.execSQL("INSERT INTO vocab_progress (owner, vocabId, level, nextReview, mastered, updatedAt) VALUES ('u_a', ${0x60000009}, 2, '2026-12-25', 0, 5)")
+        }
+        val v12 = helper.runMigrationsAndValidate("migrate-test-11a", 12, true, MIGRATION_11_12)
+        v12.assertOldTablesGone()
+        assertEquals(3, v12.waitingRows())
+        assertEquals(
+            MyLesson(
+                "l1", "Bài 1",
+                listOf(
+                    VocabEntry(0x60000009, "first", "nghĩa", example = "It's the \"first\" one.", exampleVi = "Cái đầu tiên."),
+                    VocabEntry(0x60000005, "second", "nghĩa"),
+                    VocabEntry(0x60000001, "third", "nghĩa"),
+                ),
+                100,
+            ),
+            v12.waiting("u_a", "l1"),
+        )
+        assertEquals(MyLesson("l2", title, listOf(VocabEntry(0x60000002, "hot dog", "nghĩa")), 200), v12.waiting("u_a", "l2"))
+        assertEquals(MyLesson("l1", "Bài của B", listOf(VocabEntry(0x60000009, "of b", "nghĩa")), 300), v12.waiting("u_b", "l1"))
+        assertEquals(null, v12.waiting("guest", "g1"))
+        assertEquals(1, v12.count("SELECT COUNT(*) FROM meta WHERE `key` = 'seed_version' AND value = '1'"))
+        assertEquals(2, v12.count("SELECT COUNT(*) FROM vocab_picks"))
+        assertEquals(1, v12.count("SELECT COUNT(*) FROM vocab_progress WHERE owner = 'u_a' AND vocabId = ${0x60000009} AND level = 2 AND nextReview = '2026-12-25' AND updatedAt = 5"))
+    }
+
+    // việc 102, AC-12
+    @Test fun migrateFrom11WithoutLessonsOnlyDropsTheTables() {
+        helper.createDatabase("migrate-test-11b", 11).close()
+        val v12 = helper.runMigrationsAndValidate("migrate-test-11b", 12, true, MIGRATION_11_12)
+        v12.assertOldTablesGone()
+        assertEquals(0, v12.waitingRows())
+    }
+
+    // việc 102, AC-12, AC-18
+    @Test fun migrateFrom10To12TurnsOldCardsIntoAWaitingLesson() {
+        val word = com.example.studyheros.domain.VocabIds.newOwn()
+        val own = com.example.studyheros.domain.OldNotebook.wordId("own-a")
+        helper.createDatabase("migrate-test-10c", 10).use {
+            it.execSQL("INSERT INTO my_lessons (owner, id, title, updatedAt) VALUES ('u_a', 'l1', 'Bài 1', 1)")
+            it.execSQL("INSERT INTO my_words (owner, id, lessonId, position, word, meaning) VALUES ('u_a', $word, 'l1', 0, 'hot dog', 'xúc xích')")
+            it.card("own-a", "it's fine", level = 1, next = "2026-12-28", at = 5, example = "It's fine by me.")
+        }
+        val v12 = helper.runMigrationsAndValidate("migrate-test-10c", 12, true, MIGRATION_10_11, MIGRATION_11_12)
+        v12.assertOldTablesGone()
+        assertEquals(2, v12.waitingRows())
+        assertEquals(MyLesson("l1", "Bài 1", listOf(VocabEntry(word, "hot dog", "xúc xích")), 1), v12.waiting("u_a", "l1"))
+        val moved = v12.query("SELECT value FROM meta WHERE substr(`key`, 1, 10) = 'my_lesson_'").use { c ->
+            List(c.count) { c.moveToNext(); WaitingLessons.decode(c.getString(0))!! }
+        }.single { it.id != "l1" }
+        assertEquals("Từ trong Sổ tay cũ", moved.title)
+        assertEquals(listOf(VocabEntry(own, "it's fine", "nghĩa", example = "It's fine by me.")), moved.words)
+        assertEquals(1, v12.count("SELECT COUNT(*) FROM vocab_progress WHERE vocabId = $own AND level = 1 AND updatedAt = 5"))
+    }
+
+    // việc 102, AC-12: nâng từ v5
+    @Test fun migrateFrom5To12KeepsLessonsAsWaitingLessons() {
+        val pick = com.example.studyheros.domain.VocabIds.newOwn()
+        createV5WithMyLessons("migrate-test-5c", pick)
+        val v12 = helper.runMigrationsAndValidate("migrate-test-5c", 12, true, AppDatabase.MIGRATION_5_6, MIGRATION_10_11, MIGRATION_11_12)
+        v12.assertOldTablesGone()
+        assertEquals(MyLesson("l1", "Bài 1", listOf(VocabEntry(pick, "one", "một")), 1), v12.waiting("u_a", "l1"))
+        assertEquals(1, v12.count("SELECT COUNT(*) FROM vocab_picks WHERE vocabId = $pick"))
+    }
+
+    // việc 102, AC-12: nâng từ v6
+    @Test fun migrateFrom6To12KeepsLessonsAsWaitingLessons() {
+        val id = com.example.studyheros.domain.VocabIds.newOwn()
+        helper.createDatabase("migrate-test-6b", 6).use {
+            it.execSQL("INSERT INTO my_lessons (owner, id, title, updatedAt) VALUES ('u_a', 'l1', 'Bài 1', 1)")
+            it.execSQL("INSERT INTO my_words (owner, id, lessonId, position, word, meaning) VALUES ('u_a', $id, 'l1', 0, 'one', 'một')")
+        }
+        val v12 = helper.runMigrationsAndValidate("migrate-test-6b", 12, true, MIGRATION_10_11, MIGRATION_11_12)
+        v12.assertOldTablesGone()
+        assertEquals(MyLesson("l1", "Bài 1", listOf(VocabEntry(id, "one", "một")), 1), v12.waiting("u_a", "l1"))
+    }
+
+    // ---- việc 102: thẻ Sổ tay cũ thành bài chờ ----
+
+    private val oldSchedule = com.example.studyheros.domain.SavedSchedule(com.example.studyheros.domain.SpacedRepetition.Schedule(1, java.time.LocalDate.of(2026, 12, 28)), 5)
+
+    private fun oldCard(id: String) = com.example.studyheros.domain.OldCard(id, id, "nghĩa", "", oldSchedule)
+
+    private fun wordId(card: String) = com.example.studyheros.domain.OldNotebook.wordId(card)
+
+    private suspend fun importCards(vararg ids: String, serverWords: Set<Int> = emptySet()) =
+        db.withTransaction { com.example.studyheros.data.local.OldCardImport.import(db, "u_a", ids.map(::oldCard), serverWords) }
+
+    // việc 90, AC-22: thẻ đọc về từ máy chủ sau khi máy này đã chuyển; việc 102, AC-18
     @Test fun cardsFromTheServerDoNotBringBackDeletedWords() = runTest {
         val dao = db.user()
-        val schedule = com.example.studyheros.domain.SavedSchedule(com.example.studyheros.domain.SpacedRepetition.Schedule(1, java.time.LocalDate.of(2026, 12, 28)), 5)
-        fun card(id: String) = com.example.studyheros.domain.OldCard(id, id, "nghĩa", "", schedule)
         db.content().setMeta(MetaEntity("old_cards_u_a", "own-a,chunk-w1"))
-        db.withTransaction { com.example.studyheros.data.local.OldCardImport.import(db, "u_a", listOf(card("own-a"), card("own-new"), card("chunk-w1"), card("chunk-w2"))) }
-        assertEquals(listOf("own-new"), dao.myWords("u_a").map { it.word })
-        assertEquals("Từ trong Sổ tay cũ", dao.myLessons("u_a").single().title)
+        importCards("own-a", "own-new", "chunk-w1", "chunk-w2")
+        val lesson = WaitingLessons.all(db, "u_a").single()
+        assertEquals(listOf("own-new"), lesson.words.map { it.word })
+        assertEquals("Từ trong Sổ tay cũ", lesson.title)
         assertEquals(
-            listOf("own-a", "own-new", "chunk-w1", "chunk-w2").map(com.example.studyheros.domain.OldNotebook::wordId).toSet(),
+            listOf("own-a", "own-new", "chunk-w1", "chunk-w2").map(::wordId).toSet(),
             dao.vocabProgress("u_a").map { it.vocabId }.toSet(),
         )
         assertTrue(dao.vocabProgress("u_a").all { it.level == 1 && it.updatedAt == 5L })
     }
 
-    // việc 84, AC-11
-    @Test fun exampleIsWrittenOnlyToTheSameWordWithoutOne() = runTest {
-        val dao = db.user()
-        val words = listOf(MyWordEntity("u_a", 1, "l1", 0, "one", "một"), MyWordEntity("u_a", 2, "l1", 1, "two", "hai", "I have two cats.", "Tôi có hai con mèo."))
-        dao.saveMyLesson(MyLessonEntity("u_a", "l1", "Bài 1", 1), words)
-        dao.setMyWordExample("u_a", 1, "one", "I have one dog.", "Tôi có một con chó.")
-        dao.setMyWordExample("u_a", 2, "two", "Two is a number.", "Hai là một con số.") // đã có câu
-        dao.setMyWordExample("u_a", 3, "three", "I see three birds.", "Tôi thấy ba con chim.") // đã xoá
-        dao.setMyWordExample("u_b", 1, "one", "Khác tài khoản one.", "")
-        assertEquals(listOf("I have one dog.", "I have two cats."), dao.myWords("u_a").map { it.example })
-        dao.saveMyLesson(MyLessonEntity("u_a", "l1", "Bài 1", 2), listOf(MyWordEntity("u_a", 1, "l1", 0, "won", "thắng")))
-        dao.setMyWordExample("u_a", 1, "one", "I have one dog.", "") // từ đã đổi
-        assertEquals("", dao.myWords("u_a").single().example)
+    // việc 102, AC-18
+    @Test fun cardsWhoseWordIsAlreadyOnTheServerAreNotAddedAgain() = runTest {
+        importCards("own-a", "own-b", serverWords = setOf(wordId("own-a")))
+        assertEquals(listOf(wordId("own-b")), WaitingLessons.all(db, "u_a").flatMap { it.words }.map { it.id })
+        assertEquals(setOf(wordId("own-a"), wordId("own-b")), db.user().vocabProgress("u_a").map { it.vocabId }.toSet())
     }
 
-    @Test fun myLessonSaveEditDelete() = runTest {
-        val dao = db.user()
-        fun word(owner: String, id: Int, pos: Int, w: String) = MyWordEntity(owner, id, "l1", pos, w, "nghĩa")
-        dao.saveMyLesson(MyLessonEntity("u_a", "l1", "Bài 1", 1), listOf(word("u_a", 1, 0, "one"), word("u_a", 2, 1, "two")))
-        dao.saveMyLesson(MyLessonEntity("u_b", "l1", "Bài B", 1), listOf(word("u_b", 9, 0, "nine")))
-        dao.upsertVocabPick(VocabPickEntity("u_a", 1, 1))
-        dao.upsertVocabPick(VocabPickEntity("u_a", 2, 2))
-        // bỏ từ 1, thêm từ 3, đổi thứ tự
-        dao.saveMyLesson(MyLessonEntity("u_a", "l1", "Bài 1 mới", 2), listOf(word("u_a", 3, 0, "three"), word("u_a", 2, 1, "two")))
-        assertEquals("Bài 1 mới", dao.myLessons("u_a").single().title)
-        assertEquals(listOf("three", "two"), dao.myWords("u_a").map { it.word })
-        assertEquals(listOf(2), dao.vocabPicks("u_a"))
-        dao.deleteMyLesson("u_a", "l1")
-        assertTrue(dao.myLessons("u_a").isEmpty() && dao.myWords("u_a").isEmpty() && dao.vocabPicks("u_a").isEmpty())
-        assertEquals(listOf("nine"), dao.myWords("u_b").map { it.word })
+    // việc 102, AC-18
+    @Test fun whenEveryWordIsOnTheServerNoWaitingLessonIsMade() = runTest {
+        importCards("own-a", serverWords = setOf(wordId("own-a")))
+        assertTrue(WaitingLessons.all(db, "u_a").isEmpty())
+    }
+
+    // việc 102, AC-18
+    @Test fun cardsWhoseWordIsAlreadyInAWaitingLessonAreNotAddedAgain() = runTest {
+        val waiting = MyLesson("w1", "Bài chờ", listOf(VocabEntry(wordId("own-a"), "own-a", "nghĩa")), 1)
+        WaitingLessons.add(db, "u_a", listOf(waiting))
+        importCards("own-a", "own-b")
+        val all = WaitingLessons.all(db, "u_a")
+        assertEquals(waiting, all.single { it.id == "w1" })
+        assertEquals(listOf(wordId("own-a"), wordId("own-b")).sorted(), all.flatMap { it.words }.map { it.id }.sorted())
+    }
+
+    // việc 102, AC-16, AC-19
+    @Test fun importingTheSameCardsTwiceDoesNotDuplicateWords() = runTest {
+        importCards("own-a", "own-b")
+        val first = WaitingLessons.all(db, "u_a")
+        importCards("own-a", "own-b")
+        assertEquals(first, WaitingLessons.all(db, "u_a"))
+        assertEquals(2, first.flatMap { it.words }.size)
+    }
+
+    // ---- việc 102: bài chờ trên database thật ----
+
+    private fun waitingLesson(id: String, title: String = "Bài $id", at: Long = 1) =
+        MyLesson(id, title, listOf(VocabEntry(0x60000001, "one", "một")), at)
+
+    // việc 102, AC-13
+    @Test fun noWaitingLessonsAtFirst() = runTest {
+        assertTrue(WaitingLessons.all(db, "u_a").isEmpty())
+        WaitingLessons.add(db, "u_a", emptyList())
+        assertTrue(WaitingLessons.all(db, "u_a").isEmpty())
+    }
+
+    // việc 102, AC-14
+    @Test fun waitingLessonsAreKeptApartPerOwner() = runTest {
+        val a1 = waitingLesson("l1", "của A")
+        val a2 = waitingLesson("l2")
+        val b1 = waitingLesson("l1", "của B")
+        // "u_ab" để bắt lỗi dấu _ bị hiểu là ký tự đại diện khi tìm theo tiền tố
+        val ab = waitingLesson("l9", "của AB")
+        WaitingLessons.add(db, "u_a", listOf(a1, a2))
+        WaitingLessons.add(db, "u_b", listOf(b1))
+        WaitingLessons.add(db, "u_ab", listOf(ab))
+        assertEquals(listOf(a1, a2), WaitingLessons.all(db, "u_a").sortedBy { it.id })
+        assertEquals(listOf(b1), WaitingLessons.all(db, "u_b"))
+        assertEquals(listOf(ab), WaitingLessons.all(db, "u_ab"))
+    }
+
+    // việc 102, AC-16
+    @Test fun addingTheSameLessonAgainReplacesIt() = runTest {
+        WaitingLessons.add(db, "u_a", listOf(waitingLesson("l1", "cũ")))
+        WaitingLessons.add(db, "u_a", listOf(waitingLesson("l1", "mới", 2)))
+        assertEquals(listOf(waitingLesson("l1", "mới", 2)), WaitingLessons.all(db, "u_a"))
+    }
+
+    // việc 102, AC-16, AC-17
+    @Test fun removeDeletesOnlyThatLessonOfThatOwner() = runTest {
+        WaitingLessons.add(db, "u_a", listOf(waitingLesson("l1"), waitingLesson("l2")))
+        WaitingLessons.add(db, "u_b", listOf(waitingLesson("l1")))
+        WaitingLessons.remove(db, "u_a", "l1")
+        WaitingLessons.remove(db, "u_a", "khong-co")
+        assertEquals(listOf(waitingLesson("l2")), WaitingLessons.all(db, "u_a"))
+        assertEquals(listOf(waitingLesson("l1")), WaitingLessons.all(db, "u_b"))
+    }
+
+    // việc 102, AC-3, AC-13, AC-17
+    @Test fun observeEmitsAgainWhenWaitingLessonsChange(): Unit = runBlocking {
+        withTimeout(10_000) {
+            val seen = Channel<List<MyLesson>>(Channel.UNLIMITED)
+            val job = launch(Dispatchers.IO) { WaitingLessons.observe(db, "u_a").collect { seen.send(it) } }
+            suspend fun until(expected: List<MyLesson>) {
+                while (seen.receive() != expected) Unit
+            }
+            until(emptyList())
+            WaitingLessons.add(db, "u_a", listOf(waitingLesson("l1")))
+            until(listOf(waitingLesson("l1")))
+            WaitingLessons.remove(db, "u_a", "l1")
+            until(emptyList())
+            job.cancel()
+        }
     }
 
     @Test fun vocabPicksPerOwnerInOrder() = runTest {
@@ -273,11 +471,25 @@ class UserDatabaseTest {
         dao.upsertVocabPick(VocabPickEntity("u_a", 3, 2))
         dao.upsertVocabPick(VocabPickEntity("u_b", 5, 3))
         assertEquals(listOf(9, 3), dao.vocabPicks("u_a"))
-        dao.deleteVocabPick("u_a", 9)
+        dao.deleteVocabPicks("u_a", listOf(9))
         assertEquals(listOf(3), dao.observeVocabPicks("u_a").first())
         dao.clearVocabPicks("u_a")
         assertTrue(dao.vocabPicks("u_a").isEmpty())
         assertEquals(listOf(5), dao.vocabPicks("u_b"))
+    }
+
+    // việc 102, AC-21
+    @Test fun deleteVocabPicksRemovesOnlyGivenWordsOfThatOwner() = runTest {
+        val dao = db.user()
+        dao.upsertVocabPick(VocabPickEntity("u_a", 9, 1))
+        dao.upsertVocabPick(VocabPickEntity("u_a", 3, 2))
+        dao.upsertVocabPick(VocabPickEntity("u_a", 7, 3))
+        dao.upsertVocabPick(VocabPickEntity("u_b", 9, 4))
+        dao.deleteVocabPicks("u_a", emptyList())
+        assertEquals(listOf(9, 3, 7), dao.vocabPicks("u_a"))
+        dao.deleteVocabPicks("u_a", listOf(9, 7, 100))
+        assertEquals(listOf(3), dao.vocabPicks("u_a"))
+        assertEquals(listOf(9), dao.vocabPicks("u_b"))
     }
 
     @Test fun lessonSessionRoundTripPerOwner() = runTest {
