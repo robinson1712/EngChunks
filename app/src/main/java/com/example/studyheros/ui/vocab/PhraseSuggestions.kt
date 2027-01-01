@@ -45,18 +45,15 @@ sealed interface PhraseHint {
 fun PhraseSuggestions(hint: PhraseHint, onPick: (Phrase) -> Unit, onRetry: () -> Unit, modifier: Modifier = Modifier, onDecline: () -> Unit = {}) {
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         when (hint) {
-            // [Nút "✨ Gợi ý cụm"] -> onRetry (MyLessonEditViewModel.askHint)
+            // [Nút "✨ Gợi ý cụm"] -> onRetry (askHint của MyLessonEditViewModel hoặc LessonEditViewModel)
             PhraseHint.Ask -> TextButton(onRetry) { Text("✨ Gợi ý cụm") }
-            PhraseHint.Loading -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                CircularProgressIndicator(Modifier.size(14.dp), strokeWidth = 2.dp)
-                Note("Đang tìm cụm từ…")
-            }
+            PhraseHint.Loading -> Spinning("Đang tìm cụm từ…")
             is PhraseHint.Found -> {
                 Note("✨ Gemini gợi ý, bấm để điền (nên xem lại nghĩa)")
                 // [Vuốt ngang] để xem thêm cụm
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     hint.phrases.forEach { p ->
-                        // [Thẻ một cụm] -> onPick (MyLessonEditViewModel.pick)
+                        // [Thẻ một cụm] -> onPick (pick của MyLessonEditViewModel hoặc LessonEditViewModel)
                         Surface({ onPick(p) }, shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.primaryContainer, contentColor = MaterialTheme.colorScheme.onPrimaryContainer) {
                             Column(Modifier.heightIn(min = 48.dp).padding(horizontal = 12.dp, vertical = 6.dp), verticalArrangement = Arrangement.Center) {
                                 Text(p.text, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold, maxLines = 1)
@@ -88,8 +85,27 @@ internal fun PhraseHintMessage(hint: PhraseHint, onRetry: () -> Unit, onDecline:
     }
 }
 
+/** Dưới ô câu: nút nhờ Gemini viết khi [offer], vòng quay khi đang hỏi, hoặc lý do không lấy được. */
+// AI GỌI: MyLessonEditScreen, LessonEditScreen
 @Composable
-private fun Note(text: String, modifier: Modifier = Modifier) =
+internal fun ExampleHelp(offer: Boolean, state: PhraseHint?, onAsk: () -> Unit, onDecline: () -> Unit) {
+    when {
+        state == PhraseHint.Loading -> Spinning("Đang viết câu…")
+        // [Nút "Thử lại", "Đồng ý", "Để sau"] nằm trong PhraseHintMessage -> onAsk hoặc onDecline
+        state != null -> PhraseHintMessage(state, onAsk, onDecline)
+        // [Nút "✨ Gợi ý câu"] -> onAsk
+        offer -> TextButton(onAsk) { Text("✨ Gợi ý câu") }
+    }
+}
+
+@Composable
+internal fun Spinning(text: String) = Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    CircularProgressIndicator(Modifier.size(14.dp), strokeWidth = 2.dp)
+    Note(text)
+}
+
+@Composable
+internal fun Note(text: String, modifier: Modifier = Modifier) =
     Text(text, modifier, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 
 @Composable
