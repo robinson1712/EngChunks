@@ -5,14 +5,30 @@ import kotlin.random.Random
 
 /** Từ vựng trên màn hình khoá (thông báo và widget): chọn từ, nội dung hiển thị và các chu kỳ đổi từ cho người dùng chọn. */
 object LockScreenVocab {
-    /** Chu kỳ đổi từ (phút); WorkManager không chạy định kỳ dưới 15 phút. */
+    /** Các chu kỳ đổi từ có sẵn (phút); người dùng còn tự nhập được số bất kỳ từ [MIN_INTERVAL] đến [MAX_INTERVAL]. */
     val INTERVALS = listOf(15, 30, 60, 180)
     const val DEFAULT_INTERVAL = 30
 
-    fun label(minutes: Int): String = if (minutes < 60) "$minutes phút" else "${minutes / 60} giờ"
+    const val MIN_INTERVAL = 1
+    /** Mỗi ngày đổi từ ít nhất một lần. */
+    const val MAX_INTERVAL = 24 * 60
 
-    /** Chu kỳ hợp lệ gần nhất với [minutes] (giá trị cũ/lạ trong cài đặt vẫn dùng được). */
-    fun normalize(minutes: Int): Int = INTERVALS.minBy { kotlin.math.abs(it - minutes) }
+    /** Chu kỳ viết bằng chữ: "45 phút", "2 giờ", "1 giờ 30 phút". */
+    fun label(minutes: Int): String = when {
+        minutes < 60 -> "$minutes phút"
+        minutes % 60 == 0 -> "${minutes / 60} giờ"
+        else -> "${minutes / 60} giờ ${minutes % 60} phút"
+    }
+
+    /** Chu kỳ hợp lệ gần nhất với [minutes]: trong khoảng thì giữ nguyên, ngoài khoảng (giá trị lạ trong cài đặt) thì lấy đầu mút. */
+    fun normalize(minutes: Int): Int = minutes.coerceIn(MIN_INTERVAL, MAX_INTERVAL)
+
+    /** Số phút người dùng nhập ở [text]; null khi trống, có ký tự khác chữ số 0–9 hoặc ngoài khoảng cho phép. */
+    fun parseInterval(text: String): Int? {
+        // toIntOrNull nhận cả "+20" và chữ số của hệ chữ khác nên phải tự lọc trước
+        if (text.any { it !in '0'..'9' }) return null
+        return text.toIntOrNull()?.takeIf { it in MIN_INTERVAL..MAX_INTERVAL }
+    }
 
     /** Đủ từng này từ đang học thì chỉ xoay vòng từ đã học; ít hơn thì xen từ mới. */
     private const val MIN_LEARNING = 5
