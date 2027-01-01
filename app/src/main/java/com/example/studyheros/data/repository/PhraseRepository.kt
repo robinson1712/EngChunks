@@ -3,6 +3,7 @@ package com.example.studyheros.data.repository
 import android.content.Context
 import com.example.studyheros.data.local.AiStore
 import com.example.studyheros.data.remote.Cloud
+import com.example.studyheros.data.remote.CloudAiUsage
 import com.example.studyheros.data.remote.GeminiApi
 import com.example.studyheros.domain.ExampleSuggest
 import com.example.studyheros.domain.GeminiReply
@@ -28,15 +29,16 @@ import java.time.LocalDate
  */
 // SƠ ĐỒ CẢ LUỒNG: docs/luong/goi-y-gemini.md
 // AI GỌI: MyLessonEditViewModel, AdminLessonEditViewModel, FullPracticeViewModel; ProfileViewModel chỉ gọi available
-// ĐỌC/GHI: tệp phrases.json trong cacheDir (gợi ý đã lưu), AiStore; gửi chữ qua GeminiApi; không dùng Room hay Firestore
-// LUẬT DÙNG (domain): PhraseCache, PhraseSuggest, ExampleSuggest, LessonSuggest, AiUsage (qua AiStore)
+// ĐỌC/GHI: tệp phrases.json trong cacheDir (gợi ý đã lưu), AiStore, số lượt của tài khoản trên Firestore (CloudAiUsage);
+//          gửi chữ qua GeminiApi; không dùng Room
+// LUẬT DÙNG (domain): PhraseCache, PhraseSuggest, ExampleSuggest, LessonSuggest, AiUsage (qua AiStore hoặc CloudAiUsage)
 object PhraseRepository {
     sealed interface Result {
         /** [title] là tên bài Gemini đặt, chỉ [lesson] mới có. */
         data class Found(val phrases: List<Phrase>, val title: String = "") : Result
         /** Người học chưa đồng ý gửi chữ cho Google; chưa gửi gì. */
         data object NoConsent : Result
-        /** Máy này đã dùng hết lượt hôm nay. */
+        /** Tài khoản (hoặc máy này khi là khách) đã dùng hết lượt hôm nay. */
         data object DailyLimit : Result
         /** App Check không xác nhận được máy này. */
         data object NotVerified : Result
@@ -110,7 +112,7 @@ object PhraseRepository {
         try {
             if (!store.consent.first()) return Result.NoConsent
             // trừ trước khi gửi: lượt bị huỷ hay lỗi giữa chừng vẫn tốn hạn mức chung
-            if (!store.takeTurn(LocalDate.now(XpStreak.VN))) return Result.DailyLimit
+            if (!takeTurn(context, store)) return Result.DailyLimit
         } catch (e: IOException) {
             return Result.Failed
         }
@@ -120,6 +122,16 @@ object PhraseRepository {
             GeminiReply.NotVerified -> Result.NotVerified
             GeminiReply.Failed -> Result.Failed
         }
+    }
+
+    /** Trừ một lượt hôm nay: của tài khoản trên Firestore nếu đã đăng nhập, của máy nếu là khách; false nếu đã hết. */
+    private suspend fun takeTurn(context: Context, store: AiStore): Boolean {
+        val today = LocalDate.now(XpStreak.VN)
+        AuthRepository.ensureInit(context)
+        val uid = AuthRepository.account.uid ?: return store.takeTurn(today)
+        // không lùi về đếm theo máy: đã đăng nhập mà không có Firestore thì coi như không trừ được
+        val db = Cloud.firestore(context) ?: throw IOException("Chưa có Firestore")
+        return CloudAiUsage.of(db, uid).takeTurn(today)
     }
 
     private suspend fun save(context: Context) = file.withLock {

@@ -20,8 +20,9 @@ import java.time.LocalDate
 private val Context.aiDataStore: DataStore<Preferences> by preferencesDataStore(name = "ai_suggest")
 
 /**
- * Lựa chọn đồng ý gửi chữ cho Google và số lượt đã hỏi Gemini trong ngày. Của máy chứ không theo tài khoản; tệp DataStore riêng
- * "ai_suggest", không chung với "settings", để loại khỏi bản sao lưu lên Google (xem res/xml/backup_rules.xml, data_extraction_rules.xml).
+ * Lựa chọn đồng ý gửi chữ cho Google và số lượt khách đã hỏi Gemini trong ngày; lượt của người đã đăng nhập đếm trên Firestore
+ * (data/remote/CloudAiUsage.kt). Của máy chứ không theo tài khoản; tệp DataStore riêng "ai_suggest", không chung với "settings",
+ * để loại khỏi bản sao lưu lên Google (xem res/xml/backup_rules.xml, data_extraction_rules.xml).
  */
 // AI GỌI: PhraseRepository, AiConsentViewModel, MyLessonEditViewModel, AppStartup (deleteOldKeys)
 // ĐỌC/GHI: tệp DataStore "ai_suggest" trên máy; không lên Firestore
