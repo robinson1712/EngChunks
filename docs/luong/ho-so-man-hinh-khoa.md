@@ -18,11 +18,11 @@ Người học xem số liệu, đổi cài đặt trong Hồ sơ, và học t�
 | `ui/theme/Appearance.kt` | Giữ lựa chọn giao diện và lưu lại |
 | `data/local/SettingsStore.kt` | Cài đặt (DataStore `settings`) |
 | `work/ReminderWorker.kt` | Thông báo nhắc học hằng ngày |
-| `work/LockScreenWorker.kt` | `LockScreenNotifier` (điều phối từ đang hiện), nút thông báo, đổi từ theo chu kỳ |
+| `work/LockScreenWorker.kt` | `LockScreenNotifier` (điều phối từ đang hiện ở từng chỗ), nút thông báo, đổi từ theo chu kỳ |
 | `work/VocabWidget.kt` | Widget |
 | `work/LockPageService.kt` | Chờ tắt màn hình để mở trang từ vựng, `BootReceiver` |
 | `ui/lock/LockScreenVocabActivity.kt`, `LockScreenVocabScreen.kt`, `LockScreenVocabViewModel.kt` | Trang từ vựng toàn màn hình |
-| `domain/LockScreenVocab.kt`, `WordTrail.kt` | Chọn từ, nhớ từ trước và sau khi vuốt |
+| `domain/LockScreenVocab.kt`, `WordTrail.kt`, `LockSpot.kt` | Chọn từ, nhớ từ trước và sau khi vuốt, ba chỗ hiện từ |
 | `domain/DailyReminder.kt`, `ReminderSchedule.kt`, `ReminderTime.kt` | Nội dung và giờ nhắc |
 
 ## Thao tác → hàm → kết quả
@@ -49,7 +49,7 @@ Người học xem số liệu, đổi cài đặt trong Hồ sơ, và học t�
 |---|---|---|
 | "Theo máy" / "Sáng" / "Tối" | `Appearance.select` | Đổi sáng tối cả app |
 | Chấm màu "Màu chủ đạo" | `Appearance.select` | Đổi màu cả app |
-| Dòng "Phông chữ" | `Appearance.select` | Đổi phông cả app |
+| Dòng "Phông chữ" | `Appearance.select` | Đổi phông cả app. Trừ "Mặc định", phông nhúng trong `res/font` |
 | Bật "Gợi ý bằng Gemini" | `AiConsentDialog` | Hỏi đồng ý. "Đồng ý" thì lưu, "Để sau" thì thôi |
 | Tắt "Gợi ý bằng Gemini" | `AiConsentViewModel.set(false)` | Ngừng gửi chữ cho Google |
 
@@ -59,17 +59,16 @@ Nhóm "Gợi ý AI" chỉ hiện khi app có cấu hình Firebase.
 
 | Thao tác trên màn | Hàm | Kết quả |
 |---|---|---|
-| Công tắc "Trang từ vựng khi bật màn hình" | `setLockPageEnabled` | Bật hoặc tắt `LockPageService`. Thiếu quyền thì mở Cài đặt |
+| Công tắc "Từ vựng màn hình khoá" | `setLockPageEnabled` | Bật hoặc tắt `LockPageService`. Thiếu quyền thì mở Cài đặt |
 | "Cấp quyền" | `openSettings` | Trang "Hiển thị trên ứng dụng khác" |
 | "Mở" | `startActivity` | Cài đặt máy để gỡ chặn |
-| Công tắc "Từ vựng trên màn hình khoá" | `setLockVocabEnabled` | Hiện hoặc ẩn thông báo, xin quyền nếu cần |
+| Công tắc "Từ vựng trên thanh thông báo" | `setLockVocabEnabled` | Hiện hoặc ẩn thông báo, xin quyền nếu cần |
 | "Thêm" | `pinWidget` | Thêm widget |
 | "🧠 App gợi ý" / "✍️ Từ mình chọn" | `setLockVocabSource` | Đổi nguồn từ |
-| "15 phút" / "30 phút" / "1 giờ" / "3 giờ" | `setLockVocabMinutes` | Đổi chu kỳ đổi từ |
-| "✏️ Tự nhập" hoặc "✏️ 45 phút" | mở `IntervalDialog` | Nhập số phút, từ 1 đến 1440 |
+| Ô số phút, ví dụ "✏️ 45 phút" | mở `IntervalDialog` | Nhập số phút, từ 1 đến 1440 |
 | "Lưu" trong hộp thoại số phút | `setLockVocabMinutes` | Đổi chu kỳ đổi từ |
 
-Sau mỗi thay đổi ở bảng này, `LockScreenNotifier.apply` áp dụng lại cài đặt.
+Đổi nguồn từ hoặc số phút thì `LockScreenNotifier.apply` đổi từ ở mọi chỗ đang bật và hẹn lại lịch. Bật, tắt công tắc, cấp quyền, đặt hoặc gỡ widget thì `LockScreenNotifier.sync`: chỗ đang có từ giữ nguyên, chỗ mới bật nhận từ riêng.
 
 ### Trang từ vựng toàn màn hình
 
@@ -83,13 +82,15 @@ Sau mỗi thay đổi ở bảng này, `LockScreenNotifier.apply` áp dụng l�
 
 ### Thông báo và widget
 
+Mỗi nút chỉ tác động chỗ được bấm; lịch ôn và XP tính chung.
+
 | Chỗ bấm | Hàm trong `LockScreenNotifier` | Kết quả |
 |---|---|---|
 | "Hiện nghĩa" | `reveal` | Hiện nghĩa |
 | "Chưa nhớ" / "Đã nhớ" | `answer` | Ghi lịch ôn, đổi từ |
 | "Từ khác" (thông báo), "Từ khác ›" (widget) | `showNext` | Đổi từ, không chấm |
 | Chạm chỗ còn lại | `openApp` | Mở app |
-| Chạm thông báo "Trang từ vựng đang bật" | `openApp` | Mở app |
+| Chạm thông báo "Từ vựng màn hình khoá đang bật" | `openApp` | Mở app |
 | Chạm thông báo nhắc học | `MainActivity` | Khi app chưa mở: vào "Ôn hôm nay" nếu có thẻ đến hạn, không thì mở app như thường |
 
 ## Sơ đồ: đổi cài đặt màn hình khoá
@@ -98,18 +99,21 @@ Sau mỗi thay đổi ở bảng này, `LockScreenNotifier.apply` áp dụng l�
 flowchart TD
     A[Công tắc hoặc ô chọn trong Hồ sơ] --> B[ProfileViewModel]
     B --> C[(DataStore settings)]
-    B --> D[LockScreenNotifier.apply]
-    D --> E[LockPageService.sync]
-    D --> F{Còn chỗ nào hiện từ}
-    F -->|không| G[Huỷ lần đổi từ đã hẹn]
-    F -->|có| H[scheduleNext hẹn LockScreenWorker]
-    H -->|hết chu kỳ| I[showNext]
-    I -->|worker hẹn lần sau| H
-    D --> I
+    B -->|bật, tắt, cấp quyền| S[LockScreenNotifier.sync]
+    B -->|đổi số phút, nguồn từ| D[LockScreenNotifier.apply]
+    S --> E[LockPageService.sync]
+    S --> F[Giữ từ đang có, chỗ mới chọn từ]
+    S --> H[Hẹn LockScreenWorker nếu chưa có]
+    D --> R[Hẹn lại LockScreenWorker]
+    D --> I[rotate: mọi chỗ đổi từ]
+    H -->|hết chu kỳ| I
+    R -->|hết chu kỳ| I
     I --> J[Thông báo, widget, trang toàn màn hình]
 ```
 
-## Sơ đồ: trang từ vựng khi bật màn hình
+Không còn chỗ nào bật thì lần đổi từ đã hẹn bị huỷ.
+
+## Sơ đồ: từ vựng màn hình khoá
 
 ```mermaid
 sequenceDiagram
@@ -130,7 +134,7 @@ sequenceDiagram
     A-->>U: màn nhập mật khẩu của máy
 ```
 
-Sau khi khởi động lại máy hoặc cập nhật app, `BootReceiver` gọi `LockPageService.sync` để bật lại service.
+Sau khi khởi động lại máy hoặc cập nhật app, `BootReceiver` gọi `LockScreenNotifier.sync` để bật lại service và hiện lại thông báo từ vựng với đúng từ cũ.
 
 ## Sơ đồ: nhắc học hằng ngày
 
@@ -147,17 +151,21 @@ flowchart TD
 
 ## Chọn từ trên màn hình khoá
 
+- Có ba chỗ hiện từ (`LockSpot`): thông báo, widget (nhiều widget vẫn là một chỗ), trang toàn màn hình. Mỗi chỗ giữ một từ riêng.
 - Nguồn "Từ mình chọn": ưu tiên từ dễ quên và từ mới trong các từ đã chọn. Chưa chọn từ nào thì dùng gợi ý của app.
 - Nguồn "App gợi ý": từ đến hạn, rồi từ đang học, rồi từ mới (`LockScreenVocab.next`).
+- Chọn từ cho một chỗ thì bỏ từ chỗ đó vừa hiện và từ các chỗ đang bật khác đang giữ. Không còn từ nào khác thì giữ từ cũ; ít từ hơn số chỗ mới được trùng.
+- Hết chu kỳ thì mọi chỗ đổi cùng lượt (`LockScreenVocab.rotate`); vừa đủ từ thì các chỗ hoán vị cho nhau.
+- Vuốt lui chỉ gặp lại từ trang đã hiện; từ đang hiện ở chỗ khác hoặc đã bị xoá thì bỏ qua.
 - Từ chưa học thì hiện nghĩa luôn, từ đã học thì hỏi trước.
 
 ## Dữ liệu ở đâu
 
 | Dữ liệu | Trên máy | Firestore |
 |---|---|---|
-| Nhắc ôn, giao diện, cài đặt màn hình khoá, từ đang hiện | DataStore `settings` | không gửi |
+| Nhắc ôn, giao diện, cài đặt màn hình khoá, từ đang hiện và trạng thái mở nghĩa của từng chỗ | DataStore `settings` | không gửi |
 | Đồng ý Gemini, số lượt hỏi trong ngày | DataStore `ai_suggest` | không gửi |
-| Từ trước và sau khi vuốt | bộ nhớ, mất khi app bị tắt | không gửi |
+| Từ trước và sau khi vuốt trên trang | bộ nhớ, mất khi app bị tắt | không gửi |
 | Mức, ngày ôn, đã thuộc (chấm trên màn hình khoá) | `vocab_progress` | `users/{uid}/vocab` |
 | Số lần sai, ngày lên mức | `vocab_progress` | không gửi |
 | Streak, XP, XP theo ngày | `progress`, `day_xp` | `users/{uid}`, `users/{uid}/days`, `leaderboard` |

@@ -110,9 +110,9 @@ class LockScreenVocabTest {
         assertEquals(1440, LockScreenVocab.normalize(1440))
     }
 
-    // AC-6: bốn mức có sẵn và tên của chúng
-    @Test fun bon_muc_co_san_ghi_dung_ten() {
-        assertEquals(listOf("15 phút", "30 phút", "1 giờ", "3 giờ"), LockScreenVocab.INTERVALS.map { LockScreenVocab.label(it) })
+    // AC-6: chưa nhập bao giờ thì dùng 30 phút
+    @Test fun chua_nhap_thi_dung_30_phut() {
+        assertEquals("30 phút", LockScreenVocab.label(LockScreenVocab.DEFAULT_INTERVAL))
     }
 
     // AC-11

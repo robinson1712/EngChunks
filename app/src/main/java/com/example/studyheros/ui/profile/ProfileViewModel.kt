@@ -62,15 +62,15 @@ class ProfileViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    /** Bật/tắt từ vựng trên màn hình khoá rồi hiện/ẩn thông báo theo cài đặt mới. */
-    // Gọi khi: công tắc "Từ vựng trên màn hình khoá" | Đọc: không | Ghi: SettingsStore
-    fun setLockVocabEnabled(v: Boolean) = viewModelScope.launch { settingsStore.setLockVocabEnabled(v); applyLockScreen() }
-    // Gọi khi: chọn ô chu kỳ đổi từ, hoặc nút "Lưu" trong IntervalDialog | Đọc: không | Ghi: SettingsStore
-    fun setLockVocabMinutes(m: Int) = viewModelScope.launch { settingsStore.setLockVocabMinutes(m); applyLockScreen() }
+    /** Bật/tắt từ vựng trên thanh thông báo rồi hiện/ẩn thông báo theo cài đặt mới. */
+    // Gọi khi: công tắc "Từ vựng trên thanh thông báo" | Đọc: không | Ghi: SettingsStore
+    fun setLockVocabEnabled(v: Boolean) = viewModelScope.launch { settingsStore.setLockVocabEnabled(v); syncLockScreen() }
+    // Gọi khi: nút "Lưu" trong IntervalDialog | Đọc: không | Ghi: SettingsStore
+    fun setLockVocabMinutes(m: Int) = viewModelScope.launch { settingsStore.setLockVocabMinutes(m); LockScreenNotifier.apply(getApplication()) }
     // Gọi khi: chọn nguồn từ | Đọc: không | Ghi: SettingsStore
-    fun setLockVocabSource(s: ReviewMode) = viewModelScope.launch { settingsStore.setLockVocabSource(s); applyLockScreen() }
-    // Gọi khi: công tắc "Trang từ vựng khi bật màn hình" | Đọc: không | Ghi: SettingsStore
-    fun setLockPageEnabled(v: Boolean) = viewModelScope.launch { settingsStore.setLockPageEnabled(v); applyLockScreen() }
+    fun setLockVocabSource(s: ReviewMode) = viewModelScope.launch { settingsStore.setLockVocabSource(s); LockScreenNotifier.apply(getApplication()) }
+    // Gọi khi: công tắc "Từ vựng màn hình khoá" | Đọc: không | Ghi: SettingsStore
+    fun setLockPageEnabled(v: Boolean) = viewModelScope.launch { settingsStore.setLockPageEnabled(v); syncLockScreen() }
     /** Đã có quyền hiển thị trên ứng dụng khác chưa (trang từ vựng cần quyền này). */
     // Gọi khi: mở hoặc quay lại màn Hồ sơ | Đọc: quyền của máy | Ghi: không
     fun lockPageAllowed(): Boolean = LockPageService.allowed(getApplication())
@@ -78,9 +78,9 @@ class ProfileViewModel(app: Application) : AndroidViewModel(app) {
     val canPinWidget: Boolean get() = VocabWidget.canPin(getApplication())
     // Gọi khi: nút "Thêm" | Đọc: không | Ghi: không (chỉ mở hộp thoại hệ thống)
     fun pinWidget() = VocabWidget.requestPin(getApplication())
-    /** Áp dụng lại cài đặt màn hình khoá: sau khi đổi cài đặt hoặc vừa được cấp quyền. */
-    // Gọi khi: các hàm setLock ở trên, hoặc vừa cấp quyền | Đọc: SettingsStore | Ghi: từ đang hiện (xem LockScreenNotifier.apply)
-    fun applyLockScreen() = viewModelScope.launch { LockScreenNotifier.apply(getApplication()) }
+    /** Khớp các chỗ hiện từ với công tắc và quyền hiện tại, không đổi từ của chỗ đang có. */
+    // Gọi khi: hai công tắc ở trên, hoặc vừa cấp quyền | Đọc: SettingsStore | Ghi: từ đang hiện (xem LockScreenNotifier.sync)
+    fun syncLockScreen() = viewModelScope.launch { LockScreenNotifier.sync(getApplication()) }
 
     // Tài khoản và vai trò (Firebase Auth, users/{uid})
     val account: Account get() = AuthRepository.account

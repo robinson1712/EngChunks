@@ -5,6 +5,8 @@ import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.preferencesOf
 import androidx.datastore.preferences.core.stringPreferencesKey
+import com.example.studyheros.domain.LockSpot
+import com.example.studyheros.domain.ShownWord
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -28,7 +30,7 @@ class SettingsStoreTest {
         assertEquals(21 * 60, s.reminderMinutes)
         assertEquals("dark", s.themeModeId)
         assertEquals(true, s.lockVocabEnabled)
-        assertEquals(42, s.lockVocabLastId)
+        assertEquals(ShownWord(42, revealed = false), s.shownWords[LockSpot.NOTICE])
         assertEquals(false, s.streakReminderEnabled)
         assertEquals(Settings().paletteId, s.paletteId)
     }

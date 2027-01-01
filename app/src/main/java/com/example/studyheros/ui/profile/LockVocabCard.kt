@@ -18,6 +18,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.AssistChip
+import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Switch
 import androidx.compose.material3.MaterialTheme
@@ -37,14 +39,13 @@ private val COLOR_OS = Build.MANUFACTURER.lowercase() in setOf("oppo", "realme",
  * THẺ CON CỦA HỒ SƠ: cài đặt từ vựng trên màn hình khoá (ProfileScreen gọi, trong nhóm "Học tập")
  *
  * THAO TÁC                                   | CHẠY GÌ                  | KẾT QUẢ
- * Công tắc "Trang từ vựng khi bật màn hình"  | vm.setLockPageEnabled    | Lưu, bật hoặc tắt LockPageService; thiếu quyền thì mở Cài đặt
+ * Công tắc "Từ vựng màn hình khoá"           | vm.setLockPageEnabled    | Lưu, bật hoặc tắt LockPageService; thiếu quyền thì mở Cài đặt
  * "Cấp quyền"                                | openSettings             | Mở trang "Hiển thị trên ứng dụng khác" của máy
  * "Mở"                                       | startActivity            | Mở Cài đặt máy để gỡ chặn
- * Công tắc "Từ vựng trên màn hình khoá"      | vm.setLockVocabEnabled   | Lưu, hiện hoặc ẩn thông báo; thiếu quyền thì xin quyền
+ * Công tắc "Từ vựng trên thanh thông báo"    | vm.setLockVocabEnabled   | Lưu, hiện hoặc ẩn thông báo; thiếu quyền thì xin quyền
  * "Thêm" (widget)                            | vm.pinWidget             | Hộp thoại hệ thống thêm widget
  * "🧠 App gợi ý" / "✍️ Từ mình chọn"         | vm.setLockVocabSource    | Đổi nguồn từ
- * "15 phút" / "30 phút" / "1 giờ" / "3 giờ"  | vm.setLockVocabMinutes   | Đổi chu kỳ đổi từ
- * "✏️ Tự nhập" (hoặc "✏️ <số đang dùng>")    | IntervalDialog           | Mở hộp thoại nhập số phút
+ * Ô số phút đang dùng, ví dụ "✏️ 45 phút"    | IntervalDialog           | Mở hộp thoại nhập số phút
  * "Lưu" trong hộp thoại số phút              | vm.setLockVocabMinutes   | Đổi chu kỳ đổi từ
  */
 /** Các dòng cài đặt từ vựng trên màn hình khoá: trang toàn màn hình, thông báo, widget, nguồn từ và bao lâu đổi từ một lần. */
@@ -55,22 +56,22 @@ fun LockVocabRows(enabled: Boolean, pageEnabled: Boolean, lockVocabMinutes: Int,
     var typingInterval by rememberSaveable { mutableStateOf(false) }
     // kết quả hộp thoại xin quyền thông báo: được cấp thì hiện từ ngay
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        if (granted) vm.applyLockScreen()
+        if (granted) vm.syncLockScreen()
     }
 
     // quyền này cấp trong Cài đặt của máy: quay lại app thì kiểm tra lại
     var pageAllowed by remember { mutableStateOf(vm.lockPageAllowed()) }
     LifecycleResumeEffect(Unit) {
         val now = vm.lockPageAllowed()
-        if (now != pageAllowed) { pageAllowed = now; vm.applyLockScreen() }
+        if (now != pageAllowed) { pageAllowed = now; vm.syncLockScreen() }
         onPauseOrDispose {}
     }
     fun openSettings(action: String) {
         runCatching { context.startActivity(Intent(action, "package:${context.packageName}".toUri())) }
     }
 
-    SettingRow("📱", Fun.Purple, "Trang từ vựng khi bật màn hình", "Bấm nút nguồn là thấy từ vựng, vuốt ngang để đổi từ, vuốt lên để mở khoá") {
-        // [Công tắc "Trang từ vựng khi bật màn hình"] -> vm.setLockPageEnabled
+    SettingRow("📱", Fun.Purple, "Từ vựng màn hình khoá", "Bấm nút nguồn là thấy từ vựng, vuốt ngang để đổi từ, vuốt lên để mở khoá") {
+        // [Công tắc "Từ vựng màn hình khoá"] -> vm.setLockPageEnabled
         Switch(checked = pageEnabled, onCheckedChange = {
             vm.setLockPageEnabled(it)
             if (it && !pageAllowed) openSettings(Settings.ACTION_MANAGE_OVERLAY_PERMISSION)
@@ -91,8 +92,8 @@ fun LockVocabRows(enabled: Boolean, pageEnabled: Boolean, lockVocabMinutes: Int,
             if (COLOR_OS) runCatching { context.startActivity(Intent(Settings.ACTION_SETTINGS)) } else openSettings(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
         }) { Text("Mở") }
     }
-    SettingRow("🔒", Fun.Purple, "Từ vựng trên màn hình khoá", "Thông báo hỏi từ, chấm Đã nhớ/Chưa nhớ không cần mở khoá") {
-        // [Công tắc "Từ vựng trên màn hình khoá"] -> vm.setLockVocabEnabled
+    SettingRow("🔒", Fun.Purple, "Từ vựng trên thanh thông báo", "Thông báo hỏi từ, chấm Đã nhớ/Chưa nhớ không cần mở khoá") {
+        // [Công tắc "Từ vựng trên thanh thông báo"] -> vm.setLockVocabEnabled
         Switch(checked = enabled, onCheckedChange = {
             vm.setLockVocabEnabled(it)
             if (it && NotificationPermission.shouldRequest(context)) permission.launch(NotificationPermission.NAME)
@@ -108,20 +109,15 @@ fun LockVocabRows(enabled: Boolean, pageEnabled: Boolean, lockVocabMinutes: Int,
         FilterChip(source == ReviewMode.PICKED, { vm.setLockVocabSource(ReviewMode.PICKED) }, { Text("✍️ Từ mình chọn") })
     }
     ChipRow("Đổi từ sau mỗi") {
-        // [Các ô chu kỳ "15 phút" đến "3 giờ"] -> vm.setLockVocabMinutes
-        LockScreenVocab.INTERVALS.forEach { m ->
-            FilterChip(
-                selected = m == minutes,
-                onClick = { vm.setLockVocabMinutes(m) },
-                label = { Text(LockScreenVocab.label(m)) },
-            )
-        }
-        // [Ô "✏️ Tự nhập"] -> mở IntervalDialog; số đang dùng không trùng ô nào thì ô này được chọn và ghi số đó
-        val custom = minutes !in LockScreenVocab.INTERVALS
-        FilterChip(
-            selected = custom,
+        // [Ô số phút, ví dụ "✏️ 45 phút"] -> mở IntervalDialog; tô màu như ô đang chọn ở hàng trên
+        AssistChip(
             onClick = { typingInterval = true },
-            label = { Text(if (custom) "✏️ ${LockScreenVocab.label(minutes)}" else "✏️ Tự nhập") },
+            label = { Text("✏️ ${LockScreenVocab.label(minutes)}") },
+            colors = AssistChipDefaults.assistChipColors(
+                containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                labelColor = MaterialTheme.colorScheme.onSecondaryContainer,
+            ),
+            border = null,
         )
     }
     // ["Lưu" trong hộp thoại số phút] -> vm.setLockVocabMinutes; "Huỷ", Back, chạm ra ngoài chỉ đóng

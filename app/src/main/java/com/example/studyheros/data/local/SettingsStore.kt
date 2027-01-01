@@ -11,6 +11,8 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.example.studyheros.domain.LockScreenVocab
+import com.example.studyheros.domain.LockSpot
+import com.example.studyheros.domain.ShownWord
 import com.example.studyheros.domain.ReminderTime
 import com.example.studyheros.domain.ReviewMode
 import kotlinx.coroutines.flow.Flow
@@ -27,12 +29,11 @@ data class Settings(
     val fontId: String = "default",
     /** "system" | "light" | "dark", xem ThemeMode. */
     val themeModeId: String = "system",
-    /** Từ vựng trên màn hình khoá: mặc định tắt vì là thông báo luôn hiện. */
+    /** Từ vựng trên thanh thông báo: mặc định tắt vì là thông báo luôn hiện. */
     val lockVocabEnabled: Boolean = false,
     val lockVocabMinutes: Int = LockScreenVocab.DEFAULT_INTERVAL,
-    val lockVocabLastId: Int = -1,
-    /** Từ đang hiện trên màn hình khoá đã mở nghĩa chưa. */
-    val lockVocabRevealed: Boolean = false,
+    /** Từ đang hiện ở từng chỗ; chỗ chưa có từ (hoặc id âm) thì không có trong map. */
+    val shownWords: Map<LockSpot, ShownWord> = emptyMap(),
     /** Từ trên màn hình khoá do app gợi ý hay lấy trong các từ tự chọn. */
     val lockVocabSource: ReviewMode = ReviewMode.SMART,
     /** Bật màn hình thì hiện trang từ vựng toàn màn hình trên màn hình khoá. */
@@ -66,7 +67,18 @@ class SettingsStore(context: Context) {
     suspend fun setThemeModeId(v: String) = ds.edit { it[THEME_MODE] = v }
     suspend fun setLockVocabEnabled(v: Boolean) = ds.edit { it[LOCK_VOCAB_ENABLED] = v }
     suspend fun setLockVocabMinutes(v: Int) = ds.edit { it[LOCK_VOCAB_MINUTES] = v }
-    suspend fun setLockVocabWord(id: Int, revealed: Boolean) = ds.edit { it[LOCK_VOCAB_LAST_ID] = id; it[LOCK_VOCAB_REVEALED] = revealed }
+    /** Ghi từ đang hiện ở [spot]; [word] = null thì xoá (chỗ đó vừa tắt). */
+    suspend fun setShownWord(spot: LockSpot, word: ShownWord?) {
+        ds.edit {
+            if (word == null) {
+                it.remove(lastIdKey(spot))
+                it.remove(revealedKey(spot))
+            } else {
+                it[lastIdKey(spot)] = word.id
+                it[revealedKey(spot)] = word.revealed
+            }
+        }
+    }
     suspend fun setLockVocabSource(v: ReviewMode) = ds.edit { it[LOCK_VOCAB_SOURCE] = v.name }
     suspend fun setLockPageEnabled(v: Boolean) = ds.edit { it[LOCK_PAGE_ENABLED] = v }
     suspend fun setStreakReminderEnabled(v: Boolean) = ds.edit { it[STREAK_REMINDER] = v }
@@ -79,19 +91,27 @@ class SettingsStore(context: Context) {
         private val THEME_MODE = stringPreferencesKey("theme_mode")
         private val LOCK_VOCAB_ENABLED = booleanPreferencesKey("lock_vocab_enabled")
         private val LOCK_VOCAB_MINUTES = intPreferencesKey("lock_vocab_minutes")
-        private val LOCK_VOCAB_LAST_ID = intPreferencesKey("lock_vocab_last_id")
-        private val LOCK_VOCAB_REVEALED = booleanPreferencesKey("lock_vocab_revealed")
         private val LOCK_VOCAB_SOURCE = stringPreferencesKey("lock_vocab_source")
         private val LOCK_PAGE_ENABLED = booleanPreferencesKey("lock_page_enabled")
         private val STREAK_REMINDER = booleanPreferencesKey("streak_reminder_enabled")
+
+        private fun lastIdKey(spot: LockSpot) = intPreferencesKey("${spot.key}_last_id")
+        private fun revealedKey(spot: LockSpot) = booleanPreferencesKey("${spot.key}_revealed")
+
+        private fun shownWords(p: Preferences): Map<LockSpot, ShownWord> = buildMap {
+            LockSpot.entries.forEach { spot ->
+                val id = p[lastIdKey(spot)] ?: -1
+                if (id >= 0) put(spot, ShownWord(id, p[revealedKey(spot)] ?: false))
+            }
+        }
 
         fun toSettings(p: Preferences): Settings {
             val d = Settings()
             return Settings(
                 p[REMINDER_ENABLED] ?: d.reminderEnabled, p[REMINDER_MINUTES] ?: d.reminderMinutes,
                 p[PALETTE_ID] ?: d.paletteId, p[FONT_ID] ?: d.fontId, p[THEME_MODE] ?: d.themeModeId,
-                p[LOCK_VOCAB_ENABLED] ?: d.lockVocabEnabled, p[LOCK_VOCAB_MINUTES] ?: d.lockVocabMinutes, p[LOCK_VOCAB_LAST_ID] ?: d.lockVocabLastId,
-                p[LOCK_VOCAB_REVEALED] ?: d.lockVocabRevealed, p[LOCK_VOCAB_SOURCE]?.let(ReviewMode::of) ?: d.lockVocabSource,
+                p[LOCK_VOCAB_ENABLED] ?: d.lockVocabEnabled, p[LOCK_VOCAB_MINUTES] ?: d.lockVocabMinutes,
+                shownWords(p), p[LOCK_VOCAB_SOURCE]?.let(ReviewMode::of) ?: d.lockVocabSource,
                 p[LOCK_PAGE_ENABLED] ?: d.lockPageEnabled,
                 p[STREAK_REMINDER] ?: d.streakReminderEnabled,
             )

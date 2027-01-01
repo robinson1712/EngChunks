@@ -5,11 +5,17 @@ class WordTrail {
     private val back = ArrayDeque<Int>()
     private val ahead = ArrayDeque<Int>()
 
-    /** Rời từ [current] sang từ kế bên ([forward] = tới, ngược lại là lui). Trả null khi phía đó chưa có từ nào: cần chọn từ mới. */
-    fun turn(current: Int?, forward: Boolean): Int? {
+    /**
+     * Rời từ [current] sang từ kế bên ([forward] = tới, ngược lại là lui). Từ không [usable] (đang hiện ở chỗ khác, đã bị xoá) thì bỏ
+     * hẳn khỏi danh sách và xét từ kế nữa cùng phía. Trả null khi phía đó không còn từ nào: cần chọn từ mới.
+     */
+    fun turn(current: Int?, forward: Boolean, usable: (Int) -> Boolean = { true }): Int? {
         val (from, to) = if (forward) ahead to back else back to ahead
         if (current != null) to.addLast(current)
-        return from.removeLastOrNull()
+        while (true) {
+            val id = from.removeLastOrNull() ?: return null
+            if (usable(id)) return id
+        }
     }
 
     /** Bỏ các từ phía trước, để lần tới tiếp theo là từ mới. */
