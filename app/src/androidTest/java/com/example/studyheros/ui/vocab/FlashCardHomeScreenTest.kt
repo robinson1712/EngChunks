@@ -53,7 +53,7 @@ class FlashCardHomeScreenTest {
             save(words[2], 1, today.minusDays(2))
             save(words[3], 3, today.minusDays(10), mastered = true)
         }
-        restoration.setContent { StudyHerosTheme { FlashCardHomeScreen(emptyList(), onBack = {}) } }
+        restoration.setContent { StudyHerosTheme { FlashCardHomeScreen(emptyList()) } }
         rule.waitUntilAtLeastOneExists(hasText("Bấm vào cột để xem từ"))
     }
 

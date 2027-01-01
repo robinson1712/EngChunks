@@ -47,6 +47,7 @@ import com.example.studyheros.ui.components.HintBar
 import com.example.studyheros.ui.theme.Teal500
 import androidx.compose.runtime.LaunchedEffect
 import kotlinx.coroutines.delay
+import com.example.studyheros.ui.theme.readableOn
 
 /*
  * MÀN: Ghép câu (trò 3: chạm các từ theo đúng thứ tự để thành câu ví dụ)
@@ -59,10 +60,10 @@ import kotlinx.coroutines.delay
  *
  * THAO TÁC TRÊN MÀN                  | CHẠY GÌ                    | KẾT QUẢ
  * Ô từ                               | state.tap, onAnswer        | đúng: từ vào câu; sai: ô đỏ 0,5 giây (2 lần sai = 1 lỗi)
- * Nút loa 🔊 (khi ghép xong)         | speak                      | nghe lại cả câu
+ * Nút loa (khi ghép xong)            | speak                      | nghe lại cả câu
  * "Câu tiếp theo"                    | state.next                 | sang câu kế
- * "💡 Gợi ý (n/3)"                   | hints.next                 | hiện gợi ý
- * "Bỏ qua ›"                         | onSkip                     | sang Luyện nói, trò này không có điểm
+ * "Gợi ý (n/3)"                      | hints.next                 | hiện gợi ý
+ * "Bỏ qua"                           | onSkip                     | sang Luyện nói, trò này không có điểm
  * "Tiếp tục" hoặc "Sang bài tiếp theo" (cửa sổ điểm) | onFinish   | ghi điểm, sang Luyện nói
  * Mũi tên quay lại                   | onBack                     | về Điền cụm
  */
@@ -117,7 +118,7 @@ fun LessonSentenceBuildScreen(
                 Modifier.fillMaxWidth().heightIn(min = 72.dp).clip(TileShape)
                     .background(if (state.solved) Teal500.copy(alpha = 0.10f) else MaterialTheme.colorScheme.surface)
                     .border(if (state.solved) 2.dp else 1.dp, if (state.solved) Teal500 else MaterialTheme.colorScheme.outlineVariant, TileShape)
-                    .padding(16.dp),
+                    .padding(20.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
@@ -125,8 +126,8 @@ fun LessonSentenceBuildScreen(
                     Modifier.weight(1f),
                     style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold,
                     color = when {
-                        state.solved -> Teal500
-                        state.placed.isEmpty() -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
+                        state.solved -> Teal500.readableOn(MaterialTheme.colorScheme.surface)
+                        state.placed.isEmpty() -> MaterialTheme.colorScheme.onSurfaceVariant
                         else -> MaterialTheme.colorScheme.onSurface
                     },
                 )
@@ -156,9 +157,9 @@ fun LessonSentenceBuildScreen(
                 // [Nút "Câu tiếp theo"] -> state.next(); hiện khi ghép xong và chưa phải câu cuối
                 PrimaryButton("Câu tiếp theo", { state = state.next() })
             } else if (!state.solved && !failed) {
-                // [Nút "💡 Gợi ý (n/3)"] -> đổi hints
+                // [Nút "Gợi ý (n/3)"] -> đổi hints
                 HintBar(state.current, hints, { hints = it })
-                // [Nút "Bỏ qua ›"] -> onSkip; ẩn khi câu đã ghép xong hoặc đã trượt
+                // [Nút "Bỏ qua"] -> onSkip; ẩn khi câu đã ghép xong hoặc đã trượt
                 SkipButton(onSkip)
             }
         }

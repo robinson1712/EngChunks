@@ -18,7 +18,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
@@ -37,6 +36,7 @@ import com.example.studyheros.ui.components.SelectableCard
 import com.example.studyheros.ui.components.SpeakButton
 import com.example.studyheros.ui.theme.Appearance
 import com.example.studyheros.ui.theme.Teal500
+import com.example.studyheros.R
 
 /*
  * MÀN: Chọn cụm muốn học (chọn 3 đến 6 cụm của bài để luyện)
@@ -50,7 +50,7 @@ import com.example.studyheros.ui.theme.Teal500
  *
  * THAO TÁC TRÊN MÀN      | CHẠY GÌ                  | KẾT QUẢ
  * Thẻ cụm                | ChunkSelection.toggle    | chọn hoặc bỏ chọn, tối đa 6
- * Nút loa 🔊 trên thẻ    | speak(c.example)         | đọc câu ví dụ của cụm
+ * Nút loa trên thẻ       | speak(c.example)         | đọc câu ví dụ của cụm
  * "Bắt đầu luyện"        | onContinue               | sang màn Nối cụm
  * Mũi tên quay lại       | onBack                   | về Chọn bài học; bài tự tạo thì về danh sách từ của bài
  */
@@ -104,6 +104,6 @@ private fun ChunkCard(c: Chunk, selected: Boolean, learned: Boolean, onToggle: (
         Text(c.meaning, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text("“${c.example}”", style = MaterialTheme.typography.bodySmall, fontStyle = FontStyle.Italic, modifier = Modifier.padding(top = 6.dp))
         // xanh gốc chìm trên nền thẻ đang chọn nên tô đậm hơn (sáng hơn ở chế độ tối)
-        if (learned) Pill("✓ Đã học", lerp(Teal500, if (Appearance.isDark()) Color.White else Color.Black, 0.35f), Modifier.padding(top = 8.dp))
+        if (learned) Pill("Đã học", lerp(Teal500, if (Appearance.isDark()) Color.White else Color.Black, 0.35f), Modifier.padding(top = 8.dp), icon = R.drawable.sym_check)
     }
 }

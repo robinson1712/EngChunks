@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -35,6 +34,9 @@ import com.example.studyheros.ui.components.RecallButtons
 import com.example.studyheros.ui.components.ScreenPadding
 import com.example.studyheros.ui.components.SecondaryButton
 import com.example.studyheros.ui.components.flipCardMinHeight
+import com.example.studyheros.R
+import com.example.studyheros.ui.components.TonalButton
+import com.example.studyheros.ui.theme.Amber500
 
 /*
  * MÀN: "Ôn hôm nay" hoặc "Ôn từ bạn chọn" (lần lượt từng thẻ, tự chấm nhớ hay chưa)
@@ -46,7 +48,7 @@ import com.example.studyheros.ui.components.flipCardMinHeight
  * Dữ liệu lấy và ghi qua ReviewSessionViewModel -> ReviewRepository -> bảng vocab_progress, progress, day_xp.
  *
  * THAO TÁC TRÊN MÀN       | CHẠY GÌ            | KẾT QUẢ
- * "🔊  Nghe"              | speak              | Đọc từ, không lưu gì
+ * "Nghe"                  | speak              | Đọc từ, không lưu gì
  * "Hiện nghĩa"            | vm.reveal          | Lật nghĩa, chưa lưu gì
  * "Chưa nhớ" / "Đã nhớ"   | vm.answer          | Ghi lịch ôn mới và XP, sang thẻ sau
  * "Ôn tiếp"               | vm.restart         | Lấy phiên mới gồm các thẻ đến hạn còn lại
@@ -73,10 +75,11 @@ fun ReviewSessionScreen(mode: ReviewMode, onBack: () -> Unit, modifier: Modifier
         GradientHeader(title, if (queue.isEmpty()) "Không có thẻ cần ôn" else "Thẻ ${minOf(index + 1, queue.size)}/${queue.size}", onBack = onBack)
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = ScreenPadding, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
             when {
-                queue.isEmpty() && mode == ReviewMode.PICKED -> EmptyState("✍️", "Bạn chưa chọn từ nào", "Quay lại và bấm “Chọn từ” để thêm từ muốn ôn.")
-                queue.isEmpty() -> EmptyState("🌤", "Hôm nay không có thẻ nào đến hạn", "Học thêm một bài mới hoặc quay lại vào ngày mai nhé!")
+                queue.isEmpty() && mode == ReviewMode.PICKED -> EmptyState(R.drawable.sym_touch_app, "Bạn chưa chọn từ nào", "Quay lại và bấm “Chọn từ” để thêm từ muốn ôn.")
+                queue.isEmpty() -> EmptyState(R.drawable.sym_partly_cloudy_day, "Hôm nay không có thẻ nào đến hạn", "Học thêm một bài mới hoặc quay lại vào ngày mai nhé!")
                 ui.done -> EmptyState(
-                    "🎉", "Xong ${queue.size} thẻ",
+                    R.drawable.sym_celebration, "Xong ${queue.size} thẻ", tint = Amber500,
+                    body =
                     (if (ui.xp > 0) "+${ui.xp} XP · " else "") + when {
                         ui.remaining > 0 -> "còn ${ui.remaining} thẻ đến hạn"
                         ui.changed -> "lịch ôn đã được cập nhật"
@@ -103,7 +106,7 @@ fun ReviewSessionScreen(mode: ReviewMode, onBack: () -> Unit, modifier: Modifier
                                 fontWeight = if (revealed) FontWeight.SemiBold else FontWeight.Normal, textAlign = TextAlign.Center,
                             )
                             // [Nút "Nghe"] -> speak: đọc từ tiếng Anh
-                            FilledTonalButton({ speak(item.text) }) { Text("🔊  Nghe") }
+                            TonalButton("Nghe", R.drawable.sym_volume_up, { speak(item.text) })
                         }
                     }
                 }

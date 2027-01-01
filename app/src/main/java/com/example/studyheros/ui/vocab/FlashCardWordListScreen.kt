@@ -33,7 +33,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -48,8 +47,13 @@ import com.example.studyheros.ui.components.BottomActions
 import com.example.studyheros.ui.components.GradientHeader
 import com.example.studyheros.ui.components.PrimaryButton
 import com.example.studyheros.ui.components.ScreenPadding
-import com.example.studyheros.ui.components.SecondaryButton
 import kotlinx.coroutines.launch
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.HorizontalDivider
+import com.example.studyheros.R
+import com.example.studyheros.ui.components.AppIcon
+import com.example.studyheros.ui.components.IconTextButton
+import com.example.studyheros.ui.components.ModeButton
 
 /** Cách luyện một bộ từ. */
 enum class DeckMode { MATCH, TYPING, FLIP }
@@ -65,10 +69,10 @@ enum class DeckMode { MATCH, TYPING, FLIP }
  * THAO TÁC TRÊN MÀN             | CHẠY GÌ                        | KẾT QUẢ
  * Một dòng từ (ô tick)          | WordPick.toggle, onSkip        | bỏ hoặc tick lại từ (bài trên 3 từ)
  * "Chọn tất cả"                 | onSkip(rỗng)                   | tick lại mọi từ
- * "Nối từ" / "🔗  Nối từ"       | onMode(MATCH)                  | sang FlashCardMatchScreen
- * "Gõ chữ" / "⌨️  Gõ chữ"       | onMode(TYPING)                 | sang FlashCardTypingScreen
- * "Lật thẻ" / "🃏  Lật thẻ"     | onMode(FLIP)                   | sang FlashCardFlipScreen
- * "🎯  Ôn luyện toàn diện"      | onPractice hoặc mở hộp thoại   | vào chuỗi trò chơi, hoặc hỏi viết câu còn thiếu
+ * "Nối từ"                      | onMode(MATCH)                  | sang FlashCardMatchScreen
+ * "Gõ chữ"                      | onMode(TYPING)                 | sang FlashCardTypingScreen
+ * "Lật thẻ"                     | onMode(FLIP)                   | sang FlashCardFlipScreen
+ * "Ôn luyện toàn diện"          | onPractice hoặc mở hộp thoại   | vào chuỗi trò chơi, hoặc hỏi viết câu còn thiếu
  * "Sửa bài" (bài tự tạo)        | onEdit                         | sang màn sửa bài
  * "Xoá bài" (bài tự tạo)        | confirmDelete = true           | hỏi "Xoá bài học?"
  * "Xoá" trong hộp thoại         | vm.deleteLesson, onDeleted     | xoá bài, về danh sách
@@ -142,9 +146,12 @@ fun FlashCardWordListScreen(
             if (deck is FlashDeck.Mine) item {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                     // [Nút "Sửa bài"] -> onEdit; chỉ bài tự tạo
-                    TextButton({ onEdit(deck.lessonId) }) { Text("Sửa bài") }
+                    IconTextButton("Sửa bài", R.drawable.sym_edit, { onEdit(deck.lessonId) })
                     // [Nút "Xoá bài"] -> mở hộp thoại "Xoá bài học?"; chỉ bài tự tạo
-                    TextButton({ confirmDelete = true }) { Text("Xoá bài", color = MaterialTheme.colorScheme.error) }
+                    TextButton({ confirmDelete = true }, colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)) {
+                        AppIcon(R.drawable.sym_delete, Modifier.padding(end = 6.dp), 18.dp)
+                        Text("Xoá bài", fontWeight = FontWeight.SemiBold)
+                    }
                 }
             }
             val canSkip = WordPick.canSkip(d.words)
@@ -160,29 +167,18 @@ fun FlashCardWordListScreen(
             }
         }
         if (d != null) BottomActions {
-            if (deck is FlashDeck.Mine) {
-                // [Nút "🎯  Ôn luyện toàn diện"] -> đủ từ và từ nào cũng có câu thì onPractice ngay, không thì mở FullPracticeDialog
-                PrimaryButton("🎯  Ôn luyện toàn diện", {
-                    if (d.words.size >= FullPractice.MIN_WORDS && FullPractice.missing(d.words).isEmpty()) onPractice(deck.lessonId)
-                    else preparing = true
-                })
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    // [Nút "Nối từ"] -> onMode(MATCH); hàng ba nút này dành cho bài tự tạo
-                    SecondaryButton("Nối từ", { onMode(DeckMode.MATCH) }, Modifier.weight(1f))
-                    // [Nút "Gõ chữ"] -> onMode(TYPING)
-                    SecondaryButton("Gõ chữ", { onMode(DeckMode.TYPING) }, Modifier.weight(1f))
-                    // [Nút "Lật thẻ"] -> onMode(FLIP)
-                    SecondaryButton("Lật thẻ", { onMode(DeckMode.FLIP) }, Modifier.weight(1f))
-                }
-            } else {
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    // [Nút "🔗  Nối từ"] -> onMode(MATCH); bài của chủ đề
-                    PrimaryButton("🔗  Nối từ", { onMode(DeckMode.MATCH) }, Modifier.weight(1f))
-                    // [Nút "⌨️  Gõ chữ"] -> onMode(TYPING)
-                    PrimaryButton("⌨️  Gõ chữ", { onMode(DeckMode.TYPING) }, Modifier.weight(1f))
-                }
-                // [Nút "🃏  Lật thẻ"] -> onMode(FLIP)
-                SecondaryButton("🃏  Lật thẻ", { onMode(DeckMode.FLIP) })
+            // [Nút "Ôn luyện toàn diện"] -> đủ từ và từ nào cũng có câu thì onPractice ngay, không thì mở FullPracticeDialog; chỉ bài tự tạo
+            if (deck is FlashDeck.Mine) PrimaryButton("Ôn luyện toàn diện", {
+                if (d.words.size >= FullPractice.MIN_WORDS && FullPractice.missing(d.words).isEmpty()) onPractice(deck.lessonId)
+                else preparing = true
+            }, icon = R.drawable.sym_target)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                // [Nút "Nối từ"] -> onMode(MATCH)
+                ModeButton("Nối từ", R.drawable.sym_link, { onMode(DeckMode.MATCH) }, Modifier.weight(1f))
+                // [Nút "Gõ chữ"] -> onMode(TYPING)
+                ModeButton("Gõ chữ", R.drawable.sym_keyboard, { onMode(DeckMode.TYPING) }, Modifier.weight(1f))
+                // [Nút "Lật thẻ"] -> onMode(FLIP)
+                ModeButton("Lật thẻ", R.drawable.sym_style, { onMode(DeckMode.FLIP) }, Modifier.weight(1f))
             }
         }
     }
@@ -236,19 +232,20 @@ private val CheckColumn = 34.dp
 private fun WordTable(words: List<VocabEntry>, picked: Set<Int>, canSkip: Boolean, onToggle: (id: Int) -> Unit) {
     AppCard {
         Column {
-            Row(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.primary).padding(horizontal = 14.dp, vertical = 12.dp)) {
+            Row(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)).padding(horizontal = 14.dp, vertical = 10.dp)) {
                 if (canSkip) Spacer(Modifier.width(CheckColumn))
-                Text("Tiếng Anh", Modifier.weight(1f), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.ExtraBold, color = Color.White)
-                Text("Nghĩa", Modifier.weight(1f).padding(start = 10.dp), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.ExtraBold, color = Color.White)
+                val head = MaterialTheme.colorScheme.onSurfaceVariant
+                Text("Tiếng Anh", Modifier.weight(1f), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, color = head)
+                Text("Nghĩa", Modifier.weight(1f).padding(start = 10.dp), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, color = head)
             }
-            val stripe = MaterialTheme.colorScheme.primary.copy(alpha = 0.10f)
             words.forEachIndexed { i, w ->
+                if (i > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
                 val on = w.id in picked
                 // [Cả dòng từ] bấm -> onToggle(id); ô Checkbox chỉ để hiển thị
                 val tick = if (canSkip) Modifier.toggleable(on, role = Role.Checkbox) { onToggle(w.id) }.heightIn(min = 48.dp) else Modifier
                 val faded = if (on) Modifier else Modifier.alpha(0.4f)
                 Row(
-                    Modifier.fillMaxWidth().background(if (i % 2 == 1) stripe else Color.Transparent).then(tick).padding(horizontal = 14.dp, vertical = 12.dp),
+                    Modifier.fillMaxWidth().then(tick).padding(horizontal = 14.dp, vertical = 12.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     if (canSkip) Box(Modifier.width(CheckColumn)) { Checkbox(on, onCheckedChange = null) }

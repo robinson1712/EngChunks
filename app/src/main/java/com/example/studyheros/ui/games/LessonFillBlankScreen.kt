@@ -39,6 +39,7 @@ import androidx.compose.foundation.verticalScroll
 import com.example.studyheros.ui.components.HintBar
 import com.example.studyheros.ui.theme.Teal500
 import kotlinx.coroutines.delay
+import com.example.studyheros.ui.theme.readableOn
 
 /*
  * MÀN: Điền cụm còn thiếu (trò 2: chọn cụm hợp với câu bị khuyết)
@@ -51,10 +52,10 @@ import kotlinx.coroutines.delay
  *
  * THAO TÁC TRÊN MÀN                  | CHẠY GÌ                    | KẾT QUẢ
  * Ô đáp án                           | state.pick, onAnswer       | đúng: ô xanh, đọc cụm; sai: ô đỏ 0,5 giây, tính 1 lỗi
- * Nút loa 🔊 trên ô đúng             | speak                      | nghe lại cụm
+ * Nút loa trên ô đúng                | speak                      | nghe lại cụm
  * "Câu tiếp theo"                    | state.next                 | sang câu kế
- * "💡 Gợi ý (n/3)"                   | hints.next                 | hiện gợi ý
- * "Bỏ qua ›"                         | onSkip                     | sang Ghép câu, trò này không có điểm
+ * "Gợi ý (n/3)"                      | hints.next                 | hiện gợi ý
+ * "Bỏ qua"                           | onSkip                     | sang Ghép câu, trò này không có điểm
  * "Tiếp tục" hoặc "Sang bài tiếp theo" (cửa sổ điểm) | onFinish   | ghi điểm, sang Ghép câu
  * Mũi tên quay lại                   | onBack                     | về Nối cụm
  */
@@ -104,7 +105,7 @@ fun LessonFillBlankScreen(
                     Text(
                         if (state.solved) state.current.example else state.sentence,
                         style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold,
-                        color = if (state.solved) Teal500 else MaterialTheme.colorScheme.onSurface,
+                        color = if (state.solved) Teal500.readableOn(MaterialTheme.colorScheme.surface) else MaterialTheme.colorScheme.onSurface,
                     )
                     Text(state.current.exampleVi.ifBlank { state.current.meaning }, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
@@ -131,9 +132,9 @@ fun LessonFillBlankScreen(
                 // [Nút "Câu tiếp theo"] -> state.next(); hiện khi đã điền đúng và chưa phải câu cuối
                 PrimaryButton("Câu tiếp theo", { state = state.next() })
             } else if (!state.solved && !failed) {
-                // [Nút "💡 Gợi ý (n/3)"] -> đổi hints; dùng gợi ý thì bài không còn tính là sạch lỗi
+                // [Nút "Gợi ý (n/3)"] -> đổi hints; dùng gợi ý thì bài không còn tính là sạch lỗi
                 HintBar(state.current, hints, { hints = it })
-                // [Nút "Bỏ qua ›"] -> onSkip; ẩn khi câu đã giải hoặc đã trượt
+                // [Nút "Bỏ qua"] -> onSkip; ẩn khi câu đã giải hoặc đã trượt
                 SkipButton(onSkip)
             }
         }

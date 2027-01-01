@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import com.example.studyheros.domain.StudyCalendar
 import java.time.LocalDate
 import java.time.YearMonth
+import com.example.studyheros.R
 
 // 4 mức xanh: học càng nhiều XP trong ngày càng đậm
 private val Levels = listOf(Color(0xFF9BE9A8), Color(0xFF40C463), Color(0xFF30A14E), Color(0xFF216E39))
@@ -42,8 +43,8 @@ private val CellShape = RoundedCornerShape(7.dp)
  *  - ProfileScreen. Dữ liệu (ngày đã học kèm XP) do nơi gọi đưa vào; lịch không lưu gì.
  *
  * THAO TÁC           | CHẠY GÌ                        | KẾT QUẢ
- * "‹"                | onMonthChange(tháng trước)     | Xem tháng trước
- * "›"                | onMonthChange(tháng sau)       | Xem tháng sau; khoá khi đang ở tháng hiện tại
+ * Mũi tên trái       | onMonthChange(tháng trước)     | Xem tháng trước
+ * Mũi tên phải       | onMonthChange(tháng sau)       | Xem tháng sau; khoá khi đang ở tháng hiện tại
  */
 /**
  * Lịch học của [month]: mỗi cột là một tuần, mỗi ô là một ngày, tô xanh theo XP trong [days].
@@ -66,22 +67,22 @@ fun StudyCalendarView(
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            // [Nút "‹"] -> onMonthChange(tháng trước)
-            FilledTonalIconButton(onClick = { onMonthChange(month.minusMonths(1)) }, modifier = Modifier.size(36.dp).testTag("calendar_prev")) {
-                Text("‹", style = MaterialTheme.typography.titleLarge)
+            // [Mũi tên trái] -> onMonthChange(tháng trước)
+            FilledTonalIconButton(onClick = { onMonthChange(month.minusMonths(1)) }, modifier = Modifier.size(48.dp).testTag("calendar_prev")) {
+                AppIcon(R.drawable.sym_chevron_left, description = "Tháng trước")
             }
             Text(
                 "Tháng ${month.monthValue}, ${month.year}", Modifier.weight(1f),
                 style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold,
                 textAlign = TextAlign.Center,
             )
-            // [Nút "›"] -> onMonthChange(tháng sau); khoá khi đang ở tháng hiện tại
+            // [Mũi tên phải] -> onMonthChange(tháng sau); khoá khi đang ở tháng hiện tại
             FilledTonalIconButton(
                 enabled = month < YearMonth.from(today),
                 onClick = { onMonthChange(month.plusMonths(1)) },
-                modifier = Modifier.size(36.dp).testTag("calendar_next"),
+                modifier = Modifier.size(48.dp).testTag("calendar_next"),
             ) {
-                Text("›", style = MaterialTheme.typography.titleLarge)
+                AppIcon(R.drawable.sym_chevron_right, description = "Tháng sau")
             }
         }
 

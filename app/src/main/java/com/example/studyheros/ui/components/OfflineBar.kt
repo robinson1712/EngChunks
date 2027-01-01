@@ -19,6 +19,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.runtime.SideEffect
+import androidx.compose.ui.Alignment
+import com.example.studyheros.R
 
 /** Máy đang có mạng hay không, tự đổi theo mạng; [onOnline] chạy mỗi khi mạng trở lại. */
 @Composable
@@ -39,10 +44,15 @@ fun rememberOnline(onOnline: () -> Unit = {}): Boolean {
 /** Thanh báo ngoại tuyến; [onOnline] chạy mỗi khi mạng trở lại (chỗ gắn đồng bộ dữ liệu chờ gửi). */
 @Composable
 fun OfflineBar(onOnline: () -> Unit = {}) {
-    if (!rememberOnline(onOnline)) Text(
-        "Đang ngoại tuyến, vẫn học được các bài đã tải",
+    val online = rememberOnline(onOnline)
+    // MainActivity đọc cờ này để đổi màu giờ/pin và không cho màn bên dưới chừa thanh trạng thái lần nữa
+    SideEffect { StatusBarTone.offline = !online }
+    if (!online) Row(
         Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.errorContainer).statusBarsPadding().padding(8.dp),
-        textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onErrorContainer,
-        style = MaterialTheme.typography.labelMedium,
-    )
+        horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically,
+    ) {
+        val color = MaterialTheme.colorScheme.onErrorContainer
+        AppIcon(R.drawable.sym_wifi_off, size = 16.dp, tint = color)
+        Text("Đang ngoại tuyến, vẫn học được các bài đã tải", textAlign = TextAlign.Center, color = color, style = MaterialTheme.typography.labelMedium)
+    }
 }

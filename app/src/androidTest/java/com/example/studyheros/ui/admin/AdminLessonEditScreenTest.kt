@@ -9,6 +9,7 @@ import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -50,10 +51,10 @@ class AdminLessonEditScreenTest {
 
     // AC-1
     @Test fun lessonButtonSaysWhatItWillFill() {
-        rule.onNodeWithText("✨ Gợi ý tên bài và cụm từ").assertExists()
+        rule.onNodeWithText("Gợi ý tên bài và cụm từ").assertExists()
         field(TITLE).performTextInput("I love dogs.")
-        rule.onNodeWithText("✨ Gợi ý cụm từ cho bài này").assertExists()
-        rule.onNodeWithText("✨ Gợi ý tên bài và cụm từ").assertDoesNotExist()
+        rule.onNodeWithText("Gợi ý cụm từ cho bài này").assertExists()
+        rule.onNodeWithText("Gợi ý tên bài và cụm từ").assertDoesNotExist()
     }
 
     // AC-12
@@ -66,14 +67,14 @@ class AdminLessonEditScreenTest {
         field(EXAMPLE).assertTextContains("I eat a hot dog.")
         field("Nghĩa câu ví dụ").assertTextContains("Tôi ăn bánh mì xúc xích.")
         rule.onAllNodesWithText("dogs").fetchSemanticsNodes().let { assert(it.isEmpty()) }
-        rule.onNodeWithText("✨ Gợi ý câu").assertDoesNotExist()
+        rule.onNodeWithText("Gợi ý câu").assertDoesNotExist()
     }
 
     // AC-15
     @Test fun suggestionsFollowTheChunkWhenItMoves() {
         typePhrase("dog")
         rule.waitUntilAtLeastOneExists(hasText("hot dog"))
-        rule.onAllNodesWithText("↓")[0].performScrollTo().performClick()
+        rule.onAllNodesWithContentDescription("Chuyển xuống")[0].performScrollTo().performClick()
         rule.onAllNodes(isFocused()).assertCountEquals(0) // ô đang gõ đi theo cụm thì bàn phím đẩy lệch cả màn
         pick("hot dog", chunk = 2)
         field("Cụm từ *", chunk = 2).assertTextContains("hot dog")
@@ -91,11 +92,11 @@ class AdminLessonEditScreenTest {
     @Test fun sentenceButtonShowsUntilTheSentenceFits() {
         typePhrase("dog")
         pick("walk the dog")
-        rule.onNodeWithText("✨ Gợi ý câu").assertExists()
+        rule.onNodeWithText("Gợi ý câu").assertExists()
         field(EXAMPLE).performTextReplacement("I took the dog out.")
-        rule.onNodeWithText("✨ Gợi ý câu").assertExists()
+        rule.onNodeWithText("Gợi ý câu").assertExists()
         field(VARIANTS).performTextInput("took the dog out")
-        rule.onNodeWithText("✨ Gợi ý câu").assertDoesNotExist()
+        rule.onNodeWithText("Gợi ý câu").assertDoesNotExist()
     }
 
     // AC-11

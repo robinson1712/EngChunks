@@ -10,6 +10,7 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.studyheros.ui.common.AiConsentDialog
 import com.example.studyheros.ui.common.AiConsentViewModel
+import com.example.studyheros.R
 
 /*
  * THẺ CON CỦA HỒ SƠ: nhóm "Gợi ý AI" (ProfileScreen gọi, chỉ khi có cấu hình Firebase)
@@ -27,7 +28,7 @@ fun AiRows() {
     val consent by vm.consent.collectAsState()
     var asking by rememberSaveable { mutableStateOf(false) }
 
-    SettingRow("✨", Fun.Yellow, "Gợi ý bằng Gemini", "Gửi chữ bạn gõ, từ và nghĩa trong bài tới Google để gợi ý cụm và viết câu") {
+    SettingRow(R.drawable.sym_auto_awesome, Fun.Yellow, "Gợi ý bằng Gemini", "Gửi chữ bạn gõ, từ và nghĩa trong bài tới Google để gợi ý cụm và viết câu") {
         // [Công tắc "Gợi ý bằng Gemini"] -> bật thì hỏi trước, tắt thì vm.set(false)
         Switch(checked = consent, onCheckedChange = { if (it) asking = true else vm.set(false) })
     }

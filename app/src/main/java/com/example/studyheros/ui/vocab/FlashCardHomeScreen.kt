@@ -53,11 +53,13 @@ import com.example.studyheros.ui.theme.Blue600
 import com.example.studyheros.ui.theme.Rose500
 import com.example.studyheros.ui.theme.Teal500
 import java.time.LocalDate
+import androidx.annotation.DrawableRes
+import com.example.studyheros.ui.components.Chevron
+import com.example.studyheros.ui.theme.readableOn
 
 /** Một lựa chọn trên màn Flash card. */
-class VocabMode(val icon: String, val title: String, val description: String, val onClick: () -> Unit)
+class VocabMode(@DrawableRes val icon: Int, val title: String, val description: String, val onClick: () -> Unit)
 
-private val ModeAccents = listOf(Blue600, Amber500)
 
 /** Màu các cột của biểu đồ "Mức ghi nhớ", theo thứ tự nhóm của [ReviewPlan.byLevel]. */
 private val LevelColors = listOf(Rose500, Color(0xFFF2711C), Amber500, Teal500, Blue600)
@@ -76,12 +78,12 @@ private fun levelName(level: Int) = if (level == SpacedRepetition.INTERVALS.size
  * "Bài học của bạn"       | m.onClick (Screen.MyLessons)    | sang danh sách bài tự tạo
  * Một cột của biểu đồ     | openLevel = mức của cột         | mở bảng các từ đang ở mức đó (LevelSheet)
  * Vuốt xuống, chạm ngoài, Back khi bảng đang mở | openLevel = null | đóng bảng
- * Mũi tên quay lại        | onBack                          | về Trang chủ
+ * Back của máy            | AppRoot                         | về Trang chủ (màn gốc của tab nên không có mũi tên)
  * Hai thẻ lựa chọn chỉ bấm được khi đã đếm được ít nhất 1 từ; cột 0 từ không bấm được.
  */
 /** Flash card: chọn ôn theo chủ đề hoặc bài học của bạn, kèm số liệu tiến độ. */
 @Composable
-fun FlashCardHomeScreen(modes: List<VocabMode>, onBack: () -> Unit, modifier: Modifier = Modifier, vm: FlashCardViewModel = viewModel()) {
+fun FlashCardHomeScreen(modes: List<VocabMode>, modifier: Modifier = Modifier, vm: FlashCardViewModel = viewModel()) {
     var total by remember { mutableStateOf(0) }
     var levels by remember { mutableStateOf(ReviewPlan.byLevel(emptyList(), emptyMap())) }
     var openLevel by rememberSaveable { mutableStateOf<Int?>(null) }
@@ -95,8 +97,7 @@ fun FlashCardHomeScreen(modes: List<VocabMode>, onBack: () -> Unit, modifier: Mo
     val due = levels.sumOf { words -> words.count { SpacedRepetition.isDue(it.schedule!!, today) } }
 
     Column(modifier.fillMaxSize()) {
-        // [Mũi tên quay lại] -> onBack (về Trang chủ)
-        GradientHeader("Flash card", if (total == 0) "Đang tải…" else "$total từ · $learned đã học · $due cần ôn", onBack = onBack)
+        GradientHeader("Flash card", if (total == 0) "Đang tải…" else "$total từ · $learned đã học · $due cần ôn")
         Column(
             Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = ScreenPadding, vertical = 8.dp).navigationBarsPadding(),
             verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -105,12 +106,12 @@ fun FlashCardHomeScreen(modes: List<VocabMode>, onBack: () -> Unit, modifier: Mo
                 // [Thẻ "Ôn theo chủ đề" / "Bài học của bạn"] -> m.onClick; chỉ bấm được khi total > 0
                 AppCard(Modifier.clickable(enabled = total > 0, onClick = m.onClick)) {
                     Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                        IconBadge(m.icon, ModeAccents[i % ModeAccents.size], 48.dp)
+                        IconBadge(m.icon, if (i % 2 == 0) MaterialTheme.colorScheme.primary else Amber500, 48.dp)
                         Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
                             Text(m.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                             Text(m.description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
-                        Text("›", style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Chevron()
                     }
                 }
             }
@@ -146,7 +147,7 @@ private fun LevelChart(counts: List<Int>, onOpen: (level: Int) -> Unit) {
                             .clickable(enabled = n > 0, onClickLabel = "Xem từ", role = Role.Button) { onOpen(i) },
                         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.Bottom),
                     ) {
-                        Text("$n", style = MaterialTheme.typography.labelLarge, color = LevelColors[i], fontWeight = FontWeight.Bold)
+                        Text("$n", style = MaterialTheme.typography.labelLarge, color = LevelColors[i].readableOn(MaterialTheme.colorScheme.surface), fontWeight = FontWeight.Bold)
                         Box(Modifier.fillMaxWidth().height(84.dp * n / max + 6.dp).clip(RoundedCornerShape(8.dp)).background(LevelColors[i].copy(alpha = if (n == 0) 0.25f else 1f)))
                         Text(levelName(i), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
                     }
@@ -185,7 +186,7 @@ private fun LevelRow(item: ReviewItem, today: LocalDate) {
         }
         Text(
             ReviewPlan.dueText(s, today), Modifier.padding(start = 12.dp), style = MaterialTheme.typography.labelMedium,
-            color = if (SpacedRepetition.isDue(s, today)) Rose500 else MaterialTheme.colorScheme.onSurfaceVariant,
+            color = if (SpacedRepetition.isDue(s, today)) Rose500.readableOn(MaterialTheme.colorScheme.surface) else MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 }

@@ -40,7 +40,11 @@ import com.example.studyheros.ui.components.EmptyState
 import com.example.studyheros.ui.components.GradientHeader
 import com.example.studyheros.ui.components.PrimaryButton
 import com.example.studyheros.ui.components.ScreenPadding
-import com.example.studyheros.ui.components.TileShape
+import com.example.studyheros.R
+import com.example.studyheros.ui.components.AppIcon
+import com.example.studyheros.ui.components.FieldShape
+import com.example.studyheros.ui.components.appFieldColors
+import com.example.studyheros.ui.theme.Amber500
 
 /*
  * MÀN: Chọn từ muốn ôn (đánh dấu các từ cho nhánh "Từ bạn chọn", tối đa ReviewPlan.MAX_PICKS từ)
@@ -72,8 +76,9 @@ fun ReviewWordPickerScreen(onStart: () -> Unit, onBack: () -> Unit, modifier: Mo
         GradientHeader("Chọn từ muốn ôn", "Đã chọn ${picked.size}/${ReviewPlan.MAX_PICKS} từ", onBack = onBack)
         OutlinedTextField(
             // [Ô "Tìm từ hoặc nghĩa"] -> vm.setQuery
-            filter.query, vm::setQuery, Modifier.fillMaxWidth().padding(horizontal = ScreenPadding), singleLine = true, shape = TileShape,
-            placeholder = { Text("Tìm từ hoặc nghĩa") }, leadingIcon = { Text("🔍") },
+            filter.query, vm::setQuery, Modifier.fillMaxWidth().padding(horizontal = ScreenPadding), singleLine = true,
+            shape = FieldShape, colors = appFieldColors(),
+            placeholder = { Text("Tìm từ hoặc nghĩa") }, leadingIcon = { AppIcon(R.drawable.sym_search, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
         )
         Row(
             Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = ScreenPadding, vertical = 4.dp),
@@ -90,10 +95,10 @@ fun ReviewWordPickerScreen(onStart: () -> Unit, onBack: () -> Unit, modifier: Mo
         val shown = ui?.shown
         if (shown != null && shown.isEmpty()) Box(Modifier.weight(1f).fillMaxWidth()) {
             when {
-                searching -> EmptyState("🔍", "Không tìm thấy từ nào", "Thử gõ từ tiếng Anh hoặc nghĩa tiếng Việt khác.")
-                filter.tab == PickTab.LEARNED -> EmptyState("📖", "Bạn chưa học từ nào", "Xem “Từ mới gợi ý” hoặc tìm từ bạn muốn học.")
-                filter.tab == PickTab.PICKED -> EmptyState("✍️", "Chưa chọn từ nào", "Chạm vào từ ở hai mục bên cạnh để chọn.")
-                else -> EmptyState("🎉", "Bạn đã học hết bộ từ")
+                searching -> EmptyState(R.drawable.sym_search, "Không tìm thấy từ nào", "Thử gõ từ tiếng Anh hoặc nghĩa tiếng Việt khác.")
+                filter.tab == PickTab.LEARNED -> EmptyState(R.drawable.sym_menu_book, "Bạn chưa học từ nào", "Xem “Từ mới gợi ý” hoặc tìm từ bạn muốn học.")
+                filter.tab == PickTab.PICKED -> EmptyState(R.drawable.sym_touch_app, "Chưa chọn từ nào", "Chạm vào từ ở hai mục bên cạnh để chọn.")
+                else -> EmptyState(R.drawable.sym_celebration, "Bạn đã học hết bộ từ", tint = Amber500)
             }
         } else LazyColumn(
             Modifier.weight(1f), contentPadding = PaddingValues(horizontal = ScreenPadding, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(8.dp),

@@ -48,27 +48,30 @@ import com.example.studyheros.ui.components.PrimaryButton
 import com.example.studyheros.ui.components.ScreenPadding
 import com.example.studyheros.ui.components.SecondaryButton
 import kotlinx.coroutines.launch
+import com.example.studyheros.R
+import com.example.studyheros.ui.components.FieldShape
+import com.example.studyheros.ui.components.appFieldColors
 
 /*
  * MÀN: Thêm bài học / Sửa bài học
  *
  * AI MỞ MÀN NÀY
- *  - "＋  Thêm bài học" ở "Bài học của bạn": AppRoot (Screen.MyLessonEdit, không có lessonId).
+ *  - "Thêm bài học" ở "Bài học của bạn": AppRoot (Screen.MyLessonEdit, không có lessonId).
  *  - "Sửa bài" ở màn bộ từ, hoặc các nút sửa trong hộp thoại "Ôn luyện toàn diện": AppRoot (có lessonId).
  * Nội dung đang nhập do MyLessonEditViewModel giữ; chỉ "Lưu bài học" mới ghi, qua MyLessonRepository.
  *
  * THAO TÁC TRÊN MÀN                 | CHẠY GÌ                     | KẾT QUẢ
  * "Tên bài học *"                   | vm.setTitle                 | đổi bản nháp
  * "Tiếng Anh"                       | vm.setWord                  | đổi từ, có thể gợi ý cụm
- * "✨ Gợi ý cụm" / "Thử lại"        | vm.askHint                  | hỏi Gemini
+ * "Gợi ý cụm" / "Thử lại"           | vm.askHint                  | hỏi Gemini
  * Bấm một cụm gợi ý                 | vm.pick                     | điền từ, nghĩa, câu, nghĩa câu
  * "Đồng ý" / "Để sau" (hộp thoại)   | vm.askHint, vm.declineHint  | hỏi tiếp, hoặc không gửi
  * "Nghĩa tiếng Việt"                | vm.setRow                   | đổi bản nháp
  * "Câu ví dụ", "Nghĩa của câu"      | vm.setRow                   | đổi bản nháp
- * "✨ Gợi ý câu" / "Thử lại"        | vm.suggestExample           | Gemini viết câu cho dòng này
+ * "Gợi ý câu" / "Thử lại"           | vm.suggestExample           | Gemini viết câu cho dòng này
  * "Đồng ý" / "Để sau" (câu ví dụ)   | vm.suggestExample, vm.declineExample | hỏi tiếp, hoặc không gửi
  * "Xoá" (một từ)                    | vm.removeRow                | bỏ dòng khỏi bản nháp
- * "＋  Thêm từ"                     | vm.addRow                   | thêm dòng trống
+ * "Thêm từ"                         | vm.addRow                   | thêm dòng trống
  * "Lưu bài học"                     | vm.save, onSaved            | lưu rồi sang màn bộ từ; còn lỗi thì cuộn tới chỗ lỗi
  * Mũi tên quay lại, Back            | leave                       | có thay đổi thì hỏi "Bỏ thay đổi?"
  * "Bỏ thay đổi" / "Ở lại"           | onBack / đóng hộp thoại     | rời màn, hoặc sửa tiếp
@@ -106,7 +109,7 @@ fun MyLessonEditScreen(lessonId: String?, onSaved: (lessonId: String) -> Unit, o
         ) {
             item(key = "title") {
                 // [Ô "Tên bài học *"] -> vm.setTitle
-                Field(d.title, vm::setTitle, "Tên bài học *", errors.title?.takeIf { submitted })
+                AppCard { Column(Modifier.padding(start = 14.dp, end = 14.dp, top = 6.dp, bottom = 14.dp)) { Field(d.title, vm::setTitle, "Tên bài học *", errors.title?.takeIf { submitted }) } }
                 errors.words?.takeIf { submitted }?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium) }
             }
             itemsIndexed(d.rows, key = { _, r -> r.id }) { i, r ->
@@ -135,7 +138,7 @@ fun MyLessonEditScreen(lessonId: String?, onSaved: (lessonId: String) -> Unit, o
                         if (!r.blank) {
                             // [Ô "Câu ví dụ"] -> vm.setRow; hai ô câu chỉ hiện khi dòng đã có từ hoặc nghĩa
                             Field(r.example, { vm.setRow(r.copy(example = it)) }, "Câu ví dụ", e?.example, lines = EXAMPLE_LINES)
-                            // [Nút "✨ Gợi ý câu", "Thử lại"] -> vm.suggestExample; "Để sau" -> vm.declineExample; nút chỉ có khi đã có từ mà câu chưa dùng được
+                            // [Nút "Gợi ý câu", "Thử lại"] -> vm.suggestExample; "Để sau" -> vm.declineExample; nút chỉ có khi đã có từ mà câu chưa dùng được
                             val offer = vm.canAsk && r.word.isNotBlank() && !FullPractice.fits(MyLessonForm.clean(r.word), MyLessonForm.clean(r.example))
                             ExampleHelp(offer, asking[r.id], onAsk = { vm.suggestExample(r) }, onDecline = { vm.declineExample(r.id) })
                             // [Ô "Nghĩa của câu"] -> vm.setRow
@@ -148,11 +151,11 @@ fun MyLessonEditScreen(lessonId: String?, onSaved: (lessonId: String) -> Unit, o
         BottomActions {
             // một hàng để còn chỗ nhập khi bàn phím đang mở
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                // [Nút "＋  Thêm từ"] -> vm.addRow rồi cuộn xuống; mờ đi khi đủ số từ tối đa
-                SecondaryButton("＋  Thêm từ", {
+                // [Nút "Thêm từ"] -> vm.addRow rồi cuộn xuống; mờ đi khi đủ số từ tối đa
+                SecondaryButton("Thêm từ", {
                     vm.addRow()
                     scope.launch { list.animateScrollToItem(vm.draft.value?.rows?.size ?: 0) } // mục 0 là tên bài
-                }, Modifier.weight(1f), enabled = d.rows.size < MyLessonForm.MAX_WORDS)
+                }, Modifier.weight(1f), enabled = d.rows.size < MyLessonForm.MAX_WORDS, icon = R.drawable.sym_add)
                 // [Nút "Lưu bài học"] -> vm.save, onSaved; còn lỗi thì cuộn tới ô lỗi đầu tiên
                 PrimaryButton("Lưu bài học", {
                     scope.launch {
@@ -183,6 +186,7 @@ private fun Field(value: String, onChange: (String) -> Unit, label: String, erro
     OutlinedTextField(
         value, onChange, modifier.fillMaxWidth(), label = { Text(label) }, singleLine = lines == 1, maxLines = lines, isError = error != null,
         supportingText = error?.let { { Text(it) } }, keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+        shape = FieldShape, colors = appFieldColors(),
     )
 }
 

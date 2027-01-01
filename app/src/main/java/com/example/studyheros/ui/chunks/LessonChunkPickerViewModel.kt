@@ -16,6 +16,6 @@ class LessonChunkPickerViewModel(app: Application) : AndroidViewModel(app) {
     private val schedules = ScheduleStore(app)
 
     /** Id các cụm đã học trong [chunks]; phát lại khi tiến độ đổi (kể cả do đồng bộ). */
-    // Gọi khi: mở màn Chọn cụm (hiện nhãn "✓ Đã học") | Đọc: ScheduleStore, bảng vocab_progress | Ghi: không
+    // Gọi khi: mở màn Chọn cụm (hiện nhãn "Đã học") | Đọc: ScheduleStore, bảng vocab_progress | Ghi: không
     fun learned(chunks: List<Chunk>): Flow<Set<String>> = schedules.observe().map { Vocab.learnedChunks(chunks, it.keys) }
 }

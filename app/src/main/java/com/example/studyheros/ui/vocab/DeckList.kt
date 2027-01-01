@@ -24,13 +24,15 @@ import com.example.studyheros.ui.components.AppCard
 import com.example.studyheros.ui.components.AppProgress
 import com.example.studyheros.ui.components.IconBadge
 import com.example.studyheros.ui.components.ScreenPadding
-import com.example.studyheros.ui.theme.Blue600
 import com.example.studyheros.ui.theme.Teal500
+import androidx.compose.ui.graphics.Color
+import com.example.studyheros.R
+import com.example.studyheros.ui.components.TopicBadge
 
 /** Một dòng trong [DeckList]: chủ đề, bài của chủ đề hoặc bài tự tạo. */
 internal class DeckRow(
     val key: String, val icon: String, val title: String, val words: List<VocabEntry>,
-    val note: String? = null, val keepIcon: Boolean = false, val onClick: () -> Unit,
+    val note: String? = null, val keepIcon: Boolean = false, val tint: Color? = null, val onClick: () -> Unit,
 )
 
 /** Danh sách các [DeckRow] kèm tiến độ học; ba màn Ôn theo chủ đề, các bài của chủ đề và Bài học của bạn dùng chung. */
@@ -44,7 +46,8 @@ internal fun DeckList(rows: List<DeckRow>, progress: Map<Int, SpacedRepetition.S
             // [Thẻ chủ đề hoặc bài] -> onClick của dòng (ba màn danh sách dùng chung)
             AppCard(Modifier.clickable(onClick = d.onClick)) {
                 Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                    IconBadge(if (done && !d.keepIcon) "✓" else d.icon, if (done) Teal500 else Blue600)
+                    val tint = if (done) Teal500 else d.tint ?: MaterialTheme.colorScheme.primary
+                    if (done && !d.keepIcon) IconBadge(R.drawable.sym_check, tint) else TopicBadge(d.icon, tint)
                     Column(Modifier.weight(1f).padding(start = 14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(d.title, Modifier.weight(1f).padding(end = 10.dp), fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleMedium)

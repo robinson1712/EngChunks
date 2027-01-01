@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import com.example.studyheros.ui.components.FunNavBar
 import com.example.studyheros.ui.components.NavItem
 import androidx.compose.runtime.Composable
@@ -268,10 +267,10 @@ private fun AppContent(app: AppViewModel, lesson: LessonViewModel, startOnReview
     BackHandler(enabled = screen !is Screen.Home) { screen = backTarget(screen) }
     // 4 tab ở thanh dưới; thanh chỉ hiện khi đang ở đúng một trong 4 màn này
     val tabs = listOf(
-        Tab(Screen.Home, "Trang chủ", R.drawable.ic_home, Color(0xFF3B82F6)),
-        Tab(Screen.Vocab, "Flash card", R.drawable.ic_book, Color(0xFF8B5CF6)),
-        Tab(Screen.Review, "Ôn tập", R.drawable.ic_review, Color(0xFF22B573)),
-        Tab(Screen.Profile, "Hồ sơ", R.drawable.ic_person, Color(0xFFF0508C)),
+        Tab(Screen.Home, "Trang chủ", R.drawable.sym_home),
+        Tab(Screen.Vocab, "Flash card", R.drawable.sym_style),
+        Tab(Screen.Review, "Ôn tập", R.drawable.sym_replay),
+        Tab(Screen.Profile, "Hồ sơ", R.drawable.sym_person),
     )
     val showBar = tabs.any { it.screen == screen }
     // câu hỏi và cụm của màn học hiện tại; câu bị ẩn giữa chừng thì về Trang chủ
@@ -306,7 +305,7 @@ private fun AppContent(app: AppViewModel, lesson: LessonViewModel, startOnReview
             onOpenLeaderboard = { screen = Screen.Leaderboard },
         )
         Screen.Leaderboard -> LeaderboardScreen(onBack = { screen = Screen.Home }, onLogin = { screen = Screen.Profile })
-        Screen.Profile -> ProfileScreen(onBack = { screen = Screen.Home }, onOpenAdmin = { screen = Screen.Admin })
+        Screen.Profile -> ProfileScreen(onOpenAdmin = { screen = Screen.Admin })
         // ---- Quản lý bài học (chỉ admin)
         Screen.Admin -> AdminLessonListScreen(onBack = { screen = Screen.Profile }, onEdit = { screen = Screen.AdminEdit(it) })
         is Screen.AdminEdit -> AdminLessonEditScreen(s.questionId, onDone = { screen = Screen.Admin })
@@ -315,17 +314,15 @@ private fun AppContent(app: AppViewModel, lesson: LessonViewModel, startOnReview
             onStart = { screen = Screen.ReviewSession(it) },
             onPick = { screen = Screen.VocabPick },
             onLockScreen = { screen = Screen.Profile },
-            onBack = { screen = Screen.Home },
         )
         is Screen.ReviewSession -> ReviewSessionScreen(s.mode, onBack = { screen = backTarget(s) })
         Screen.VocabPick -> ReviewWordPickerScreen(onStart = { screen = Screen.ReviewSession(ReviewMode.PICKED) }, onBack = { screen = backTarget(s) })
         // ---- Flash card
         Screen.Vocab -> FlashCardHomeScreen(
             modes = listOf(
-                VocabMode("📚", "Ôn theo chủ đề", "Từ và cụm trong các chủ đề bài học") { screen = Screen.FlashTopics },
-                VocabMode("📝", "Bài học của bạn", "Tự thêm bài học với các từ bạn muốn nhớ") { screen = Screen.MyLessons },
+                VocabMode(R.drawable.sym_menu_book, "Ôn theo chủ đề", "Từ và cụm trong các chủ đề bài học") { screen = Screen.FlashTopics },
+                VocabMode(R.drawable.sym_edit_note, "Bài học của bạn", "Tự thêm bài học với các từ bạn muốn nhớ") { screen = Screen.MyLessons },
             ),
-            onBack = { screen = Screen.Home },
         )
         Screen.FlashTopics -> FlashCardTopicsScreen(onOpen = { screen = Screen.FlashLessons(it) }, onBack = { screen = backTarget(s) })
         is Screen.FlashLessons -> FlashCardLessonsScreen(s.topicId, onOpen = { screen = Screen.Deck(it) }, onBack = { screen = backTarget(s) })
@@ -417,8 +414,8 @@ private fun AppContent(app: AppViewModel, lesson: LessonViewModel, startOnReview
     }
     } }
     // [Thanh dưới] bấm một tab -> mở màn của tab đó
-    if (showBar) FunNavBar(tabs.map { t -> NavItem(t.label, t.icon, t.color, t.screen == screen) { screen = t.screen } })
+    if (showBar) FunNavBar(tabs.map { t -> NavItem(t.label, t.icon, t.screen == screen) { screen = t.screen } })
     }
 }
 
-private class Tab(val screen: Screen, val label: String, val icon: Int, val color: Color)
+private class Tab(val screen: Screen, val label: String, val icon: Int)

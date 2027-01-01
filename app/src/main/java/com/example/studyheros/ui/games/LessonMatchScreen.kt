@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -36,6 +35,15 @@ import com.example.studyheros.ui.components.PrimaryButton
 import com.example.studyheros.ui.components.TileState
 import com.example.studyheros.ui.components.HintBar
 import kotlinx.coroutines.delay
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.height
+import androidx.compose.ui.Alignment
+import com.example.studyheros.R
+import com.example.studyheros.ui.components.AppIcon
+import com.example.studyheros.ui.theme.Amber500
+import com.example.studyheros.ui.theme.Teal500
+import com.example.studyheros.ui.theme.readableOn
 
 /*
  * MÀN: Nối cụm với nghĩa (cột trái là cụm, cột phải là nghĩa)
@@ -49,8 +57,8 @@ import kotlinx.coroutines.delay
  * THAO TÁC TRÊN MÀN                  | CHẠY GÌ                    | KẾT QUẢ
  * Chạm ô cụm (trái)                  | picked = c.id              | ô được chọn, chưa lưu gì
  * Chạm ô nghĩa (phải)                | state.answer(...), onAnswer | đúng: hai ô xanh; sai: hai ô đỏ 0,5 giây
- * "💡 Gợi ý (n/3)"                   | hints.next(...)            | hiện gợi ý cho cụm đang chọn (chưa chọn: cụm đầu tiên chưa nối)
- * "Bỏ qua ›" (chỉ khi có onSkip)     | onSkip                     | bỏ bài, sang bài sau
+ * "Gợi ý (n/3)"                      | hints.next(...)            | hiện gợi ý cho cụm đang chọn (chưa chọn: cụm đầu tiên chưa nối)
+ * "Bỏ qua" (chỉ khi có onSkip)       | onSkip                     | bỏ bài, sang bài sau
  * "Tiếp tục" (khi không tính điểm)   | onFinish                   | sang vòng sau
  * Cửa sổ điểm (chỉ trong bài học)    | onFinish                   | "Tiếp tục" hoặc "Sang bài tiếp theo"
  * Mũi tên quay lại                   | onBack                     | rời màn
@@ -102,19 +110,18 @@ fun LessonMatchScreen(
             state.matched.size / state.total.toFloat(),
             Modifier.padding(horizontal = 20.dp, vertical = 12.dp),
         )
-        Row(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                chunks.forEach { c ->
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            // xếp theo hàng để ô cụm và ô nghĩa cùng hàng cao bằng nhau; meanings là chunks xáo lại nên số ô luôn bằng nhau
+            chunks.forEachIndexed { i, c ->
+                Row(Modifier.height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    val cell = Modifier.weight(1f).fillMaxHeight()
                     // [Ô cụm, cột trái] chạm -> chỉ chọn cụm, chưa chấm
-                    Tile(c.text, matched = c.id in state.matched, selected = picked == c.id, wrong = wrong?.first == c.id) {
+                    Tile(c.text, matched = c.id in state.matched, selected = picked == c.id, wrong = wrong?.first == c.id, modifier = cell) {
                         if (c.id !in state.matched && !failed) picked = c.id
                     }
-                }
-            }
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                meanings.forEach { m ->
+                    val m = meanings[i]
                     // [Ô nghĩa, cột phải] chạm -> chấm cặp (cụm đang chọn, nghĩa vừa chạm) bằng MatchState.answer
-                    Tile(m.meaning, matched = m.id in state.matched, selected = false, wrong = wrong?.second == m.id) {
+                    Tile(m.meaning, matched = m.id in state.matched, selected = false, wrong = wrong?.second == m.id, modifier = cell) {
                         if (failed) return@Tile
                         val p = picked ?: return@Tile
                         if (m.id in state.matched) return@Tile
@@ -130,19 +137,25 @@ fun LessonMatchScreen(
         BottomActions {
             if (state.done && !scored) {
                 // không chấm điểm (nối từ vựng): giữ lời khen và nút tiếp tục như cũ
-                Text(
-                    if (state.correctWithoutHint) "🎉 Tuyệt vời, không nhầm lần nào!" else "✅ Xong rồi, nhầm ${state.mistakes} lần",
-                    style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold,
-                    modifier = Modifier.padding(bottom = 4.dp),
-                )
+                Row(Modifier.padding(bottom = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    val perfect = state.correctWithoutHint
+                    AppIcon(
+                        if (perfect) R.drawable.sym_celebration else R.drawable.sym_check_circle,
+                        tint = (if (perfect) Amber500 else Teal500).readableOn(MaterialTheme.colorScheme.surface, 3f),
+                    )
+                    Text(
+                        if (perfect) "Tuyệt vời, không nhầm lần nào!" else "Xong rồi, nhầm ${state.mistakes} lần",
+                        style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold,
+                    )
+                }
                 // [Nút "Tiếp tục"] -> onFinish(không sai và không dùng gợi ý, điểm)
                 PrimaryButton("Tiếp tục", { onFinish(state.correctWithoutHint && !hints.anyUsed, LessonScore.game(state.mistakes)) })
             } else if (!state.done && !failed) {
                 // gợi ý cho cụm đang chọn, nếu chưa chọn thì cho cụm đầu tiên chưa nối
-                // [Nút "💡 Gợi ý"] nằm trong HintBar -> đổi hints
+                // [Nút "Gợi ý"] nằm trong HintBar -> đổi hints
                 chunks.firstOrNull { it.id == picked || (picked == null && it.id !in state.matched) }?.let { HintBar(it, hints, { h -> hints = h }) }
                 if (!scored) MistakeCount(state.mistakes, resetFrom)
-                // [Nút "Bỏ qua ›"] -> onSkip; không truyền onSkip thì không có nút
+                // [Nút "Bỏ qua"] -> onSkip; không truyền onSkip thì không có nút
                 onSkip?.let { com.example.studyheros.ui.components.SkipButton(it) }
             }
         }
@@ -163,7 +176,7 @@ private fun MistakeCount(mistakes: Int, resetFrom: Int?) {
 }
 
 @Composable
-private fun Tile(text: String, matched: Boolean, selected: Boolean, wrong: Boolean, onClick: () -> Unit) {
+private fun Tile(text: String, matched: Boolean, selected: Boolean, wrong: Boolean, modifier: Modifier, onClick: () -> Unit) {
     val state = when { wrong -> TileState.Wrong; matched -> TileState.Correct; selected -> TileState.Selected; else -> TileState.Idle }
-    ChoiceTile(text, state, onClick, Modifier.fillMaxWidth())
+    ChoiceTile(text, state, onClick, modifier)
 }

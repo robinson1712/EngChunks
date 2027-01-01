@@ -30,9 +30,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -42,11 +40,16 @@ import com.example.studyheros.ui.components.AccountAvatar
 import com.example.studyheros.ui.components.AppCard
 import com.example.studyheros.ui.components.IconBadge
 import com.example.studyheros.ui.components.SectionTitle
+import com.example.studyheros.ui.components.heroBrush
 import com.example.studyheros.ui.theme.Amber500
 import com.example.studyheros.ui.theme.Appearance
-import com.example.studyheros.ui.theme.Blue600
-import com.example.studyheros.ui.theme.FunPalette
 import com.example.studyheros.ui.theme.Teal500
+import androidx.annotation.DrawableRes
+import androidx.compose.ui.platform.LocalConfiguration
+import com.example.studyheros.R
+import com.example.studyheros.ui.components.AppIcon
+import com.example.studyheros.ui.components.Chevron
+import com.example.studyheros.ui.theme.readableOn
 
 /*
  * MÀN: Trang chủ (chuỗi ngày học, XP, thẻ cần ôn, bài đang học dở và danh sách chủ đề)
@@ -92,7 +95,7 @@ fun HomeScreen(
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text("Xin chào 👋", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("Xin chào", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Text(
                         stats.displayName, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold,
                         maxLines = 1, overflow = TextOverflow.Ellipsis,
@@ -103,8 +106,9 @@ fun HomeScreen(
             }
 
             if (stats.isGuest) AppCard {
-                Row(Modifier.padding(start = 16.dp, end = 4.dp, top = 4.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text("Bạn đang dùng chế độ khách, tiến độ sẽ không được lưu.", Modifier.weight(1f), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Row(Modifier.padding(start = 12.dp, end = 4.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    IconBadge(R.drawable.sym_person, MaterialTheme.colorScheme.primary, 36.dp)
+                    Text("Bạn đang dùng chế độ khách, tiến độ sẽ không được lưu.", Modifier.weight(1f).padding(start = 12.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     // [Nút "Đăng nhập"] -> onOpenProfile; chỉ hiện với khách
                     TextButton(onOpenProfile) { Text("Đăng nhập") }
                 }
@@ -116,27 +120,27 @@ fun HomeScreen(
             // [Thẻ "Tiếp tục bài đang học"] -> onContinue; chỉ hiện khi có lượt học dở
             if (current != null) AppCard(Modifier.clickable(onClick = onContinue)) {
                 Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                    IconBadge("▶", MaterialTheme.colorScheme.primary, 44.dp)
+                    IconBadge(R.drawable.sym_play_arrow, MaterialTheme.colorScheme.primary, 44.dp)
                     Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
                         Text("Tiếp tục bài đang học", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
                         Text(current.text, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     }
-                    Text("›", style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Chevron()
                 }
             }
 
             SectionTitle("Luyện tập")
             Row(Modifier.height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 // [Thẻ "Flash card"] -> onOpenVocab
-                QuickAction("Aa", "Flash card", "Học theo chủ đề", Blue600, onOpenVocab, Modifier.weight(1f).fillMaxHeight())
+                QuickAction(R.drawable.sym_style, "Flash card", "Học theo chủ đề", MaterialTheme.colorScheme.primary, onOpenVocab, Modifier.weight(1f).fillMaxHeight())
                 // [Thẻ "Ôn tập"] -> onOpenReview
-                QuickAction("🔁", "Ôn tập", if (due > 0) "$due thẻ đến hạn" else "Đã ôn xong", Teal500, onOpenReview, Modifier.weight(1f).fillMaxHeight())
+                QuickAction(R.drawable.sym_replay, "Ôn tập", if (due > 0) "$due thẻ đến hạn" else "Đã ôn xong", Teal500, onOpenReview, Modifier.weight(1f).fillMaxHeight())
             }
 
             // [Thẻ "Xếp hạng tuần"] -> onOpenLeaderboard
             AppCard(Modifier.clickable(onClick = onOpenLeaderboard)) {
                 Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                    IconBadge("🏆", Amber500, 44.dp)
+                    IconBadge(R.drawable.sym_emoji_events, Amber500, 44.dp)
                     Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
                         Text("Xếp hạng tuần", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
                         Text(
@@ -144,27 +148,13 @@ fun HomeScreen(
                             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
-                    Text("›", style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Chevron()
                 }
             }
 
             SectionTitle("Luyện nói theo chủ đề")
-            topics.forEachIndexed { i, t ->
-                // [Thẻ chủ đề] -> onOpenTopic(id)
-                AppCard(Modifier.clickable { onOpenTopic(t.id) }) {
-                    Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                        IconBadge(t.emoji, FunPalette[i % FunPalette.size], 56.dp)
-                        Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
-                            Text(t.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                            Text(
-                                "${ui.questionCount[t.id] ?: 0} bài học · Luyện nói",
-                                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                        Text("›", style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                }
-            }
+            // [Thẻ chủ đề] -> onOpenTopic(id)
+            TopicGrid(topics, ui.questionCount, topicColumns(LocalConfiguration.current.screenWidthDp), onOpenTopic)
             Spacer(Modifier.height(4.dp))
         }
     }
@@ -177,13 +167,16 @@ private fun ProgressHero(streak: Int, atRisk: Boolean, weeklyXp: Int, due: Int, 
     val onHero = Color.White
     Column(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp))
-            .background(Brush.linearGradient(listOf(lerp(base, Color.White, 0.08f), lerp(base, Color.Black, 0.3f))))
+            .background(heroBrush())
             .padding(20.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text("Chuỗi ngày học", style = MaterialTheme.typography.labelLarge, color = onHero.copy(alpha = 0.85f))
-                Text("🔥 $streak ngày", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, color = onHero)
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    AppIcon(R.drawable.sym_local_fire_department, size = 32.dp, tint = Color(0xFFFFC24B))
+                    Text("$streak ngày", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, color = onHero)
+                }
                 Text(
                     when {
                         atRisk -> "Học hôm nay để không mất chuỗi!"
@@ -196,7 +189,7 @@ private fun ProgressHero(streak: Int, atRisk: Boolean, weeklyXp: Int, due: Int, 
             // [Nút "Ôn ngay"] -> onOpenReview; chỉ hiện khi có thẻ đến hạn
             if (due > 0) Button(
                 onOpenReview,
-                colors = ButtonDefaults.buttonColors(containerColor = onHero, contentColor = base),
+                colors = ButtonDefaults.buttonColors(containerColor = onHero, contentColor = base.readableOn(onHero)),
             ) { Text("Ôn ngay", fontWeight = FontWeight.SemiBold) }
         }
         Box(Modifier.padding(vertical = 16.dp).fillMaxWidth().height(1.dp).background(onHero.copy(alpha = 0.2f)))
@@ -217,7 +210,7 @@ private fun HeroStat(value: String, label: String, modifier: Modifier = Modifier
 }
 
 @Composable
-private fun QuickAction(icon: String, title: String, subtitle: String, accent: Color, onClick: () -> Unit, modifier: Modifier = Modifier) {
+private fun QuickAction(@DrawableRes icon: Int, title: String, subtitle: String, accent: Color, onClick: () -> Unit, modifier: Modifier = Modifier) {
     AppCard(modifier.clickable(onClick = onClick)) {
         Column(Modifier.padding(14.dp)) {
             IconBadge(icon, accent, 44.dp)

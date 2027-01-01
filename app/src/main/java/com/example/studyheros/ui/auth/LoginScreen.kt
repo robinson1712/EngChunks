@@ -9,12 +9,10 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import com.example.studyheros.ui.components.ButtonShape
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -22,8 +20,6 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -48,9 +44,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.platform.LocalFocusManager
@@ -60,6 +53,16 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import com.example.studyheros.domain.AuthForm
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.material3.IconButton
+import com.example.studyheros.ui.components.AppCard
+import com.example.studyheros.ui.components.AppIcon
+import com.example.studyheros.ui.components.AppSegmented
+import com.example.studyheros.ui.components.Button3D
+import com.example.studyheros.ui.components.FieldShape
+import com.example.studyheros.ui.components.LoadingBox
+import com.example.studyheros.ui.components.PrimaryButton
+import com.example.studyheros.ui.components.appFieldColors
 
 /*
  * MÀN: Đăng nhập (đăng nhập, đăng ký, quên mật khẩu hoặc học với tư cách khách)
@@ -73,13 +76,13 @@ import com.example.studyheros.domain.AuthForm
  *
  * THAO TÁC TRÊN MÀN                  | CHẠY GÌ                          | KẾT QUẢ
  * "Đăng nhập" / "Đăng ký" (tab)      | đổi registering                  | Đổi form, xoá lỗi
- * "Hiện" / "Ẩn"                      | đổi showPassword                 | Hiện hoặc che mật khẩu
+ * Nút con mắt ở ô mật khẩu           | đổi showPassword                 | Hiện hoặc che mật khẩu
  * "Đăng nhập" (nút) hoặc phím Done   | submit -> vm.submitEmail         | Kiểm form rồi đăng nhập
  * "Tạo tài khoản" hoặc phím Done     | submit -> vm.submitEmail         | Kiểm form rồi đăng ký
  * "Quên mật khẩu?"                   | vm.resetDialogOpened             | Mở hộp thoại
  * "Gửi" (hộp thoại)                  | vm.sendPasswordReset             | Gửi email đặt lại mật khẩu
  * "Hủy", "Xong", chạm ngoài hộp      | onDismiss                        | Đóng hộp thoại
- * "G   Tiếp tục với Google"          | vm.signInWithGoogle              | Hiện hộp chọn tài khoản Google
+ * "Tiếp tục với Google"              | vm.signInWithGoogle              | Hiện hộp chọn tài khoản Google
  * "Học với tư cách khách"            | vm.continueAsGuest               | Vào app, không lưu lịch sử
  */
 /** Nút đăng nhập Google (chữ mặc định "Tiếp tục với Google") + thông báo lỗi, dùng ở màn chào và ở Hồ sơ. */
@@ -89,13 +92,19 @@ fun GoogleSignInButton(label: String = "Tiếp tục với Google", modifier: Mo
     val state by vm.state.collectAsState()
     val busy = state.google.busy
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        // [Nút "G   " + label: "Tiếp tục với Google" hoặc "Đăng nhập bằng Google"] -> vm.signInWithGoogle; đang gửi thì khoá
-        Button(
-            onClick = { vm.signInWithGoogle(context) },
-            enabled = !busy, shape = ButtonShape, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
+        // [Nút label: "Tiếp tục với Google" hoặc "Đăng nhập bằng Google"] -> vm.signInWithGoogle; đang gửi thì khoá
+        // không dùng SecondaryButton vì logo Google phải giữ đủ bốn màu
+        Button3D(
+            { vm.signInWithGoogle(context) }, Modifier, enabled = !busy,
+            face = MaterialTheme.colorScheme.surface, lip = MaterialTheme.colorScheme.outlineVariant, content = MaterialTheme.colorScheme.onSurface,
+            border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.outlineVariant),
         ) {
-            if (busy) CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.onPrimary)
-            else Text("G   $label", fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleSmall)
+            LoadingBox(busy) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Image(painterResource(R.drawable.ic_google), null, Modifier.size(20.dp))
+                    Text(label, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleSmall)
+                }
+            }
         }
         state.google.error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center) }
     }
@@ -105,7 +114,7 @@ fun GoogleSignInButton(label: String = "Tiếp tục với Google", modifier: Mo
 @Composable
 fun LoginScreen(modifier: Modifier = Modifier, vm: AuthViewModel = viewModel()) {
     Column(
-        modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding().verticalScroll(rememberScrollState()).padding(horizontal = 28.dp, vertical = 24.dp),
+        modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 24.dp),
         verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         // logo nền trong suốt, viền đen: luôn đặt trên ô trắng để giao diện tối vẫn thấy rõ
@@ -113,8 +122,8 @@ fun LoginScreen(modifier: Modifier = Modifier, vm: AuthViewModel = viewModel()) 
             // ảnh icon chừa lề rộng quanh logo nên vẽ lớn hơn ô, phần lề bị cắt
             Image(painterResource(R.drawable.ic_launcher_foreground), null, Modifier.requiredSize(108.dp))
         }
-        Text(stringResource(R.string.app_name), Modifier.padding(top = 16.dp), style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.primary)
-        Text("Học cụm từ tiếng Anh để nói tự nhiên hơn", Modifier.padding(top = 6.dp, bottom = 24.dp), textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(stringResource(R.string.app_name), Modifier.padding(top = 16.dp), style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+        Text("Học cụm từ tiếng Anh để nói tự nhiên hơn", Modifier.padding(top = 8.dp, bottom = 24.dp), textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant)
         EmailAuthForm(vm)
         Row(Modifier.fillMaxWidth().padding(vertical = 16.dp), verticalAlignment = Alignment.CenterVertically) {
             HorizontalDivider(Modifier.weight(1f))
@@ -124,10 +133,10 @@ fun LoginScreen(modifier: Modifier = Modifier, vm: AuthViewModel = viewModel()) 
         GoogleSignInButton(vm = vm)
         Text(
             "Đăng nhập để lưu lịch sử học tập, lịch ôn và chuỗi streak.",
-            Modifier.padding(top = 12.dp), style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            Modifier.padding(top = 8.dp), style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         // [Nút "Học với tư cách khách"] -> vm.continueAsGuest
-        TextButton(vm::continueAsGuest, Modifier.padding(top = 12.dp)) { Text("Học với tư cách khách") }
+        TextButton(vm::continueAsGuest, Modifier.padding(top = 16.dp)) { Text("Học với tư cách khách") }
         Text(
             "Chế độ khách dùng được mọi bài học nhưng không lưu lịch sử và streak.",
             style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -162,16 +171,14 @@ private fun EmailAuthForm(vm: AuthViewModel) {
         vm.submitEmail(registering, name, email, password)
     }
 
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(bottom = 6.dp)) {
-            listOf("Đăng nhập", "Đăng ký").forEachIndexed { i, label ->
-                // [Tab "Đăng nhập" / "Đăng ký"] -> đổi registering, xoá lỗi cũ
-                SegmentedButton(
-                    selected = registering == (i == 1), onClick = { registering = i == 1; submitted = false; vm.clearEmailError() },
-                    shape = SegmentedButtonDefaults.itemShape(i, 2),
-                ) { Text(label) }
-            }
-        }
+    // ô có nhãn nổi phải nằm trong thẻ: đặt thẳng lên nền trang thì nền trắng của ô bị khuyết một khấc quanh nhãn
+    AppCard { Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        // [Tab "Đăng nhập" / "Đăng ký"] -> đổi registering, xoá lỗi cũ
+        AppSegmented(
+            listOf("Đăng nhập", "Đăng ký"), if (registering) 1 else 0,
+            { registering = it == 1; submitted = false; vm.clearEmailError() },
+            Modifier.padding(bottom = 8.dp),
+        )
         if (registering) AuthField(name, { name = it }, "Tên hiển thị", shown(errors.name), KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Next))
         AuthField(email, { email = it.trim() }, "Email", shown(errors.email), KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Next))
         AuthField(
@@ -179,8 +186,16 @@ private fun EmailAuthForm(vm: AuthViewModel) {
             password, { password = it }, "Mật khẩu", shown(errors.password),
             KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = if (registering) ImeAction.Next else ImeAction.Done),
             password = !showPassword, onDone = ::submit,
-            // [Nút "Hiện" / "Ẩn"] -> đổi showPassword
-            trailing = { TextButton({ showPassword = !showPassword }) { Text(if (showPassword) "Ẩn" else "Hiện") } },
+            // [Nút con mắt] -> đổi showPassword
+            trailing = {
+                IconButton({ showPassword = !showPassword }) {
+                    AppIcon(
+                        if (showPassword) R.drawable.sym_visibility_off else R.drawable.sym_visibility,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        description = if (showPassword) "Ẩn mật khẩu" else "Hiện mật khẩu",
+                    )
+                }
+            },
             hint = if (registering && !submitted) "Ít nhất ${AuthForm.MIN_PASSWORD} ký tự" else null,
         )
         if (registering) AuthField(
@@ -190,13 +205,10 @@ private fun EmailAuthForm(vm: AuthViewModel) {
         )
         state.email.error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
         // [Nút "Đăng nhập" / "Tạo tài khoản"] -> submit; đang gửi thì khoá
-        Button(::submit, enabled = !busy, shape = ButtonShape, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(top = 4.dp)) {
-            if (busy) CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.onPrimary)
-            else Text(if (registering) "Tạo tài khoản" else "Đăng nhập", fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleSmall)
-        }
+        PrimaryButton(if (registering) "Tạo tài khoản" else "Đăng nhập", ::submit, Modifier.padding(top = 8.dp), loading = busy)
         // [Nút "Quên mật khẩu?"] -> vm.resetDialogOpened, mở hộp thoại; chỉ có ở tab Đăng nhập
         if (!registering) TextButton({ vm.resetDialogOpened(); resetOpen = true }, Modifier.align(Alignment.End)) { Text("Quên mật khẩu?") }
-    }
+    } }
 
     if (resetOpen) ResetPasswordDialog(vm, email, onDismiss = { resetOpen = false })
 }
@@ -259,6 +271,6 @@ private fun AuthField(
         visualTransformation = if (password) PasswordVisualTransformation() else VisualTransformation.None,
         keyboardOptions = keyboard, trailingIcon = trailing,
         keyboardActions = KeyboardActions(onNext = { focus.moveFocus(FocusDirection.Down) }, onDone = { onDone?.invoke() ?: focus.clearFocus() }),
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth(), shape = FieldShape, colors = appFieldColors(),
     )
 }
