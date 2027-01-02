@@ -10,6 +10,7 @@ Người học chạm một cụm ở cột trái, rồi chạm nghĩa đúng �
 | `domain/MatchGame.kt` | Luật chấm (`MatchState.answer`, `meaningOwner`) |
 | `ui/lesson/LessonViewModel.kt` | Lưu tiến độ khi chơi trong bài học |
 | `ui/vocab/FlashCardMatchScreen.kt` | Chia vòng và ghi lịch ôn khi chơi "Nối từ" |
+| `ui/review/ReviewGameScreen.kt` | Gọi màn này trong Ôn tập (xem [on-tap.md](on-tap.md)) |
 
 ## Thao tác → hàm → kết quả
 

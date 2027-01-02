@@ -17,7 +17,8 @@ Người học chọn một bộ từ (bài trong chủ đề hoặc bài tự t
 | `ui/vocab/DeckList.kt` | Danh sách thẻ kèm tiến độ, ba màn danh sách ở trên dùng chung |
 | `ui/vocab/FlashCardViewModel.kt` | Lấy từ cho các màn và ghi lịch ôn |
 | `ui/vocab/FlashCardFlipScreen.kt` | Lật thẻ |
-| `ui/vocab/FlashCardTypingScreen.kt` | Gõ chữ |
+| `ui/vocab/FlashCardTypingScreen.kt` | Gõ chữ: lấy từ, ghi lịch ôn, màn tổng kết |
+| `ui/games/TypingGameUi.kt` | Màn gõ từng từ, Ôn tập dùng chung |
 | `ui/vocab/FlashCardMatchScreen.kt` | Nối từ (dùng lại `LessonMatchScreen`) |
 | `ui/vocab/FullPracticeDialog.kt` | Hộp thoại và ViewModel chuẩn bị câu cho Ôn luyện toàn diện |
 | `ui/vocab/MyLessonEditScreen.kt`, `MyLessonEditViewModel.kt` | Thêm, sửa bài tự tạo |

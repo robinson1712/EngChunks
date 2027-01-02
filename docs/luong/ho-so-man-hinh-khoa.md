@@ -20,6 +20,8 @@ Người học xem số liệu, đổi cài đặt trong Hồ sơ, và học t�
 | `work/ReminderWorker.kt` | Thông báo nhắc học hằng ngày |
 | `work/LockScreenWorker.kt` | `LockScreenNotifier` (điều phối từ đang hiện ở từng chỗ), nút thông báo, đổi từ theo chu kỳ |
 | `work/VocabWidget.kt` | Widget |
+| `work/OpenApp.kt` | Bấm thông báo hoặc widget thì mở app vào đâu: trang Ôn tập hay màn đang để |
+| `work/SoloNotification.kt` | Giữ cho các thông báo đứng riêng, không bị Android gộp |
 | `work/LockPageService.kt` | Chờ tắt màn hình để mở trang từ vựng, `BootReceiver` |
 | `ui/lock/LockScreenVocabActivity.kt`, `LockScreenVocabScreen.kt`, `LockScreenVocabViewModel.kt` | Trang từ vựng toàn màn hình |
 | `domain/LockScreenVocab.kt`, `WordTrail.kt`, `LockSpot.kt` | Chọn từ, nhớ từ trước và sau khi vuốt, ba chỗ hiện từ |
@@ -88,9 +90,14 @@ Mỗi nút chỉ tác động chỗ được bấm; lịch ôn và XP tính chun
 | "Hiện nghĩa" | `reveal` | Hiện nghĩa |
 | "Chưa nhớ" / "Đã nhớ" | `answer` | Ghi lịch ôn, đổi từ |
 | "Từ khác" (thông báo), "Từ khác ›" (widget) | `showNext` | Đổi từ, không chấm |
-| Chạm chỗ còn lại | `openApp` | Mở app |
-| Chạm thông báo "Từ vựng màn hình khoá đang bật" | `openApp` | Mở app |
-| Chạm thông báo nhắc học | `MainActivity` | Khi app chưa mở: vào "Ôn hôm nay" nếu có thẻ đến hạn, không thì mở app như thường |
+| Chạm thân thông báo từ vựng | `OpenApp.review` | Mở trang Ôn tập, không chấm từ |
+| Chạm chỗ còn lại của widget | `OpenApp.home` | Mở app ở màn đang để |
+| Chạm thông báo "Từ vựng màn hình khoá đang bật" | `OpenApp.review` | Mở trang Ôn tập |
+| Chạm thông báo nhắc học | `OpenApp.review` hoặc `OpenApp.home` | Có thẻ đến hạn thì mở trang Ôn tập, không thì mở app ở màn đang để |
+
+Cách app tới trang Ôn tập: xem [on-tap.md](on-tap.md#mở-từ-thông-báo).
+
+Từ Android 16, hệ thống gộp các thông báo cùng app không có thông báo tổng thành một khối; bấm khối đó chỉ mở app như bấm biểu tượng và các nút bị ẩn. `SoloNotification` kèm cho mỗi thông báo một thông báo tổng riêng (không hiện ra) nên không bị gộp. Thông báo mới nào cần bấm đúng đích thì cũng đăng qua đây.
 
 ## Sơ đồ: đổi cài đặt màn hình khoá
 
