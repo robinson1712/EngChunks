@@ -227,7 +227,8 @@ internal fun Button3D(
     val pressed by interaction.collectIsPressedAsState()
     // khoá thì mặt nút đứng yên, chỉ mất gờ
     val down = if (pressed && enabled) ButtonLip else 0.dp
-    Box(modifier.fillMaxWidth()) {
+    // nơi gọi ép chiều cao (fillMaxHeight) thì mặt nút cũng cao theo
+    Box(modifier.fillMaxWidth(), propagateMinConstraints = true) {
         // gờ đậm: lộ ra bên dưới mặt nút
         Box(Modifier.matchParentSize().padding(top = ButtonLip).clip(ButtonShape).background(if (enabled) lip else Color.Transparent))
         Box(

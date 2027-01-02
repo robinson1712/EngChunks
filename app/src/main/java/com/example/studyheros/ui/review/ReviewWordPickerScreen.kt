@@ -2,8 +2,6 @@ package com.example.studyheros.ui.review
 
 import android.widget.Toast
 import androidx.compose.foundation.background
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -17,7 +15,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -26,15 +23,17 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import com.example.studyheros.domain.ReviewStyle
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.studyheros.domain.ForgettingCurve
 import com.example.studyheros.domain.ReviewPlan
-import com.example.studyheros.ui.components.AppCard
 import com.example.studyheros.ui.components.BottomActions
 import com.example.studyheros.ui.components.EmptyState
 import com.example.studyheros.ui.components.GradientHeader
@@ -58,18 +57,21 @@ import com.example.studyheros.ui.theme.Amber500
  * "Đã học (n)" / "Từ mới gợi ý" / "Đã chọn (n)" | vm.setTab       | Đổi danh sách, xoá ô tìm
  * "Đổi gợi ý"                                | vm.moreSuggestions | Đổi 30 từ mới gợi ý
  * Chạm thẻ từ hoặc ô tick                    | vm.toggle          | Chọn hoặc bỏ chọn, lưu ngay; đủ số tối đa thì báo Toast
- * "Ôn {n} từ đã chọn"                        | onStart            | Mở phiên "Ôn từ bạn chọn"
+ * "Ôn {n} từ đã chọn"                        | choosing = true    | Hộp thoại "Chọn cách ôn"
+ * Chọn một cách trong hộp thoại              | onStart(cách ôn)   | Mở lượt ôn của nhánh Từ bạn chọn
  * Nút quay lại                               | onBack             | Về màn Ôn tập
  */
 /** Chọn từ vựng muốn ôn: từ đã học, từ mới app gợi ý, hoặc tìm trong bộ từ. Chọn tới đâu lưu tới đó. */
 @Composable
-fun ReviewWordPickerScreen(onStart: () -> Unit, onBack: () -> Unit, modifier: Modifier = Modifier) {
+fun ReviewWordPickerScreen(onStart: (ReviewStyle) -> Unit, onBack: () -> Unit, modifier: Modifier = Modifier) {
     val vm: ReviewWordPickerViewModel = viewModel()
     val context = LocalContext.current
     val filter by vm.filter.collectAsState()
     val ui by vm.state.collectAsState()
     val picked = ui?.picked.orEmpty()
     val searching = filter.query.isNotBlank()
+    var choosing by rememberSaveable { mutableStateOf(false) }
+    if (choosing) ReviewStyleDialog(onStyle = { choosing = false; onStart(it) }, onDismiss = { choosing = false })
 
     Column(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).imePadding()) {
         // [Nút quay lại] -> onBack
@@ -105,28 +107,13 @@ fun ReviewWordPickerScreen(onStart: () -> Unit, onBack: () -> Unit, modifier: Mo
         ) {
             items(shown.orEmpty(), key = { it.word.id }) { item ->
                 val w = item.word
-                val on = w.id in picked
-                val toggle: () -> Unit = {
+                val note = item.schedule?.let { (if (it.mastered) "Đã thuộc · " else "") + "còn nhớ khoảng ${ForgettingCurve.percent(it, vm.today)}%" } ?: "Từ mới"
+                WordPickCard(item, w.id in picked, note) {
                     vm.toggle(w.id) { Toast.makeText(context, "Chỉ chọn được tối đa ${ReviewPlan.MAX_PICKS} từ", Toast.LENGTH_SHORT).show() }
-                }
-                // [Chạm thẻ từ] -> vm.toggle
-                AppCard(Modifier.clickable(onClick = toggle), border = if (on) BorderStroke(2.dp, MaterialTheme.colorScheme.primary) else null) {
-                    Row(Modifier.padding(start = 16.dp, end = 4.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f)) {
-                            Text(w.word, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-                            Text(w.meaning, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            Text(
-                                item.schedule?.let { (if (it.mastered) "Đã thuộc · " else "") + "còn nhớ khoảng ${ForgettingCurve.percent(it, vm.today)}%" } ?: "Từ mới",
-                                style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary,
-                            )
-                        }
-                        // [Ô tick] -> vm.toggle, giống chạm cả thẻ
-                        Checkbox(on, { toggle() })
-                    }
                 }
             }
         }
-        // [Nút "Ôn {n} từ đã chọn"] -> onStart; bấm được khi đã chọn ít nhất một từ
-        BottomActions { PrimaryButton("Ôn ${picked.size} từ đã chọn", onStart, enabled = picked.isNotEmpty()) }
+        // [Nút "Ôn {n} từ đã chọn"] -> mở hộp thoại "Chọn cách ôn"; bấm được khi đã chọn ít nhất một từ
+        BottomActions { PrimaryButton("Ôn ${picked.size} từ đã chọn", { choosing = true }, enabled = picked.isNotEmpty()) }
     }
 }

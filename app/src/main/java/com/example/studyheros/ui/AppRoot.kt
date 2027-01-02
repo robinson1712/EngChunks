@@ -16,6 +16,7 @@ import com.example.studyheros.ui.components.NavItem
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.key
+import com.example.studyheros.ui.common.ReviewRequest
 import com.example.studyheros.ui.common.ScreenScope
 import com.example.studyheros.domain.AccountScope
 import com.example.studyheros.data.repository.ContentRepository
@@ -27,6 +28,8 @@ import com.example.studyheros.domain.GameProgress
 import com.example.studyheros.domain.LessonSession
 import com.example.studyheros.domain.LessonStep
 import com.example.studyheros.domain.ReviewMode
+import com.example.studyheros.domain.ReviewStyle
+import com.example.studyheros.ui.review.ReviewGameScreen
 import com.example.studyheros.ui.lesson.LessonViewModel
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.compose.runtime.collectAsState
@@ -43,6 +46,7 @@ import com.example.studyheros.ui.games.LessonFillBlankScreen
 import com.example.studyheros.ui.games.LessonMatchScreen
 import com.example.studyheros.ui.games.LessonSentenceBuildScreen
 import com.example.studyheros.ui.profile.ProfileScreen
+import com.example.studyheros.ui.review.ReviewDueListScreen
 import com.example.studyheros.ui.review.ReviewHomeScreen
 import com.example.studyheros.ui.review.ReviewSessionScreen
 import com.example.studyheros.ui.review.ReviewWordPickerScreen
@@ -68,6 +72,7 @@ import com.example.studyheros.ui.result.LessonResultScreen
  *  - Biến screen giữ màn đang mở; đổi màn = gán screen = Screen.Xxx. App không dùng thư viện Navigation.
  *  - Khối when (screen) chọn hàm vẽ màn. Màn con không tự chuyển màn: nó gọi lambda (onBack, onFinish...) và lambda ở đây gán screen.
  *  - Nút Back của máy: backTarget cho biết lùi về màn nào.
+ *  - Bấm thông báo mở Ôn tập: MainActivity bật openReview, ReviewRequest đổi screen (hỏi trước nếu màn đang mở có việc dở chưa lưu).
  *
  * AI GỌI: MainActivity gọi AppRoot sau khi đã đăng nhập hoặc vào với tư cách khách.
  *
@@ -81,9 +86,12 @@ sealed interface Screen {
     data object Profile : Screen
     /** Ôn tập: chọn nhánh app gợi ý hoặc từ tự chọn. */
     data object Review : Screen
-    data class ReviewSession(val mode: ReviewMode) : Screen
+    /** Một lượt ôn của nhánh [mode] theo cách ôn [style]. */
+    data class ReviewSession(val mode: ReviewMode, val style: ReviewStyle = ReviewStyle.FLIP) : Screen
     /** Chọn từ vựng muốn ôn. */
     data object VocabPick : Screen
+    /** Mọi từ đến hạn của App gợi ý, bỏ tick từ chưa muốn ôn. */
+    data object ReviewDue : Screen
     /** Flash card: chọn ôn theo chủ đề hoặc bài học của bạn. */
     data object Vocab : Screen
     data object FlashTopics : Screen
@@ -141,8 +149,9 @@ fun Screen.route(): String = encode() ?: when (this) {
     Screen.Home -> "Home"
     Screen.Profile -> "Profile"
     Screen.Review -> "Review"
-    is Screen.ReviewSession -> "ReviewSession|${mode.name}"
+    is Screen.ReviewSession -> "ReviewSession|${mode.name}|${style.name}"
     Screen.VocabPick -> "VocabPick"
+    Screen.ReviewDue -> "ReviewDue"
     Screen.Vocab -> "Vocab"
     Screen.FlashTopics -> "FlashTopics"
     is Screen.FlashLessons -> "FlashLessons|$topicId"
@@ -168,8 +177,9 @@ fun screenFromRoute(r: String, hasQuestion: (String) -> Boolean): Screen {
     return when (p[0]) {
         "Profile" -> Screen.Profile
         "Review" -> Screen.Review
-        "ReviewSession" -> Screen.ReviewSession(ReviewMode.of(arg))
+        "ReviewSession" -> Screen.ReviewSession(ReviewMode.of(arg), ReviewStyle.of(p.getOrNull(2).orEmpty()))
         "VocabPick" -> Screen.VocabPick
+        "ReviewDue" -> Screen.ReviewDue
         "Vocab" -> Screen.Vocab
         "FlashTopics" -> Screen.FlashTopics
         "FlashLessons" -> if (arg.isEmpty()) Screen.FlashTopics else Screen.FlashLessons(arg)
@@ -210,7 +220,7 @@ private fun backTarget(s: Screen): Screen = when (s) {
     is Screen.FlashLessons -> Screen.FlashTopics
     is Screen.MyLessonEdit -> s.lessonId?.let { Screen.Deck(FlashDeck.Mine(it)) } ?: Screen.MyLessons
     Screen.FlashTopics, Screen.MyLessons -> Screen.Vocab
-    is Screen.ReviewSession, Screen.VocabPick -> Screen.Review
+    is Screen.ReviewSession, Screen.VocabPick, Screen.ReviewDue -> Screen.Review
     Screen.Leaderboard -> Screen.Home
     // Ôn luyện toàn diện mở từ bài tự tạo nên lùi về đúng bài đó
     is Screen.Chunks -> ownDeck(s.questionId) ?: Screen.Home
@@ -234,7 +244,7 @@ fun LessonSession.toScreen(hasQuestion: (String) -> Boolean): Screen? {
 
 /** Màn điều hướng chính. Lượt học đang dở do [LessonViewModel] giữ và ghi vào database (bảng lesson_session). */
 @Composable
-fun AppRoot(startOnReview: Boolean = false) {
+fun AppRoot(openReview: Boolean = false, onReviewHandled: () -> Unit = {}) {
     val app: AppViewModel = viewModel()
     // mỗi tài khoản một LessonViewModel (AppRoot được dựng lại khi đổi tài khoản)
     val lesson: LessonViewModel = viewModel(key = "lesson-" + AccountScope.owner(app.account))
@@ -243,25 +253,31 @@ fun AppRoot(startOnReview: Boolean = false) {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
         return
     }
-    AppContent(app, lesson, startOnReview)
+    AppContent(app, lesson, openReview, onReviewHandled)
 }
 
 @Composable
-private fun AppContent(app: AppViewModel, lesson: LessonViewModel, startOnReview: Boolean) {
+private fun AppContent(app: AppViewModel, lesson: LessonViewModel, openReview: Boolean, onReviewHandled: () -> Unit) {
     val session by lesson.session.collectAsState()
     val hasQuestion: (String) -> Boolean = { lesson.question(it) != null }
     val scope = rememberCoroutineScope()
     // tắt app giữa bài thì mở lại đúng bài; đã rời bài về Trang chủ thì mở Trang chủ (có thẻ tiếp tục)
     // rememberSaveable: xoay màn hình vẫn ở đúng màn đang mở
     var screen by androidx.compose.runtime.saveable.rememberSaveable(saver = screenSaver(hasQuestion)) {
-        mutableStateOf(if (startOnReview) Screen.ReviewSession(ReviewMode.SMART) else session?.takeIf { it.inLesson }?.toScreen(hasQuestion) ?: Screen.Home)
+        // vào thẳng Ôn tập: dựng màn bài học dở trước dù một nhịp thì markStudiedToday đã tính streak
+        mutableStateOf(if (openReview) Screen.Review else session?.takeIf { it.inLesson }?.toScreen(hasQuestion) ?: Screen.Home)
     }
     // Từ bị bỏ tick ở từng bài Flash card, khoá là FlashDeck.encode(). Giữ ở đây vì màn bài bị huỷ khi mở màn luyện.
     var skipped by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(emptyMap<String, Set<Int>>()) }
     fun skippedIn(deck: FlashDeck) = skipped[deck.encode()].orEmpty()
+    // Từ đến hạn bị bỏ tick ở App gợi ý. Giữ ở đây vì màn Ôn tập, màn Từ cần ôn và lượt ôn đều cần, mà mỗi màn bị huỷ khi rời đi.
+    var dueSkipped by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(emptySet<Int>()) }
     // Vào học là tính streak: bỏ dở giữa chừng vẫn giữ chuỗi ngày.
     val inLesson = screen is Screen.Match || screen is Screen.FillBlank || screen is Screen.Build || screen is Screen.Speak
-    LaunchedEffect(inLesson) { if (inLesson) lesson.markStudiedToday() }
+    // sắp sang Ôn tập theo thông báo (màn bài học vừa được dựng lại) thì không tính là học tiếp
+    LaunchedEffect(inLesson) { if (inLesson && !openReview) lesson.markStudiedToday() }
+    // đặt trước các return sớm bên dưới để nhận được yêu cầu ở mọi màn
+    ReviewRequest(openReview, onReviewHandled) { screen = Screen.Review }
     LaunchedEffect(screen) { lesson.setInLesson(screen.encode() != null) }
     // [Nút Back của máy] -> backTarget; ở Trang chủ thì để hệ thống thoát app
     BackHandler(enabled = screen !is Screen.Home) { screen = backTarget(screen) }
@@ -311,12 +327,22 @@ private fun AppContent(app: AppViewModel, lesson: LessonViewModel, startOnReview
         is Screen.AdminEdit -> AdminLessonEditScreen(s.questionId, onDone = { screen = Screen.Admin })
         // ---- Ôn tập
         Screen.Review -> ReviewHomeScreen(
-            onStart = { screen = Screen.ReviewSession(it) },
+            onStart = { mode, style -> screen = Screen.ReviewSession(mode, style) },
             onPick = { screen = Screen.VocabPick },
             onLockScreen = { screen = Screen.Profile },
+            dueSkipped = dueSkipped,
+            onList = { screen = Screen.ReviewDue },
         )
-        is Screen.ReviewSession -> ReviewSessionScreen(s.mode, onBack = { screen = backTarget(s) })
-        Screen.VocabPick -> ReviewWordPickerScreen(onStart = { screen = Screen.ReviewSession(ReviewMode.PICKED) }, onBack = { screen = backTarget(s) })
+        is Screen.ReviewSession ->
+            if (s.style == ReviewStyle.FLIP) ReviewSessionScreen(s.mode, onBack = { screen = backTarget(s) }, skipped = dueSkipped)
+            else ReviewGameScreen(s.mode, s.style, onBack = { screen = backTarget(s) }, skipped = dueSkipped)
+        Screen.ReviewDue -> ReviewDueListScreen(
+            skipped = dueSkipped,
+            onSkip = { dueSkipped = it },
+            onStart = { screen = Screen.ReviewSession(ReviewMode.SMART, it) },
+            onBack = { screen = backTarget(s) },
+        )
+        Screen.VocabPick -> ReviewWordPickerScreen(onStart = { screen = Screen.ReviewSession(ReviewMode.PICKED, it) }, onBack = { screen = backTarget(s) })
         // ---- Flash card
         Screen.Vocab -> FlashCardHomeScreen(
             modes = listOf(

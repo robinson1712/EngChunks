@@ -127,10 +127,7 @@ class FlashCardViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Với mỗi từ: các từ khác cùng nghĩa, gõ chúng cũng đúng. */
     // Gọi khi: mở màn "Gõ chữ" | Đọc: mọi từ, để chấp nhận cả từ khác cùng nghĩa
-    suspend fun sameMeaning(words: List<VocabEntry>): Map<Int, List<VocabEntry>> {
-        val byMeaning = all().groupBy { it.meaning }
-        return words.associate { w -> w.id to byMeaning[w.meaning].orEmpty().filter { it.id != w.id } }
-    }
+    suspend fun sameMeaning(words: List<VocabEntry>): Map<Int, List<VocabEntry>> = Vocab.sameMeaning(words, all())
 
     /**
      * Ghi kết quả ôn; chạy ở phạm vi app để rời màn ngay vẫn kịp lưu. Một bộ từ có thể luyện nhiều lần trong ngày nên từ đã sai

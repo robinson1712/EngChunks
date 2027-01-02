@@ -168,6 +168,7 @@ private class Listener(context: android.content.Context, private val recording: 
  *
  * AI MỞ MÀN NÀY
  *  - Xong hoặc bỏ qua trò Ghép câu, hoặc mở lại lượt đang dở: AppRoot (Screen.Speak).
+ *  - Trò cuối của "Ôn tập toàn diện": ReviewGameScreen (điểm nói không lưu, không vào lịch ôn).
  * Cụm và tiến độ đã lưu do AppRoot truyền vào. Tiến độ báo ra qua onProgress; đọc xong hoặc bỏ qua thì AppRoot gọi
  * LessonViewModel.finish -> SessionResultStore (session_results), ScheduleStore (vocab_progress), ProgressStore (progress, day_xp).
  * Bản ghi âm do RecordingViewModel giữ, chỉ là tệp tạm trên máy.
@@ -199,6 +200,8 @@ fun LessonSpeakingScreen(
     progress: GameProgress = GameProgress(),
     onProgress: ((GameProgress) -> Unit)? = null,
     recording: RecordingViewModel = viewModel(),
+    /** Chữ đứng trước dòng phụ của đầu màn ("Bước 5/5"). */
+    step: String? = null,
 ) {
     val context = LocalContext.current
     // lượt dở của bản cũ có thể đã đọc hết các câu (đang ở phần tự trả lời): mở lại ở câu cuối
@@ -242,7 +245,7 @@ fun LessonSpeakingScreen(
 
     Column(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         // [Mũi tên quay lại] -> onBack
-        GradientHeader("Luyện nói", "Câu ${index + 1}/${chunks.size} · đọc to câu bên dưới", onBack = onBack)
+        GradientHeader("Luyện nói", listOfNotNull(step, "Câu ${index + 1}/${chunks.size} · đọc to câu bên dưới").joinToString(" · "), onBack = onBack)
         AppProgress(index / chunks.size.toFloat(), Modifier.padding(horizontal = ScreenPadding, vertical = 12.dp))
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = ScreenPadding), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             AppCard {

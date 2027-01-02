@@ -52,6 +52,7 @@ import com.example.studyheros.ui.theme.readableOn
  *  - Bài học và Ôn luyện toàn diện: AppRoot (Screen.Match). Kết quả giao cho LessonViewModel -> SessionStore
  *    -> bảng lesson_session; học xong cả lượt mới ghi lịch ôn.
  *  - "Nối từ" (Flash card): FlashCardMatchScreen. Kết quả giao cho FlashCardViewModel.review -> ScheduleStore -> bảng vocab_progress.
+ *  - Nối từ và Ôn tập toàn diện của tab Ôn tập: ReviewGameScreen (kết quả do ReviewGameViewModel ghi).
  * Màn này KHÔNG tự lưu và không gọi repository: nó chỉ báo ra ngoài qua onProgress, onAnswer, onFinish.
  *
  * THAO TÁC TRÊN MÀN                  | CHẠY GÌ                    | KẾT QUẢ
@@ -82,6 +83,8 @@ fun LessonMatchScreen(
     onProgress: ((GameProgress) -> Unit)? = null,
     /** Gọi ngay mỗi lần nối với id cụm đang chọn ở cột trái và kết quả; null = không cần biết kết quả từng cụm. */
     onAnswer: ((chunkId: String, recall: Recall) -> Unit)? = null,
+    /** Chữ đứng trước dòng phụ của đầu màn ("Bước 1/5", "Vòng 2/4"). */
+    step: String? = null,
 ) {
     // Cột phải: nghĩa được xáo thứ tự (cùng bộ cụm thì thứ tự xáo luôn như nhau)
     val meanings = remember(chunks) { chunks.shuffled(java.util.Random(chunks.joinToString { it.id }.hashCode().toLong())) }
@@ -105,7 +108,7 @@ fun LessonMatchScreen(
 
     Column(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         // [Mũi tên quay lại] -> onBack
-        GradientHeader("Nối cụm với nghĩa", "Chạm cụm bên trái, rồi chạm nghĩa đúng bên phải", onBack = onBack)
+        GradientHeader("Nối cụm với nghĩa", listOfNotNull(step, "Chạm cụm bên trái, rồi chạm nghĩa đúng bên phải").joinToString(" · "), onBack = onBack)
         AppProgress(
             state.matched.size / state.total.toFloat(),
             Modifier.padding(horizontal = 20.dp, vertical = 12.dp),

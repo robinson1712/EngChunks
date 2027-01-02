@@ -2,7 +2,7 @@ package com.example.studyheros.domain
 
 import java.time.LocalDate
 
-/** Nội dung một thông báo nhắc học; [openReview] = bấm vào mở thẳng "Ôn hôm nay", không thì mở Trang chủ. */
+/** Nội dung một thông báo nhắc học; [openReview] = bấm vào mở màn Ôn tập, không thì chỉ mở app. */
 data class ReminderNote(val title: String, val text: String, val openReview: Boolean)
 
 /**

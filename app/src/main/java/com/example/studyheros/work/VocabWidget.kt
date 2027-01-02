@@ -23,7 +23,7 @@ import kotlinx.coroutines.launch
 // "Từ khác ›"               | showNext
 // "Hiện nghĩa"              | reveal
 // "Chưa nhớ" / "Đã nhớ"     | answer
-// Chỗ còn lại của widget    | openApp: mở app
+// Chỗ còn lại của widget    | OpenApp.home: mở app
 class VocabWidget : AppWidgetProvider() {
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) = async(context) { LockScreenNotifier.refresh(it, LockSpot.WIDGET) }
 
@@ -68,7 +68,7 @@ class VocabWidget : AppWidgetProvider() {
                 // [Nút "Đã nhớ"] -> answer(true)
                 setOnClickPendingIntent(R.id.widget_known, click(LockScreenNotifier.ACTION_KNOWN))
                 // [Chạm chỗ còn lại] -> mở app
-                setOnClickPendingIntent(R.id.widget_root, LockScreenNotifier.openApp(context))
+                setOnClickPendingIntent(R.id.widget_root, OpenApp.home(context))
             }
             AppWidgetManager.getInstance(context).updateAppWidget(component(context), v)
         }

@@ -13,12 +13,14 @@ data class VocabEntry(
     val example: String = "", val chunkId: String? = null, val topicId: String = "",
     /** Nghĩa tiếng Việt của cả câu [example]. */
     val exampleVi: String = "",
+    /** Các dạng khác của cụm chủ đề ([Chunk.variants]), để tìm được cụm trong câu ví dụ; từ tự thêm thì rỗng. */
+    val variants: List<String> = emptyList(),
 ) {
     /** Dạng cụm để dùng chung trò nối và gợi ý của phần bài học. */
-    fun toChunk() = Chunk(id.toString(), topicId, word, meaning, example.ifEmpty { word }, exampleVi = exampleVi)
+    fun toChunk() = Chunk(id.toString(), topicId, word, meaning, example.ifEmpty { word }, variants, exampleVi)
 
     companion object {
-        fun of(c: Chunk) = VocabEntry(VocabIds.ofChunk(c.id), c.text, c.meaning, c.example, c.id, c.topicId, c.exampleVi)
+        fun of(c: Chunk) = VocabEntry(VocabIds.ofChunk(c.id), c.text, c.meaning, c.example, c.id, c.topicId, c.exampleVi, c.variants)
     }
 }
 
@@ -117,5 +119,14 @@ object Vocab {
             if (r != null) r += w else rounds += arrayListOf(w)
         }
         return rounds
+    }
+
+    /** Nghĩa để so hai từ có trùng nghĩa không: không kể hoa/thường và khoảng trắng thừa. */
+    fun meaningKey(w: VocabEntry): String = MyLessonForm.clean(w.meaning).lowercase()
+
+    /** Với mỗi từ trong [words]: các từ khác trong [all] có cùng nghĩa ([meaningKey]), gõ chúng cũng đúng. */
+    fun sameMeaning(words: List<VocabEntry>, all: List<VocabEntry>): Map<Int, List<VocabEntry>> {
+        val byMeaning = all.groupBy(::meaningKey)
+        return words.associate { w -> w.id to byMeaning[meaningKey(w)].orEmpty().filter { it.id != w.id } }
     }
 }

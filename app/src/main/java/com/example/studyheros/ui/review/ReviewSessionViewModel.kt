@@ -37,6 +37,8 @@ data class ReviewSessionUiState(
 class ReviewSessionViewModel(app: Application) : AndroidViewModel(app) {
     private val repo = ReviewRepository(app)
     private var mode: ReviewMode? = null
+    /** Id các từ bị bỏ tick ở App gợi ý. */
+    private var skipped = emptySet<Int>()
     /** Lần ghi gần nhất; các lần ghi nối đuôi nhau nên đợi nó là đợi hết. */
     private var lastWrite: Job? = null
     val today: LocalDate = LocalDate.now(XpStreak.VN)
@@ -46,7 +48,7 @@ class ReviewSessionViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Bắt đầu phiên; gọi lại khi xoay màn hình thì giữ phiên đang ôn. */
     // Gọi khi: màn phiên ôn mở ra | Đọc: qua restart | Ghi: không
-    fun start(m: ReviewMode) { if (mode == null) { mode = m; restart() } }
+    fun start(m: ReviewMode, skipped: Set<Int> = emptySet()) { if (mode == null) { mode = m; this.skipped = skipped; restart() } }
 
     /** Lấy danh sách mới: các thẻ đến hạn còn lại, hoặc ôn lại các từ đã chọn. */
     // Gọi khi: mở phiên, nút "Ôn tiếp" hoặc "Ôn lại lượt nữa" | Đọc: ReviewRepository.queue | Ghi: không
@@ -56,7 +58,7 @@ class ReviewSessionViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             // lấy danh sách trước khi ghi xong thì thiếu từ vừa bấm "Chưa nhớ"
             lastWrite?.join()
-            val all = repo.queue(m, today)
+            val all = repo.queue(m, today, skipped)
             val session = if (m == ReviewMode.SMART) all.take(ReviewPlan.SESSION_SIZE) else all
             _state.value = ReviewSessionUiState(session, remaining = all.size - session.size)
         }

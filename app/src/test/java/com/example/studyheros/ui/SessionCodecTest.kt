@@ -2,6 +2,7 @@ package com.example.studyheros.ui
 
 import com.example.studyheros.domain.FlashDeck
 import com.example.studyheros.domain.ReviewMode
+import com.example.studyheros.domain.ReviewStyle
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -25,7 +26,7 @@ class SessionCodecTest {
         val lesson = FlashDeck.OfLesson("w-1")
         val mine = FlashDeck.Mine("a-1")
         val all = listOf(
-            Screen.Home, Screen.Profile, Screen.Review, Screen.ReviewSession(ReviewMode.SMART), Screen.ReviewSession(ReviewMode.PICKED), Screen.VocabPick, Screen.Vocab,
+            Screen.Home, Screen.Profile, Screen.Review, Screen.ReviewSession(ReviewMode.SMART), Screen.ReviewSession(ReviewMode.PICKED), Screen.ReviewDue, Screen.VocabPick, Screen.Vocab,
             Screen.FlashTopics, Screen.FlashLessons("work"), Screen.MyLessons, Screen.MyLessonEdit(), Screen.MyLessonEdit("a-1"), Screen.Deck(lesson), Screen.Deck(mine),
             Screen.VocabFlash(lesson), Screen.VocabFlash(mine), Screen.VocabMatch(lesson), Screen.VocabMatch(mine), Screen.VocabTyping(lesson), Screen.VocabTyping(mine),
             Screen.Questions(), Screen.Questions("home"),
@@ -35,6 +36,16 @@ class SessionCodecTest {
         all.forEach { assertEquals(it, screenFromRoute(it.route(), known)) }
         assertEquals(Screen.Home, screenFromRoute("junk", known))
         assertEquals(Screen.Vocab, screenFromRoute("VocabMatch|3", known)) // dạng cũ: số bài của bộ từ vựng đã bỏ
+    }
+
+    @Test fun everyReviewStyleSurvivesRouteAndOldRoutesOpenTheFlipSession() {
+        for (mode in ReviewMode.entries) for (style in ReviewStyle.entries) {
+            val s = Screen.ReviewSession(mode, style)
+            assertEquals(s, screenFromRoute(s.route(), known))
+        }
+        // lưu từ bản trước việc 108: chưa có cách ôn
+        assertEquals(Screen.ReviewSession(ReviewMode.SMART, ReviewStyle.FLIP), screenFromRoute("ReviewSession|SMART", known))
+        assertEquals(Screen.ReviewSession(ReviewMode.PICKED, ReviewStyle.FLIP), screenFromRoute("ReviewSession|PICKED|junk", known))
     }
 
     // AC-10: dạng lưu của bản cũ (topic:<id>) về màn Flash card, không crash

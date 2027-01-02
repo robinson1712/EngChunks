@@ -3,6 +3,7 @@ package com.example.studyheros.ui.admin
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
 import androidx.activity.compose.BackHandler
+import com.example.studyheros.ui.common.UnsavedWork
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -98,6 +99,7 @@ import com.example.studyheros.ui.vocab.AiNote
  * "Lưu bài học" / "Lưu thay đổi"    | vm.save, onDone   | còn lỗi thì tô đỏ từng ô, đủ thì lưu và về danh sách
  * "Xoá bài học này"                 | mở hộp thoại      | chỉ hiện khi sửa bài đã có
  * "Xoá" / "Hủy"                     | vm.delete, onDone | xoá bài rồi về danh sách, hoặc thôi
+ * Bấm thông báo mở Ôn tập           | UnsavedWork       | có thay đổi thì AppRoot hỏi "Sang Ôn tập?"
  */
 /**
  * Thêm/sửa bài học (chỉ admin): chủ đề, tên bài, trạng thái Nháp/Xuất bản/Ẩn
@@ -129,6 +131,7 @@ fun AdminLessonEditScreen(questionId: String?, onDone: () -> Unit, modifier: Mod
     fun leave() { if (vm.changed) confirmLeave = true else onDone() }
     // [Phím Back của máy] -> leave
     BackHandler { leave() }
+    UnsavedWork(vm.changed)
 
     Column(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).imePadding()) {
         // [Mũi tên quay lại] -> leave

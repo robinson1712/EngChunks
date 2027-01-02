@@ -1,6 +1,7 @@
 package com.example.studyheros.ui.vocab
 
 import androidx.activity.compose.BackHandler
+import com.example.studyheros.ui.common.UnsavedWork
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -75,6 +76,7 @@ import com.example.studyheros.ui.components.appFieldColors
  * "Lưu bài học"                     | vm.save, onSaved            | lưu rồi sang màn bộ từ; còn lỗi thì cuộn tới chỗ lỗi
  * Mũi tên quay lại, Back            | leave                       | có thay đổi thì hỏi "Bỏ thay đổi?"
  * "Bỏ thay đổi" / "Ở lại"           | onBack / đóng hộp thoại     | rời màn, hoặc sửa tiếp
+ * Bấm thông báo mở Ôn tập           | UnsavedWork                 | có thay đổi thì AppRoot hỏi "Sang Ôn tập?"
  */
 /** Thêm ([lessonId] = null) hoặc sửa bài học tự tạo: tên bài và nhiều từ, mỗi từ gồm tiếng Anh, nghĩa, câu ví dụ và nghĩa câu. */
 @Composable
@@ -93,6 +95,7 @@ fun MyLessonEditScreen(lessonId: String?, onSaved: (lessonId: String) -> Unit, o
     fun leave() { if (vm.changed) confirmLeave = true else onBack() }
     // [Phím Back của máy] -> leave
     BackHandler { leave() }
+    UnsavedWork(vm.changed)
 
     // hộp thoại xin đồng ý nằm trong dòng đang chờ: xoay màn hình mà dòng đó ra ngoài vùng vẽ thì phải cuộn tới, không thì mất hộp thoại
     val waiting = hint?.takeIf { it.hint == PhraseHint.NoConsent }?.rowId ?: asking.entries.firstOrNull { it.value == PhraseHint.NoConsent }?.key
