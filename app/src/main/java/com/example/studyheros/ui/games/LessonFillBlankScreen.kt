@@ -47,6 +47,7 @@ import com.example.studyheros.ui.theme.readableOn
  * AI MỞ MÀN NÀY
  *  - Xong hoặc bỏ qua trò Nối cụm: AppRoot (Screen.FillBlank).
  *  - Mũi tên quay lại ở màn Ghép câu, hoặc mở lại lượt đang dở: AppRoot.
+ *  - Lượt "Ôn tập toàn diện": ReviewGameScreen (truyền thêm [options], [step]; kết quả do ReviewGameViewModel ghi).
  * Cụm và tiến độ đã lưu do AppRoot truyền vào. Màn không tự lưu, chỉ báo ra ngoài (onProgress, onAnswer, onFinish, onSkip);
  * AppRoot giao cho LessonViewModel -> SessionStore -> bảng lesson_session.
  *
@@ -76,6 +77,10 @@ fun LessonFillBlankScreen(
     onProgress: ((GameProgress) -> Unit)? = null,
     /** Gọi ngay mỗi lần chọn đáp án với id cụm đang hỏi và kết quả. */
     onAnswer: ((chunkId: String, recall: Recall) -> Unit)? = null,
+    /** Các cụm làm đáp án khi hỏi một cụm; Ôn tập thêm cụm đệm vào đây mà không hỏi chúng. */
+    options: (Chunk) -> List<Chunk> = { chunks },
+    /** Chữ đứng trước dòng phụ của đầu màn ("Bước 2/5"). */
+    step: String? = null,
 ) {
     var state by remember { mutableStateOf(FillBlankState(chunks, progress.index.coerceIn(0, chunks.lastIndex), progress.mistakes, progress.solved)) }
     var wrong by remember { mutableStateOf<String?>(null) }
@@ -90,11 +95,14 @@ fun LessonFillBlankScreen(
     if (showScore) ScoreDialog("Điền cụm còn thiếu", state.mistakes) {
         onFinish(state.correctWithoutHint && !hints.anyUsed, LessonScore.game(state.mistakes))
     }
-    val options = remember(state.index) { chunks.shuffled(java.util.Random(state.index.toLong() + 7)) }
+    val choices = remember(state.index) { options(state.current).shuffled(java.util.Random(state.index.toLong() + 7)) }
 
     Column(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         // [Mũi tên quay lại] -> onBack
-        GradientHeader("Điền cụm còn thiếu", "Câu ${minOf(state.index + 1, chunks.size)}/${chunks.size} · chọn cụm hợp với câu", onBack = onBack)
+        GradientHeader(
+            "Điền cụm còn thiếu", listOfNotNull(step, "Câu ${minOf(state.index + 1, chunks.size)}/${chunks.size} · chọn cụm hợp với câu").joinToString(" · "),
+            onBack = onBack,
+        )
         AppProgress(state.index / chunks.size.toFloat(), Modifier.padding(horizontal = ScreenPadding, vertical = 12.dp))
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = ScreenPadding), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             AppCard(
@@ -111,7 +119,7 @@ fun LessonFillBlankScreen(
                 }
             }
             Text("Chọn đáp án", Modifier.padding(top = 6.dp), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            options.forEach { o ->
+            choices.forEach { o ->
                 val tile = when {
                     wrong == o.id -> TileState.Wrong
                     state.solved && o.id == state.current.id -> TileState.Correct

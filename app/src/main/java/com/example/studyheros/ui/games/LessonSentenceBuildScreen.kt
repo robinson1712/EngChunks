@@ -55,6 +55,7 @@ import com.example.studyheros.ui.theme.readableOn
  * AI MỞ MÀN NÀY
  *  - Xong hoặc bỏ qua trò Điền cụm: AppRoot (Screen.Build).
  *  - Mũi tên quay lại ở màn Luyện nói, hoặc mở lại lượt đang dở: AppRoot.
+ *  - Lượt "Ôn tập toàn diện": ReviewGameScreen (kết quả do ReviewGameViewModel ghi).
  * Cụm và tiến độ đã lưu do AppRoot truyền vào. Màn không tự lưu, chỉ báo ra ngoài (onProgress, onAnswer, onFinish, onSkip);
  * AppRoot giao cho LessonViewModel -> SessionStore -> bảng lesson_session.
  *
@@ -84,6 +85,8 @@ fun LessonSentenceBuildScreen(
     onProgress: ((GameProgress) -> Unit)? = null,
     /** Gọi ngay khi lần chạm làm đổi kết quả của cụm đang ghép (xem [SentenceBuildState.recallAfter]). */
     onAnswer: ((chunkId: String, recall: Recall) -> Unit)? = null,
+    /** Chữ đứng trước dòng phụ của đầu màn ("Bước 4/5"). */
+    step: String? = null,
 ) {
     var state by remember {
         val start = SentenceBuildState(chunks, progress.index.coerceIn(0, chunks.lastIndex), mistakes = progress.mistakes)
@@ -105,7 +108,7 @@ fun LessonSentenceBuildScreen(
 
     Column(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         // [Mũi tên quay lại] -> onBack
-        GradientHeader("Ghép câu", "Câu ${state.index + 1}/${chunks.size} · chạm các từ theo đúng thứ tự", onBack = onBack)
+        GradientHeader("Ghép câu", listOfNotNull(step, "Câu ${state.index + 1}/${chunks.size} · chạm các từ theo đúng thứ tự").joinToString(" · "), onBack = onBack)
         AppProgress(state.index / chunks.size.toFloat(), Modifier.padding(horizontal = ScreenPadding, vertical = 12.dp))
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = ScreenPadding), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             AppCard {
