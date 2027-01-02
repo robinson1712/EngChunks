@@ -42,9 +42,8 @@ import com.example.studyheros.ui.theme.Amber500
  * MÀN: "Ôn hôm nay" hoặc "Ôn từ bạn chọn" (lần lượt từng thẻ, tự chấm nhớ hay chưa)
  *
  * AI MỞ MÀN NÀY
- *  - Màn Ôn tập, nút "Ôn ngay {n} thẻ" hoặc "Ôn {n} từ đã chọn": AppRoot.
- *  - Màn Chọn từ, nút "Ôn {n} từ đã chọn": AppRoot.
- *  - Bấm thông báo nhắc ôn khi app chưa mở: MainActivity truyền startOnReview cho AppRoot.
+ *  - Màn Ôn tập, ô "Lật thẻ" của một nhánh: AppRoot.
+ *  - Màn Chọn từ hoặc Từ cần ôn, "Lật thẻ" trong hộp thoại "Chọn cách ôn": AppRoot.
  * Dữ liệu lấy và ghi qua ReviewSessionViewModel -> ReviewRepository -> bảng vocab_progress, progress, day_xp.
  *
  * THAO TÁC TRÊN MÀN       | CHẠY GÌ            | KẾT QUẢ
@@ -56,11 +55,11 @@ import com.example.studyheros.ui.theme.Amber500
  * "Về Ôn tập"             | onBack             | Về màn Ôn tập
  * Nút quay lại            | onBack             | Về màn Ôn tập; các thẻ đã chấm vẫn được lưu
  */
-/** Một phiên ôn của nhánh [mode]: lần lượt từng thẻ/từ, tự chấm nhớ/chưa nhớ rồi cập nhật lịch ôn. */
+/** Một phiên ôn của nhánh [mode]: lần lượt từng thẻ/từ, tự chấm nhớ/chưa nhớ rồi cập nhật lịch ôn. [skipped] = từ bị bỏ tick ở App gợi ý. */
 @Composable
-fun ReviewSessionScreen(mode: ReviewMode, onBack: () -> Unit, modifier: Modifier = Modifier) {
+fun ReviewSessionScreen(mode: ReviewMode, onBack: () -> Unit, skipped: Set<Int> = emptySet(), modifier: Modifier = Modifier) {
     val vm: ReviewSessionViewModel = viewModel()
-    LaunchedEffect(mode) { vm.start(mode) }
+    LaunchedEffect(mode) { vm.start(mode, skipped) }
     val ui = vm.state.collectAsState().value ?: return
     val queue = ui.queue
     val index = ui.index
