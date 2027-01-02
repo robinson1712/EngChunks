@@ -16,6 +16,7 @@ import com.example.studyheros.ui.components.NavItem
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.key
+import com.example.studyheros.ui.common.ReviewRequest
 import com.example.studyheros.ui.common.ScreenScope
 import com.example.studyheros.domain.AccountScope
 import com.example.studyheros.data.repository.ContentRepository
@@ -71,6 +72,7 @@ import com.example.studyheros.ui.result.LessonResultScreen
  *  - Biến screen giữ màn đang mở; đổi màn = gán screen = Screen.Xxx. App không dùng thư viện Navigation.
  *  - Khối when (screen) chọn hàm vẽ màn. Màn con không tự chuyển màn: nó gọi lambda (onBack, onFinish...) và lambda ở đây gán screen.
  *  - Nút Back của máy: backTarget cho biết lùi về màn nào.
+ *  - Bấm thông báo mở Ôn tập: MainActivity bật openReview, ReviewRequest đổi screen (hỏi trước nếu màn đang mở có việc dở chưa lưu).
  *
  * AI GỌI: MainActivity gọi AppRoot sau khi đã đăng nhập hoặc vào với tư cách khách.
  *
@@ -242,7 +244,7 @@ fun LessonSession.toScreen(hasQuestion: (String) -> Boolean): Screen? {
 
 /** Màn điều hướng chính. Lượt học đang dở do [LessonViewModel] giữ và ghi vào database (bảng lesson_session). */
 @Composable
-fun AppRoot(startOnReview: Boolean = false) {
+fun AppRoot(openReview: Boolean = false, onReviewHandled: () -> Unit = {}) {
     val app: AppViewModel = viewModel()
     // mỗi tài khoản một LessonViewModel (AppRoot được dựng lại khi đổi tài khoản)
     val lesson: LessonViewModel = viewModel(key = "lesson-" + AccountScope.owner(app.account))
@@ -251,18 +253,19 @@ fun AppRoot(startOnReview: Boolean = false) {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
         return
     }
-    AppContent(app, lesson, startOnReview)
+    AppContent(app, lesson, openReview, onReviewHandled)
 }
 
 @Composable
-private fun AppContent(app: AppViewModel, lesson: LessonViewModel, startOnReview: Boolean) {
+private fun AppContent(app: AppViewModel, lesson: LessonViewModel, openReview: Boolean, onReviewHandled: () -> Unit) {
     val session by lesson.session.collectAsState()
     val hasQuestion: (String) -> Boolean = { lesson.question(it) != null }
     val scope = rememberCoroutineScope()
     // tắt app giữa bài thì mở lại đúng bài; đã rời bài về Trang chủ thì mở Trang chủ (có thẻ tiếp tục)
     // rememberSaveable: xoay màn hình vẫn ở đúng màn đang mở
     var screen by androidx.compose.runtime.saveable.rememberSaveable(saver = screenSaver(hasQuestion)) {
-        mutableStateOf(if (startOnReview) Screen.Review else session?.takeIf { it.inLesson }?.toScreen(hasQuestion) ?: Screen.Home)
+        // vào thẳng Ôn tập: dựng màn bài học dở trước dù một nhịp thì markStudiedToday đã tính streak
+        mutableStateOf(if (openReview) Screen.Review else session?.takeIf { it.inLesson }?.toScreen(hasQuestion) ?: Screen.Home)
     }
     // Từ bị bỏ tick ở từng bài Flash card, khoá là FlashDeck.encode(). Giữ ở đây vì màn bài bị huỷ khi mở màn luyện.
     var skipped by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(emptyMap<String, Set<Int>>()) }
@@ -271,7 +274,10 @@ private fun AppContent(app: AppViewModel, lesson: LessonViewModel, startOnReview
     var dueSkipped by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(emptySet<Int>()) }
     // Vào học là tính streak: bỏ dở giữa chừng vẫn giữ chuỗi ngày.
     val inLesson = screen is Screen.Match || screen is Screen.FillBlank || screen is Screen.Build || screen is Screen.Speak
-    LaunchedEffect(inLesson) { if (inLesson) lesson.markStudiedToday() }
+    // sắp sang Ôn tập theo thông báo (màn bài học vừa được dựng lại) thì không tính là học tiếp
+    LaunchedEffect(inLesson) { if (inLesson && !openReview) lesson.markStudiedToday() }
+    // đặt trước các return sớm bên dưới để nhận được yêu cầu ở mọi màn
+    ReviewRequest(openReview, onReviewHandled) { screen = Screen.Review }
     LaunchedEffect(screen) { lesson.setInLesson(screen.encode() != null) }
     // [Nút Back của máy] -> backTarget; ở Trang chủ thì để hệ thống thoát app
     BackHandler(enabled = screen !is Screen.Home) { screen = backTarget(screen) }

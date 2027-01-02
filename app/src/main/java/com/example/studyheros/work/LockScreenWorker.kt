@@ -15,7 +15,6 @@ import androidx.work.ExistingWorkPolicy
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
-import com.example.studyheros.MainActivity
 import com.example.studyheros.R
 import com.example.studyheros.core.AppScope
 import com.example.studyheros.data.local.Settings
@@ -93,7 +92,7 @@ class LockWord(val entry: VocabEntry, val revealed: Boolean, val note: String)
  * Từ lấy theo nguồn người dùng chọn: app gợi ý ([ReviewMode.SMART]) hoặc từ tự chọn ([ReviewMode.PICKED]).
  */
 // AI GỌI: LockScreenWorker, LockScreenReceiver, VocabWidget, LockScreenVocabViewModel, ProfileViewModel,
-//         BootReceiver; LockPageService mượn openApp
+//         BootReceiver
 // ĐỌC/GHI: SettingsStore (cài đặt, từ đang hiện của từng chỗ); đọc VocabRepository, ScheduleStore, VocabPickStore;
 //          chấm thì ghi qua ReviewRepository (vocab_progress, progress, day_xp)
 // LUẬT DÙNG (domain): LockScreenVocab (chọn từ, đổi cùng lượt, chu kỳ), WordTrail (vuốt lui, tới), ForgettingCurve (mức nhớ)
@@ -102,7 +101,7 @@ class LockWord(val entry: VocabEntry, val revealed: Boolean, val note: String)
 // "Hiện nghĩa"              | ACTION_REVEAL  | reveal
 // "Chưa nhớ" / "Đã nhớ"     | ACTION_FORGOT, ACTION_KNOWN | answer
 // "Từ khác"                 | ACTION_NEXT    | showNext
-// Chạm thân thông báo       | openApp        | mở MainActivity
+// Chạm thân thông báo       | OpenApp.review | mở MainActivity ở trang Ôn tập
 object LockScreenNotifier {
     private const val CHANNEL = "lock_vocab"
     private const val ID = 2
@@ -156,7 +155,7 @@ object LockScreenNotifier {
         locked {
             val store = SettingsStore(context)
             val settings = store.current()
-            if (!settings.lockVocabEnabled) context.getSystemService(NotificationManager::class.java).cancel(ID)
+            if (!settings.lockVocabEnabled) SoloNotification.cancel(context, ID)
             val spots = enabled(context, settings)
             LockSpot.entries.filter { it !in spots }.forEach { store.setShownWord(it, null) }
             if (LockSpot.PAGE !in spots) _word.value = null
@@ -315,11 +314,6 @@ object LockScreenNotifier {
         }
     }
 
-    fun openApp(context: Context): PendingIntent = PendingIntent.getActivity(
-        context, 10, Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
-        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-    )
-
     /**
      * Hành động của một nút ở [spot], gắn với từ đang hiện (mã yêu cầu = id từ, để nút của từ cũ không thành nút của từ mới).
      * Extra không phân biệt được hai PendingIntent nên chỗ và từ còn nằm trong data: hai chỗ trùng từ không đè nút của nhau.
@@ -357,16 +351,15 @@ object LockScreenNotifier {
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setSilent(true)
-            .setGroup(CHANNEL) // không để hệ thống gộp với thông báo nhắc học (gộp thì mất các nút)
             .setShowWhen(false)
-            // [Chạm thân thông báo] -> mở app
-            .setContentIntent(openApp(context))
         if (word.revealed) {
             // [Nút "Chưa nhớ" / "Đã nhớ"] -> answer(false / true); hiện khi đã mở nghĩa
             b.addAction(0, "Chưa nhớ", click(ACTION_FORGOT)).addAction(0, "Đã nhớ", click(ACTION_KNOWN))
         // [Nút "Hiện nghĩa"] -> reveal; hiện khi chưa mở nghĩa
         } else b.addAction(0, "Hiện nghĩa", click(ACTION_REVEAL))
         // [Nút "Từ khác"] -> showNext
-        nm.notify(ID, b.addAction(0, "Từ khác", click(ACTION_NEXT)).build())
+        b.addAction(0, "Từ khác", click(ACTION_NEXT))
+        // [Chạm thân thông báo] -> mở trang Ôn tập
+        SoloNotification.show(context, ID, CHANNEL, b, OpenApp.review(context))
     }
 }

@@ -33,7 +33,7 @@ import kotlinx.coroutines.launch
 // AI GỌI: khởi động qua LockPageService.sync, được gọi từ AppStartup (mở app) và LockScreenNotifier.sync
 //         (khởi động máy, cập nhật app, bật tắt công tắc, cấp quyền, đặt hoặc gỡ widget)
 // ĐỌC/GHI: đọc công tắc lockPageEnabled trong SettingsStore; không ghi dữ liệu học
-// NÚT TRONG THÔNG BÁO: chạm thông báo "Từ vựng màn hình khoá đang bật" -> mở app (LockScreenNotifier.openApp)
+// NÚT TRONG THÔNG BÁO: chạm thông báo "Từ vựng màn hình khoá đang bật" -> mở trang Ôn tập (OpenApp.review)
 class LockPageService : Service() {
     private val screenOff = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
@@ -76,8 +76,8 @@ class LockPageService : Service() {
             .setGroup(CHANNEL)
             .setOngoing(true)
             .setSilent(true)
-            // [Chạm thông báo] -> mở MainActivity
-            .setContentIntent(LockScreenNotifier.openApp(this))
+            // [Chạm thông báo] -> mở MainActivity ở trang Ôn tập
+            .setContentIntent(OpenApp.review(this))
             .build()
     }
 

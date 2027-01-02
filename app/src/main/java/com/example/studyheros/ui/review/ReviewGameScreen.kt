@@ -1,6 +1,7 @@
 package com.example.studyheros.ui.review
 
 import androidx.activity.compose.BackHandler
+import com.example.studyheros.ui.common.UnsavedWork
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -76,6 +77,7 @@ private fun titleOf(style: ReviewStyle) = when (style) {
  * "Ôn tiếp" / "Ôn lại lượt nữa"     | vm.restart                   | lượt mới cùng cách ôn
  * "Về Ôn tập"                       | onBack                       | về màn Ôn tập
  * Quay lại giữa toàn diện           | hộp thoại "Dừng lượt ôn này?" | "Dừng": về màn Ôn tập; "Ôn tiếp": ở lại. Chỉ hỏi khi còn từ chưa ghi
+ * Bấm thông báo mở Ôn tập           | UnsavedWork                  | toàn diện còn từ chưa ghi thì AppRoot hỏi "Sang Ôn tập?"
  */
 /**
  * Một lượt Ôn tập toàn diện, Nối từ hoặc Gõ chữ của nhánh [mode]: chơi lần lượt từng màn bằng các màn trò chơi của Bài học và Flash card,
@@ -113,6 +115,7 @@ fun ReviewGameScreen(mode: ReviewMode, style: ReviewStyle, onBack: () -> Unit, s
     val risky = style == ReviewStyle.FULL && ui.round.unsaved
     val leave = { if (risky) confirm = true else onBack() }
     BackHandler(enabled = risky) { confirm = true }
+    UnsavedWork(risky)
 
     val at = ui.round.at
     val step = when {

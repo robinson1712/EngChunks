@@ -1,5 +1,6 @@
 package com.example.studyheros
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -15,11 +16,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import com.example.studyheros.data.repository.AuthRepository
-import com.example.studyheros.work.ReminderWorker
+import com.example.studyheros.work.OpenApp
 import com.example.studyheros.ui.AppRoot
 import com.example.studyheros.ui.auth.LoginScreen
 import androidx.compose.runtime.key
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.collectAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.CircularProgressIndicator
@@ -39,12 +42,15 @@ import com.example.studyheros.ui.components.StatusBarTone
 
 // Activity chính. Thứ tự mở app: AuthRepository.ensureInit -> AppStartup.run (chờ xong) -> đã vào app thì AppRoot, chưa thì LoginScreen.
 class MainActivity : ComponentActivity() {
+    /** Có lần bấm thông báo mở Ôn tập chưa được AppRoot nhận; còn nguyên khi đang ở màn đăng nhập. */
+    private var reviewAsked by mutableStateOf(false)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         AuthRepository.ensureInit(this)
-        // true khi mở từ thông báo nhắc học (ReminderWorker): AppRoot vào thẳng màn ôn
-        val openReview = intent.getBooleanExtra(ReminderWorker.EXTRA_REVIEW, false)
+        // hệ thống dựng lại app thì phát lại intent cũ, nên đã có bundle thì tin bundle; lần bấm mới đến qua onNewIntent
+        reviewAsked = savedInstanceState?.getBoolean(KEY_REVIEW) ?: OpenApp.wantsReview(intent)
         setContent {
             val dark = Appearance.isDark()
             // icon thanh trạng thái/điều hướng đổi theo chế độ sáng/tối của app, không theo máy
@@ -75,11 +81,26 @@ class MainActivity : ComponentActivity() {
                         Box(if (StatusBarTone.offline) Modifier.consumeWindowInsets(WindowInsets.statusBars) else Modifier) {
                             if (!contentLoaded) Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
                             // key theo tài khoản: đổi tài khoản thì dựng lại app với dữ liệu của tài khoản đó
-                            else if (AuthRepository.isEntered) key(AuthRepository.account.uid) { AppRoot(startOnReview = openReview) } else LoginScreen()
+                            else if (AuthRepository.isEntered) key(AuthRepository.account.uid) { AppRoot(openReview = reviewAsked, onReviewHandled = { reviewAsked = false }) } else LoginScreen()
                         }
                     }
                 }
             }
         }
+    }
+
+    // app đang chạy mà bấm thông báo
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        if (OpenApp.wantsReview(intent)) reviewAsked = true
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putBoolean(KEY_REVIEW, reviewAsked)
+    }
+
+    private companion object {
+        const val KEY_REVIEW = "review_asked"
     }
 }
