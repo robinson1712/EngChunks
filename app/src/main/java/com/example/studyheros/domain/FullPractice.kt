@@ -23,10 +23,10 @@ object FullPractice {
     }
 
     /** Các từ luyện được (có câu dùng được), giữ thứ tự. */
-    fun ready(words: List<VocabEntry>): List<VocabEntry> = words.filter { fits(it.word, it.example) }
+    fun ready(words: List<VocabEntry>): List<VocabEntry> = words.filter { fits(it.toChunk()) }
 
     /** Các từ chưa luyện được, giữ thứ tự. */
-    fun missing(words: List<VocabEntry>): List<VocabEntry> = words.filterNot { fits(it.word, it.example) }
+    fun missing(words: List<VocabEntry>): List<VocabEntry> = words.filterNot { fits(it.toChunk()) }
 
     fun questionId(lessonId: String): String = FlashDeck.Mine(lessonId).encode()
 
